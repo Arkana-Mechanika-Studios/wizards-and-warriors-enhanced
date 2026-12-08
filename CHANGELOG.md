@@ -1,0 +1,120 @@
+# Changelog
+
+All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
+the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
+
+## 0.9.0 (first public release)
+
+The first public release of the rewrite: a new program in C# (.NET 10) that plays Wizards & Warriors (Heuristic Park, 2000) from the
+player's own copy of the game. No game data is included.
+
+- **The game from start to play:** the original's front end (the logo, the intro movie, the main menu), a new party, loading and saving
+  in the original's save format, the towns, the guilds and the shops, the levels and their walk, the fights, the spells, the items,
+  the creatures' decisions, the scripts and events of the levels.
+- **The original's rules, checked against it:** the game's rules are rewritten from the original program and compared with it, function
+  by function and on recorded sessions (`docs/faithfulness.md`).
+- **Its own renderer and platform:** SDL3 for the window, input and sound; a GPU renderer (Direct3D 12 or Vulkan through SDL_GPU) at any
+  window size, and a software renderer when no GPU path is available; the game's music (its MP3 tracks), speech and sounds; the game's
+  Bink movies, decoded by the program's own decoder.
+- **Problem reports:** Ctrl-F12 in the game, or the launcher's "make a problem report" (also offered after a crash), packs the logs, the settings, the last saved game, a screenshot and an input recording into a zip beside the program, to attach to a GitHub issue; nothing is sent. A developer plays the recording back frame by frame. The game and the launcher open no console window (`--log-window` shows one). The launcher's Gameplay page is gone: those are the game's own options, set in its options book.
+- **Saves keep more of the game:** a save now keeps which NPCs died (the scripts that ask about them answer the same after a load), each member's remembered spells and special ability, the Light and Spirit Eye spells, a vampire's bonus, the view's pitch, each member's fight target, a body being dragged and an inspected trap; the shops' stock is part of the saved game (what was bought or sold is still so after a load, and a new game starts from the shipped stock); the remembered spells and the spell ball's choice also survive the move to another part of a level.
+- **The settings on every screen:** Alt-T (rebindable on the Keys page) opens the game's settings over the logo, the intro, the main menu, character creation, the town hub, every building, the load screen, the world, the sheet and the map; the game waits under them, dimmed, and goes on exactly as it was when they close. Escape opens them too on the town's and the front end's screens, where the original gives Escape no use; where it has one (a talk, a typed name, the guide's scene, the credits) it is unchanged. The original's options book refuses the key while it is open (closing the book writes its own page).
+- **Interface look: Enhanced / Original:** the first row of the Display page (launcher and game) and Ctrl-F9 on every screen switch the interface to the original's look (`sharp` pixels, the town 4:3, black sides) and back to your own choices, kept in `settings.json` (`display.interfaceLook`, `display.enhancedLook`); a part changed by hand in the original's look reads Custom.
+- **HD interface text:** every text of the interface is drawn afresh at the window's resolution in EB Garamond (bundled, SIL Open Font License), in the original's places, colours and sizes, with the original fonts' measured shadows, outlines and plates, by both renderers from the same laid-out runs (`display.text` `"hd"`, the default; *Interface text* on the Display page, `--text`). `"hdOriginal"` draws the game's own letters smoothed at run time (the Original look's lettering), `"original"` the plain pixels. The lines break as the original breaks them, but the message windows (the world's, the buildings', the town guide's) lay their messages out afresh at the HD width; a line too wide is made smaller, then narrower, and only then cut. Names the original cuts are shown whole when they fit (KNOWN-DIFFERENCES.md). Tooltips are a size larger than the original's tag letters; an ability's "+" and arrows keep the original's gap to its number.
+- **Settings in the player's words:** the game's settings have the pages Display, Mouse, Keys, Gameplay and Sound, the launcher Files, Display
+  and Sound; every row explains itself in the line under the rows (the launcher's notice) when you point at it or select it. The Gameplay page
+  shows the original's options by its own names (Random monsters Seldom/Average/Often, Monster difficulty, Safeguard mode Safe/Protected/Guarded/
+  Deathmatch, View distance near to far, Game speed real time to slow time, Movement arrows, Look/move cursors) and the tooltips; the Keys page
+  reads Forward, Step left, Time key, Override and so on (the `keys.map` names are unchanged). The mouse's Sensitivity (0.25 to 3) and Invert
+  up-down act on the look (a scripted run keeps the original's 1 and off). Gamma is called Brightness. The GPU driver is on the launcher only,
+  under Advanced; the renderer, the debug camera (now off by default, `--debug-views on`), its tactical pick and the up-down dead zone are
+  for testing: kept in `settings.json` and on the command line (SETTINGS.md, "Advanced / for testing").
+- **HD text after the first play test:** the arrows of the creation screen's abilities and the typing caret are the original font's own glyphs
+  (no empty boxes); typed text stays still while the caret blinks; tooltips are sized to their HD text, centred both ways, with a fine darker
+  edge; the message windows and wrapped panels break their lines at the HD widths (the game's own message lines are unchanged); the world's
+  reply list is a little smaller; the settings' Keys page lays its 32 rows in two columns (its rows overlapped, in every lettering), every row
+  of our settings is sized to fit its box at any window size, and Ctrl-F10/F11/F12 work over the settings.
+- **Glitch marks and an inspect box:** Ctrl-F11 pauses the game so you can click the spot that looks wrong and type a note; the mark keeps the frame, the spot, a picture and what is under it (the model or building and its original file, the creature's or item's record, the interface element and its picture), and the next problem report holds it, so a developer can replay your run to that frame. Ctrl-F10 shows the same facts live in a box by the pointer.
+- **A launcher** that finds the game folder and sets the paths and options before the game starts; `Wizards & Warriors Enhanced Launcher.exe`
+  opens it as a program of its own. It is drawn at 1280 x 720 (scaled to the window, 960 x 540 at the smallest) in Cinzel and EB Garamond, with
+  places for a painted background and plates, and tells you when GOG lists the game at a folder that is no longer there.
+- **A crisp interface at any size:** the original's 640 x 480 screens fill the window sharp-bilinear by default (`display.uiScaling`
+  `"sharp"`: each pixel a flat block, only the screen pixel where two meet blended), so text and thin lines stay crisp at 1.5x or
+  2.25x where `"smooth"` blurred them; `"smooth"`, `"integer"` (whole steps) and an upscaler that runs on the graphics card over your own
+  copy of the art, `"fsr"` (AMD FidelityFX Super Resolution 1), can be chosen on the launcher's Display page or in the
+  game's menu. A settings file that already says `"smooth"` keeps smooth. (An xBRZ upscaler was tried and is not included: its licence, GPL-3.0-only,
+  would have made the whole program GPL-3.0-only. A settings file that says `"xbrz"` loads as `"sharp"`.)
+- **Wide screens:** the world's view fills any window; in the towns the original's view is shown unchanged with the panels at the window's
+  edges, and the space beside it, and beside every other 4:3 screen, is a soft blurred copy of the picture (settings *Town view* and
+  *Side bands* give the original's 4:3 look back).
+- **The look of the world, as the original draws it:** the sky follows the game's clock (dawn, day, sunset, night) and sits on the horizon
+  the original finds; the fog is the original's, mixed in by distance, and the far clip hides what the original hides (the forest where
+  the gate would be); trees are lit as the original lights them (no longer almost black); the ground's pictures lie as the original
+  turns them (dirt paths wind instead of breaking into crosses at every tile edge). The default brightness is the original's
+  (gamma 1); a settings file that already holds a value keeps it.
+- **Light and depth, as the original draws them:** figures and creatures start fully lit and darken to their place's light, as in the
+  original (a creature standing still, such as the Traveler at the new game's gate, was nearly black); the night sky has its stars; the
+  trees take their light from the ground around them on every frame. The tree crowns are drawn nearer the eye, as the original draws
+  them, so they close the canopy and the backdrop no longer shows between them; the sequoia's crown stands in front of its trunk; and the
+  walls of the forest are solid, with no bright gaps between far trunks. The crypts are lit as the original's own renderer lights them
+  (no longer too dark and green: the light the level holds, fading to black in the distance), and the wall sconces glow. Sconces,
+  candles and fires are drawn at full brightness as in the original; the forest's walls are seen only from outside, so from inside a
+  block of forest you see what lies beyond; the flat pictures of trees and plants stay upright when you look up or down; the dawn
+  band over the treeline has the original's colours; and a change of fog colour eases in over a few seconds, as in the original.
+  The sun and the moon are drawn with the original's own pictures and edge. (The far edge of the view and the dawn band's place were
+  changed again after play tests 6 to 9: see the entries below.)
+- **Turning (play test 6):** trees, crowns and walls at the far edge of the view no longer pop in and out while you turn (the far-plane
+  gate of the previous candidate is taken out again: everything up to the edge of the view is drawn), and the dawn band, the horizon
+  trees and the sun move smoothly with the world at any window size, instead of in steps of the original's own pixels. At the original's
+  size they lie on the same pixels as before.
+- **The sun over the dawn band (play test 7):** the sun and the moon keep their height over the band while you turn or look up and down,
+  instead of sinking into it at one heading and standing high over it at another; the band, the far hills and the horizon trees now lie
+  where the original's lie against the world on a wide window (they were shifted to the right), and their edges no longer stand in
+  uneven steps on a large window.
+- **The hills on the horizon stay put (play test 9):** the backdrop's hills and horizon trees keep their compass direction as you turn,
+  moving across the view exactly as the world does (the original slides them along with the view at about half the world's pace), and the
+  horizon no longer jumps up and down as you turn over hilly ground: the backdrop hangs from the mean height of the land all round you.
+- **The world is drawn twice as far outdoors (play test 9):** the view distance slider and Keypad - / + now set the drawing distance from
+  16 to 32 tiles (the original's 8 to 16), all round you, and the far edge fades into the distance instead of
+  ending on a line. The game's rules (how far creatures notice you) keep the original's distance. The slider now starts at its top,
+  100 (16 tiles for the rules, the original's farthest, drawn to 32), where the original's Medium options start at 50 (12 tiles).
+- **Pictures from inside a forest:** the walk's picture tool (`--place`) now warns when the spot lies inside a forest's or a castle's
+  walls, where no party can walk: from there the walls are seen through and the canopies show as thin dark slivers in the air. The dark
+  or orange trees at the foot of the hills band are the band picture's own, as in the original.
+- **Turning and looking up and down (play test 8):** far crowns and trees no longer come and go from one moment to the next while you
+  turn or look up and down on the spot, and no far crown is cut across: the world ends at the same distance whichever way you look, and
+  a tree is drawn whole or not at all. A near tree's crown no longer vanishes at the edges of a wide view or overhead.
+- **Loot falls to the ground:** a dead creature's treasure drops from the height the original drops it from and falls to the ground,
+  instead of hanging in the air beside a tall creature.
+- **Members and forms:** a member's figure wears what the member wears (robes, helmet, hung weapon and shield, hair and eyes) in the walk,
+  the sheet, the town and character creation; a polymorphed member takes the form's body and portrait, and a saved form loads with it.
+- **Escape and the keys:** Escape opens the in-game menu in the world (save, load, settings, quit to the main menu), an addition of this
+  program. Every key of the key map now does its job: pause (P), the dialog window (W), the up-down look (Tab), the view distance
+  (keypad + and -). R, the original's half-size view of its software renderer, has no effect here.
+- **The talk (Enter):** Enter puts the member in the talk anywhere in the world, as in the original (its key map binds Enter to the talk). A
+  second Enter with nothing typed or picked now ends the talk; it used to open it again at once, so the talk could not be left and its
+  cursor went on blinking. Escape in the talk ends it, as in the original, instead of opening the in-game menu; the centre-view key
+  (keypad 5) levels the view in the talk too, as in the original. A word said (Hail, Goodbye) keeps the talk open, as in the original.
+- **Character creation:** the name request looks like the original's (the prompt on top, a field for the name, OK and cancel); typed
+  text takes capitals and punctuation; the skill picks show their meter and the "Select CONTINUE To Proceed or GO BACK" line after the
+  last pick, as the original does (one skill may take two or three picks; GO BACK takes all picks back). Making a second member, the
+  name request shows only the new member's figure (the first member's no longer shows beneath it).
+- **The towns' buildings:** the member's figure in the left box stands as in the original (facing you, in its place; it stood turned
+  aside), and so do the keepers' and creation's figures in each frame's pose; on entering a building the info bar stays empty, as in the
+  original, until the pointer has rested on a portrait or a ball (then the member's gold shows when it rests on nothing).
+- **Town travel:** a town ball takes the game to that town as in the original: its inn, its buildings and the hub they return to are the
+  new town's (they were the town you came from, so a member at home in Ishad N'ha or Brimloch Roon could not be taken from there).
+- **Pace and safety:** the town's zoom turns at the original's pace (a frame each 45 ms) on any display, instead of at the display's
+  rate; the settings file is written to a temporary file and moved into place, with the last good copy kept as `settings.json.bak`, and
+  the saved games, the roster and the problem report are written the same way, so a crash or a kill cannot leave half a file.
+- **Reports and marks:** the boxes of a report and of a glitch mark wrap their text; a glitch mark and a report keep the picture that was on
+  screen (the save screen, a sheet, the town), not the world behind it; marks work on every screen and are kept on disk until a report.
+- **Long skill and trait lists scroll:** a member with more than 20 skills or 10 traits gets scroll arrows (the journal's) on the sheet's
+  skill page, and the mouse wheel scrolls; the level-up then lists every skill, so a skill past the 20th can be raised. The original
+  shows the first 20 skills and 10 traits only (and writes past its trait list from the 11th); with 20 and 10 or fewer the page is
+  exactly the original's.
+- **The program's icon:** the medallion of an angel and a sword (the project's own artwork) is the icon of `WizardsAndWarriorsEnhanced.exe` and of the launcher program in Explorer and the taskbar, in the window of the game and of the launcher, and, on Linux, the `WizardsAndWarriorsEnhanced.png` beside the program that `install-desktop-entries` puts in the menu entry.
+- **Linux x64, experimental:** a second release, `WizardsAndWarriorsEnhanced-0.9.0-linux-x64.tar.gz`, built and packed from the same code: the program with its own `libSDL3.so.0` (SDL 3.5.0, the source of the Windows `SDL3.dll`, built on Ubuntu 22.04; the system's SDL 3 is used if it is deleted), the launcher script `WizardsAndWarriorsEnhanced-Launcher` and `install-desktop-entries` for the desktop's menu. It looks for the GOG copy in Heroic's list, the usual GOG / Heroic / Lutris folders and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris, Heroic, Bottles, Proton), and finds the game's files, the saves and the original's `save` folder whatever the case of their names. The graphics card is driven through Vulkan; Direct3D 12 is offered on Windows only.
+- **Known gaps:** multiplayer is not part of this release, and the Linux release is experimental. Left out on purpose: a pouch opens the
+  member's own pack and holds nothing (the original's pouch screen stops the game), and the R key's half-size view is not provided. What
+  a player may notice is listed in `docs/KNOWN-DIFFERENCES.md`.

@@ -1,0 +1,18 @@
+function,module,role,touches_fields,evidence
+ItemToInv_,townsmit.c,rule,all fields (builds an instance from a kind; mode 2 leaves it),townsmit.c:121-150
+GetItemCharges_,townsmit.c,rule,charges (rolled from the kind charge dice),townsmit.c:136
+GiveItemToInv_,townsmit.c,rule,whole instance,symbols/functions.tsv
+DupItemToInv_,townsmit.c,rule,item_id; whole instance (creates),townsmit.c:156
+MergeItem_,townsmit.c,rule,charges (stack up to 10000000),townsmit.c:179
+RemoveRestrictedItem_,townsmit.c,rule,item_id; flags (clears equipped and cursed); whole instance copied,townsmit.c:84-113
+TryToRepairItem_,pcinvent.c,rule,item_id; condition,pcinvent.c:97-120
+InvokeTheItem_,pcinvent.c,rule,item_id; flags (sets invoked),pcinvent.c:128-215
+PickUpItem_,pcinvent.c,rule,item_id; charges; whole instance copy 86 bytes,pcinvent.c:757-775
+DivvyItem_,pcinvent.c,rule,item_id; charges (splits a stack),pcinvent.c:278-330
+TryToGroupItem_,pcinvent.c,rule,item_id; charges (merges stacks),pcinvent.c:815
+CheckEquipItem_,pcinvent.c,rule,item_id (slot rules from kind),pcinvent.c:510
+ExecFight_,combat.c,rule,item_id; condition; flags; damage; damage_extra; enchantment; hit_bonus; toughness,combat.c:5494 and 159-166
+ExecMissile_,combat.c,rule,item_id; charges (ammo); damage; enchantment; hit_bonus,combat.c:6031
+ArmorDamage_,combat.c,rule,condition; toughness (wear on hit; destroyed at 0 via NetMsg_ZEROINVITEM),combat.c:5412-5460
+OpUse_,combat.c,rule,item_id; charges; spell,combat.c:4610 and 297-299
+ExecSteal_,combat.c,rule,item_id; flags (equipped and changed block theft); whole instance moved,combat.c:6308 and 6463-6510

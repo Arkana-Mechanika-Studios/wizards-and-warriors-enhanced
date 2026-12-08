@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+    <ProjectReference Include="..\WW.Recording\WW.Recording.csproj" />
+  </ItemGroup>
+</Project>

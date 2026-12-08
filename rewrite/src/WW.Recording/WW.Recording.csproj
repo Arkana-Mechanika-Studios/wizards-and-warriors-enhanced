@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The input recording of a problem report and its replay: what a host gives the game, kept in memory, packed, and played
+       again. It uses locks, compression and JSON, which the pure layers (WW.Runner and below) may not, so it stands beside them; only the hosts reference it. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Runner.Tests" />
+  </ItemGroup>
+</Project>

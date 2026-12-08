@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup><Using Include="Xunit" /></ItemGroup>
+  <!-- this checkout's rewrite folder, read by RepoPaths (a build output outside the tree cannot walk up to it) -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RewriteRoot</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <!-- every product project: the rules read their compiled assemblies -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\..\src\WW.Core\WW.Core.csproj" />
+    <ProjectReference Include="..\..\src\WW.Content\WW.Content.csproj" />
+    <ProjectReference Include="..\..\src\WW.Runner\WW.Runner.csproj" />
+    <ProjectReference Include="..\..\src\WW.Recording\WW.Recording.csproj" />
+    <ProjectReference Include="..\..\src\WW.Host.Headless\WW.Host.Headless.csproj" />
+    <ProjectReference Include="..\..\src\WW.Host.Common\WW.Host.Common.csproj" />
+    <ProjectReference Include="..\..\src\WW.Host.Sdl\WW.Host.Sdl.csproj" />
+    <ProjectReference Include="..\..\src\WW.Launcher\WW.Launcher.csproj" />
+  </ItemGroup>
+</Project>

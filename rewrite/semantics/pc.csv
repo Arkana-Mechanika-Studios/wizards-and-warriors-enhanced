@@ -1,0 +1,84 @@
+offset,size,type,name,meaning,unit,readers_writers,persisted,confidence,evidence
+0,4,s32,player_id,network player that controls this member (compared with the local player),-,"R: ClearPCOrders, DivvyExp, NetMsg_*",saved,medium,the original's code (readers_writers)
+4,4,s32,journal_slot,journal slot number of the member,-,R: jentry (gJournalPCSlot),saved,medium,the original's code (readers_writers)
+8,16,char[16],name,"member name, zero-terminated",-,"R: PC_NAME users (combat messages, guild)",saved,medium,SDK formats/saves.md section 6 (16 bytes)
+24,2,s16,gender,"0 male, 1 female; picks the wound and breath sound set",-,"R: wound sounds, NPC EvalExpr 2",saved,medium,d6spoke.c PC_SEX; SDK saves.md
+26,2,s16,clan,race of the member (index 0..9); also selects the pctalk/TALKPAK number,-,"R: wound sounds, SetClanResist, NPC EvalExpr 3",saved,medium,SDK saves.md
+28,2,s16,role,"current role (class) of the member, 0..14",-,"R: SetPCThHc, SetRampUp, GetPCRoleTrait, PCLevelUp, GM role change",saved,high,guild.c GMPC_CLASS
+30,16,s16[8],abilities,"eight ability scores in SDK order (Strength, Intellect, Spirituality, Dexterity, Agility, Fortitude, Will, Presence), 1..24",-,"R: SetPCThHc, PCLevelUp, OpSpell (+0x20), RestUp (+0x28 body, +0x22 mind), InitPCToMonster (copies 16 bytes)",saved,medium,monster.c:1321; SDK saves.md (names)
+46,32,s16[16],resistance_base,"base resistance per kind (before worn gear), 0..100",percent,R: ReEquip (copies to +78); W: SetClanResist,saved,medium,the original's code (readers_writers)
+78,32,s16[16],resistance,"effective resistance per kind (base plus worn gear), clamped 0..100",percent,"W: ReEquip; R: InitPCToMonster, damage rules",saved,medium,"monster.c:1346 memcpy(m+0x1DC,p+78,32)"
+110,130,bytes,unknown_6e,not understood,-,-,?,unknown,-
+240,2,s16,temple_donations,"donated at the temple, 0..100; raises level-up luck",-,"R/W: PCLevelUp, temple",saved,high,the original's code (readers_writers)
+242,2,s16,alignment,alignment 0..100,-,R: NPC EvalExpr 5,saved,low,SDK saves.md; guild.c GMPC_STAT_242
+244,2,bytes,unknown_f4,not understood,-,-,?,unknown,-
+246,2,s16,hit_points,current hit points (record copy of the monster record's),points,"R/W: PolyMorph, InitPCToMonster, RestUp, damage",saved,high,monster.c:1346
+248,2,s16,hit_points_max,maximum hit points (record copy),points,"R/W: GainHitPoints, PolyMorph, InitPCToMonster",saved,high,monster.c:1345; pccreate.c:65
+250,2,s16,carry_capacity,how much the member can carry: 2*(10*Strength*body_size/32),weight units (UNCERTAIN),W: PCLevelUp,saved,low,role as capacity inferred from CarryLoad at +252
+252,2,u16,carried_load,weight currently carried; recomputed by CarryLoad after every inventory change,weight units,"W: CarryLoad callers (network, pcinvent); R: status screen",saved,medium,the original's code (readers_writers)
+254,2,s16,body_size,body size/weight of the member; 125..175 is the average band for hit points,-,"R: GainHitPoints, PCLevelUp",saved,low,d6spoke.c PC_WEIGHT
+256,2,bytes,unknown_100,not understood,-,-,?,unknown,-
+258,2,s16,fatigue_max,"upper limit of the fatigue (strain) counter, derived in PCLevelUp",-,W: PCLevelUp; R: RestUp,saved,medium,combat.c:42 PC_FATIGUE_MAX
+260,2,s16,fatigue,"fatigue (strain) counter, drops by one per rest minute; mirror of monster +0x200",-,"R/W: RestUp, InitPCToMonster",saved,high,"monster.c:1348; readable d6spoke.c:181-192 names it +0x1924 (wrong, see notes)"
+262,2,bytes,unknown_106,not understood,-,-,?,unknown,-
+264,4,s32,gold,gold carried by the member,gold pieces,"R/W: shops, guild, NPC script, treasure",saved,high,guild.c GMPC_GOLD; npc.c PC_GOLD 0x108
+268,4,bytes,unknown_10c,not understood,-,-,?,unknown,-
+272,4,s32,experience,experience points,points,"W: AwardExp, DivvyExp; R: PCLevelUp",saved,high,PC_EXPERIENCE (+272); SDK saves.md
+276,4,bytes,unknown_114,not understood,-,-,?,unknown,-
+280,2,s16,level,level in the current role,-,"W: PCLevelUp; R: SetPCThHc, SetRampUp",saved,high,the original's code (readers_writers)
+282,2,bytes,unknown_11a,not understood,-,-,?,unknown,-
+284,2,s16,hit_rating,to-hit rating derived from roles and Dexterity (SDK: hit),-,W: SetPCThHc; R: InitPCToMonster (monster +0x202),saved,medium,monster.c:1349; SDK saves.md
+286,2,bytes,unknown_11e,not understood,-,-,?,unknown,-
+288,2,s16,parry_rating,second combat rating from SetPCThHc plus armour value of worn gear (SDK: parry),-,"W: SetPCThHc, ReEquip",saved,low,SDK saves.md
+290,2,s16,armor_class,armour class (sum of the weighted body parts / 100),-,"W: ReEquip; R: InitPCToMonster, damage rules",saved,low,monster.c:1352
+292,2,s16,shield_rating,bonus added by ring-type items (SDK: shield),-,W: ReEquip,saved,low,SDK saves.md
+294,2,bytes,unknown_126,not understood,-,-,?,unknown,-
+296,4,s32,armor_class_fine,armour class in hundredths (SDK: armor),1/100,W: ReEquip; R: status screen DrawStatAC,saved,medium,SDK saves.md
+300,4,s32,action_delay,"time until the member can act again, floor 500, falls as the roles' levels rise (SDK: speed delay)",ms (UNCERTAIN),"W: SetRampUp; R: InitPCToMonster (monster rampTime), PolyMorph",saved,medium,monster.c:1355; combat.c:1601
+304,16,bytes,unknown_130,not understood,-,-,?,unknown,-
+320,66,s16[33],skill_points,skill points per skill 0..32 (>0 means the member has the skill; 100 points per skill level),points,"R/W: XSkillLevel, SkillRequest, ChooseSkill, NPC train skill",saved,medium,npc.c:1116; bound 33 from SKILL_COUNT
+386,26,bytes,unknown_182,not understood,-,-,?,unknown,-
+412,2,s16,life_state,"0 alive, 1 stone, 2 inanimate, 3 dead, 4 bones, 5 ash, 6 lost",-,"W: damage rules, AFFECT_PC; R: InitPCToMonster, NPC EvalExpr 6",saved,high,combat.c PC_DEAD_STATE; monster.c:1357
+414,2,bytes,unknown_19e,not understood,-,-,?,unknown,-
+416,56,s32[14],afflictions,"14 affliction values (stun, daze, no-cast, frozen, fear, berserk, poison, ...), copy of the monster record's slots",ms / strength,"R/W: SetAffli, InitPCToMonster (memcpy 56 bytes), CheckGag",saved,medium,monster.c:1358
+472,12,s16[6],mana,current mana per spell school,points,"R/W: OpSpell, FountainUpdate, RestUp, SpellRequest",saved,high,pcspell.c:40; combat.c:285
+484,12,s16[6],mana_max,maximum mana per spell school; >0 means the member has the school,points,"R/W: LearnSpell, FountainUpdate, RestUp, SpellRequest, item use",saved,high,pcspell.c:41; pccreate.c:522
+496,168,u32[6][7],spells_known,known-spell bitmask per school and spell level (bit n = slot n),-,"R/W: LearnSpell, ForgetSpell, SpellRequest",saved,high,pccreate.c:464
+664,6708,item_instance[78],inventory,"78 item instances of 86 bytes: slots 0..55 pack, 56..59 special/hand, 60..77 worn (66..70 quivers); instance fields belong to the item_instance table",-,"R/W: pcinvent, ReEquip, CarryLoad, events (give/take), network",saved,high,pccreate.c:22; SDK saves.md (78 x 0x56)
+7372,2,s16,ready_main_slot,"inventory slot of the main-hand weapon, -1 none",slot,"W: ReEquip, ClearWeapons, PCReQuiver; R: ExecFight",saved,high,the original's code (readers_writers)
+7374,2,s16,ready_second_slot,"inventory slot of the second weapon of a bow/two-hander pair, -1 none",slot,"W: ReEquip, ClearWeapons; R: ExecFight",saved,medium,the original's code (readers_writers)
+7376,2,s16,ready_off_slot,"inventory slot of the off-hand item (shield or second weapon), -1 none",slot,"W: ReEquip, PCReQuiver; R: ExecFight",saved,medium,the original's code (readers_writers)
+7378,2,bytes,unknown_1cd2,not understood,-,-,?,unknown,-
+7380,2,s16,ready_ammo_slot,"inventory slot of the quiver/ammunition in use, -1 none",slot,"W: ReEquip, PCReQuiver",saved,medium,the original's code (readers_writers)
+7382,16,bytes,unknown_1cd6,not understood,-,-,?,unknown,-
+7398,256,u8[256],quest_flags,"quest flag per quest number (0/1, some small counters)",-,"R/W: NPC script (QFLAG), events",saved,high,guild.c GMPC_QFLAG; SDK saves.md
+7654,160,s8[160],npc_opinion,"opinion of each NPC (0..159) about this member, -100..100",-,R/W: NPC script (ATTITUDE),saved,high,guild.c GMPC_OPINION
+7814,34,bytes,unknown_1e86,not understood,-,-,?,unknown,-
+7848,768,u32[192],npc_registers,per NPC / guild-master number 32 flag bits: what the member did with that character,-,R/W: NPC and guild scripts (PCREG),saved,high,guild.c GMPC_NPCREG
+8616,1444,bytes,unknown_21a8,not understood,-,-,?,unknown,-
+10060,2,s16,role_lock,negative: no role can be taken now,-,R/W: guild (role change),saved,low,the original's code (readers_writers)
+10062,6,bytes,unknown_274e,not understood,-,-,?,unknown,-
+10068,4,s32,walk_speed,"walking speed of the member's body, derived in PCLevelUp",world units per second (UNCERTAIN),W: PCLevelUp; R: InitPCToMonster (monster +0x70),saved,medium,monster.c:1345
+10072,1,u8,party_group,marching row / party group; members with equal value move together; also indexes gBannerLeader,-,"R/W: split/merge of the party, MonsterUpdate, smcoll, Call Of Home",saved,medium,smcoll.c:532; combat.c:293; SDK saves.md
+10073,1,u8,unknown_2759,a state byte; value 3 excludes the member from the fight-clock jump (UNCERTAIN),-,R: fight-ramp jump,saved,unknown,the original's code (readers_writers)
+10074,1,u8,party_follow,copied from the group leader when a member joins its row (meaning UNCERTAIN),-,W: MonsterUpdate (follow leader),saved,low,the original's code (readers_writers)
+10075,7,bytes,unknown_275b,not understood,-,-,?,unknown,-
+10082,2,u16,polymorph_form,"form the member is polymorphed into, 0 none",-,"W: PolyMorph; R: OpSpell fumble check, ReversePolymorph, PCLevelUp",saved,medium,pccreate.c:728 calls it a flag (see notes)
+10084,4,s32,home_town,town number that Call Of Home returns to,town number,R: Call Of Home spell,saved,medium,the original's code (readers_writers)
+10088,28,bytes,unknown_2768,not understood,-,-,?,unknown,-
+10116,4,s32,stat_final_blows,count of creatures this member killed with the final blow,-,W: DivvyExp,saved,medium,SDK saves.md (kills)
+10120,4,s32,stat_npc_kills,count of NPC victims this member shared in killing (UNCERTAIN),-,W: DivvyExp,saved,low,the original's code (readers_writers)
+10124,4,s32,stat_party_kills,count of party-member victims this member shared in killing (UNCERTAIN),-,W: DivvyExp,saved,low,the original's code (readers_writers)
+10128,4,s32,stat_assists,count of kills this member helped with without the final blow,-,W: DivvyExp,saved,medium,SDK saves.md (assists)
+10132,8,u8[8],guild_rank,"membership/rank per guild (index 1 mage, 2 temple, 3 pawnbroker, 4 dojo)",-,"R/W: guild scripts, town buildings",saved,medium,guild.c GMPC_GUILD
+10140,15,u8[15],role_level_saved,level reached in role r when the member left it,-,"R/W: GM role change, SetPCThHc, SetRampUp",saved,medium,pccreate.c:69 CH_ROLE_LEVEL
+10155,15,s8[15],role_flag,"per role: 0 none, negative the member has held it",-,R/W: GM role change,saved,low,guild.c GMPC_ROLE_INIT
+10170,2,bytes,unknown_27ba,not understood,-,-,?,unknown,-
+10172,4,u32,trained_mask,one bit per guild slot the member has trained in,-,R/W: guild trainers,saved,medium,the original's code (readers_writers)
+10176,4,s32,hall_gold,gold banked at the hall,gold pieces,R/W: guild,saved,medium,the original's code (readers_writers)
+10180,1,u8,hall_challenge_flags,"bit 0: nothing-worn clock is running, bit 1: kill counter is running (guild opcodes 44/45)",-,"R/W: MonsterUpdatePC, guild opcodes, kill counting in damage code",saved,medium,monster.c:3796; combat.c:2009
+10181,3,bytes,unknown_27c5,not understood,-,-,?,unknown,-
+10184,32,u32[8],guild_special_bits,per guild a mask of specials already bought (UNCERTAIN),-,R/W: guild,saved,low,the original's code (readers_writers)
+10216,4,s32,hall_clock_seconds,seconds counted while nothing is worn (guild reports value/3600 hours),s,W: MonsterUpdatePC; R: guild EvalExpr 26,saved,medium,guild.c:443
+10220,4,s32,hall_kill_counter,kills counted while the hall challenge runs,-,W: damage code; R: guild EvalExpr 26,saved,medium,guild.c:445
+10224,8,bytes,unknown_27f0,not understood,-,-,?,unknown,-

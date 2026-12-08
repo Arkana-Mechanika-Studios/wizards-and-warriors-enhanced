@@ -1,0 +1,7 @@
+field,value,name,meaning,evidence
+model_flags,1,pc_model,"model was loaded with mode 2 (player character): scale forced to 1.0, only frames marked 2 in gFrameBit are loaded",model.c:277-278
+model_flags,2,half_translucent,set when the name is one of the six item/flask-*.mdl; Model_Draw copies it to g_bHalfTrans (two-pass half translucent draw),model.c:280-287 1268
+palette_kind,0,rgb565_shaded,32 shade rows x 256 RGB565 (32 x 512 bytes) read into a RefPal16,model.c:336-340
+palette_kind,1,rgb888,256 x RGB888 (768 bytes) kept in pal_toReduce for the palette reducer; Model_ResetTextures re-reads it from palette_file_pos,model.c:342-347
+palette_kind,2,shared_palette,64-byte name of a shared palette under models/refpal/ (unused in retail files),model.c:348-353
+palette_kind,3,rgb565_shaded_alt,handled exactly like kind 0 (unused in retail),model.c:336-340

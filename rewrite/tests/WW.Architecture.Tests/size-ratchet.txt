@@ -1,0 +1,76 @@
+# Methods over 80 lines and files over 600 lines in rewrite/src, with their length today (HygieneTests.LongMethodsAndFilesOnlyShrink).
+# An entry may only go down: lower it when the method or file shrinks, remove it when it is under the limit.
+file WW.Core/Composition/WalkWorld.cs 821
+file WW.Core/Creatures/CreatureTurn.cs 653
+file WW.Core/Events/EventInstructions.cs 987
+file WW.Core/Fight/AttackQueue.cs 769
+file WW.Core/Fight/BlowLanding.cs 1095
+file WW.Core/Fight/SpellCollide.cs 1131
+file WW.Core/Fight/SpellEffects.cs 694
+file WW.Core/Items/Inventory.cs 704
+file WW.Core/Items/Traps.cs 603
+file WW.Core/Missiles/MissileFlight.cs 618
+file WW.Core/Physics/WorldMover.cs 794
+file WW.Core/Physics/WorldObject.cs 722
+file WW.Core/Scripts/GuildMachine.cs 764
+file WW.Core/Scripts/NpcMachine.cs 1129
+file WW.Core/SpellAnimation/MovingEffects.cs 684
+file WW.Core/Walking/CreatureWalker.cs 656
+file WW.Core/Walking/PathFinder.cs 1020
+file WW.Host.Sdl/Gpu/GpuRenderer.cs 734
+file WW.Runner/Replay/SessionReplay.cs 646
+file WW.Runner/Screens/TownGame.cs 665
+file WW.Runner/Walk/WalkGame.cs 880
+method WW.Content/Records/ItemDatabase.cs ItemDatabase.Decode 108
+method WW.Content/Records/MonsterDatabase.cs MonsterDatabase.Decode 131
+method WW.Core/Atmosphere/Sky.cs Sky.SkyColors 143
+method WW.Core/Characters/Training.cs Training.Offer 152
+method WW.Core/Composition/WalkWorld.cs WalkWorld.WalkWorld 201
+method WW.Core/Creatures/CreatureTurn.cs CreatureTurn.Run 148
+method WW.Core/Creatures/MonsterModelLoad.cs MonsterModelLoad.ByTemplate 87
+method WW.Core/Creatures/MonsterModelLoad.cs MonsterModelLoad.DataSets 90
+method WW.Core/Creatures/PartyMemberTurn.cs PartyMemberTurn.Run 113
+method WW.Core/Creatures/PartyMemberTurn.cs PartyMemberTurn.RunQueuedDeed 100
+method WW.Core/Encounters/Fauna.cs Fauna.Spawn 86
+method WW.Core/Encounters/RandomEncounters.cs RandomEncounters.Generate 92
+method WW.Core/Events/EventInstructions.cs EventInstructions.Blessing 104
+method WW.Core/Events/EventMachine.cs .EventMachine 321
+method WW.Core/Events/EventMachine.cs .Run 119
+method WW.Core/Events/SwitchHits.cs SwitchHits.Hit 82
+method WW.Core/Fight/BlowLanding.cs BlowLanding.Land 384
+method WW.Core/Fight/BlowLanding.cs struct.LandMissile 264
+method WW.Core/Fight/CastSpellQueue.cs CastSpellQueue.CueOf 88
+method WW.Core/Fight/Deeds.cs Deeds.Steal 95
+method WW.Core/Fight/FightRules.cs FightRules.StartBlow 156
+method WW.Core/Fight/PortedDeedSeams.cs .PortedDeedSeams 121
+method WW.Core/Fight/PortedMissileSeams.cs .PortedMissileSeams 124
+method WW.Core/Fight/SpecialAttacks.cs SpecialAttacks.Strike 150
+method WW.Core/Fight/SpellCasting.cs SpellCasting.StartSpell 113
+method WW.Core/Fight/SpellCollide.cs SpellCollide.Cast 133
+method WW.Core/Fight/UseDeeds.cs UseDeeds.Use 151
+method WW.Core/Interface/PointerRules.cs PointerRules.Action 136
+method WW.Core/Interface/PointerRules.cs PointerRules.TargetType 110
+method WW.Core/Items/Enchanting.cs Enchanting.Offers 86
+method WW.Core/Items/Equipment.cs Equipment.Wear 121
+method WW.Core/Items/ShopPrices.cs .ShopPrices 94
+method WW.Core/PartyMovement/PartyOrders.cs PartyOrders.Execute 97
+method WW.Core/PartyMovement/PartySteering.cs PartySteering.MoveInTheWorld 84
+method WW.Core/Physics/WorldObject.cs VoiceSounds.CreatureType 102
+method WW.Core/Screens/ClassicWorldLayout.cs .ClassicWorldLayout 112
+method WW.Core/Screens/CreationRequests.cs .AbilityPoints 98
+method WW.Core/Screens/CreationRequests.cs .SkillChoice 105
+method WW.Core/Screens/Requests.cs .TextRequest 118
+method WW.Core/Screens/SheetPanel.cs .SheetPanel 211
+method WW.Core/Screens/TalkRequest.cs TalkRequest.Carry 83
+method WW.Core/Screens/TownHub.cs TownHub.Turn 88
+method WW.Core/Screens/WorldInterface.cs WorldInterface.LoopTurn 87
+method WW.Core/Scripts/NpcMessages.cs .NpcMessages 374
+method WW.Core/SpellAnimation/EffectMaking.cs EffectMaking.SetUp 212
+method WW.Core/Text/DialogQueue.cs DialogQueue.Check 95
+method WW.Core/Text/FightText.cs FightText.Effect 94
+method WW.Core/Walking/CreatureWalker.cs CreatureWalker.OrderedStep 90
+method WW.Core/Walking/PathFinder.cs PathFinder.Inside 142
+method WW.Host.Common/WalkLoop.cs WalkLoop.Run 90
+method WW.Host.Common/WalkSession.cs WalkSession.Step 84
+method WW.Runner/Replay/SessionReplay.cs SessionReplay.Run 84
+method WW.Runner/Walk/LevelLoader.cs LevelLoader.Load 82

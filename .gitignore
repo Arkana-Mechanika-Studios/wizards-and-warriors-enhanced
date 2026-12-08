@@ -1,0 +1,16 @@
+# build output and machine-local settings
+build/
+local/
+bin/
+obj/
+.vs/
+*.user
+# never commit game files or binaries: the program reads the player's own copy
+*.exe
+*.dll
+*.zip
+*.7z
+*.sav
+*.bik
+*.mp3
+*.wav

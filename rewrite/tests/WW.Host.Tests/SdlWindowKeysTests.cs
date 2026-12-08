@@ -1,0 +1,110 @@
+using System.Runtime.InteropServices;
+using SDL;
+using WW.Host.Sdl;
+
+namespace WW.Host.Tests;
+
+/// <summary>
+/// The SDL window's keyboard as the game's typed keys (rewrite/public/the project's design notes; the name field of the creation): events pushed into a
+/// window on SDL's dummy video driver come out of <c>TakeTyped</c> as the original's key table would give them.
+/// </summary>
+// new: tests of the window's typed keys, text and right click
+[Collection("console")]
+public sealed unsafe class SdlWindowKeysTests
+{
+    private static SdlWindow Open()
+    {
+        Environment.SetEnvironmentVariable("SDL_VIDEODRIVER", "dummy");
+        return new SdlWindow("keys", 64, 48);
+    }
+
+    private static void Key(SDL_Scancode scancode, SDL_Keycode key, SDL_Keymod mod = 0, bool repeat = false)
+    {
+        var e = new SDL_Event();
+        e.key.type = SDL_EventType.SDL_EVENT_KEY_DOWN;
+        (e.key.scancode, e.key.key, e.key.mod, e.key.down, e.key.repeat) = (scancode, key, mod, true, repeat);
+        Assert.True(SDL3.SDL_PushEvent(&e));
+    }
+
+    private static string Typed(SdlWindow window)
+    {
+        Assert.True(window.PollEvents());
+        return window.TakeTyped();
+    }
+
+    /// <summary>Shift types capitals, digits and punctuation as the original's table has them; Caps Lock flips a letter; Escape, Enter and Backspace come as their codes.</summary>
+    [Fact]
+    public void KeysTypeWhatTheOriginalsTableGives()
+    {
+        using var window = Open();
+        window.EscapeQuits = false;
+        Key(SDL_Scancode.SDL_SCANCODE_Q, SDL_Keycode.SDLK_Q, SDL_Keymod.SDL_KMOD_LSHIFT);
+        Key(SDL_Scancode.SDL_SCANCODE_U, SDL_Keycode.SDLK_U);
+        Key(SDL_Scancode.SDL_SCANCODE_I, SDL_Keycode.SDLK_I, SDL_Keymod.SDL_KMOD_CAPS);
+        Key(SDL_Scancode.SDL_SCANCODE_C, SDL_Keycode.SDLK_C, SDL_Keymod.SDL_KMOD_CAPS | SDL_Keymod.SDL_KMOD_RSHIFT);
+        Key(SDL_Scancode.SDL_SCANCODE_1, SDL_Keycode.SDLK_1, SDL_Keymod.SDL_KMOD_LSHIFT);
+        Key(SDL_Scancode.SDL_SCANCODE_2, SDL_Keycode.SDLK_2);
+        Key(SDL_Scancode.SDL_SCANCODE_APOSTROPHE, SDL_Keycode.SDLK_APOSTROPHE, SDL_Keymod.SDL_KMOD_LSHIFT);
+        Key(SDL_Scancode.SDL_SCANCODE_MINUS, SDL_Keycode.SDLK_MINUS, SDL_Keymod.SDL_KMOD_LSHIFT);
+        Key(SDL_Scancode.SDL_SCANCODE_SPACE, SDL_Keycode.SDLK_SPACE);
+        Key(SDL_Scancode.SDL_SCANCODE_BACKSPACE, SDL_Keycode.SDLK_BACKSPACE);
+        Key(SDL_Scancode.SDL_SCANCODE_RETURN, SDL_Keycode.SDLK_RETURN);
+        Key(SDL_Scancode.SDL_SCANCODE_ESCAPE, SDL_Keycode.SDLK_ESCAPE);
+        Assert.Equal("QuIc!2\"_ \b\r\u001b", Typed(window));
+    }
+
+    /// <summary>Keys the original's table does not have (the arrows, a function key, the numpad's 7) type nothing.</summary>
+    [Fact]
+    public void KeysOutsideTheTableTypeNothing()
+    {
+        using var window = Open();
+        Key(SDL_Scancode.SDL_SCANCODE_LEFT, SDL_Keycode.SDLK_LEFT);
+        Key(SDL_Scancode.SDL_SCANCODE_F5, SDL_Keycode.SDLK_F5);
+        Key(SDL_Scancode.SDL_SCANCODE_KP_7, SDL_Keycode.SDLK_KP_7, SDL_Keymod.SDL_KMOD_NUM);
+        Assert.Equal("", Typed(window));
+    }
+
+    /// <summary>A held key repeats as Windows' key-down messages do, except Enter and Escape (a held Escape would close every screen it opens).</summary>
+    [Fact]
+    public void AHeldKeyRepeatsButEnterAndEscapeDoNot()
+    {
+        using var window = Open();
+        window.EscapeQuits = false;
+        Key(SDL_Scancode.SDL_SCANCODE_BACKSPACE, SDL_Keycode.SDLK_BACKSPACE);
+        Key(SDL_Scancode.SDL_SCANCODE_BACKSPACE, SDL_Keycode.SDLK_BACKSPACE, repeat: true);
+        Key(SDL_Scancode.SDL_SCANCODE_A, SDL_Keycode.SDLK_A, repeat: true);
+        Key(SDL_Scancode.SDL_SCANCODE_RETURN, SDL_Keycode.SDLK_RETURN, repeat: true);
+        Key(SDL_Scancode.SDL_SCANCODE_ESCAPE, SDL_Keycode.SDLK_ESCAPE, repeat: true);
+        Assert.Equal("\b\ba", Typed(window));
+    }
+
+    /// <summary>Text input gives any text the layout made, accents and other scripts too, only while it is on; a right click is seen once.</summary>
+    [Fact]
+    public void TextInputGivesAnyTextAndARightClickIsSeenOnce()
+    {
+        using var window = Open();
+        window.TextInput(true);
+        var text = Marshal.StringToCoTaskMemUTF8("Ünï Çafé 日本語 😀");
+        try
+        {
+            var e = new SDL_Event();
+            e.text.type = SDL_EventType.SDL_EVENT_TEXT_INPUT;
+            e.text.text = (byte*)text;
+            Assert.True(SDL3.SDL_PushEvent(&e));
+            var click = new SDL_Event();
+            click.button.type = SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN;
+            (click.button.button, click.button.down, click.button.x, click.button.y) = (3, true, 12f, 34f);
+            Assert.True(SDL3.SDL_PushEvent(&click));
+            Assert.True(window.PollEvents());
+            Assert.Equal("Ünï Çafé 日本語 😀", window.TakeText());
+            Assert.True(window.TakeRightClick());
+            Assert.False(window.TakeRightClick());
+            Assert.Equal((12, 34), window.MousePixel);
+            Assert.Equal("", window.TakeText());
+        }
+        finally
+        {
+            Marshal.FreeCoTaskMem(text);
+        }
+    }
+}

@@ -1,0 +1,389 @@
+{
+ "name": "classic front end",
+ "pictures": {
+  "front.logo": {
+   "file": "LOGO.BMP"
+  },
+  "front.credits": {
+   "file": "CREDITS.BMP"
+  },
+  "front.button.up": {
+   "file": "tpbutt00.bmp"
+  },
+  "front.button.down": {
+   "file": "tpbutt01.bmp"
+  },
+  "options.page.0": {
+   "file": "config/cfg_snd.bmp"
+  },
+  "options.page.1": {
+   "file": "config/cfg_gfx.bmp"
+  },
+  "options.page.2": {
+   "file": "config/cfg_game.bmp"
+  },
+  "options.page.3": {
+   "file": "config/cfg_key.bmp"
+  },
+  "options.tab.keyboard": {
+   "file": "config/cfg_snd.bmp",
+   "x": 158,
+   "y": 86,
+   "width": 105,
+   "height": 30
+  },
+  "options.defaults.up": {
+   "file": "config/dflt_up.bmp"
+  },
+  "options.defaults.down": {
+   "file": "config/dflt_dn.bmp"
+  },
+  "options.reset.up": {
+   "file": "config/radv_up.bmp"
+  },
+  "options.reset.down": {
+   "file": "config/radv_dn.bmp"
+  },
+  "options.knob": {
+   "file": "config/slider.bmp",
+   "mask": "00FF00"
+  },
+  "options.number": {
+   "file": "config/slid_box.bmp"
+  },
+  "options.arrow.up": {
+   "file": "config/adown_up.bmp"
+  },
+  "options.arrow.down": {
+   "file": "config/adown_dn.bmp"
+  },
+  "options.keydialog": {
+   "file": "config/keydlg.bmp"
+  },
+  "options.next.up": {
+   "file": "icrarrwu.bmp",
+   "mask": "00FF00"
+  },
+  "options.next.down": {
+   "file": "icrarrwd.bmp",
+   "mask": "00FF00"
+  },
+  "options.previous.up": {
+   "file": "iclarrwu.bmp",
+   "mask": "00FF00"
+  },
+  "options.previous.down": {
+   "file": "iclarrwd.bmp",
+   "mask": "00FF00"
+  }
+ },
+ "fonts": {
+  "slider": {
+   "file": "D6FNT03.FNT"
+  }
+ },
+ "screens": {
+  "Front": {
+   "sets": {
+    "0": [
+     {
+      "picture": "front.logo",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "1": [
+     {
+      "picture": "front.logo",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "2": [
+     {
+      "picture": "front.credits",
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "*",
+     "kind": "Button",
+     "up": "front.button.up",
+     "over": "front.button.up",
+     "down": "front.button.down",
+     "text": {
+      "font": "dialog",
+      "colour": "DEFAFF",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    }
+   ]
+  },
+  "Options": {
+   "view": {
+    "x": 392,
+    "y": 8,
+    "width": 136,
+    "height": 111
+   },
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "party": {
+    "x": 540,
+    "y": 0,
+    "step": 80,
+    "width": 100,
+    "height": 80,
+    "nameX": 3,
+    "nameY": 2,
+    "nameWidth": 94,
+    "nameHeight": 14
+   },
+   "sets": {
+    "0": [
+     {
+      "picture": "options.page.0",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "1": [
+     {
+      "picture": "options.page.1",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "2": [
+     {
+      "picture": "options.page.2",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "3": [
+     {
+      "picture": "options.page.3",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "4": [
+     {
+      "picture": "options.page.3",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "options.tab.keyboard",
+      "x": 258,
+      "y": 86
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "Tab",
+     "argument": 4,
+     "fill": "141810",
+     "overFill": "202818",
+     "downFill": "283020",
+     "edge": "A08840",
+     "text": {
+      "font": "dialog",
+      "colour": "DEFAFF",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "Tab",
+     "hidden": true,
+     "empty": true
+    },
+    {
+     "command": "Exit",
+     "up": "quit.up",
+     "over": "quit.up",
+     "down": "quit.down"
+    },
+    {
+     "command": "Defaults",
+     "up": "options.defaults.up",
+     "over": "options.defaults.up",
+     "down": "options.defaults.down"
+    },
+    {
+     "command": "Reset",
+     "argument": 1,
+     "up": "options.reset.up",
+     "over": "options.reset.up",
+     "down": "options.reset.down",
+     "ghost": 2
+    },
+    {
+     "command": "Reset",
+     "up": "options.reset.up",
+     "over": "options.reset.up",
+     "down": "options.reset.down"
+    },
+    {
+     "command": "Slider",
+     "up": "options.knob",
+     "over": "options.knob",
+     "down": "options.knob"
+    },
+    {
+     "command": "DropArrow",
+     "up": "options.arrow.up",
+     "over": "options.arrow.up",
+     "down": "options.arrow.down"
+    },
+    {
+     "command": "DropItem",
+     "fill": "000000",
+     "overFill": "000000",
+     "downFill": "283C5C",
+     "text": {
+      "font": "note",
+      "colour": "F8FCF8",
+      "align": "Left",
+      "x": 4,
+      "y": -1
+     }
+    },
+    {
+     "command": "KeyBox",
+     "fill": "000000",
+     "overFill": "000000",
+     "downFill": "283C5C",
+     "edge": "686030",
+     "text": {
+      "font": "note",
+      "colour": "F8FCF8",
+      "align": "Left",
+      "x": 2,
+      "y": -1
+     }
+    },
+    {
+     "command": "NextKeys",
+     "up": "options.next.up",
+     "over": "options.next.up",
+     "down": "options.next.down"
+    },
+    {
+     "command": "PreviousKeys",
+     "up": "options.previous.up",
+     "over": "options.previous.up",
+     "down": "options.previous.down"
+    },
+    {
+     "command": "Text",
+     "argument": 1,
+     "fill": "000000",
+     "edge": "686030",
+     "text": {
+      "font": "note",
+      "colour": "F8FCF8",
+      "align": "Left",
+      "x": 4,
+      "y": -1
+     }
+    },
+    {
+     "command": "Text",
+     "argument": 2,
+     "up": "options.number",
+     "text": {
+      "font": "slider",
+      "colour": "F8FCF8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "Text",
+     "argument": 3,
+     "text": {
+      "font": "note",
+      "colour": "C09C28",
+      "align": "Left",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "Text",
+     "argument": 4,
+     "up": "options.keydialog",
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "argument": 5,
+     "empty": true,
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    }
+   ]
+  }
+ }
+}

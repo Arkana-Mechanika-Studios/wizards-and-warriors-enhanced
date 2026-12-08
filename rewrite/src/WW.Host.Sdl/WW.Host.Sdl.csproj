@@ -1,0 +1,136 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- a windowed program: no console window opens with the game or its launcher (ConsoleWindow; the log-window switch opens one for the messages) -->
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>../../packaging/icon/WizardsAndWarriorsEnhanced.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- the software renderer is the window's frame time: it is compiled optimised in a Debug build too -->
+    <Optimize>true</Optimize>
+    <!-- every method of the program (the game's thread too) is compiled optimised at its first call, not first unoptimised and again later: the unoptimised
+         first tier made the game's turn 2 to 4 times slower for its first seconds and each new path (a fight, a screen) stall 20 to 40 ms while compiled
+; the framework's precompiled code still tiers up -->
+    <TieredCompilationQuickJit>false</TieredCompilationQuickJit>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+    <ProjectReference Include="..\WW.Recording\WW.Recording.csproj" />
+    <ProjectReference Include="..\WW.Host.Common\WW.Host.Common.csproj" />
+    <ProjectReference Include="..\WW.Launcher\WW.Launcher.csproj" />
+    <ProjectReference Include="..\WW.PixelFont\WW.PixelFont.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the program's icon, in the exe (Explorer, the taskbar) and in its windows (WindowIcon.cs reads the embedded PNG): the user's own art, rewrite/packaging/icon -->
+    <EmbeddedResource Include="../../packaging/icon/WizardsAndWarriorsEnhanced.png" LogicalName="icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="ppy.SDL3-CS" Version="2026.1002.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the neutral half's namespaces are the SDL host's own vocabulary: no using lines for the moved files -->
+    <Using Include="WW.Host.Common" />
+    <Using Include="WW.Host.Common.Ui" />
+    <Using Include="WW.Host.Common.Audio" />
+    <Using Include="WW.Host.Common.Gpu" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the GPU renderer's own logic (projection, culling, lightmap pages, the debug camera) is tested without a GPU: rewrite/tests/WW.Host.Tests/GpuPathTests.cs -->
+    <InternalsVisibleTo Include="WW.Host.Tests" />
+  </ItemGroup>
+
+  <!--
+    The GPU renderer's shaders: HLSL in Shaders/, compiled at build time to DXIL (Direct3D 12) and SPIR-V (Vulkan), embedded as resources
+    named shaders/<file>.<entry>.dxil and .spv. They are build outputs, not checked in: the repository holds no binary files (NoGameBytesTests).
+    The compiler is Microsoft's DirectXShaderCompiler release WWDxcRelease, unpacked outside the repository in <project>\tools\dxc\<release>\ (found in a folder
+    above this one; the project's design notes has its URL and SHA-256). Without it the Windows SDK's dxc.exe compiles DXIL only (it has no SPIR-V code
+    generator) and the host runs on Direct3D 12 only. WW_DXC names another dxc.exe for both. Without any dxc the host builds without shaders and draws in software.
+  -->
+  <PropertyGroup>
+    <WWDxcRelease>v1.9.2609</WWDxcRelease>
+    <WWDxcRelative>tools\dxc\$(WWDxcRelease)\bin\x64\dxc.exe</WWDxcRelative>
+    <WWDxcAbove>$([MSBuild]::GetDirectoryNameOfFileAbove('$(MSBuildProjectDirectory)', '$(WWDxcRelative)'))</WWDxcAbove>
+    <WWSpirvDxc Condition="'$(WW_DXC)' != ''">$(WW_DXC)</WWSpirvDxc>
+    <WWSpirvDxc Condition="'$(WWSpirvDxc)' == '' And '$(WWDxcAbove)' != ''">$(WWDxcAbove)\$(WWDxcRelative)</WWSpirvDxc>
+    <WWDxc Condition="'$(WWSpirvDxc)' != ''">$(WWSpirvDxc)</WWDxc>
+    <WWDxc Condition="'$(WWDxc)' == ''">$(MSBuildProgramFiles32)\Windows Kits\10\bin\10.0.22621.0\x64\dxc.exe</WWDxc>
+  </PropertyGroup>
+  <ItemGroup>
+    <WWShader Include="Shaders\world.hlsl" Entry="VSMain" Profile="vs_6_0" />
+    <WWShader Include="Shaders\world.hlsl" Entry="VSWater" Profile="vs_6_0" />
+    <WWShader Include="Shaders\world.hlsl" Entry="PSMain" Profile="ps_6_0" />
+    <WWShader Include="Shaders\world.hlsl" Entry="PSWater" Profile="ps_6_0" />
+    <WWShader Include="Shaders\world.hlsl" Entry="PSPick" Profile="ps_6_0" />
+    <WWShader Include="Shaders\sky.hlsl" Entry="VSSky" Profile="vs_6_0" />
+    <WWShader Include="Shaders\sky.hlsl" Entry="PSSky" Profile="ps_6_0" />
+    <WWShader Include="Shaders\canvas.hlsl" Entry="VSCanvas" Profile="vs_6_0" />
+    <WWShader Include="Shaders\canvas.hlsl" Entry="PSCanvas" Profile="ps_6_0" />
+    <WWShader Include="Shaders\canvas.hlsl" Entry="PSSharp" Profile="ps_6_0" />
+    <WWShader Include="Shaders\fsr.hlsl" Entry="PSFsr" Profile="ps_6_0" />
+    <WWShaderInclude Include="Shaders\bindings.hlsli" />
+    <WWShaderInclude Include="Shaders\canvas.hlsli" />
+  </ItemGroup>
+  <!-- the intermediate folder is known only once the SDK's targets are read: the shaders' folder is set in a target of its own -->
+  <Target Name="WWShaderFolder">
+    <PropertyGroup>
+      <WWShaderDir>$(ProjectDir)$(IntermediateOutputPath)shaders\</WWShaderDir>
+      <WWShaderDir Condition="$([System.IO.Path]::IsPathRooted('$(IntermediateOutputPath)'))">$(IntermediateOutputPath)shaders\</WWShaderDir>
+    </PropertyGroup>
+  </Target>
+  <Target Name="WWCompileShaders" BeforeTargets="BeforeBuild" DependsOnTargets="WWShaderFolder" Condition="Exists('$(WWDxc)')"
+          Inputs="@(WWShader);@(WWShaderInclude)" Outputs="@(WWShader->'$(WWShaderDir)%(Filename).%(Entry).dxil')">
+    <MakeDir Directories="$(WWShaderDir)" />
+    <Exec Command="&quot;$(WWDxc)&quot; -nologo -WX -T %(WWShader.Profile) -E %(WWShader.Entry) -Fo &quot;$(WWShaderDir)%(WWShader.Filename).%(WWShader.Entry).dxil&quot; &quot;%(WWShader.FullPath)&quot;" />
+  </Target>
+  <!-- SPIR-V for Vulkan: SDL_GPU's layout (uniforms in sets 1 and 3, combined image samplers in set 2: the shaders' [[vk::]] attributes), D3D's constant buffer packing -->
+  <Target Name="WWCompileSpirv" BeforeTargets="BeforeBuild" DependsOnTargets="WWShaderFolder" Condition="'$(WWSpirvDxc)' != '' And Exists('$(WWSpirvDxc)')"
+          Inputs="@(WWShader);@(WWShaderInclude)" Outputs="@(WWShader->'$(WWShaderDir)%(Filename).%(Entry).spv')">
+    <MakeDir Directories="$(WWShaderDir)" />
+    <Exec Command="&quot;$(WWSpirvDxc)&quot; -nologo -WX -spirv -fspv-target-env=vulkan1.0 -fvk-use-dx-layout -T %(WWShader.Profile) -E %(WWShader.Entry) -Fo &quot;$(WWShaderDir)%(WWShader.Filename).%(WWShader.Entry).spv&quot; &quot;%(WWShader.FullPath)&quot;" />
+  </Target>
+  <Target Name="WWEmbedSpirv" AfterTargets="WWCompileSpirv" BeforeTargets="BeforeBuild" Condition="'$(WWSpirvDxc)' != '' And Exists('$(WWSpirvDxc)')">
+    <ItemGroup>
+      <EmbeddedResource Include="@(WWShader->'$(WWShaderDir)%(Filename).%(Entry).spv')" LogicalName="shaders/%(WWShader.Filename).%(WWShader.Entry).spv" />
+    </ItemGroup>
+  </Target>
+  <Target Name="WWNoSpirv" BeforeTargets="BeforeBuild" Condition="'$(WWSpirvDxc)' == '' Or !Exists('$(WWSpirvDxc)')">
+    <Message Importance="high" Text="WW.Host.Sdl: no SPIR-V shaders (Vulkan): DirectXShaderCompiler $(WWDxcRelease) is not in tools\dxc above this folder; DXIL only, from $(WWDxc)" />
+  </Target>
+  <Target Name="WWEmbedShaders" AfterTargets="WWCompileShaders" BeforeTargets="BeforeBuild" Condition="Exists('$(WWDxc)')">
+    <ItemGroup>
+      <EmbeddedResource Include="@(WWShader->'$(WWShaderDir)%(Filename).%(Entry).dxil')" LogicalName="shaders/%(WWShader.Filename).%(WWShader.Entry).dxil" />
+    </ItemGroup>
+  </Target>
+  <!--
+    The Linux x64 release (Properties/PublishProfiles/linux-x64.pubxml, package.ps1): SDL3 is our own libSDL3.so.0, built from the
+    source of the Windows SDL3.dll by packaging/build_sdl3.sh in an Ubuntu 22.04 container, beside the program (SdlLibrary loads it before the system's).
+    It is a build output, not checked in (the repository holds no binary files: NoGameBytesTests): package.ps1 builds it into <build root>\sdl3-linux-x64\
+    once (Docker), and WWLinuxSdl names it. ppy.SDL3-CS's own linux-x64 libSDL3.so is left out of the publish, so exactly one SDL ships. The launcher
+    script and the desktop-entries script (packaging/linux) go beside the program.
+  -->
+  <!-- the places are set for every build (a publish profile's runtime is known only once the SDK's targets are read: the Linux items are added in a target);
+       WWBuildRoot is Directory.Build.props' build root (WW_BUILD_DIR, else build\ beside rewrite\) -->
+  <PropertyGroup>
+    <WWLinuxSdl Condition="'$(WWLinuxSdl)' == ''">$(WWBuildRoot)sdl3-linux-x64\libSDL3.so.0</WWLinuxSdl>
+    <WWLinuxScripts>$(MSBuildThisFileDirectory)..\..\packaging\linux\</WWLinuxScripts>
+  </PropertyGroup>
+  <Target Name="WWLinuxFiles" BeforeTargets="AssignTargetPaths" Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+    <ItemGroup>
+      <None Include="$(WWLinuxSdl)" Link="libSDL3.so.0" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('$(WWLinuxSdl)')" />
+      <None Include="$(WWLinuxScripts)WizardsAndWarriorsEnhanced-Launcher" Link="WizardsAndWarriorsEnhanced-Launcher" CopyToPublishDirectory="PreserveNewest" />
+      <None Include="$(WWLinuxScripts)install-desktop-entries" Link="install-desktop-entries" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <Target Name="WWNoPackageSdl" AfterTargets="ResolvePackageAssets" Condition="'$(RuntimeIdentifier)' == 'linux-x64'">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'libSDL3.so'" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'libSDL3.so'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="WWRequireLinuxSdl" BeforeTargets="BeforeBuild" Condition="'$(RuntimeIdentifier)' == 'linux-x64' And '$(WWRequireShaders)' == 'true' And !Exists('$(WWLinuxSdl)')">
+    <Error Text="WW.Host.Sdl: a Linux release needs libSDL3.so.0 at $(WWLinuxSdl): package.ps1 builds it with Docker (packaging/build_sdl3.sh; BUILDING.md)" />
+  </Target>
+  <!-- a release build (package.ps1 sets WWRequireShaders=true) stops when a shader compiler is missing instead of shipping a host without DXIL or SPIR-V -->
+  <Target Name="WWRequireShaders" BeforeTargets="BeforeBuild" Condition="'$(WWRequireShaders)' == 'true' And (!Exists('$(WWDxc)') Or '$(WWSpirvDxc)' == '' Or !Exists('$(WWSpirvDxc)'))">
+    <Error Text="WW.Host.Sdl: a release build needs DirectXShaderCompiler $(WWDxcRelease) (DXIL and SPIR-V) in tools\dxc above this folder or named by WW_DXC (BUILDING.md)" />
+  </Target>
+</Project>

@@ -1,0 +1,17 @@
+offset,size,type,name,meaning,unit,readers_writers,persisted,confidence,evidence
+0,2,s16,item_id,item kind number (index into the D6ITEM kinds; 0 = empty slot; 50 = gold),kind id,R:everything W:ItemToInv/NetMsg_ZEROINVITEM,saved,high,townsmit.c:127; combat.c:297 I_ID; pcinvent.c:765
+2,2,s16,condition,current durability (wear); drops when the item takes a hit; maximum = kind durability dice n*s+b; repaired back to the maximum,durability points,R:ArmorDamage/ExecFight/TryToRepairItem W:ItemToInv/ArmorDamage/TryToRepairItem,saved,high,townsmit.c:129-134; pcinvent.c:111-117; combat.c:160 I_CONDITION
+4,2,u16,flags,per-instance state bits (see flags file); the low byte is the SDK flags byte; ItemToInv writes the whole word,bit mask,R:ReEquip/OpSteal/InvokeTheItem/temple/smith W:ItemToInv/EnchantItem/InvokeTheItem,saved,medium,townsmit.c:40-44 and 126; pcinvent.c:143; combat.c:6463; combat.c:161
+6,4,s32,charges,quantity or charges: uses left for consumables; amount of gold for item 50; stack count for stackables; rolled from the kind charge dice,count,R:OpUse/PickUpItem/MergeItem/DivvyItem W:ItemToInv(GetItemCharges)/MergeItem,saved,high,combat.c:298 I_CHARGES; townsmit.c:136; pcinvent.c:767
+10,22,char[22],name,copy of the kind name (identified name) taken at creation (+0x0A..+0x1F); the unidentified name is not copied and is read from the kind,text,R:ItemName/PCItemName W:ItemToInv,saved,medium,townsmit.c:137 strcpy(inv->name; Item[item]); townsmit.c:34
+32,2,s16,spell,spell stored in the instance; copied from kind spell +0x5C (wands scrolls bombs); read at use,spell id,R:OpUse/ItemBoxText W:ItemToInv,saved,high,townsmit.c:138; combat.c:299 I_SPELL
+34,12,s32[3],damage,weapon damage dice count; sides; bonus copied from kind damage +0xB0 (enchanting changes the instance copy),dice,R:ExecFight/ExecMissile/ItemBoxText W:ItemToInv/EnchantItem,saved,high,townsmit.c:139; combat.c:162 I_DICE
+46,4,s16[2],damage_extra,two shorts copied from kind +0xBC/+0xBE; the first is read by combat as a parry value (I_PARRY),-,R:ExecFight/OpBlock W:ItemToInv,saved,medium,townsmit.c:140-141; combat.c:163
+50,16,u8[16],resist,resistance bonus per resist type in percent copied from kind +0xF0,percent,R:resist code/ItemBoxText W:ItemToInv,saved,medium,townsmit.c:142; databases.md section on item instances
+66,2,s16,enchantment,enchantment level (+N); copied from kind +0x104; combat calls it heft (I_HEFT),-,R:ExecFight/ItemBoxText W:ItemToInv/EnchantItem,saved,high,townsmit.c:143; combat.c:164
+68,2,s16,hit_bonus,to-hit bonus copied from kind +0x106 (combat calls it accuracy),-,R:ExecFight W:ItemToInv,saved,high,townsmit.c:144; combat.c:165
+70,2,s16,penalty,negative value on heavy armour copied from kind +0x108 (reader name Penalty),-,R:ReEquip? W:ItemToInv,saved,low,townsmit.c:145; databases.md
+72,2,s16,armor_class,AC bonus copied from kind +0x10A,-,R:armour code/ItemBoxText W:ItemToInv,saved,medium,townsmit.c:146
+74,2,s16,regeneration,regeneration bonus copied from kind +0x10C,-,R:ReEquip/ItemBoxText W:ItemToInv,saved,medium,townsmit.c:147
+76,2,s16,toughness,toughness 0..99: resists wear of the item itself; copied from kind +0x110,percent,R:ArmorDamage W:ItemToInv,saved,high,townsmit.c:148; combat.c:166 I_TOUGHNESS
+78,8,bytes,unknown_4e,never named: ItemToInv clears the byte at +79 and nothing writes or reads the range found,-,W:ItemToInv (memset 0),saved,unknown,

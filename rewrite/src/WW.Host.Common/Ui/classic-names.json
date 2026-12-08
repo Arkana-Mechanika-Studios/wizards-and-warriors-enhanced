@@ -1,0 +1,221 @@
+{
+  // the names a tooltip shows when the pointer rests on an element. Our own wording, not the game's text: replace or
+  // translate it with a names file beside a replacement skin ("names": "my-names.json" in the skin). Keys: a screen (World, TownHub, MemberSheet, SaveLoad,
+  // Request, Inn, Creation, Building; "*" for every screen; a screen's picture set as "Screen:set" before the screen), then "Command" or "Command:argument"
+  // (the argument wins). An element without a name shows no tooltip.
+  "*": {
+    "StepMember:0": "Previous member",
+    "StepMember:1": "Next member",
+    "DialogSkull": "Drag to size the dialog window"
+  },
+  "World": {
+    "Mode:0": "Fight",
+    "Mode:1": "Sorcery",
+    "Mode:2": "Steal",
+    "Mode:3": "Use an item",
+    "Mode:4": "Talk",
+    "Mode:5": "Guard",
+    "Mode:6": "Special power",
+    "Mode:7": "Map",
+    "Option:20": "Quit",
+    "Option:52": "Options",
+    "Option:50": "Save or load",
+    "Scroll:0": "Scroll up",
+    "Scroll:1": "Scroll down",
+    "Repeat": "Repeat",
+    "MoveArrow": "Move",
+    "Answer": "Answer",
+    "Keyword": "Say this word"
+  },
+  "MemberSheet": {
+    "Tab:0": "Inventory",
+    "Tab:1": "Spell book",
+    "Tab:2": "Statistics",
+    "Tab:3": "Skills",
+    "Tab:4": "Journal",
+    "Tab:5": "Map",
+    "StatusBall:2": "Level up",
+    "StatusBall:4": "Close",
+    "Exit": "Back to the world"
+  },
+  "TownHub": {
+    "Scroll:0": "Turn left",
+    "Scroll:1": "Turn right",
+    "MemberSheet": "Member's sheet",
+    "PoolGold": "Pool the gold",
+    "GoToTown": "Travel to another town",
+    "ExitGame": "Quit",
+    "GameOptions": "Options",
+    "LoadGame": "Save or load"
+  },
+  "SaveLoad": {
+    "Save": "Save the game",
+    "Resume": "Load the game",
+    "Exit": "Back",
+    "Delete": "Delete the saved game",
+    "Slot": "A saved game"
+  },
+  "Request": {
+    "Left": "Yes",
+    "Right": "No"
+  },
+  // the text request (picture set 1): OK, and the cancel sign on the right unless the button shows OK too (argument 1)
+  "Request:1": {
+    "Left": "OK",
+    "Right:1": "OK",
+    "Right": "Cancel"
+  },
+  "Inn": {
+    "Ball:0": "Create a member",
+    "Ball:1": "Remove from the party",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "Pool the gold",
+    "Ball:4": "Leave the inn",
+    "Ball:6": "Revert",
+    "Roster": "A member of the roster"
+  },
+  // the buildings, by the frame's picture set ("Building:n" before "Building": the building's screen, WW.Core.Screens.BuildingScreen)
+  "Building": {
+    "Member": "Left click: steer - right click: sheet",
+    "Item": "Buy or sell this item",
+    "Arrow:0": "Previous page",
+    "Arrow:1": "Next page",
+    "Answer": "Answer"
+  },
+  "Building:12": {
+    "Ball:0": "A round of ale",
+    "Ball:1": "Rumours and chat",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "Pool the gold",
+    "Ball:4": "Leave the tavern"
+  },
+  "Building:6": {
+    "Ball:0": "Buy",
+    "Ball:1": "Buy a ship",
+    "Ball:2": "Ask for work",
+    "Ball:3": "Member's sheet",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Leave the shipyard"
+  },
+  "Building:16": {
+    "Ball:0": "Buy",
+    "Ball:3": "Member's sheet",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Back to the shipyard"
+  },
+  "Building:5": {
+    "Ball:0": "Town news",
+    "Ball:1": "The bank",
+    "Ball:2": "Ask for work",
+    "Ball:3": "Member's sheet",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Leave the town hall"
+  },
+  "Building:15": {
+    "Ball:0": "Deposit gold",
+    "Ball:1": "Withdraw gold",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "Leave the bank",
+    "Ball:4": "Pool the gold"
+  },
+  "Building:17": {
+    "Ball:0": "Deposit gold",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "Back to the bank",
+    "Ball:4": "Pool the gold",
+    "Item": "Deposit this gold"
+  },
+  "Building:18": {
+    "Ball:1": "Withdraw gold",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "Back to the bank",
+    "Ball:4": "Pool the gold",
+    "Item": "Withdraw this gold"
+  },
+  "Building:13": {
+    "Ball:0": "Buy",
+    "Ball:1": "Sell",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "The Thieves Guild",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Leave the pawn shop"
+  },
+  "Building:19": {
+    "Ball:0": "Buy",
+    "Ball:1": "Sell",
+    "Ball:2": "Member's sheet",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Back to the pawn shop"
+  },
+  "Building:20": {
+    "Ball:0": "A new role",
+    "Ball:1": "Training",
+    "Ball:2": "Quests",
+    "Ball:3": "Special items",
+    "Ball:4": "Member's sheet",
+    "Ball:5": "Pool the gold",
+    "Ball:6": "Leave the Thieves Guild"
+  },
+  "Building:21": {
+    "Ball:7": "Buy",
+    "Ball:4": "Member's sheet",
+    "Ball:5": "Pool the gold",
+    "Ball:6": "Back to the guild"
+  },
+  "Building:11": {
+    "Ball:0": "Buy",
+    "Ball:1": "Sell",
+    "Ball:2": "Member's sheet",
+    "Ball:3": "The Bushi Guild",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Leave the dojo"
+  },
+  "Building:22": {
+    "Ball:0": "Buy",
+    "Ball:1": "Sell",
+    "Ball:2": "Member's sheet",
+    "Ball:4": "Pool the gold",
+    "Ball:5": "Back to the dojo"
+  },
+  "Building:23": {
+    "Ball:0": "A new role",
+    "Ball:1": "Training",
+    "Ball:2": "Quests",
+    "Ball:3": "Special items",
+    "Ball:4": "Member's sheet",
+    "Ball:5": "Pool the gold",
+    "Ball:6": "Leave the Bushi Guild"
+  },
+  "Building:24": {
+    "Ball:7": "Buy",
+    "Ball:4": "Member's sheet",
+    "Ball:5": "Pool the gold",
+    "Ball:6": "Back to the guild"
+  },
+  // the guilds' role and training screens, the armory, the magic shop, the temple (WW.Core.Screens.BuildingScreen)
+  "Building:25": {"Ball:0": "Roles", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Take this role"},
+  "Building:26": {"Ball:1": "Training", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Train this"},
+  "Building:27": {"Ball:0": "Roles", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Take this role"},
+  "Building:28": {"Ball:1": "Training", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Train this"},
+  "Building:7": {"Ball:0": "Buy", "Ball:1": "Sell", "Ball:2": "Repair", "Ball:3": "Identify", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:5": "The Warriors' Guild", "Ball:7": "Leave the armory"},
+  "Building:29": {"Ball:0": "Buy", "Ball:1": "Sell", "Ball:2": "Repair", "Ball:3": "Identify", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the armory", "Item": "This item"},
+  "Building:10": {"Ball:0": "Buy", "Ball:1": "Sell", "Ball:2": "Enchant", "Ball:3": "Identify", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:5": "The Wizards' Guild", "Ball:7": "Leave the magic shop"},
+  "Building:34": {"Ball:0": "Buy", "Ball:1": "Sell", "Ball:2": "Enchant", "Ball:3": "Identify", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the magic shop", "Item": "This item"},
+  "Building:35": {"Ball:2": "Enchant", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the list", "Item": "Add this enchantment"},
+  "Building:8": {"Ball:0": "Rites: healing and raising", "Ball:1": "Bless", "Ball:2": "Make a donation", "Ball:3": "Uncurse", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:5": "The Priests' Guild", "Ball:7": "Leave the temple"},
+  "Building:40": {"Ball:1": "Bless", "Ball:3": "Uncurse", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the temple", "Item": "This item"},
+  "Building:41": {"Ball:1": "Bless", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the list", "Item": "Add this blessing"},
+  "Building:42": {"Ball:0": "Rites", "Ball:4": "Member's sheet", "Ball:6": "Pool the gold", "Ball:7": "Back to the temple", "Patient": "Perform the rites"},
+  "Building:30": {"Ball:0": "A new role", "Ball:1": "Training", "Ball:2": "Quests", "Ball:3": "Special items", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Leave the Warriors' Guild"},
+  "Building:31": {"Ball:7": "Buy", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild"},
+  "Building:32": {"Ball:0": "Roles", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Take this role"},
+  "Building:33": {"Ball:1": "Training", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Train this"},
+  "Building:36": {"Ball:0": "A new role", "Ball:1": "Training", "Ball:2": "Quests", "Ball:3": "Special items", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Leave the Wizards' Guild"},
+  "Building:37": {"Ball:7": "Buy", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild"},
+  "Building:38": {"Ball:0": "Roles", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Take this role"},
+  "Building:39": {"Ball:1": "Training", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Train this"},
+  "Building:43": {"Ball:0": "A new role", "Ball:1": "Training", "Ball:2": "Quests", "Ball:3": "Special items", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Leave the Priests' Guild"},
+  "Building:44": {"Ball:7": "Buy", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild"},
+  "Building:45": {"Ball:0": "Roles", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Take this role"},
+  "Building:46": {"Ball:1": "Training", "Ball:4": "Member's sheet", "Ball:5": "Pool the gold", "Ball:6": "Back to the guild", "Item": "Train this"}
+}

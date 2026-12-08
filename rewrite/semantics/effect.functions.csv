@@ -1,0 +1,17 @@
+function,module,role,touches_fields,evidence
+Effect_Create_,spelleff.c,rule,all fields (calloc 156; fills animate/draw from kind),spelleff.c:2154-2210
+EFX_Init_,particle.c,rule,owner; target; spell_info; flags; owner_dy; owner_dist; slot in gEffect[],particle.c:267; item4-effects.md section 4
+HandleSpellEFX_,efx.c,rule,animate; state; spell_info; pos; dir; travel; kind; owner; target,efx.c:67-140
+DrawSpellEFX_,efx.c,draw,draw; flags,efx.c:63
+Effect_Destroy_,spelleff.c,rule,gobj; pmodel (freed) then the record,item4-effects.md section 2
+EFX_Finish_,efx.c,rule,phase,item4-effects.md section 3
+EFX_End_,efx.c,rule,whole record (destroy),item4-effects.md section 3
+ClearEFX_,efx.c,rule,whole list (destroy all),item4-effects.md section 3
+FindEffectSlot_,efx.c,rule,gEffect[] slot,symbols/functions.tsv
+SpellCollide_,combat.c,rule,reads spell_info; owner; target; tip (pos+dir*travel),combat.c:3387
+Lightning_Draw_,spelleff.c,hidden-result,consumes Random_ (global RNG); reads pos dir travel,item4-effects.md section 5
+Zap_Draw_,spelleff.c,hidden-result,consumes Random_,item4-effects.md section 5
+MagicShield_Draw_,spelleff.c,effect,phase; state; owner,item4-effects.md section 5
+TMaster_Draw_,spelleff.c,effect,phase; state; owner,item4-effects.md section 5
+PCylinder_Draw_,spelleff.c,hidden-result,pmodel animation counter +92 advances by g_EFX_Frame_Count,item4-effects.md section 5
+CSphere_Draw_,spelleff.c,draw,size; gobj matrix (scaled then restored),item4-effects.md section 5

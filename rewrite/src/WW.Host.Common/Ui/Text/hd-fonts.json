@@ -1,0 +1,17 @@
+{
+  "name": "EB Garamond (set G)",
+  "features": [ "lnum", "pnum" ],
+  "smallCaps": "smcp",
+  "roles": {
+    "display": { "face": "EBGaramond-Bold.ttf", "size": 1.0, "room": 1.0 },
+    "label": { "face": "EBGaramond-SemiBold.ttf", "size": 1.0, "room": 1.0 },
+    "body": { "face": "EBGaramond-Medium.ttf", "size": 0.9, "room": 1.125 },
+    "bodyStrong": { "face": "EBGaramond-SemiBold.ttf", "size": 1.0, "room": 1.125 }
+  },
+  "fonts": {
+    "title": "display", "trapTitle": "display", "caption": "display", "names": "display",
+    "panel": "label", "font9": "label", "font10": "label", "font11": "label",
+    "dialog": "body", "request": "body", "note": "body", "tag": "body", "font1": "body", "slider": "body",
+    "font2": "bodyStrong", "list": "bodyStrong", "font4": "bodyStrong"
+  }
+}

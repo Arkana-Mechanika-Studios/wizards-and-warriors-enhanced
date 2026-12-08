@@ -1,0 +1,321 @@
+using WW.Launcher;
+using WW.Runner.Menus;
+using static WW.Launcher.LauncherScreen;
+
+namespace WW.Launcher.Tests;
+
+// new: the screen's input and drawing (after Darklands Restoration's LauncherTests and LauncherLayoutTests, for this screen's rows and pages)
+public sealed class LauncherScreenTests
+{
+    private static (LauncherScreen Screen, LauncherModel Model, ScriptedSurface Surface, Canvas Canvas) Open(LauncherContext? context = null, ScriptedSurface? surface = null)
+    {
+        context ??= Machines.Context(Machines.WithGame());
+        surface ??= new ScriptedSurface();
+        var model = new LauncherModel(context);
+        var screen = new LauncherScreen(model, context, surface);
+        var canvas = new Canvas(surface.Size.Width, surface.Size.Height);
+        screen.Render(canvas);
+        return (screen, model, surface, canvas);
+    }
+
+    private static LauncherChoice? Send(LauncherScreen screen, Canvas canvas, params LauncherInput[] inputs)
+    {
+        LauncherChoice? choice = null;
+        foreach (var input in inputs)
+        {
+            choice ??= screen.Handle(input);
+            screen.Render(canvas);
+        }
+        return choice;
+    }
+
+    private static LauncherInput Key(LauncherKey key, bool shift = false) => new KeyPressed(key, shift);
+
+    private static LauncherInput[] Click(Rect area) => [new PointerPressed(area.X + (area.Width / 2), area.Y + (area.Height / 2)), new PointerReleased(area.X + (area.Width / 2), area.Y + (area.Height / 2))];
+
+    [Fact]
+    public void ItStartsOnTheFilesPageAtPlayWhenTheGameCanStart()
+    {
+        var (screen, _, _, _) = Open();
+        Assert.Equal("Files", screen.Page);
+        Assert.Equal((Kind.Play, 0), screen.Focus);
+    }
+
+    [Fact]
+    public void ItStartsAtTheGameFolderWhenThereIsNoGame()
+    {
+        var context = Machines.Context(reason: LauncherReason.GameNotFound) with { CheckGameFolder = _ => null };
+        var (screen, model, _, _) = Open(context);
+        Assert.False(model.CanPlay);
+        Assert.Equal((Kind.Row, 0), screen.Focus);
+    }
+
+    [Fact]
+    public void ThePlayButtonStartsTheGameWhenItCan()
+    {
+        var (screen, _, _, canvas) = Open();
+        Assert.Equal(LauncherChoice.Play, Send(screen, canvas, Key(LauncherKey.Enter)));
+    }
+
+    [Fact]
+    public void PlayWithoutAGameFolderAsksForOneInsteadOfStarting()
+    {
+        var context = Machines.Context(reason: LauncherReason.GameNotFound) with { CheckGameFolder = _ => null };
+        var (screen, _, _, canvas) = Open(context);
+        Assert.Null(Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Enter)));
+        Assert.Contains("Choose the folder", screen.Message);
+        Assert.Equal("Files", screen.Page);
+    }
+
+    [Fact]
+    public void EscapeAndTheCloseButtonQuit()
+    {
+        var (screen, _, _, canvas) = Open();
+        Assert.Equal(LauncherChoice.Quit, Send(screen, canvas, Key(LauncherKey.Escape)));
+        Assert.Equal(LauncherChoice.Quit, Send(screen, canvas, new CloseRequested()));
+    }
+
+    [Fact]
+    public void TabGoesThroughThePagesAndShiftTabBack()
+    {
+        var (screen, _, _, canvas) = Open();
+        var pages = new List<string>();
+        for (var i = 0; i < LauncherModel.Pages.Count; i++)
+        {
+            Send(screen, canvas, Key(LauncherKey.Tab));
+            pages.Add(screen.Page);
+        }
+        Assert.Equal(["Display", "Sound", "Files"], pages);
+        Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
+        Assert.Equal("Sound", screen.Page);
+    }
+
+    /// <summary>
+    /// The Display page: the game's own rows, then the launcher's only (the GPU driver) under the "Advanced" heading; the notice shows the explanation of the
+    /// row in focus, and of the row under the pointer while it is there; every explanation fits the notice's two lines.
+    /// </summary>
+    [Fact]
+    public void TheRowsExplainThemselvesAndTheGpuDriverIsAdvanced()
+    {
+        var (screen, _, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Tab));
+        var rows = LauncherModel.RowsOf("Display");
+        Assert.Equal("GPU driver", rows[^1].Label);
+        Assert.Equal(RowPlace.Advanced, rows[^1].Place);
+        Assert.Equal(SettingRows.Of(0), rows.Take(rows.Count - 1));
+        Assert.Equal(rows[0].Help, string.Join(" ", screen.NoticeLines));                       // the row in focus
+        var gpu = screen.Area(Kind.Row, rows.Count - 1);
+        Send(screen, canvas, new PointerMoved(gpu.X + 4, gpu.Y + (gpu.Height / 2)));
+        Assert.Equal(rows[^1].Help, string.Join(" ", screen.NoticeLines));                     // the row under the pointer
+        var before = screen.Area(Kind.Row, rows.Count - 2);
+        Assert.True(gpu.Y - before.Bottom >= before.Height / 2, "the heading takes a row's room between the rows");
+        foreach (var page in LauncherModel.Pages.Where(p => p != LauncherModel.FilesPage))
+        {
+            Send(screen, canvas, new PointerMoved(0, 0));
+            while (screen.Page != page)
+            {
+                Send(screen, canvas, Key(LauncherKey.Tab));
+            }
+            for (var i = 0; i < screen.RowCount; i++)
+            {
+                Assert.Equal(LauncherModel.RowsOf(page)[i].Help, string.Join(" ", screen.NoticeLines));
+                Assert.DoesNotContain(screen.NoticeLines, l => l.Contains('…'));
+                Send(screen, canvas, Key(LauncherKey.Down));
+            }
+        }
+    }
+
+    [Fact]
+    public void ClickingATabOpensItsPage()
+    {
+        var (screen, _, _, canvas) = Open();
+        Send(screen, canvas, Click(screen.Area(Kind.Tab, 2)));
+        Assert.Equal("Sound", screen.Page);
+    }
+
+    [Fact]
+    public void ArrowsStepTheRowInFocusAndTheStepIsTheMenusStep()
+    {
+        var (screen, model, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Tab), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down));   // Display: the fourth row is the vertical sync
+        Assert.Equal((Kind.Row, 3), screen.Focus);
+        Send(screen, canvas, Key(LauncherKey.Right));
+        Assert.False(model.Settings.Display.Vsync);
+        Send(screen, canvas, Key(LauncherKey.Left));
+        Assert.True(model.Settings.Display.Vsync);
+    }
+
+    [Fact]
+    public void ClickingAnArrowOrAValueSteps()
+    {
+        var (screen, model, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Tab));
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 2, Part.Next)));        // the full screen row (the first is the interface look)
+        Assert.True(model.Settings.Display.Fullscreen);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 2, Part.Previous)));
+        Assert.False(model.Settings.Display.Fullscreen);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 2)));                    // the value itself steps on
+        Assert.True(model.Settings.Display.Fullscreen);
+    }
+
+    [Fact]
+    public void AFixedRowShowsItsFlagAndSaysSoWhenStepped()
+    {
+        var context = Machines.Context(Machines.WithGame(), new Dictionary<string, string> { ["Full screen"] = "--fullscreen" });
+        var (screen, model, _, canvas) = Open(context);
+        Send(screen, canvas, Key(LauncherKey.Tab), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Right));
+        Assert.False(model.Settings.Display.Fullscreen);
+        Assert.Contains("--fullscreen", screen.Message);
+        Assert.Throws<InvalidOperationException>(() => screen.Area(Kind.Row, 2, Part.Next));     // no arrows on a fixed row
+    }
+
+    [Fact]
+    public void TheFolderDialogChoosesTheGameFolder()
+    {
+        var surface = new ScriptedSurface { Picked = @"D:\Elsewhere\Wizards and Warriors" };
+        var context = Machines.Context(Machines.WithGame(), found: [@"D:\Elsewhere\Wizards and Warriors"]);
+        var (screen, model, _, canvas) = Open(context, surface);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 0, Part.Browse)));
+        Assert.Equal(@"D:\Elsewhere\Wizards and Warriors", model.GameFolder);
+        Assert.NotNull(surface.Asked);
+        Assert.Contains("deep6.exe", surface.Asked!.Value.Title);
+        Assert.Equal(Machines.Game, surface.Asked.Value.Start);
+    }
+
+    [Fact]
+    public void ACancelledDialogChangesNothing()
+    {
+        var (screen, model, _, canvas) = Open(surface: new ScriptedSurface { Picked = null });
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 0, Part.Browse)));
+        Assert.Equal(Machines.Game, model.GameFolder);
+    }
+
+    [Fact]
+    public void WithoutADialogTheFolderIsTypedPastedOrDropped()
+    {
+        var surface = new ScriptedSurface { HasDialog = false, ClipboardText = "  \"C:\\Games\"  " };
+        var (screen, model, _, canvas) = Open(surface: surface);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 0, Part.Browse)));
+        Assert.True(screen.Editing);
+        Assert.True(surface.Typing);
+        Send(screen, canvas, Key(LauncherKey.Paste), Key(LauncherKey.Enter));
+        Assert.False(screen.Editing);
+        Assert.False(surface.Typing);
+        Assert.Equal(Machines.Game, model.GameFolderChecked);                      // C:\Games holds the game in its subfolder
+        Send(screen, canvas, new PathDropped(@"D:\Nothing"));
+        Assert.False(model.CanPlay);
+        Assert.Contains("holds no Wizards & Warriors", screen.Message);
+    }
+
+    [Fact]
+    public void TypingAFolderAndEscapeKeepsTheOldOne()
+    {
+        var (screen, model, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down));
+        Assert.Equal((Kind.Row, 0), screen.Focus);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 0)));
+        Assert.True(screen.Editing);
+        Send(screen, canvas, new TextTyped(@"C:\Wrong"), Key(LauncherKey.Escape));
+        Assert.False(screen.Editing);
+        Assert.Equal(Machines.Game, model.GameFolder);
+    }
+
+    [Fact]
+    public void ASavesFolderInTheGameFolderIsRefusedWithAMessage()
+    {
+        var surface = new ScriptedSurface { Picked = Path.Combine(Machines.Game, "saves") };
+        var (screen, model, _, canvas) = Open(surface: surface);
+        Send(screen, canvas, Click(screen.Area(Kind.Row, 1, Part.Browse)));
+        Assert.Null(model.SaveFolder);
+        Assert.Contains("never kept in the game folder", screen.Message);
+    }
+
+    [Fact]
+    public void AFolderFixedOnTheCommandLineIsNotChangedByTheDialogOrTyping()
+    {
+        var context = Machines.Context(Machines.WithGame(), new Dictionary<string, string> { [SettingNames.GameFolder] = "--game" });
+        var (screen, model, surface, canvas) = Open(context, new ScriptedSurface { Picked = @"D:\Other" });
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Enter));
+        Assert.Equal(Machines.Game, model.GameFolder);
+        Assert.Null(surface.Asked);
+        Assert.False(screen.Editing);
+    }
+
+    [Fact]
+    public void TheReasonsProblemIsTheFirstMessage()
+    {
+        var context = Machines.Context(Machines.WithGame(), reason: LauncherReason.StartFailed, problem: "The game could not start: no window");
+        var (screen, _, _, _) = Open(context);
+        Assert.Equal("The game could not start: no window", screen.Message);
+    }
+
+    [Theory]
+    [InlineData(960, 540)]
+    [InlineData(1024, 768)]
+    [InlineData(1100, 600)]
+    [InlineData(1280, 720)]
+    [InlineData(1920, 1080)]
+    public void EveryPageDrawsInsideTheSurfaceAtEverySize(int width, int height)
+    {
+        var context = Machines.Context(Machines.WithGame(), found: [Machines.Game, @"D:\Other\Wizards and Warriors"]);
+        var surface = new ScriptedSurface(width, height);
+        var (screen, _, _, canvas) = Open(context, surface);
+        foreach (var page in LauncherModel.Pages)
+        {
+            Assert.Equal(page, screen.Page);
+            Assert.True(canvas.Pixels.Distinct().Count() > 50, $"{page}: little is drawn");   // text, plates and the background
+            foreach (var kind in new[] { Kind.Tab, Kind.Row, Kind.Play, Kind.Quit })
+            {
+                for (var i = 0; i < (kind == Kind.Row ? screen.RowCount : kind == Kind.Tab ? LauncherModel.Pages.Count : 1); i++)
+                {
+                    var area = screen.Area(kind, i);
+                    Assert.True(area.X >= 0 && area.Y >= 0 && area.Right <= width && area.Bottom <= height, $"{page} {kind} {i} {area} outside {width}x{height}");
+                }
+            }
+            screen.Handle(Key(LauncherKey.Tab));
+            screen.Render(canvas);
+        }
+    }
+
+    [Fact]
+    public void NoRowOfAPageOverlapsAnother()
+    {
+        var (screen, _, _, canvas) = Open(Machines.Context(Machines.WithGame(), found: [Machines.Game, @"D:\Other"]));
+        foreach (var _ in LauncherModel.Pages)
+        {
+            var rows = Enumerable.Range(0, screen.RowCount).Select(i => screen.Area(Kind.Row, i)).ToList();
+            for (var i = 1; i < rows.Count; i++)
+            {
+                Assert.True(rows[i].Y >= rows[i - 1].Bottom, $"{screen.Page}: row {i} overlaps row {i - 1}");
+            }
+            Assert.True(rows[^1].Bottom <= screen.Area(Kind.Play).Y, $"{screen.Page}: the last row reaches the buttons");
+            Send(screen, canvas, Key(LauncherKey.Tab));
+        }
+    }
+
+    /// <summary>The link "make a problem report" is there only where the host offers a report; a click makes it and the notice says where it went.</summary>
+    [Fact]
+    public void TheReportLinkMakesAReportAndSaysWhereItWent()
+    {
+        var (without, _, _, _) = Open();
+        Assert.Throws<InvalidOperationException>(() => without.Area(Kind.Report));
+        var made = 0;
+        var context = Machines.Context() with { ReportProblem = () => $"Report saved: reports/ww-report-{++made}.zip" };
+        var (screen, _, _, canvas) = Open(context);
+        Send(screen, canvas, Click(screen.Area(Kind.Report)));
+        Assert.Equal(1, made);
+        Assert.Equal("Report saved: reports/ww-report-1.zip", screen.Message);
+    }
+
+    /// <summary>The report link is the last stop of the keyboard's way round (Up and Down), and Enter makes the report.</summary>
+    [Fact]
+    public void TheKeyboardReachesTheReportLink()
+    {
+        var context = Machines.Context(Machines.WithGame()) with { ReportProblem = () => "made" };
+        var (screen, _, _, canvas) = Open(context);
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down));    // Play, then Save and quit, then the link
+        Assert.Equal((Kind.Report, 0), screen.Focus);
+        Send(screen, canvas, Key(LauncherKey.Enter));
+        Assert.Equal("made", screen.Message);
+    }
+}

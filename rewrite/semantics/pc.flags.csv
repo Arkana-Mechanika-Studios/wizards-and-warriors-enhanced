@@ -1,0 +1,71 @@
+field,value,name,meaning,evidence
+gender,0,male,male sound set,SDK formats/saves.md section 6
+gender,1,female,female sound set (665 breath/gasp set),the original's code (readers_writers)
+clan,0,human,race index,SDK formats/saves.md section 6
+clan,1,elf,race index,SDK formats/saves.md section 6
+clan,2,dwarf,race index,SDK formats/saves.md section 6
+clan,3,gnome,race index,SDK formats/saves.md section 6
+clan,4,pixie,race index,SDK formats/saves.md section 6
+clan,5,omphaaz,race index,SDK formats/saves.md section 6
+clan,6,whiskah,race index,SDK formats/saves.md section 6
+clan,7,gourk,race index,SDK formats/saves.md section 6
+clan,8,ratling,race index,SDK formats/saves.md section 6
+clan,9,lizzord,race index,SDK formats/saves.md section 6
+role,0,warrior,role index (the code uses 0..14; SDK lists only 0..11),SDK formats/saves.md section 6
+role,1,wizard,role index,SDK formats/saves.md section 6
+role,2,priest,role index,SDK formats/saves.md section 6
+role,3,rogue,role index,SDK formats/saves.md section 6
+role,4,ranger,role index,SDK formats/saves.md section 6
+role,5,bard,role index,SDK formats/saves.md section 6
+role,6,samurai,role index,SDK formats/saves.md section 6
+role,7,paladin,role index,SDK formats/saves.md section 6
+role,8,barbarian,role index,SDK formats/saves.md section 6
+role,9,monk,role index,SDK formats/saves.md section 6
+role,A,ninja,role index,SDK formats/saves.md section 6
+role,B,warlock,role index,SDK formats/saves.md section 6
+abilities,0,strength,index into abilities[] (carry capacity),SDK formats/saves.md
+abilities,1,intellect,index into abilities[] (casting roll limit),SDK formats/saves.md
+abilities,2,spirituality,index into abilities[] (mana recovery speed),SDK formats/saves.md
+abilities,3,dexterity,index into abilities[] (to-hit and rampup bonus),SDK formats/saves.md
+abilities,4,agility,index into abilities[],SDK formats/saves.md
+abilities,5,fortitude,index into abilities[] (healing speed and air supply),SDK formats/saves.md
+abilities,6,will,index into abilities[] (added to resistances),SDK formats/saves.md
+abilities,7,presence,index into abilities[] (bargaining),SDK formats/saves.md
+resistance_base,0,magic,index into resistance[] and resistance_base[] (order from the SDK),SDK formats/saves.md
+resistance_base,1,fire,index,SDK formats/saves.md
+resistance_base,2,mind,index,SDK formats/saves.md
+resistance_base,3,paralysis,index,SDK formats/saves.md
+resistance_base,4,death,index,SDK formats/saves.md
+resistance_base,5,petrification,index,SDK formats/saves.md
+resistance_base,6,cold,index,SDK formats/saves.md
+resistance_base,7,wind,index,SDK formats/saves.md
+resistance_base,8,earth,index,SDK formats/saves.md
+resistance_base,9,poison,index,SDK formats/saves.md
+resistance_base,A,elements,index,SDK formats/saves.md
+resistance_base,B,dispel,index,SDK formats/saves.md
+resistance_base,C,silence,index,SDK formats/saves.md
+resistance_base,D,light,index,SDK formats/saves.md
+resistance_base,E,charm,index,SDK formats/saves.md
+resistance_base,F,mavin,index,SDK formats/saves.md
+life_state,0,alive,normal,SDK formats/saves.md
+life_state,1,stone,turned to stone,SDK formats/saves.md
+life_state,2,inanimate,inanimate,SDK formats/saves.md
+life_state,3,dead,dead (a member saved with 3 or more starts lying in the dead pose),guild.c GMPC_LIFE
+life_state,4,bones,only bones left,SDK formats/saves.md
+life_state,5,ash,ashes,SDK formats/saves.md
+life_state,6,lost,lost,SDK formats/saves.md
+afflictions,0,stun,slot 0 (cannot act while nonzero),the original's code (readers_writers)
+afflictions,2,no_cast,slot 2 (cannot cast spells),the original's code (readers_writers)
+afflictions,3,frozen,slot 3 (second disabling slot),the original's code (readers_writers)
+afflictions,4,fear,slot 4,the original's code (readers_writers)
+afflictions,5,berserk,slot 5 (picks friend or foe alike; the member drops its target),the original's code (readers_writers)
+afflictions,6,poison_power,slot 6 (strength; slot 7 time left in ms),the original's code (readers_writers)
+afflictions,B,calmed,slot 11 (UNCERTAIN: AI does nothing while nonzero),the original's code (readers_writers)
+afflictions,D,sides_swapped,slot 13 (friend and foe swap),the original's code (readers_writers)
+hall_challenge_flags,1,naked_clock_running,bit 0: the clock at hall_clock_seconds runs while nothing is worn,guild.c:937
+hall_challenge_flags,2,kill_counter_running,bit 1: hall_kill_counter counts kills,guild.c:946
+ready_main_slot,FFFF,none,no item in the ready position (-1),the original's code (readers_writers)
+guild_rank,1,mage,index into guild_rank[],the original's code (readers_writers)
+guild_rank,2,temple,index into guild_rank[],the original's code (readers_writers)
+guild_rank,3,pawnbroker,index into guild_rank[],the original's code (readers_writers)
+guild_rank,4,dojo,index into guild_rank[],the original's code (readers_writers)

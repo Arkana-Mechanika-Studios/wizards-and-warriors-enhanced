@@ -1,0 +1,28 @@
+function,module,role,touches_fields,evidence
+GraphObj_Create_,graphobj.c,load,"all (zeroes the 172 bytes, tile_x/tile_z/bsp_leaf/bsp_index -1, origin_attach -1, light 31, visible 1, object_flags 2, allocates attached and hidden_polys)",the original's code (readers_writers)
+GraphObj_Free_,graphobj.c,effect,"attached, hidden_polys, costume, anim_texture_frames, push_ext, emitter_id (frees)",the original's code (readers_writers)
+GraphObj_UpdateMatrix_,graphobj.c,effect,"angle, orientation",item3-6 note 4.1
+GraphObj_CalcCollBase_,graphobj.c,effect,"position, collision_base, model",the original's code (readers_writers)
+GraphObj_AttachObject_,graphobj.c,effect,attached,item3-6 note 4.1
+GraphObj_SetTL_/GraphObj_GetTL_,graphobj.c,effect,translucency_byte,the original's code (readers_writers)
+Model_Draw_,model.c,draw,"visible, kind, frame, orientation, turning_object, emitter_id",item3-6 note 4.1
+set_ambient_light_,bspobj.c,effect,"object_flags (0x80), object_tag (0x20), light, attached",the original's code (readers_writers)
+AddOList_/RemOList_,olist.c,effect,"grid_prev, grid_next, position",symbols.tsv
+Terrain_MoveObject_,terrain.c,effect,"tile_x, tile_z, position",the original's code (readers_writers)
+Tile_AddObject_/Tile_RemoveObject_,terrain.c,effect,"tile_x, tile_z",the original's code (readers_writers)
+classify_graphobj_,wcoll.c,rule,"object_tag, object_flags, model, fall_time",the original's code (readers_writers)
+world_physics_,wcoll.c,rule,"fall_time, physics_state, object_flags, collision_base, model, turning_object",the original's code (readers_writers)
+MoveGraphObj_,rotobj.c,effect,"position, push_next, turning_object",symbols.tsv
+Rotate_RotObj_,rotobj.c,rule,"object_class, object_flags, object_tag, scratch_link, push_next, grid_next, model, turning_object",the original's code (readers_writers)
+CheckPushyExtObjects_,objext.c,rule,"object_tag (0x08 prop), push_ext, push_next",the original's code (readers_writers)
+MakeObjList_,monster.c,hidden-result,scratch_link (builds a list in a global head),the original's code (readers_writers)
+SetMonsterShadow_,monster.c,effect,shadow_texture,item3-6 note 4.1
+LoadMonsterModel_,monster.c,load,"object_class (2), object_tag (0x20000000 + slot), fall_time/physics_state/object_flags/visible copied on model change",the original's code (readers_writers)
+LoadItemObject_,scenload.c,load,"object_flags, fall_time, object_class (3), object_tag (0x40000000 + n), position",the original's code (readers_writers)
+LoadShipWheelAttachObject_,scenload.c,load,"object_class, object_tag (0x04000000 + id)",the original's code (readers_writers)
+AttachToItemObject_,scenload.c,load,"object_class, object_tag",the original's code (readers_writers)
+DeleteTerrObject_,treasure.c,effect,"grid links, bsp_leaf, bsp_index, tile_x, tile_z, object_tag kinds",the original's code (readers_writers)
+PC model attachment (pcmodel.c),pcmodel.c,load,"object_class (3), object_tag (0), light, costume",the original's code (readers_writers)
+ptl_add_objlight_,pointlgt.c,effect,point_light,item3-6 note 4.1
+Shadow_Draw_,mshadow.c,draw,shadow_texture,item3-6 note 4.1
+SetCamMan_,d6spoke.c,effect,visible,item3-6 note 4.1

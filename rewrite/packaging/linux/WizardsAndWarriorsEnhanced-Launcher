@@ -1,0 +1,7 @@
+#!/bin/sh
+# Wizards & Warriors Enhanced Launcher (Linux): opens the launcher (the settings screen) of the game program beside this script; its Play starts the
+# game. The game program started directly (./WizardsAndWarriorsEnhanced) goes straight to the game (the launcher shows on a first start, when no game
+# folder is found, and with Shift held). The Linux counterpart of "Wizards & Warriors Enhanced Launcher.exe", after Darklands Restoration's
+# DarklandsRP-Launcher (the same author's, GPL-3).
+here=$(cd "$(dirname "$0")" && pwd)
+exec "$here/WizardsAndWarriorsEnhanced" --setup "$@"

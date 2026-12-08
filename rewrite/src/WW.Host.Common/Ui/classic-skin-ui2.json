@@ -1,0 +1,2644 @@
+// The pointer parts of the classic skin, laid over classic-skin.json by Skin.Extend: the pointers by what a click does,
+// the tooltips' look (the original's button tags: palette 0x12 and 0xBF), the values the panels show, each place from the original's code
+//. Game files are named, never copied. Written by the project's study files
+{
+ "name": "classic",
+ "pictures": {
+  "pointer.hourglass": {
+   "file": "hourglas.ptr",
+   "pointer": true
+  },
+  "pointer.point": {
+   "file": "vxpoint.ptr",
+   "pointer": true
+  },
+  "pointer.fight": {
+   "file": "vxfight.ptr",
+   "pointer": true
+  },
+  "pointer.sorcery": {
+   "file": "vxsorcer.ptr",
+   "pointer": true
+  },
+  "pointer.use": {
+   "file": "vxuse.ptr",
+   "pointer": true
+  },
+  "pointer.drag": {
+   "file": "vxdrag.ptr",
+   "pointer": true
+  },
+  "pointer.thief": {
+   "file": "vxthief.ptr",
+   "pointer": true
+  },
+  "pointer.talk": {
+   "file": "vxtalk.ptr",
+   "pointer": true
+  },
+  "pointer.give": {
+   "file": "vxgive.ptr",
+   "pointer": true
+  },
+  "pointer.item": {
+   "file": "MPTRITEM.PTR",
+   "pointer": true
+  },
+  "pointer.target": {
+   "file": "vtarget.ptr",
+   "pointer": true
+  },
+  "pointer.bluetarget": {
+   "file": "vblutarg.ptr",
+   "pointer": true
+  },
+  "pointer.notarget": {
+   "file": "vnotarg.ptr",
+   "pointer": true
+  },
+  "pointer.nobluetarget": {
+   "file": "VNOBTARG.PTR",
+   "pointer": true
+  },
+  "pointer.look": {
+   "file": "vxlook.ptr",
+   "pointer": true
+  },
+  "pointer.walk": {
+   "file": "VXWALK.PTR",
+   "pointer": true
+  },
+  "pointer.wing": {
+   "file": "vxwing.ptr",
+   "pointer": true
+  },
+  "pointer.breath": {
+   "file": "vxbreath.ptr",
+   "pointer": true
+  },
+  "pointer.gaze": {
+   "file": "vxgaze.ptr",
+   "pointer": true
+  },
+  "pointer.vampire": {
+   "file": "vxvamp.ptr",
+   "pointer": true
+  },
+  "pointer.hide": {
+   "file": "vxhide.ptr",
+   "pointer": true
+  },
+  "pointer.curse": {
+   "file": "vxcurse.ptr",
+   "pointer": true
+  },
+  "pointer.fly": {
+   "file": "vxfly.ptr",
+   "pointer": true
+  },
+  "item.large": {
+   "file": "itemicon/{icon}.bmp",
+   "mask": "00FF00"
+  },
+  "item.drag": {
+   "file": "dragicon/{dragicon}.bmp",
+   "mask": "00FF00"
+  },
+  "item.cells": {
+   "file": "I99Icon/{icon}.bmp",
+   "mask": "00FF00",
+   "cellsFallback": "item.large"
+  },
+  "role": {
+   "file": "roleicon/role{0:00}.bmp",
+   "mask": "00FF00"
+  },
+  "jewel": {
+   "file": "jewel{0:00}.bmp",
+   "mask": "00FF00"
+  },
+  "status.static": {
+   "file": "staticon/static{0:00}.bmp",
+   "mask": "00FF00"
+  },
+  "status.afflic": {
+   "file": "staticon/afflic{0:00}.bmp",
+   "mask": "00FF00"
+  },
+  "status.enchic": {
+   "file": "staticon/enchic{0:00}.bmp",
+   "mask": "00FF00"
+  },
+  "levelup": {
+   "file": "levelup.bmp",
+   "mask": "00FF00"
+  },
+  "splatter": {
+   "file": "splatter4.BMP",
+   "mask": "00FF00"
+  },
+  "portrait.dead": {
+   "file": "portrait/PCDEAD{0:00}.BMP"
+  },
+  "special0.up": {
+   "file": "ICBREATU.BMP",
+   "mask": "00FF00"
+  },
+  "special0.over": {
+   "file": "ICBREATO.BMP",
+   "mask": "00FF00"
+  },
+  "special0.down": {
+   "file": "ICBREATD.BMP",
+   "mask": "00FF00"
+  },
+  "special1.up": {
+   "file": "ICGAZEU.BMP",
+   "mask": "00FF00"
+  },
+  "special1.over": {
+   "file": "ICGAZEO.BMP",
+   "mask": "00FF00"
+  },
+  "special1.down": {
+   "file": "ICGAZED.BMP",
+   "mask": "00FF00"
+  },
+  "special2.up": {
+   "file": "ICCURSEU.BMP",
+   "mask": "00FF00"
+  },
+  "special2.over": {
+   "file": "ICCURSEO.BMP",
+   "mask": "00FF00"
+  },
+  "special2.down": {
+   "file": "ICCURSED.BMP",
+   "mask": "00FF00"
+  },
+  "special3.up": {
+   "file": "ICVAMPU.BMP",
+   "mask": "00FF00"
+  },
+  "special3.over": {
+   "file": "ICVAMPO.BMP",
+   "mask": "00FF00"
+  },
+  "special3.down": {
+   "file": "ICVAMPD.BMP",
+   "mask": "00FF00"
+  },
+  "special4.up": {
+   "file": "ICHIDEU.BMP",
+   "mask": "00FF00"
+  },
+  "special4.over": {
+   "file": "ICHIDEO.BMP",
+   "mask": "00FF00"
+  },
+  "special4.down": {
+   "file": "ICHIDED.BMP",
+   "mask": "00FF00"
+  },
+  "movearrow0": {
+   "file": "MOVEARW0.BMP"
+  },
+  "movearrow1": {
+   "file": "MOVEARW1.BMP"
+  },
+  "movearrow2": {
+   "file": "MOVEARW2.BMP"
+  },
+  "movearrow3": {
+   "file": "MOVEARW3.BMP"
+  },
+  "movearrow4": {
+   "file": "MOVEARW4.BMP"
+  },
+  "movearrow5": {
+   "file": "MOVEARW5.BMP"
+  },
+  "movearrow6": {
+   "file": "MOVEARW6.BMP"
+  },
+  "movearrow7": {
+   "file": "MOVEARW7.BMP",
+   "mask": "00FF00"
+  },
+  "skillbox": {
+   "file": "skillbox.bmp"
+  },
+  "spell.grey": {
+   "file": "PCST5DMG.BMP",
+   "maskFile": "PCST5DMGX.BMP",
+   "maskValues": [
+    5,
+    4,
+    6,
+    1,
+    3,
+    2
+   ]
+  },
+  "spell.cover": {
+   "file": "MANACIRCLE.BMP"
+  },
+  "spell.ball0": {
+   "file": "SPIRITBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  },
+  "spell.ball1": {
+   "file": "SUNBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  },
+  "spell.ball2": {
+   "file": "MOONBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  },
+  "spell.ball3": {
+   "file": "VINEBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  },
+  "spell.ball4": {
+   "file": "STONEBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  },
+  "spell.ball5": {
+   "file": "FIENDBALL.BMP",
+   "mask": "00FF00",
+   "bottom": true
+  }
+ },
+ "pointers": {
+  "Hourglass": "pointer.hourglass",
+  "Point": "pointer.point",
+  "Fight": "pointer.fight",
+  "Sorcery": "pointer.sorcery",
+  "Use": "pointer.use",
+  "Drag": "pointer.drag",
+  "Thief": "pointer.thief",
+  "Talk": "pointer.talk",
+  "Give": "pointer.give",
+  "Item": "pointer.item",
+  "Target": "pointer.target",
+  "BlueTarget": "pointer.bluetarget",
+  "NoTarget": "pointer.notarget",
+  "NoBlueTarget": "pointer.nobluetarget",
+  "Look": "pointer.look",
+  "Walk": "pointer.walk",
+  "Wing": "pointer.wing",
+  "Breath": "pointer.breath",
+  "Gaze": "pointer.gaze",
+  "Vampire": "pointer.vampire",
+  "Hide": "pointer.hide",
+  "Curse": "pointer.curse",
+  "Fly": "pointer.fly",
+  "pointer.item": "item.large"
+ },
+ "fonts": {
+  "tag": {
+   "file": "D6FNT40.FNT"
+  },
+  "font1": {
+   "file": "D6FNT03.FNT"
+  },
+  "font2": {
+   "file": "D6FNT54.FNT"
+  },
+  "font4": {
+   "file": "D6FNT49.FNT"
+  },
+  "font10": {
+   "file": "D6FNT48.FNT",
+   "palette": "D6FNT48.P16"
+  },
+  "font11": {
+   "file": "D6FNT53.FNT",
+   "palette": "D6FNT53.P16"
+  }
+ },
+ "tooltip": {
+  "font": "tag",
+  "fill": "D3D3D3",
+  "ink": "000000",
+  "x": 0,
+  "y": -5,
+  "padX": 2,
+  "padY": 1,
+  "height": 10
+ },
+ "screens": {
+  "World": {
+   "elements": [
+    {
+     "command": "Mode",
+     "argument": 6,
+     "up": "special{0}.up",
+     "over": "special{0}.over",
+     "down": "special{0}.down"
+    },
+    {
+     "command": "MoveArrow",
+     "argument": 7,
+     "up": "movearrow7"
+    },
+    {
+     "command": "Text",
+     "kind": "Button",
+     "up": "movearrow{0}"
+    }
+   ],
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "labels": [
+    {
+     "value": "talk.header",
+     "x": 0,
+     "y": 338,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "talk.input",
+     "x": 147,
+     "y": 458,
+     "width": 352,
+     "height": 14,
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.kindName",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.count",
+     "x": 0,
+     "y": 383,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font2",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "shadow": "000000"
+    },
+    {
+     "value": "ready.casts",
+     "x": 0,
+     "y": 394,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font1",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.on",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.off",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.on",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.off",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large",
+      "drag": "item.drag"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ],
+   "deadPortrait": "portrait.dead",
+   "body": {
+    "x": 0,
+    "y": 18,
+    "width": 100,
+    "height": 141
+   }
+  },
+  "TownHub": {
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead"
+  },
+  "MemberSheet": {
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead",
+   "body": {
+    "x": 0,
+    "y": 18,
+    "width": 100,
+    "height": 141
+   },
+   "view": {
+    "x": 392,
+    "y": 8,
+    "width": 136,
+    "height": 111
+   },
+   "elements": [
+    {
+     "command": "PackCell",
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "WornSlot",
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "BookElement",
+     "set": 4,
+     "textValue": true,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 3,
+      "y": 1
+     },
+     "icon": {
+      "value": "{key}.box",
+      "sets": {
+       "skillbox": "skillbox"
+      },
+      "x": 102,
+      "y": 0
+     },
+     "fills": [
+      {
+       "value": "{key}.meter",
+       "x": 103,
+       "y": 1,
+       "width": 18,
+       "height": 12,
+       "colour": "4A4121"
+      }
+     ],
+     "labels": [
+      {
+       "value": "{key}.level",
+       "x": 102,
+       "y": 1,
+       "width": 25,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       }
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "value": "sheet.line1",
+     "x": 167,
+     "y": 4,
+     "width": 200,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "sheet.line2",
+     "x": 167,
+     "y": 18,
+     "width": 200,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "sheet.line3",
+     "x": 167,
+     "y": 32,
+     "width": 200,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "sheet.hp",
+     "x": 110,
+     "y": 64,
+     "width": 250,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "sheet.gold",
+     "x": 292,
+     "y": 49,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font2",
+      "colour": "C79F2B",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "shadow": "6F3C17"
+    },
+    {
+     "value": "sheet.weight",
+     "x": 428,
+     "y": 365,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "tag",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.0",
+     "x": 114,
+     "y": 291,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.0",
+     "x": 141,
+     "y": 291,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.1",
+     "x": 114,
+     "y": 197,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.1",
+     "x": 141,
+     "y": 197,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.2",
+     "x": 114,
+     "y": 215,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.2",
+     "x": 141,
+     "y": 215,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.3",
+     "x": 114,
+     "y": 309,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.3",
+     "x": 141,
+     "y": 309,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.4",
+     "x": 114,
+     "y": 327,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.4",
+     "x": 141,
+     "y": 327,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.5",
+     "x": 114,
+     "y": 345,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.5",
+     "x": 141,
+     "y": 345,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.6",
+     "x": 114,
+     "y": 233,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.6",
+     "x": 141,
+     "y": 233,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.name.7",
+     "x": 114,
+     "y": 251,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ability.7",
+     "x": 141,
+     "y": 251,
+     "width": 101,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.hit",
+     "x": 280,
+     "y": 192,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.hit",
+     "x": 280,
+     "y": 192,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.armour",
+     "x": 413,
+     "y": 192,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.armour",
+     "x": 413,
+     "y": 192,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.parry",
+     "x": 280,
+     "y": 210,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.parry",
+     "x": 280,
+     "y": 210,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.shield",
+     "x": 413,
+     "y": 210,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.shield",
+     "x": 413,
+     "y": 210,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.speed",
+     "x": 280,
+     "y": 228,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.speed",
+     "x": 280,
+     "y": 228,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.kills",
+     "x": 280,
+     "y": 246,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.kills",
+     "x": 280,
+     "y": 246,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.name.assists",
+     "x": 413,
+     "y": 246,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "stat.assists",
+     "x": 413,
+     "y": 246,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.0",
+     "x": 280,
+     "y": 286,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.0",
+     "x": 280,
+     "y": 286,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.1",
+     "x": 280,
+     "y": 304,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.1",
+     "x": 280,
+     "y": 304,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.2",
+     "x": 280,
+     "y": 322,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.2",
+     "x": 280,
+     "y": 322,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.3",
+     "x": 280,
+     "y": 340,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.3",
+     "x": 280,
+     "y": 340,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.4",
+     "x": 413,
+     "y": 286,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.4",
+     "x": 413,
+     "y": 286,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.5",
+     "x": 413,
+     "y": 304,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.5",
+     "x": 413,
+     "y": 304,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.6",
+     "x": 413,
+     "y": 322,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.6",
+     "x": 413,
+     "y": 322,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.name.7",
+     "x": 413,
+     "y": 340,
+     "width": 100,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "resist.7",
+     "x": 413,
+     "y": 340,
+     "width": 110,
+     "height": 14,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.kindName",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.count",
+     "x": 0,
+     "y": 383,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font2",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "shadow": "000000"
+    },
+    {
+     "value": "ready.casts",
+     "x": 0,
+     "y": 394,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font1",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.on",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.off",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.on",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.off",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "sheet.portrait",
+     "sets": {
+      "portrait": "portrait"
+     },
+     "x": 109,
+     "y": 3
+    },
+    {
+     "value": "sheet.status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 171,
+     "y": 48,
+     "stepX": 17,
+     "most": 9
+    },
+    {
+     "value": "spell.grey",
+     "sets": {
+      "grey": "spell.grey"
+     },
+     "x": 118,
+     "y": 155
+    },
+    {
+     "value": "spell.cover",
+     "sets": {
+      "cover": "spell.cover"
+     },
+     "x": 356,
+     "y": 151
+    },
+    {
+     "value": "spell.ball.0",
+     "sets": {
+      "ball0": "spell.ball0"
+     },
+     "x": 415,
+     "y": 190
+    },
+    {
+     "value": "spell.ball.1",
+     "sets": {
+      "ball1": "spell.ball1"
+     },
+     "x": 371,
+     "y": 217
+    },
+    {
+     "value": "spell.ball.2",
+     "sets": {
+      "ball2": "spell.ball2"
+     },
+     "x": 458,
+     "y": 218
+    },
+    {
+     "value": "spell.ball.3",
+     "sets": {
+      "ball3": "spell.ball3"
+     },
+     "x": 457,
+     "y": 267
+    },
+    {
+     "value": "spell.ball.4",
+     "sets": {
+      "ball4": "spell.ball4"
+     },
+     "x": 371,
+     "y": 267
+    },
+    {
+     "value": "spell.ball.5",
+     "sets": {
+      "ball5": "spell.ball5"
+     },
+     "x": 415,
+     "y": 293
+    },
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ]
+  },
+  "SaveLoad": {
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead",
+   "body": {
+    "x": 0,
+    "y": 18,
+    "width": 100,
+    "height": 141
+   },
+   "labels": [
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.kindName",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.count",
+     "x": 0,
+     "y": 383,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font2",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "shadow": "000000"
+    },
+    {
+     "value": "ready.casts",
+     "x": 0,
+     "y": 394,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font1",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.on",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.off",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.on",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.off",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.0",
+     "x": 382,
+     "y": 172,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.0",
+     "x": 482,
+     "y": 172,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.1",
+     "x": 382,
+     "y": 200,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.1",
+     "x": 482,
+     "y": 200,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.2",
+     "x": 382,
+     "y": 229,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.2",
+     "x": 482,
+     "y": 229,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.3",
+     "x": 382,
+     "y": 257,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.3",
+     "x": 482,
+     "y": 257,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.4",
+     "x": 382,
+     "y": 286,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.4",
+     "x": 482,
+     "y": 286,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.name.5",
+     "x": 382,
+     "y": 314,
+     "width": 95,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "save.roster.state.5",
+     "x": 482,
+     "y": 314,
+     "width": 50,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ],
+   "elements": [
+    {
+     "command": "Slot",
+     "downEdge": "E8C060",
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "x": 64,
+      "y": 6,
+      "step": 16
+     },
+     "images": [
+      {
+       "value": "save.slot.{argument}",
+       "x": 1,
+       "y": 1,
+       "width": 42,
+       "height": 35
+      }
+     ]
+    }
+   ],
+   "images": [
+    {
+     "value": "save.picture",
+     "x": 392,
+     "y": 8,
+     "width": 136,
+     "height": 111
+    }
+   ]
+  },
+  "Request": {
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead",
+   "body": {
+    "x": 0,
+    "y": 18,
+    "width": 100,
+    "height": 141
+   },
+   "labels": [
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.kindName",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.count",
+     "x": 0,
+     "y": 383,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font2",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "shadow": "000000"
+    },
+    {
+     "value": "ready.casts",
+     "x": 0,
+     "y": 394,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "font1",
+      "colour": "EBE576",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.on",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.use.off",
+     "x": 19,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.on",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "font11",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.give.off",
+     "x": 56,
+     "y": 409,
+     "width": 40,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ]
+  }
+ }
+}

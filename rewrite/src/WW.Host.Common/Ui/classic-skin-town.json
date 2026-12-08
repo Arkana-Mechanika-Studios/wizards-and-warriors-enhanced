@@ -1,0 +1,1297 @@
+// The town building parts of the classic skin, laid over classic-skin.json and classic-skin-ui2.json by Skin.Extend:
+// the town screens' party values and parchment (the hub's and the world's places), the shipyard's, the town hall's, the pawn shop's and the dojo's balls and backdrops, the item
+// screen. Game files are named, never copied. Written by the project's study files
+{
+ "name": "classic",
+ "pictures": {
+  "buy.up": {
+   "file": "ICLBUYU.BMP",
+   "mask": "00FF00"
+  },
+  "buy.over": {
+   "file": "ICLBUYO.BMP",
+   "mask": "00FF00"
+  },
+  "buy.down": {
+   "file": "ICLBUYD.BMP",
+   "mask": "00FF00"
+  },
+  "warship.up": {
+   "file": "ICWARSHU.BMP",
+   "mask": "00FF00"
+  },
+  "warship.over": {
+   "file": "ICWARSHO.BMP",
+   "mask": "00FF00"
+  },
+  "warship.down": {
+   "file": "ICWARSHD.BMP",
+   "mask": "00FF00"
+  },
+  "quest.up": {
+   "file": "ICQUESTU.BMP",
+   "mask": "00FF00"
+  },
+  "quest.over": {
+   "file": "ICQUESTO.BMP",
+   "mask": "00FF00"
+  },
+  "quest.down": {
+   "file": "ICQUESTD.BMP",
+   "mask": "00FF00"
+  },
+  "news.up": {
+   "file": "ICNEWSU.BMP",
+   "mask": "00FF00"
+  },
+  "news.over": {
+   "file": "ICNEWSO.BMP",
+   "mask": "00FF00"
+  },
+  "news.down": {
+   "file": "ICNEWSD.BMP",
+   "mask": "00FF00"
+  },
+  "bank.up": {
+   "file": "ICBANKU.BMP",
+   "mask": "00FF00"
+  },
+  "bank.over": {
+   "file": "ICBANKO.BMP",
+   "mask": "00FF00"
+  },
+  "bank.down": {
+   "file": "ICBANKD.BMP",
+   "mask": "00FF00"
+  },
+  "deposit.up": {
+   "file": "ICDEPOSU.BMP",
+   "mask": "00FF00"
+  },
+  "deposit.over": {
+   "file": "ICDEPOSO.BMP",
+   "mask": "00FF00"
+  },
+  "deposit.down": {
+   "file": "ICDEPOSD.BMP",
+   "mask": "00FF00"
+  },
+  "withdraw.up": {
+   "file": "ICWITHDU.BMP",
+   "mask": "00FF00"
+  },
+  "withdraw.over": {
+   "file": "ICWITHDO.BMP",
+   "mask": "00FF00"
+  },
+  "withdraw.down": {
+   "file": "ICWITHDD.BMP",
+   "mask": "00FF00"
+  },
+  "sell.up": {
+   "file": "ICLSELLU.BMP",
+   "mask": "00FF00"
+  },
+  "sell.over": {
+   "file": "ICLSELLO.BMP",
+   "mask": "00FF00"
+  },
+  "sell.down": {
+   "file": "ICLSELLD.BMP",
+   "mask": "00FF00"
+  },
+  "guild.up": {
+   "file": "ICGUILDU.BMP",
+   "mask": "00FF00"
+  },
+  "guild.over": {
+   "file": "ICGUILDO.BMP",
+   "mask": "00FF00"
+  },
+  "guild.down": {
+   "file": "ICGUILDD.BMP",
+   "mask": "00FF00"
+  },
+  "role.up": {
+   "file": "ICROLEU.BMP",
+   "mask": "00FF00"
+  },
+  "role.over": {
+   "file": "ICROLEO.BMP",
+   "mask": "00FF00"
+  },
+  "role.down": {
+   "file": "ICROLED.BMP",
+   "mask": "00FF00"
+  },
+  "train.up": {
+   "file": "ICTRAINU.BMP",
+   "mask": "00FF00"
+  },
+  "train.over": {
+   "file": "ICTRAINO.BMP",
+   "mask": "00FF00"
+  },
+  "train.down": {
+   "file": "ICTRAIND.BMP",
+   "mask": "00FF00"
+  },
+  "special.up": {
+   "file": "ICSPECU.BMP",
+   "mask": "00FF00"
+  },
+  "special.over": {
+   "file": "ICSPECO.BMP",
+   "mask": "00FF00"
+  },
+  "special.down": {
+   "file": "ICSPECD.BMP",
+   "mask": "00FF00"
+  },
+  "yard.back": {
+   "file": "SHOPYARD.BMP"
+  },
+  "hall.back": {
+   "file": "SHOPHALL.BMP"
+  },
+  "pawn.back": {
+   "file": "SHOPPAWN.BMP"
+  },
+  "dojo.back": {
+   "file": "SHOPDOJO.BMP"
+  },
+  "shop.items": {
+   "file": "SHOPINV0.BMP"
+  },
+  "shop.left.up": {
+   "file": "SLEFTUP.BMP"
+  },
+  "shop.left.down": {
+   "file": "SLEFTDN.BMP"
+  },
+  "shop.right.up": {
+   "file": "SRIGHTUP.BMP"
+  },
+  "shop.right.down": {
+   "file": "SRIGHTDN.BMP"
+  }
+ },
+ "screens": {
+  "TownHub": {
+   "labels": [
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ]
+  },
+  "Inn": {
+   "labels": [
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ],
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead"
+  },
+  "Building": {
+   "labels": [
+    {
+     "value": "ready.word",
+     "x": 0,
+     "y": 340,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.name",
+     "x": 11,
+     "y": 352,
+     "width": 78,
+     "height": 16,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "icons": [
+    {
+     "value": "ready.icon",
+     "sets": {
+      "item": "item.large"
+     },
+     "x": 50,
+     "y": 366,
+     "centre": true,
+     "shade": true
+    }
+   ],
+   "memberLabels": [
+    {
+     "value": "armour",
+     "x": 36,
+     "y": 55,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "damage",
+     "x": 23,
+     "y": 44,
+     "width": 40,
+     "height": 10,
+     "text": {
+      "font": "font4",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "memberIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 71,
+     "y": 19
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    },
+    {
+     "value": "levelUp",
+     "sets": {
+      "levelup": "levelup"
+     },
+     "x": 76,
+     "y": 30
+    },
+    {
+     "value": "status",
+     "sets": {
+      "static": "status.static",
+      "afflic": "status.afflic",
+      "enchic": "status.enchic"
+     },
+     "x": 19,
+     "y": 59,
+     "stepX": 16,
+     "stepY": -16,
+     "perRow": 3,
+     "most": 9
+    },
+    {
+     "value": "damage",
+     "sets": {
+      "splatter": "splatter"
+     },
+     "x": 21,
+     "y": 35
+    }
+   ],
+   "steeredLabels": [
+    {
+     "value": "armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "steeredIcons": [
+    {
+     "value": "role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "deadPortrait": "portrait.dead",
+   "elements": [
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 6,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 6,
+     "up": "warship.up",
+     "down": "warship.down",
+     "over": "warship.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 6,
+     "up": "quest.up",
+     "down": "quest.down",
+     "over": "quest.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 6,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 6,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 6,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 5,
+     "up": "news.up",
+     "down": "news.down",
+     "over": "news.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 5,
+     "up": "bank.up",
+     "down": "bank.down",
+     "over": "bank.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 5,
+     "up": "quest.up",
+     "down": "quest.down",
+     "over": "quest.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 5,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 5,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 5,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 16,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 16,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 16,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 16,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 15,
+     "up": "deposit.up",
+     "down": "deposit.down",
+     "over": "deposit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 15,
+     "up": "withdraw.up",
+     "down": "withdraw.down",
+     "over": "withdraw.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 15,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 15,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 15,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 17,
+     "up": "deposit.up",
+     "down": "deposit.down",
+     "over": "deposit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 17,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 17,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 17,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 18,
+     "up": "withdraw.up",
+     "down": "withdraw.down",
+     "over": "withdraw.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 18,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 18,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 18,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 13,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 13,
+     "up": "sell.up",
+     "down": "sell.down",
+     "over": "sell.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 13,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 13,
+     "up": "guild.up",
+     "down": "guild.down",
+     "over": "guild.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 13,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 13,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 19,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 19,
+     "up": "sell.up",
+     "down": "sell.down",
+     "over": "sell.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 19,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 19,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 19,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 20,
+     "up": "role.up",
+     "down": "role.down",
+     "over": "role.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 20,
+     "up": "train.up",
+     "down": "train.down",
+     "over": "train.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 20,
+     "up": "quest.up",
+     "down": "quest.down",
+     "over": "quest.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 20,
+     "up": "special.up",
+     "down": "special.down",
+     "over": "special.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 20,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 20,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 6,
+     "set": 20,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 21,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 21,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 21,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 6,
+     "set": 21,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 11,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 11,
+     "up": "sell.up",
+     "down": "sell.down",
+     "over": "sell.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 11,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 11,
+     "up": "guild.up",
+     "down": "guild.down",
+     "over": "guild.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 11,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 11,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 22,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 22,
+     "up": "sell.up",
+     "down": "sell.down",
+     "over": "sell.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 22,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 22,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 22,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 23,
+     "up": "role.up",
+     "down": "role.down",
+     "over": "role.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "set": 23,
+     "up": "train.up",
+     "down": "train.down",
+     "over": "train.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "set": 23,
+     "up": "quest.up",
+     "down": "quest.down",
+     "over": "quest.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "set": 23,
+     "up": "special.up",
+     "down": "special.down",
+     "over": "special.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 23,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 23,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 6,
+     "set": 23,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "set": 24,
+     "up": "buy.up",
+     "down": "buy.down",
+     "over": "buy.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "set": 24,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 5,
+     "set": 24,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 6,
+     "set": 24,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Text",
+     "kind": "Text",
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "command": "Item",
+     "kind": "Button",
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.large"
+      },
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "command": "Arrow",
+     "argument": 0,
+     "up": "shop.left.up",
+     "down": "shop.left.down",
+     "over": "shop.left.up"
+    },
+    {
+     "command": "Arrow",
+     "argument": 1,
+     "up": "shop.right.up",
+     "down": "shop.right.down",
+     "over": "shop.right.up"
+    }
+   ],
+   "sets": {
+    "6": [
+     {
+      "picture": "yard.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "16": [
+     {
+      "picture": "yard.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "5": [
+     {
+      "picture": "hall.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "15": [
+     {
+      "picture": "hall.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "17": [
+     {
+      "picture": "hall.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "18": [
+     {
+      "picture": "hall.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "13": [
+     {
+      "picture": "pawn.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "19": [
+     {
+      "picture": "pawn.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "20": [
+     {
+      "picture": "pawn.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "21": [
+     {
+      "picture": "pawn.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "11": [
+     {
+      "picture": "dojo.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "22": [
+     {
+      "picture": "dojo.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ],
+    "23": [
+     {
+      "picture": "dojo.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "24": [
+     {
+      "picture": "dojo.back",
+      "x": 100,
+      "y": 0
+     },
+     {
+      "picture": "shop.items",
+      "x": 100,
+      "y": 296
+     }
+    ]
+   }
+  }
+ }
+}

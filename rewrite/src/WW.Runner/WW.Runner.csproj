@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Core\WW.Core.csproj" />
+    <ProjectReference Include="..\WW.Content\WW.Content.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Runner.Tests" />
+  </ItemGroup>
+</Project>

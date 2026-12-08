@@ -1,0 +1,33 @@
+function,module,role,touches_fields,evidence
+InitMONSToMonster_,monster.c,load,kind_record; scene_monster_id; flags; height; walk_speed; run_speed; abilities; resistances; hit_points; hit_points_max; attack_rating; dodge_rating; armor_rating; ramp_time; experience_value; mana; npc_id; pos; angle; action; target; goal; path_state; move_flags; death_state; afflictions,monster.c:1593
+SetMonsterGraphObject_,monster.c,draw,flags; pos; angle; position_offset; graph_object,monster.c:1763
+MakeMonInventory_,monster.c,load,loot_item,monster.c:1523
+SetMonEquipment_,monster.c,load,weapon_item; secondary_item; armor_rating; shield_rating,monster.c:1414
+MonsterAIFindTarget_,monster.c,rule,flags; target; threat; abilities; afflictions; death_state; pos; has_target,monster.c:2330
+MonsterAIPathToTarget_,monster.c,rule,goal; path_waypoint; path_destination; destination_height; path_fail_cost; path_state; steer_point; radius_destination,monster.c:1950
+MonsterAICheckLOC_,monster.c,rule,goal; pos,monster.c (wander: picks a new goal within 1024 units)
+Monster_ValidateTarget_,monster.c,rule,target; previous_target; death_state,monster.c:3082
+AllySpellAIFindTarget_,monster.c,rule,hit_points; hit_points_max; resist_bonus; air_now; air_max; target_distance,monster.c:2196
+MonsterUpdateMON_,monster.c,rule,action; phase_clock; target; flags; walk_speed,monster.c (death message after DamageMonster 1000)
+MonsterUpdatePC_,monster.c,rule,run_speed; position_offset; action,monster.c
+MonsterUpdate_,monster.c,rule,action; phase_clock; walk_speed; steer_point,monster.c:3232
+MoveInTheWorld_,monster.c,rule,pos; fall_start_height; move_flags; move_flags2; last_bump_target; bump_count; steer_point,monster.c:1170
+CheckModeAnim_,monster.c,rule,action; action_arg; action_arg2; anim_set; anim_sequence; next_anim_sequence; phase_clock; attack_flags; regrow_item,monster.c:2676
+Monster_DoFade_,monster.c,effect,fade_level; fade_direction; fade_goal; fade_period; fade_countdown,monster.c:426
+UpdateMONAffli_,monster.c,effect,afflictions,monster.c:3040
+SetVampireBoon_,monster.c,effect,attack_bonus; dodge_bonus; damage_bonus; resist_bonus,monster.c:2995
+OpFight_,combat.c,rule,action; action_arg; action_arg2; weapon_item; attack_flags; flinch_count,combat.c
+ExecFight_,combat.c,rule,weapon_item; secondary_item; attack_rating; dodge_rating; armor_rating; shield_rating; attack_bonus; dodge_bonus; armor_bonus; damage_bonus; status_flags; abilities; afflictions; move_flags,combat.c
+DamageMonster_,combat.c,rule,hit_points; death_state; action; action_arg; anim_sequence; anim_set; phase_clock; flinch_count; move_flags; move_flags2; damager_mask; death_sink_y; death_sink_time_a; fall_start_height; corpse_yaw; ramp_extra; riding; mount_slot; experience_value; flags; enchant_id,combat.c:1954
+DivvyExp_,combat.c,rule,experience_value; damager_mask,combat.c:1748
+MonsterCombatAI_,combat.c,rule,target; has_target; previous_target; target_distance; weapon_item; mana; afflictions; flags,combat.c
+MonstersInRadius_,combat.c,hidden-result,next_in_radius; radius_list_distance; death_state,combat.c:685
+PoisonMonster_,combat.c,effect,afflictions,combat.c
+MonsterAffli_,combat.c,effect,afflictions; mana,combat.c:2472
+ResurrectMonster_,combat.c,effect,death_state; move_flags2; hit_points; action,combat.c:1333
+DismountRider_,combat.c,effect,riding; mount_slot; flags,combat.c
+AddEnchant_,enchants.c,effect,enchant_count; enchant_id; enchant_amount; enchant_end_time,enchants.c:140
+RemoveEnchant_,enchants.c,effect,enchant_count; enchant_id; enchant_amount; enchant_end_time; hit_points,enchants.c:112
+BlastMonster_,wcoll.c,effect,impulse_direction; impulse_speed; move_flags,wcoll.c
+world_move_,wcoll.c,rule,pos; move_flags; move_flags2; afflictions; height; water_y; death_state; kind_record; sink_time,wcoll.c:82-120
+AddMonTreasure_,treasure.c,effect,loot_item,treasure.c

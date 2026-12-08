@@ -1,0 +1,29 @@
+offset,size,type,name,meaning,unit,readers_writers,persisted,confidence,evidence
+0,12,vec3,pos,where the effect is (x y z); kinds that sit at the target overwrite it with the target,world units,R:Animate/Draw/HandleSpellEFX W:Effect_Create,runtime,high,spelleff.c:2183 Effect_Create_ memcpy(e->pos; pos; 12)
+12,12,vec3,dir,unit vector from start toward target (target-pos normalised; no guard for length 0),unit vector,R:HandleSpellEFX (tip) W:Effect_Create,runtime,high,spelleff.c:2184-2205
+24,4,f32,travel,length along dir that is live; collision tip = pos + dir*travel; beam kinds clamp it to range,world units,R:HandleSpellEFX W:Animate halves,runtime,high,efx.c:121 tip computation
+28,4,f32,speed,Effect_Create argument 5 = g_VelocityInitArray[kind] copied as raw bits; vortex reuses it as a timer,world units (UNCERTAIN),R:Animate halves W:Effect_Create,runtime,medium,spelleff.c:2197
+32,4,s32,kind,the effect id (EFX_ number) chosen by the caller; selects Animate/Draw and the light rules,-,R:HandleSpellEFX W:Effect_Create,runtime,high,spelleff.c:2198; efx.c:123
+36,4,s32,phase,per-kind lifecycle step (efx.h calls it finish): 0 start; EFX_Finish sets 1; Light/Sparkball/Fist read 2 as ended,-,R:Draw halves W:Effect_Create/EFX_Finish/Draw,runtime,medium,spelleff.c:2189; item4-effects.md sections 2 and 5
+40,12,vec3,dir_initial,copy of dir taken at the end of Effect_Create,unit vector,R:Animate halves W:Effect_Create,runtime,medium,item4-effects.md section 2 (+0x28..+0x30)
+52,4,f32,owner_dy,y of the effect minus y of the owner monster (768.0 when no owner),world units,W:EFX_Init,runtime,medium,particle.c:99-102 EFX_SET_OWNER_DISTANCE
+56,4,f32,owner_dist,horizontal distance to the owner floored at 512.0 (512.0 when no owner),world units,W:EFX_Init,runtime,medium,particle.c:99-106
+60,12,bytes,unknown_3c,three dwords set to -1; -1; 2000 at creation; use not found,-,W:Effect_Create/EFX_Init,runtime,unknown,
+72,4,ptr,animate,per-kind Animate(EFFECT*) function (game logic) called once per game frame,-,R:HandleSpellEFX W:Effect_Create,runtime,high,efx.c:105 e->Animate(e); spelleff.c:2209
+76,4,ptr,draw,per-kind Draw(EFFECT* camera) function called once per drawn frame; some halves consume Random_ or change state,-,R:DrawSpellEFX W:Effect_Create,runtime,high,efx.c DrawSpellEFX note; spelleff.c:2210
+80,4,f32,scale,uniform scale (1.0 default; model kinds set 0.1..0.15); Draw uses Mat3_Scale(scale),factor,R:Draw halves W:Effect_Create,runtime,medium,spelleff.c:2192
+84,4,f32,size,sprite size or alpha or second scale; meaning depends on kind,kind specific,R:Draw halves W:Effect_Create/CSphere_Draw,runtime,medium,spelleff.c:2191; item4-effects.md section 2
+88,4,f32,length0,initial distance start to target; many kinds reuse it as a countdown timer,world units or ms by kind,R/W:Animate halves W:Effect_Create,runtime,medium,spelleff.c:2199
+92,4,s32,frame,animation frame index (mod frame count of the FXC set),-,R:Draw halves W:Animate halves,runtime,medium,spelleff.c:2190
+96,4,s32,extra,ific: bubble set handle (43) or plasma bitmap index (47) or a counter,-,R:Draw halves W:Effect_Create,runtime,medium,particle.c:19 comment; item4-effects.md section 2
+100,8,bytes,unknown_64,two dwords (aux0 aux1) initialised to 0; use not found,-,W:Effect_Create,runtime,unknown,
+108,4,s32,state,0 alive; 1 hit (HandleSpellEFX calls SpellCollide once); 2 destroy (Effect_Destroy then slot cleared); Draw halves may also set 2,-,R:HandleSpellEFX W:Animate halves/MagicShield_Draw/TMaster_Draw,runtime,high,efx.c:108-130
+112,4,s32,owner,caster: monster index (gMonster stride 680) or <0 none,monster index,R:HandleSpellEFX Draw halves W:EFX_Init,runtime,high,efx.c:117 SpellCollide arg 2
+116,4,s32,target,victim monster index; init -2 = none yet; -1 = beam clamped at max range,monster index,R:HandleSpellEFX W:Effect_Create/Animate halves,runtime,high,spelleff.c:2193; efx.c:117
+120,4,s32,spell_info,spell number passed to SpellCollide; set to -1 after the first collision (kind 41 FireWall piece keeps it),spell id,R:HandleSpellEFX W:EFX_Init,runtime,medium,efx.c:111-124; atqlist.c:56 SpellCollide(int spell...)
+124,4,ptr,gobj,GRAPHOBJ created with GraphObj_Create for the model kinds (7 10 11 12 16 20 32 79 80); freed by Effect_Destroy,-,R:Draw halves W:Effect_Create,runtime,medium,spelleff.c:2218; item4-effects.md section 2
+128,4,ptr,pmodel,PModel (100-byte polygon-model animation record) for kinds 15 44 48 49 50 52..59; freed by Effect_Destroy,-,R/W:PCylinder_Draw etc.,runtime,medium,item4-effects.md section 2
+132,4,f32,range,Effect_Create argument 6 = maximum beam length (14336.0 in every observed call),world units,R:beam Animate halves W:Effect_Create,runtime,high,spelleff.c:2200
+136,16,bytes,unknown_88,aux2 and aux3[3]: four dwords initialised to 0; use not found,-,W:Effect_Create,runtime,unknown,
+152,2,u16,flags,bit 3 (EFX_LAST) draw in the second pass; Effect_Create argument 7,bit mask,R:DrawSpellEFX W:Effect_Create,runtime,high,spelleff.c:2201; efx.c DrawSpellEFX note
+154,2,bytes,padding_9a,alignment pad zeroed by calloc,-,-,runtime,medium,spelleff.c:68

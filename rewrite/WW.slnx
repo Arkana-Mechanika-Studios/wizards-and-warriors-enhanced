@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WW.HostApi/WW.HostApi.csproj" />
+    <Project Path="src/WW.Core/WW.Core.csproj" />
+    <Project Path="src/WW.Content/WW.Content.csproj" />
+    <Project Path="src/WW.Runner/WW.Runner.csproj" />
+    <Project Path="src/WW.Recording/WW.Recording.csproj" />
+    <Project Path="src/WW.Host.Headless/WW.Host.Headless.csproj" />
+    <Project Path="src/WW.Host.Common/WW.Host.Common.csproj" />
+    <Project Path="src/WW.Host.Sdl/WW.Host.Sdl.csproj" />
+    <Project Path="src/WW.Host.Launcher/WW.Host.Launcher.csproj" />
+    <Project Path="src/WW.Launcher/WW.Launcher.csproj" />
+    <Project Path="src/WW.PixelFont/WW.PixelFont.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WW.Architecture.Tests/WW.Architecture.Tests.csproj" />
+    <Project Path="tests/WW.Core.Tests/WW.Core.Tests.csproj" />
+    <Project Path="tests/WW.Content.Tests/WW.Content.Tests.csproj" />
+    <Project Path="tests/WW.Runner.Tests/WW.Runner.Tests.csproj" />
+    <Project Path="tests/WW.Host.Common.Tests/WW.Host.Common.Tests.csproj" />
+    <Project Path="tests/WW.Host.Tests/WW.Host.Tests.csproj" />
+    <Project Path="tests/WW.Launcher.Tests/WW.Launcher.Tests.csproj" />
+    <Project Path="tests/WW.TestSupport/WW.TestSupport.csproj" />
+  </Folder>
+</Solution>

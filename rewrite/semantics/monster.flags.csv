@@ -1,0 +1,59 @@
+field,value,name,meaning,evidence
+flags,1,pacifist,only a class-14 monster still hunts; set for harmless kinds (kind flag 0x10) and mount types,monster.c:78; monster.c InitMONSToMonster
+flags,2,inactive,not in play: skipped by everything; nothing is copied to the 3D object; not in the world list,monster.c:79; monster.c MONFLAG_NO_SYNC; segwrite.c:1303
+flags,4,fixed_kind,set for classes 12 13 14 15 and several kind flags (ship; mount animal; acts like class 14); meaning UNCERTAIN,monster.c InitMONSToMonster
+flags,10,rider_gone,set on a rider whose mount died (cleared again for ships and mount type 2),combat.c:73
+flags,80,hiding,target is sneaking: a perception roll is needed; also read as in shadow,monster.c:80; combat.c C_FLAGS
+flags,100,unseen,target is invisible: noticed only by a skill roll (UNCERTAIN: also deeper shadow),monster.c:81
+flags,800,rideable_animal,mount type that is also a rideable animal,monster.c InitMONSToMonster
+flags,2000,running_away,told to run: no target; goes to its goal (the AI also treats it as busy),monster.c:82
+flags,4000,npc,NPC: path code uses its goal and wander code leaves it alone,monster.c:83
+flags,10000,lost_sight,its target is not visible through the BSP; radius_destination in use (the AI also reads it as target out of weapon reach),monster.c:84; combat.c CF_OUT_OF_REACH
+flags,200000,ghost_like,excluded by path finder collision tests (UNCERTAIN banner height or ghost),obj_phys.c:31; pathai.c:163
+flags,400000,has_position_offset,position_offset is added to the object position,monster.c MONFLAG_HAS_OFFSET
+flags,2000000,no_reward,no vampire healing; no kill credit; no experience; no treasure; also no stealing,combat.c:74
+flags,4000000,flag_4000000,from kind flag 0x02 of byte 306; AI waits UNCERTAIN,monster.c InitMONSToMonster; combat.c CF_NO_FLY_WAIT
+flags,8000000,flag_8000000,from kind flag 0x04 of byte 306; meaning unknown,monster.c InitMONSToMonster
+flags,20000000,no_target,cannot be chosen as a target,monster.c:85; spelleff.c:200; pathai.c:136
+action,0,ready,standing; may start an action,monster.c:123
+action,1,walking,walking; may start an action,monster.c:372
+action,2,melee_swing,attack under way (ramp up); on end goes to waiting,monster.c CheckModeAnim; combat.c:205
+action,3,spell_or_effect,spell or special effect under way (also ramp up B),combat.c:55
+action,5,blocking,blocking or hurt-like; copies its argument on end,combat.c:205
+action,6,hurt,flinching after a hit,combat.c:77
+action,7,dead,dead pose (fall-down animation 26 then body put on the floor),combat.c:78
+action,c,waiting,post-attack wait; length is the ramp time,monster.c CheckModeAnim
+action,d,held,held by a trigger or frozen; not updated by MonsterUpdate,monster.c ACTION_IDLE_13; genenc.c:35
+action,10,casting,spell cast ready action (plays animation 172),monster.c CheckModeAnim
+death_state,0,alive,normal,combat.c:62
+death_state,1,stone,cannot be hurt (stone); UNCERTAIN,fountain.c:41; combat.c C_STATE
+death_state,2,special,mount with seats; cannot be hurt; UNCERTAIN,monster.c InitMONSToMonster (kind=2); combat.c C_STATE
+death_state,3,dead,corpse; not a valid target; resurrectable,combat.c:79; genenc.c:32
+afflictions,0,stun,cannot act for the time; also paralysed,combat.c AFFLI_STUN; wcoll.c:100
+afflictions,1,daze,UNCERTAIN,combat.c AFFLI_DAZE
+afflictions,2,no_cast,cannot cast spells,combat.c AFFLI_NOCAST
+afflictions,3,frozen,second disabling one,combat.c AFFLI_FROZEN
+afflictions,4,fear,UNCERTAIN,combat.c AFFLI_FEAR
+afflictions,5,berserk,AI picks friend or foe alike,combat.c AFFLI_BERSERK; monster.c:350
+afflictions,6,poison_power,damage per tick,monster.c:349-350
+afflictions,7,poison_time,period or time left,monster.c:349-350
+afflictions,8,poison_elapsed,time to next tick,monster.c:349-350
+afflictions,b,calmed,AI does nothing while non-zero (offset 0x240),combat.c AFFLI_CALMED
+afflictions,d,charmer_plus_1,1..6 = a party member controls it; 7 and up hostile (offset 0x248); also owner+1 of a summoned monster,monster.c:61 MON_ALLEGIANCE; genenc.c:37
+move_flags,4,impulse,blast or leap in progress,wcoll.c MF_IMPULSE
+move_flags,8,head_under,head under water,wcoll.c MF_HEAD_UNDER
+move_flags,10,in_water,in water,wcoll.c MF_IN_WATER
+move_flags,20,hover,flies or hovers (set at creation for kind flag 0x01),wcoll.c MF_HOVER; monster.c InitMONSToMonster
+move_flags,40,levitate,levitating (no fall damage); UNCERTAIN,wcoll.c MF_LEVITATE
+move_flags,80,straight_down,stepped straight down; UNCERTAIN,wcoll.c MF_STRAIGHT
+move_flags2,2,moved,moved this frame while hovering or swimming,wcoll.c MF2_MOVED
+move_flags2,4,sinking,falls through water at 2 x pl_swimsink; swapped for move_flags 0x20 on death,wcoll.c MF2_SINKING; combat.c:67
+move_flags2,8,landed,a sinking body reached a floor: world_move swaps bit 4 for bit 8; no other reader in the chain,wcoll.asm world_move_ at L_0052B61F; stateful-chain.md
+move_flags2,10,ladder,touching a ladder,wcoll.c MF2_LADDER
+status_flags,2,resist_plus_50,+50 resist; UNCERTAIN,combat.c:61
+status_flags,4,fire_immune,immune to lava and fire floors,events.c:34
+status_flags,8,reflect,reflects part of the damage to the attacker,combat.c MONFLAG2_REFLECT
+status_flags,20,helpless_bonus,+2 to hit and triple damage taken; UNCERTAIN,combat.c:152
+status_flags,80,survive_once,survives one lethal blow with 1 hit point then cleared,combat.c MONFLAG2_SURVIVE
+attack_flags,1,heavy_blow,next blow is heavy (OpFight sets; ExecFight reads),combat.c:214
+attack_flags,2,off_hand_follows,an off-hand swing follows; the other reading is skip the post-attack wait,combat.c:214; monster.c:2708

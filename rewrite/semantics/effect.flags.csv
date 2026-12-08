@@ -1,0 +1,22 @@
+field,value,name,meaning,evidence
+flags,8,EFX_LAST,drawn in the second pass of DrawSpellEFX (Plasma),spelleff.c:67
+state,0,alive,effect is running,efx.c:108
+state,1,hit,Animate raised it: HandleSpellEFX applies SpellCollide once,efx.c:108-124
+state,2,destroy,Effect_Destroy then slot cleared (also set by MagicShield_Draw and TMaster_Draw when the owner is gone),efx.c:127; item4-effects.md section 5
+phase,0,start,created,spelleff.c:88
+phase,1,steady_or_finishing,EFX_Finish sets it; per-kind meaning,item4-effects.md section 3
+phase,2,ended,Light draws its final flash; Sparkball and Fist also read it,spelleff.c:140
+target,-2,no_target_yet,init value,spelleff.c:2193
+target,-1,max_range,beam clamped at max range,spelleff.c:60
+kind,41,fire_wall_piece,only kind that keeps spell_info after a collision (collides every frame),efx.c:42
+kind,2,lightning,kinds 2 22 70 share Lightning_Animate/Draw; Draw consumes Random_,item4-effects.md section 6
+kind,9,zap,Zap_Animate/Draw; Draw consumes Random_,item4-effects.md section 6
+kind,45,light_beam,LightBeam_*; Draw consumes Random_,item4-effects.md section 5
+kind,13,sparkball,Sparkball_*; Draw consumes Random_,item4-effects.md section 5
+kind,17,light,Light_* (17 and 18); Draw creates an emitter each frame while phase != 2,item4-effects.md section 5
+kind,66,magic_shield,Draw owns the lifecycle (sets state 2 when owner gone),item4-effects.md section 5
+kind,72,tmaster,Draw starts emitters once and ends the effect when owner gone,item4-effects.md section 5
+kind,29,blood,blood spurts 29 30 31 34 35 42 are at the target and give no light,efx.c:118-122
+kind,43,bubbles,no light; extra holds the bubble set,efx.c:118-122
+kind,47,plasma,no light; EFX_LAST; extra holds the plasma bitmap,efx.c:118-122
+kind,0,not_an_effect_record,ids 0 1 3 4 5 8 24 25 28 39 46 51 61..63 67..69 71 73..75 77 82 96 build particle objects not EFFECT records (Effect_Create default does nothing),spelleff.c:2168-2170

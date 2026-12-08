@@ -1,0 +1,24 @@
+function,module,role,touches_fields,evidence
+Model_Read_,model.c,load,path_name frame_count animation_table part_table_offset part_count part_list attach_count attach_table attach_frame_map palette_kind palette sequence_loaded_mask sprite_list model_flags palette_file_pos model_scale (writes all; then calls Model_BoundSphere),model.c:252-608
+Model_BoundSphere_,model.c,load,W: collision_radius=528.0 bound_sphere_radius box_center half_height; R: part_list frames,model.c:688-758
+CalcModelHeight_,model.c,hidden-result,R: part_list (parts' frames and vertices); callers store the result in the monster record,model.c:624-670
+Model_Free_,model.c,load,R: sprite_list palette attach_count attach_table attach_frame_map part_list (frees them),c/model.c:998-1075
+Model_Draw_,model.c,draw,R: model_flags part_list sprite_list attach_count attach_table,model.c:1253-1384
+Part_Draw_,model.c,draw,W: light_color_cache light_point_cache (3D card path),model.c:776-781
+Part_DrawPerspec_,model.c,draw,W: light_color_cache light_point_cache,the original's code (readers_writers)
+Model_CheckBoundSphere_,model.c,draw,R: bound_sphere_radius box_center (view culling and detail level),the original's code (readers_writers)
+Model_AlphaAttach_,model.c,draw,W: sprite_list,c/model.c:223
+Model_AlphaRemove_,model.c,draw,W: sprite_list,c/model.c:243
+Model_ResetTextures_,model.c,load,R: palette_kind palette palette_file_pos,the original's code (readers_writers)
+Attachment_Draw_,model.c,draw,R: attach_table,model.c:1362
+GraphObj_CalcCollBase_,graphobj.c,rule,R: half_height,the original's code (readers_writers)
+GraphObj_SetCenterRot_,graphobj.c,rule,R: box_center,the original's code (readers_writers)
+LoadMonsterModel_,monster.c,rule,W: collision_radius,the original's code (readers_writers)
+LoadPropObject_,scenload.c,rule,W: collision_radius,the original's code (readers_writers)
+InitMONSToMonster_,monster.c,rule,W: half_height (700.0 for two kinds),monster.c:1623 1627
+PolymorphMonsterModel_,monster.c,rule,R: half_height (adjusts the monster y by the change),monster.c:1853-1864
+ObjectCollision_ family,obj_phys.c,rule,R: collision_radius half_height (hull box = radius*0.7071; solid only if radius>=1.0),obj_phys.c:22-23
+PathAI family,pathai.c,rule,R: collision_radius half_height,the original's code (readers_writers)
+ExecutePCOrders_,pcorders.c,rule,R: collision_radius (stop distance),the original's code (readers_writers)
+SetStateBit_ and asets,monster.c asets.c chardemo.c,rule,R/W: sequence_loaded_mask,c/asets.c:35 c/monster.c:1404
+atqlist and anim,atqlist.c anim.c,rule,R: animation_table (first last action frame),atqlist.c:23-27 c/anim.c:140

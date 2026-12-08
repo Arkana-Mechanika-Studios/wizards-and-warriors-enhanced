@@ -1,0 +1,2712 @@
+// The classic skin's parts for every screen a player reaches (renderer.md): creation's pictures, names, info bar and text window; the town's info bars,
+// item box and dialog wrapping; the empty places the original leaves empty too.
+// Places from the original's code: ClanReq_, GenderReq_, FaceReq_, RoleReq_ (the picture at +4,+4 in PCBUTT00, the name in font 6 colour 15 centred on x + 29
+// at y + 69), PCDrawAbil_ (the marks at AbilX + 79 and + 109), DisplayDialogAlign3_ (the text window), DisplayInfoBarLine_ (the info bar), ShopBoxReq_ (the
+// item box at (205, 99)). The building's dialog lines come broken from the frame (DialogFormatMsg_). Colours are measured from the captures.
+// The skill page's scroll arrows of a list longer than its page (ListScroll, creation's Scroll; ours, original-register 8.8) are the journal index's
+// arrows. A guild's answers in a building (Answer) are written as the world's (ClassicInterface.Answer, the panel font, font 10 pointed).
+{
+ "name": "classic",
+ "pictures": {
+  "division.back": {
+   "file": "DIVVYER3.BMP"
+  },
+  "division.left": {
+   "file": "LEFTSMALLUP.BMP"
+  },
+  "division.left.down": {
+   "file": "LEFTSMALLDP.BMP"
+  },
+  "division.right": {
+   "file": "RIGHTSMALLUP.BMP"
+  },
+  "division.right.down": {
+   "file": "RIGHTSMALLDP.BMP"
+  },
+  "division.skull": {
+   "file": "DIVSKULL.BMP",
+   "mask": "00FF00"
+  },
+  "division.ok": {
+   "file": "OKUP.BMP"
+  },
+  "division.ok.down": {
+   "file": "OKDP.BMP"
+  },
+  "journal.b0.up": {
+   "file": "J4LEFTU.BMP"
+  },
+  "journal.b0.down": {
+   "file": "J4LEFTD.BMP"
+  },
+  "journal.b1.up": {
+   "file": "J4RIGHTU.BMP"
+  },
+  "journal.b1.down": {
+   "file": "J4RIGHTD.BMP"
+  },
+  "journal.b2.up": {
+   "file": "J4PAGEUF.BMP"
+  },
+  "journal.b2.down": {
+   "file": "J4PAGEUO.BMP"
+  },
+  "journal.b3.up": {
+   "file": "J4PAGEDF.BMP"
+  },
+  "journal.b3.down": {
+   "file": "J4PAGEDO.BMP"
+  },
+  "map.zoomin.up": {
+   "file": "maps/buttons/zoomin up.bmp"
+  },
+  "map.zoomin.down": {
+   "file": "maps/buttons/zoomin dwn.bmp"
+  },
+  "map.zoomout.up": {
+   "file": "maps/buttons/zoomout up.bmp"
+  },
+  "map.zoomout.down": {
+   "file": "maps/buttons/zoomout dwn.bmp"
+  },
+  "map.red.up": {
+   "file": "maps/buttons/red flag up.bmp"
+  },
+  "map.red.down": {
+   "file": "maps/buttons/red flag dwn.bmp"
+  },
+  "map.green.up": {
+   "file": "maps/buttons/green flag up.bmp"
+  },
+  "map.green.down": {
+   "file": "maps/buttons/green flag dwn.bmp"
+  },
+  "map.blue.up": {
+   "file": "maps/buttons/blue flag up.bmp"
+  },
+  "map.blue.down": {
+   "file": "maps/buttons/blue flag dwn.bmp"
+  },
+  "map.skull.up": {
+   "file": "maps/buttons/skull up.bmp"
+  },
+  "map.skull.down": {
+   "file": "maps/buttons/skull dwn.bmp"
+  },
+  "role.large": {
+   "file": "roleicon/ROLEBI{0:00}.BMP"
+  },
+  "spell.head": {
+   "file": "SPHEAD{0:00}.BMP"
+  },
+  "ibox": {
+   "file": "IBOX00.BMP"
+  },
+  "item.page": {
+   "file": "PCST5DP.BMP"
+  },
+  "pturn.up": {
+   "file": "PTURN00.BMP"
+  },
+  "pturn.down": {
+   "file": "PTURN01.BMP"
+  },
+  "iborder.l": {
+   "file": "IBORDERL.BMP"
+  },
+  "iborder.t": {
+   "file": "IBORDERT.BMP"
+  },
+  "iborder.r": {
+   "file": "IBORDERR.BMP",
+   "mask": "00FF00"
+  },
+  "iborder.b": {
+   "file": "IBORDERB.BMP",
+   "mask": "00FF00"
+  },
+  "journal.left": {
+   "file": "J4LEFTU.BMP"
+  },
+  "journal.right": {
+   "file": "J4RIGHTU.BMP"
+  },
+  "iboxu": {
+   "file": "IBOXU{0:00}.BMP"
+  },
+  "iboxd": {
+   "file": "IBOXD{0:00}.BMP"
+  }
+ },
+ "screens": {
+  "Creation": {
+   "infoBar": {
+    "value": "",
+    "x": 144,
+    "y": 453,
+    "width": 352,
+    "height": 17,
+    "text": {
+     "font": "request",
+     "colour": "BC9E5F",
+     "align": "Centre",
+     "x": 0,
+     "y": -1
+    }
+   },
+   "textWindow": {
+    "font": "dialog",
+    "colour": "DEFAFF",
+    "centre": 320,
+    "rows": [
+     390,
+     408,
+     422
+    ],
+    "width": 408
+   },
+   "elements": [
+    {
+     "command": "Scroll",
+     "argument": 0,
+     "up": "journal.b2.up",
+     "down": "journal.b2.down",
+     "over": "journal.b2.down"
+    },
+    {
+     "command": "Scroll",
+     "argument": 1,
+     "up": "journal.b3.up",
+     "down": "journal.b3.down",
+     "over": "journal.b3.down"
+    },
+    {
+     "command": "Book",
+     "up": "tab{0}.up",
+     "down": "tab{0}.down",
+     "over": "tab{0}.over"
+    },
+    {
+     "command": "Spell",
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "overText": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "needs": [
+      "text"
+     ]
+    },
+    {
+     "command": "Text",
+     "set": 5,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "needs": [
+      "text"
+     ]
+    },
+    {
+     "command": "Text",
+     "set": 6,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     },
+     "needs": [
+      "text"
+     ]
+    },
+    {
+     "command": "Picture",
+     "set": 3,
+     "needs": [
+      "icon",
+      "labels"
+     ],
+     "icon": {
+      "value": "",
+      "sets": {
+       "roleicon": "role.large"
+      },
+      "x": 0,
+      "y": 0
+     },
+     "labels": [
+      {
+       "value": "{key}.name",
+       "x": -21,
+       "y": 69,
+       "width": 100,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       }
+      }
+     ]
+    },
+    {
+     "command": "Picture",
+     "set": 2,
+     "up": "picture.frame",
+     "needs": [
+      "icon"
+     ],
+     "icon": {
+      "value": "",
+      "sets": {
+       "portrait": "portrait"
+      },
+      "x": 4,
+      "y": 4
+     }
+    },
+    {
+     "command": "Picture",
+     "up": "picture.frame",
+     "needs": [
+      "icon",
+      "labels"
+     ],
+     "icon": {
+      "value": "",
+      "sets": {
+       "portrait": "portrait"
+      },
+      "x": 4,
+      "y": 4
+     },
+     "labels": [
+      {
+       "value": "{key}.name",
+       "x": -21,
+       "y": 69,
+       "width": 100,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       }
+      }
+     ]
+    },
+    {
+     "command": "Ability",
+     "empty": true,
+     "fills": [
+      {
+       "value": "",
+       "x": 3,
+       "y": 1,
+       "width": 142,
+       "height": 16,
+       "colour": "101010",
+       "over": true
+      }
+     ],
+     "labels": [
+      {
+       "value": "{key}.value",
+       "x": 0,
+       "y": 2,
+       "width": 256,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       }
+      },
+      {
+       "value": "{key}.raised",
+       "beside": "{key}.value",
+       "x": 110,
+       "y": 1,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       }
+      },
+      {
+       "value": "{key}.left",
+       "beside": "{key}.value",
+       "x": 110,
+       "y": 3,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       },
+       "over": true
+      },
+      {
+       "value": "{key}.right",
+       "beside": "{key}.value",
+       "x": 140,
+       "y": 3,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       },
+       "over": true
+      }
+     ]
+    }
+   ],
+   "backdrop": [
+    {
+     "picture": "skull.up",
+     "x": 515,
+     "y": 424
+    }
+   ],
+   "icons": [
+    {
+     "value": "spell.grey",
+     "sets": {
+      "grey": "spell.grey"
+     },
+     "x": 118,
+     "y": 155
+    },
+    {
+     "value": "spell.cover",
+     "sets": {
+      "cover": "spell.cover"
+     },
+     "x": 356,
+     "y": 151
+    },
+    {
+     "value": "spell.head",
+     "sets": {
+      "head": "spell.head"
+     },
+     "x": 356,
+     "y": 152
+    },
+    {
+     "value": "spell.ball.0",
+     "sets": {
+      "ball0": "spell.ball0"
+     },
+     "x": 415,
+     "y": 190
+    },
+    {
+     "value": "spell.ball.1",
+     "sets": {
+      "ball1": "spell.ball1"
+     },
+     "x": 371,
+     "y": 217
+    },
+    {
+     "value": "spell.ball.2",
+     "sets": {
+      "ball2": "spell.ball2"
+     },
+     "x": 458,
+     "y": 218
+    },
+    {
+     "value": "spell.ball.3",
+     "sets": {
+      "ball3": "spell.ball3"
+     },
+     "x": 457,
+     "y": 267
+    },
+    {
+     "value": "spell.ball.4",
+     "sets": {
+      "ball4": "spell.ball4"
+     },
+     "x": 371,
+     "y": 267
+    },
+    {
+     "value": "spell.ball.5",
+     "sets": {
+      "ball5": "spell.ball5"
+     },
+     "x": 415,
+     "y": 293
+    },
+    {
+     "value": "creation.role",
+     "sets": {
+      "role": "role"
+     },
+     "x": 36,
+     "y": 174
+    },
+    {
+     "value": "creation.jewel",
+     "sets": {
+      "jewel": "jewel"
+     },
+     "x": 88,
+     "y": 5
+    }
+   ],
+   "labels": [
+    {
+     "value": "spell.mana.word",
+     "x": 336,
+     "y": 188,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.mana",
+     "x": 336,
+     "y": 199,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.0",
+     "x": 336,
+     "y": 222,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.1",
+     "x": 336,
+     "y": 266,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.2",
+     "x": 336,
+     "y": 310,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.3",
+     "x": 430,
+     "y": 178,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.4",
+     "x": 430,
+     "y": 222,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.5",
+     "x": 430,
+     "y": 266,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.6",
+     "x": 430,
+     "y": 310,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "creation.armour",
+     "x": 37,
+     "y": 129,
+     "width": 100,
+     "height": 16,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "sets": {
+    "4": [
+     {
+      "picture": "tab2.over",
+      "x": 176,
+      "y": 88
+     }
+    ],
+    "5": [
+     {
+      "picture": "tab1.over",
+      "x": 142,
+      "y": 88
+     }
+    ],
+    "6": [
+     {
+      "picture": "tab1.over",
+      "x": 142,
+      "y": 88
+     }
+    ],
+    "7": [
+     {
+      "picture": "tab3.over",
+      "x": 210,
+      "y": 88
+     }
+    ]
+   }
+  },
+  "Inn": {
+   "infoBar": {
+    "value": "",
+    "x": 144,
+    "y": 453,
+    "width": 352,
+    "height": 17,
+    "text": {
+     "font": "request",
+     "colour": "BC9E5F",
+     "align": "Centre",
+     "x": 0,
+     "y": -1
+    }
+   },
+   "textWindow": {
+    "font": "dialog",
+    "colour": "DEFAFF",
+    "centre": 320,
+    "rows": [
+     390,
+     408,
+     422
+    ],
+    "width": 408
+   }
+  },
+  "Building": {
+   "infoBar": {
+    "value": "",
+    "x": 144,
+    "y": 453,
+    "width": 352,
+    "height": 17,
+    "text": {
+     "font": "request",
+     "colour": "BC9E5F",
+     "align": "Centre",
+     "x": 0,
+     "y": -1
+    }
+   },
+   "elements": [
+    {
+     "command": "Answer",
+     "text": {
+      "font": "panel",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     },
+     "overText": {
+      "font": "font10",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     }
+    },
+    {
+     "command": "Text",
+     "kind": "Text",
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "itemBox": {
+    "box": "ibox",
+    "left": "iborder.l",
+    "top": "iborder.t",
+    "right": "iborder.r",
+    "bottom": "iborder.b",
+    "x": 205,
+    "y": 99,
+    "icon": "item.cells",
+    "shade": "000000",
+    "name": {
+     "font": "dialog",
+     "colour": "B49962",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "line": {
+     "font": "font2",
+     "colour": "ACAAAC",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "lineShadow": "101010",
+    "restricted": "C04040",
+    "price": {
+     "font": "font2",
+     "colour": "C59D29",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "priceShadow": "402008"
+   }
+  },
+  "TownHub": {
+   "elements": [
+    {
+     "command": "Text",
+     "argument": 3,
+     "empty": true,
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "Text",
+     "empty": true,
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    }
+   ]
+  },
+  "MemberSheet": {
+   "images": [
+    {
+     "value": "journal.bar.0",
+     "x": 396,
+     "y": 193,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.1",
+     "x": 396,
+     "y": 209,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.2",
+     "x": 396,
+     "y": 225,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.3",
+     "x": 396,
+     "y": 241,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.4",
+     "x": 396,
+     "y": 257,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.5",
+     "x": 396,
+     "y": 273,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.6",
+     "x": 396,
+     "y": 289,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "journal.bar.7",
+     "x": 396,
+     "y": 305,
+     "width": 129,
+     "height": 15
+    },
+    {
+     "value": "map.view",
+     "x": 119,
+     "y": 153,
+     "width": 223,
+     "height": 195
+    }
+   ],
+   "sets": {
+    "5": [
+     {
+      "picture": "journal.left",
+      "x": 367,
+      "y": 172
+     },
+     {
+      "picture": "journal.right",
+      "x": 367,
+      "y": 198
+     }
+    ]
+   },
+   "labels": [
+    {
+     "value": "levelup.text.0",
+     "x": 100,
+     "y": 390,
+     "width": 440,
+     "height": 14,
+     "text": {
+      "font": "dialog",
+      "colour": "DEFAFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "levelup.text.1",
+     "x": 100,
+     "y": 405,
+     "width": 440,
+     "height": 14,
+     "text": {
+      "font": "dialog",
+      "colour": "DEFAFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "levelup.text.2",
+     "x": 100,
+     "y": 420,
+     "width": 440,
+     "height": 14,
+     "text": {
+      "font": "dialog",
+      "colour": "DEFAFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.3",
+     "x": 398,
+     "y": 242,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.4",
+     "x": 398,
+     "y": 258,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.5",
+     "x": 398,
+     "y": 274,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.6",
+     "x": 398,
+     "y": 290,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.7",
+     "x": 398,
+     "y": 306,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.more",
+     "x": 396,
+     "y": 321,
+     "width": 128,
+     "height": 12,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.title",
+     "x": 131,
+     "y": 176,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.page",
+     "x": 131,
+     "y": 334,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.0",
+     "x": 131,
+     "y": 194,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.1",
+     "x": 131,
+     "y": 200,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.2",
+     "x": 131,
+     "y": 206,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.3",
+     "x": 131,
+     "y": 212,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.4",
+     "x": 131,
+     "y": 218,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.5",
+     "x": 131,
+     "y": 224,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.6",
+     "x": 131,
+     "y": 230,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.7",
+     "x": 131,
+     "y": 236,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.8",
+     "x": 131,
+     "y": 242,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.9",
+     "x": 131,
+     "y": 248,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.10",
+     "x": 131,
+     "y": 254,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.11",
+     "x": 131,
+     "y": 260,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.12",
+     "x": 131,
+     "y": 266,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.13",
+     "x": 131,
+     "y": 272,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.14",
+     "x": 131,
+     "y": 278,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.15",
+     "x": 131,
+     "y": 284,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.16",
+     "x": 131,
+     "y": 290,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.17",
+     "x": 131,
+     "y": 296,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.18",
+     "x": 131,
+     "y": 302,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.19",
+     "x": 131,
+     "y": 308,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.20",
+     "x": 131,
+     "y": 314,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.text.21",
+     "x": 131,
+     "y": 320,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.0",
+     "x": 131,
+     "y": 194,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.1",
+     "x": 131,
+     "y": 200,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.2",
+     "x": 131,
+     "y": 206,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.3",
+     "x": 131,
+     "y": 212,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.4",
+     "x": 131,
+     "y": 218,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.5",
+     "x": 131,
+     "y": 224,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.6",
+     "x": 131,
+     "y": 230,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.7",
+     "x": 131,
+     "y": 236,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.8",
+     "x": 131,
+     "y": 242,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.9",
+     "x": 131,
+     "y": 248,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.10",
+     "x": 131,
+     "y": 254,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.11",
+     "x": 131,
+     "y": 260,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.12",
+     "x": 131,
+     "y": 266,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.13",
+     "x": 131,
+     "y": 272,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.14",
+     "x": 131,
+     "y": 278,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.15",
+     "x": 131,
+     "y": 284,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.16",
+     "x": 131,
+     "y": 290,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.17",
+     "x": 131,
+     "y": 296,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.18",
+     "x": 131,
+     "y": 302,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.19",
+     "x": 131,
+     "y": 308,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.20",
+     "x": 131,
+     "y": 314,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.head.21",
+     "x": 131,
+     "y": 320,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.0",
+     "x": 397,
+     "y": 176,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.1",
+     "x": 397,
+     "y": 188,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.2",
+     "x": 397,
+     "y": 200,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.3",
+     "x": 397,
+     "y": 212,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.4",
+     "x": 397,
+     "y": 224,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.5",
+     "x": 397,
+     "y": 236,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.6",
+     "x": 397,
+     "y": 248,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.7",
+     "x": 397,
+     "y": 260,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.8",
+     "x": 397,
+     "y": 272,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.9",
+     "x": 397,
+     "y": 284,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.10",
+     "x": 397,
+     "y": 296,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.11",
+     "x": 397,
+     "y": 308,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.12",
+     "x": 397,
+     "y": 320,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.13",
+     "x": 397,
+     "y": 332,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "map.note.14",
+     "x": 397,
+     "y": 344,
+     "width": 130,
+     "height": 12,
+     "text": {
+      "font": "note",
+      "colour": "D5D2D5",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.name",
+     "x": 131,
+     "y": 176,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.0",
+     "x": 131,
+     "y": 188,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.1",
+     "x": 131,
+     "y": 200,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.2",
+     "x": 131,
+     "y": 212,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.exp.label",
+     "x": 141,
+     "y": 236,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.exp",
+     "x": 217,
+     "y": 236,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.next.label",
+     "x": 141,
+     "y": 248,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.next",
+     "x": 217,
+     "y": 248,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.needed.label",
+     "x": 141,
+     "y": 260,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.needed",
+     "x": 217,
+     "y": 260,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.attained",
+     "x": 217,
+     "y": 260,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.0.label",
+     "x": 141,
+     "y": 284,
+     "width": 120,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.0",
+     "x": 217,
+     "y": 284,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.1.label",
+     "x": 141,
+     "y": 296,
+     "width": 120,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.1",
+     "x": 217,
+     "y": 296,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.2.label",
+     "x": 141,
+     "y": 308,
+     "width": 120,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.2",
+     "x": 217,
+     "y": 308,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.3.label",
+     "x": 141,
+     "y": 320,
+     "width": 120,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.3",
+     "x": 217,
+     "y": 320,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.4.label",
+     "x": 141,
+     "y": 332,
+     "width": 120,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.guild.4",
+     "x": 217,
+     "y": 332,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Right",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.0",
+     "x": 398,
+     "y": 194,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.1",
+     "x": 398,
+     "y": 210,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.index.2",
+     "x": 398,
+     "y": 226,
+     "width": 127,
+     "height": 15,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.mana.word",
+     "x": 336,
+     "y": 188,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.mana",
+     "x": 336,
+     "y": 199,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.0",
+     "x": 336,
+     "y": 222,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.1",
+     "x": 336,
+     "y": 266,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.2",
+     "x": 336,
+     "y": 310,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.3",
+     "x": 430,
+     "y": 178,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.4",
+     "x": 430,
+     "y": 222,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.5",
+     "x": 430,
+     "y": 266,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "spell.level.6",
+     "x": 430,
+     "y": 310,
+     "width": 100,
+     "height": 10,
+     "text": {
+      "font": "font9",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "elements": [
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 1,
+     "up": "continue.up",
+     "down": "continue.down",
+     "over": "continue.over"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 4,
+     "up": "continue.up",
+     "down": "continue.down",
+     "over": "continue.over"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 3,
+     "up": "continue.up",
+     "down": "continue.down",
+     "over": "continue.over"
+    },
+    {
+     "command": "BookElement",
+     "set": 1,
+     "kind": "Text",
+     "empty": true,
+     "fills": [
+      {
+       "value": "",
+       "x": 3,
+       "y": 1,
+       "width": 142,
+       "height": 16,
+       "colour": "101010",
+       "over": true
+      }
+     ],
+     "labels": [
+      {
+       "value": "{key}.value",
+       "x": 0,
+       "y": 2,
+       "width": 256,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       }
+      },
+      {
+       "value": "{key}.raised",
+       "beside": "{key}.value",
+       "x": 110,
+       "y": 1,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       }
+      },
+      {
+       "value": "{key}.left",
+       "beside": "{key}.value",
+       "x": 110,
+       "y": 3,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       },
+       "over": true
+      },
+      {
+       "value": "{key}.right",
+       "beside": "{key}.value",
+       "x": 140,
+       "y": 3,
+       "width": 12,
+       "height": 14,
+       "text": {
+        "font": "caption",
+        "colour": "FFFFFF",
+        "align": "Left",
+        "x": 0,
+        "y": 0
+       },
+       "over": true
+      }
+     ]
+    },
+    {
+     "command": "ListScroll",
+     "argument": 0,
+     "up": "journal.b2.up",
+     "down": "journal.b2.down",
+     "over": "journal.b2.down"
+    },
+    {
+     "command": "ListScroll",
+     "argument": 1,
+     "up": "journal.b3.up",
+     "down": "journal.b3.down",
+     "over": "journal.b3.down"
+    },
+    {
+     "command": "ListScroll",
+     "argument": 2,
+     "up": "journal.b2.up",
+     "down": "journal.b2.down",
+     "over": "journal.b2.down"
+    },
+    {
+     "command": "ListScroll",
+     "argument": 3,
+     "up": "journal.b3.up",
+     "down": "journal.b3.down",
+     "over": "journal.b3.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 5,
+     "argument": 0,
+     "up": "journal.b0.up",
+     "down": "journal.b0.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 5,
+     "argument": 1,
+     "up": "journal.b1.up",
+     "down": "journal.b1.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 5,
+     "argument": 2,
+     "up": "journal.b2.up",
+     "down": "journal.b2.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 5,
+     "argument": 3,
+     "up": "journal.b3.up",
+     "down": "journal.b3.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Text",
+     "set": 5,
+     "empty": true
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 0,
+     "up": "map.zoomin.up",
+     "down": "map.zoomin.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 1,
+     "up": "map.zoomout.up",
+     "down": "map.zoomout.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 2,
+     "up": "map.red.up",
+     "down": "map.red.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 3,
+     "up": "map.green.up",
+     "down": "map.green.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 4,
+     "up": "map.blue.up",
+     "down": "map.blue.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 6,
+     "argument": 5,
+     "up": "map.skull.up",
+     "down": "map.skull.down"
+    },
+    {
+     "command": "DivideControl",
+     "argument": 0,
+     "up": "division.left",
+     "down": "division.left.down"
+    },
+    {
+     "command": "DivideControl",
+     "argument": 1,
+     "up": "division.right",
+     "down": "division.right.down"
+    },
+    {
+     "command": "DivideControl",
+     "argument": 2,
+     "up": "division.skull",
+     "down": "division.skull"
+    },
+    {
+     "command": "DivideControl",
+     "argument": 3,
+     "up": "division.ok",
+     "down": "division.ok.down"
+    },
+    {
+     "command": "DivideControl",
+     "argument": 4,
+     "up": "trap.stop.up",
+     "down": "trap.stop.down"
+    },
+    {
+     "command": "TextPageTurn",
+     "argument": 0,
+     "up": "pturn.up",
+     "down": "pturn.down"
+    },
+    {
+     "command": "BookElement",
+     "kind": "Button",
+     "set": 2,
+     "up": "iboxu",
+     "down": "iboxd"
+    },
+    {
+     "command": "PackCell",
+     "empty": true,
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "WornSlot",
+     "empty": true,
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    }
+   ],
+   "itemBox": {
+    "page": "item.page",
+    "pageText": {
+     "font": "panel",
+     "colour": "FFFFFF",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "box": "ibox",
+    "left": "iborder.l",
+    "top": "iborder.t",
+    "right": "iborder.r",
+    "bottom": "iborder.b",
+    "x": 205,
+    "y": 160,
+    "icon": "item.cells",
+    "shade": "000000",
+    "name": {
+     "font": "dialog",
+     "colour": "B49962",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "line": {
+     "font": "font2",
+     "colour": "ACAAAC",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "lineShadow": "101010",
+    "restricted": "C04040",
+    "price": {
+     "font": "font2",
+     "colour": "C59D29",
+     "align": "Left",
+     "x": 0,
+     "y": 0
+    },
+    "priceShadow": "402008"
+   }
+  },
+  "SaveLoad": {
+   "elements": [
+    {
+     "command": "Slot",
+     "empty": true,
+     "downEdge": "E8C060",
+     "text": {
+      "font": "tag",
+      "colour": "D3D3D3",
+      "x": 64,
+      "y": 6,
+      "step": 16
+     },
+     "images": [
+      {
+       "value": "save.slot.{argument}",
+       "x": 1,
+       "y": 1,
+       "width": 42,
+       "height": 35
+      }
+     ]
+    }
+   ]
+  },
+  "Menu": {
+   "elements": [
+    {
+     "command": "Text",
+     "empty": true,
+     "text": {
+      "font": "title",
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    }
+   ]
+  }
+ },
+ "fonts": {
+  "note": {
+   "file": "D6FNT40.FNT"
+  },
+  "font9": {
+   "file": "D6FNT56.FNT",
+   "palette": "D6FNT56.P16"
+  }
+ }
+}

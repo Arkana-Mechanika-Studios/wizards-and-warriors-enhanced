@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <!-- the moved half of the SDL host (WW.Host.Common) is the same vocabulary here -->
+    <Using Include="WW.Host.Common" />
+    <Using Include="WW.Host.Common.Ui" />
+    <Using Include="WW.Host.Common.Audio" />
+    <Using Include="WW.Host.Common.Gpu" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the two hosts are started as programs; referencing them builds them and copies them next to the test -->
+    <ProjectReference Include="..\..\src\WW.Host.Headless\WW.Host.Headless.csproj" />
+    <ProjectReference Include="..\..\src\WW.Host.Common\WW.Host.Common.csproj" />
+    <ProjectReference Include="..\..\src\WW.Host.Sdl\WW.Host.Sdl.csproj" />
+    <ProjectReference Include="..\WW.TestSupport\WW.TestSupport.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,2107 @@
+// The classic skin: the original's pictures by their files and places, and our own menus' colours.
+// Written by the project's study files; a replacement skin lays its own keys over these.
+{
+ "name": "classic",
+ "pointer": "pointer",
+ "pictures": {
+  "main.left": {
+   "file": "MAIN5DL.BMP"
+  },
+  "main.dialogTop": {
+   "file": "MAIN5DT.BMP"
+  },
+  "main.bottom": {
+   "file": "Main5DB.bmp"
+  },
+  "main.right": {
+   "file": "MAIN5DR.BMP"
+  },
+  "mode0.up": {
+   "file": "ICSWORDU.BMP",
+   "mask": "00FF00"
+  },
+  "mode0.over": {
+   "file": "ICSWORDO.BMP",
+   "mask": "00FF00"
+  },
+  "mode0.down": {
+   "file": "ICSWORDD.BMP",
+   "mask": "00FF00"
+  },
+  "mode1.up": {
+   "file": "ICSORCEU.BMP",
+   "mask": "00FF00"
+  },
+  "mode1.over": {
+   "file": "ICSORCEO.BMP",
+   "mask": "00FF00"
+  },
+  "mode1.down": {
+   "file": "ICSORCED.BMP",
+   "mask": "00FF00"
+  },
+  "mode2.up": {
+   "file": "ICTHIEFU.BMP",
+   "mask": "00FF00"
+  },
+  "mode2.over": {
+   "file": "ICTHIEFO.BMP",
+   "mask": "00FF00"
+  },
+  "mode2.down": {
+   "file": "ICTHIEFD.BMP",
+   "mask": "00FF00"
+  },
+  "mode3.up": {
+   "file": "ICPCINVU.BMP",
+   "mask": "00FF00"
+  },
+  "mode3.over": {
+   "file": "ICPCINVO.BMP",
+   "mask": "00FF00"
+  },
+  "mode3.down": {
+   "file": "ICPCINVD.BMP",
+   "mask": "00FF00"
+  },
+  "mode4.up": {
+   "file": "ICPCTLKU.BMP",
+   "mask": "00FF00"
+  },
+  "mode4.over": {
+   "file": "ICPCTLKO.BMP",
+   "mask": "00FF00"
+  },
+  "mode4.down": {
+   "file": "ICPCTLKD.BMP",
+   "mask": "00FF00"
+  },
+  "mode5.up": {
+   "file": "ICDRAGU.BMP",
+   "mask": "00FF00"
+  },
+  "mode5.over": {
+   "file": "ICDRAGO.BMP",
+   "mask": "00FF00"
+  },
+  "mode5.down": {
+   "file": "ICDRAGD.BMP",
+   "mask": "00FF00"
+  },
+  "mode6.up": {
+   "file": "ICBREATU.BMP",
+   "mask": "00FF00"
+  },
+  "mode6.over": {
+   "file": "ICBREATO.BMP",
+   "mask": "00FF00"
+  },
+  "mode6.down": {
+   "file": "ICBREATD.BMP",
+   "mask": "00FF00"
+  },
+  "mode7.up": {
+   "file": "ICCAM3U.BMP",
+   "mask": "00FF00"
+  },
+  "mode7.over": {
+   "file": "ICCAM3O.BMP",
+   "mask": "00FF00"
+  },
+  "mode7.down": {
+   "file": "ICCAM3D.BMP",
+   "mask": "00FF00"
+  },
+  "option20.up": {
+   "file": "ICQUITU.BMP",
+   "mask": "00FF00"
+  },
+  "option20.over": {
+   "file": "ICQUITO.BMP",
+   "mask": "00FF00"
+  },
+  "option20.down": {
+   "file": "ICQUITD.BMP",
+   "mask": "00FF00"
+  },
+  "option52.up": {
+   "file": "ICCONFU.BMP",
+   "mask": "00FF00"
+  },
+  "option52.over": {
+   "file": "ICCONFO.BMP",
+   "mask": "00FF00"
+  },
+  "option52.down": {
+   "file": "ICCONFD.BMP",
+   "mask": "00FF00"
+  },
+  "option50.up": {
+   "file": "ICSAVEU.BMP",
+   "mask": "00FF00"
+  },
+  "option50.over": {
+   "file": "ICSAVEO.BMP",
+   "mask": "00FF00"
+  },
+  "option50.down": {
+   "file": "ICSAVED.BMP",
+   "mask": "00FF00"
+  },
+  "option51.up": {
+   "file": "ICSAVEU.BMP",
+   "mask": "00FF00"
+  },
+  "option51.over": {
+   "file": "ICSAVEO.BMP",
+   "mask": "00FF00"
+  },
+  "option51.down": {
+   "file": "ICSAVED.BMP",
+   "mask": "00FF00"
+  },
+  "town0.up": {
+   "file": "ICTOWN0U.BMP",
+   "mask": "00FF00"
+  },
+  "town0.over": {
+   "file": "ICTOWN0O.BMP",
+   "mask": "00FF00"
+  },
+  "town0.down": {
+   "file": "ICTOWN0D.BMP",
+   "mask": "00FF00"
+  },
+  "town1.up": {
+   "file": "ICTOWN1U.BMP",
+   "mask": "00FF00"
+  },
+  "town1.over": {
+   "file": "ICTOWN1O.BMP",
+   "mask": "00FF00"
+  },
+  "town1.down": {
+   "file": "ICTOWN1D.BMP",
+   "mask": "00FF00"
+  },
+  "town2.up": {
+   "file": "ICTOWN2U.BMP",
+   "mask": "00FF00"
+  },
+  "town2.over": {
+   "file": "ICTOWN2O.BMP",
+   "mask": "00FF00"
+  },
+  "town2.down": {
+   "file": "ICTOWN2D.BMP",
+   "mask": "00FF00"
+  },
+  "sheetball.up": {
+   "file": "ICPCINVU.BMP",
+   "mask": "00FF00"
+  },
+  "sheetball.over": {
+   "file": "ICPCINVO.BMP",
+   "mask": "00FF00"
+  },
+  "sheetball.down": {
+   "file": "ICPCINVD.BMP",
+   "mask": "00FF00"
+  },
+  "pool.up": {
+   "file": "ICPOOLU.BMP",
+   "mask": "00FF00"
+  },
+  "pool.over": {
+   "file": "ICPOOLO.BMP",
+   "mask": "00FF00"
+  },
+  "pool.down": {
+   "file": "ICPOOLD.BMP",
+   "mask": "00FF00"
+  },
+  "exit.up": {
+   "file": "ICEXITU.BMP",
+   "mask": "00FF00"
+  },
+  "exit.over": {
+   "file": "ICEXITO.BMP",
+   "mask": "00FF00"
+  },
+  "exit.down": {
+   "file": "ICEXITD.BMP",
+   "mask": "00FF00"
+  },
+  "step0.up": {
+   "file": "pcnext00.bmp"
+  },
+  "step0.down": {
+   "file": "pcnext01.bmp"
+  },
+  "scroll0.up": {
+   "file": "scroll00.bmp"
+  },
+  "scroll0.down": {
+   "file": "scroll01.bmp"
+  },
+  "step1.up": {
+   "file": "pcnext02.bmp"
+  },
+  "step1.down": {
+   "file": "pcnext03.bmp"
+  },
+  "scroll1.up": {
+   "file": "scroll02.bmp"
+  },
+  "scroll1.down": {
+   "file": "scroll03.bmp"
+  },
+  "skull.up": {
+   "file": "lexicon/LEXISKUL.BMP",
+   "mask": "000000"
+  },
+  "skull.down": {
+   "file": "lexicon/LEXISKUL.BMP",
+   "mask": "000000"
+  },
+  "portrait": {
+   "file": "portrait/PCHEAD{0:00}.BMP"
+  },
+  "bar.empty": {
+   "file": "hp5bar0.BMP"
+  },
+  "bar.hp": {
+   "file": "hp5bar{0}.BMP"
+  },
+  "bar.mana": {
+   "file": "hp5bar6.BMP"
+  },
+  "tab0.up": {
+   "file": "PCSTIU.BMP",
+   "mask": "00FF00"
+  },
+  "tab0.over": {
+   "file": "PCSTIO.BMP",
+   "mask": "00FF00"
+  },
+  "tab0.down": {
+   "file": "PCSTID.BMP",
+   "mask": "00FF00"
+  },
+  "tab1.up": {
+   "file": "PCSTMU.BMP",
+   "mask": "00FF00"
+  },
+  "tab1.over": {
+   "file": "PCSTMO.BMP",
+   "mask": "00FF00"
+  },
+  "tab1.down": {
+   "file": "PCSTMD.BMP",
+   "mask": "00FF00"
+  },
+  "tab2.up": {
+   "file": "PCSTAU.BMP",
+   "mask": "00FF00"
+  },
+  "tab2.over": {
+   "file": "PCSTAO.BMP",
+   "mask": "00FF00"
+  },
+  "tab2.down": {
+   "file": "PCSTAD.BMP",
+   "mask": "00FF00"
+  },
+  "tab3.up": {
+   "file": "PCSTSU.BMP",
+   "mask": "00FF00"
+  },
+  "tab3.over": {
+   "file": "PCSTSO.BMP",
+   "mask": "00FF00"
+  },
+  "tab3.down": {
+   "file": "PCSTSD.BMP",
+   "mask": "00FF00"
+  },
+  "tab4.up": {
+   "file": "PCSTJU.BMP",
+   "mask": "00FF00"
+  },
+  "tab4.over": {
+   "file": "PCSTJO.BMP",
+   "mask": "00FF00"
+  },
+  "tab4.down": {
+   "file": "PCSTJD.BMP",
+   "mask": "00FF00"
+  },
+  "tab5.up": {
+   "file": "PCSTXU.BMP",
+   "mask": "00FF00"
+  },
+  "tab5.over": {
+   "file": "PCSTXO.BMP",
+   "mask": "00FF00"
+  },
+  "tab5.down": {
+   "file": "PCSTXD.BMP",
+   "mask": "00FF00"
+  },
+  "sheet.header": {
+   "file": "PCST5DH.BMP"
+  },
+  "page1": {
+   "file": "PCST5DA.BMP"
+  },
+  "page2": {
+   "file": "PCST5DI.BMP"
+  },
+  "page3": {
+   "file": "PCST5DM.BMP"
+  },
+  "page4": {
+   "file": "PCST5DS.BMP"
+  },
+  "page5": {
+   "file": "PCST5DJ.BMP"
+  },
+  "page6": {
+   "file": "PCST4DX.BMP"
+  },
+  "save.back": {
+   "file": "savegfx/s_screen.bmp"
+  },
+  "load.back": {
+   "file": "savegfx/r_screen.bmp"
+  },
+  "quit.up": {
+   "file": "icquitu.bmp",
+   "mask": "00FF00"
+  },
+  "quit.down": {
+   "file": "icquitd.bmp",
+   "mask": "00FF00"
+  },
+  "save.up": {
+   "file": "icsaveu.bmp",
+   "mask": "00FF00"
+  },
+  "save.down": {
+   "file": "icsaved.bmp",
+   "mask": "00FF00"
+  },
+  "request.back": {
+   "file": "NEWMSG.BMP"
+  },
+  "request.inset": {
+   "file": "MSGINSERT.BMP"
+  },
+  "yes.up": {
+   "file": "YESUP.BMP"
+  },
+  "yes.down": {
+   "file": "YESDP.BMP"
+  },
+  "no.up": {
+   "file": "NOUP.BMP"
+  },
+  "no.down": {
+   "file": "NODP.BMP"
+  },
+  "ok.up": {
+   "file": "OKUP.BMP"
+  },
+  "ok.down": {
+   "file": "OKDP.BMP"
+  },
+  "cancel.up": {
+   "file": "TRAPBS0.BMP"
+  },
+  "cancel.down": {
+   "file": "TRAPBS1.BMP"
+  },
+  "left.up": {
+   "file": "LEFTUP.BMP"
+  },
+  "left.down": {
+   "file": "LEFTDP.BMP"
+  },
+  "right.up": {
+   "file": "RIGHTUP.BMP"
+  },
+  "right.down": {
+   "file": "RIGHTDP.BMP"
+  },
+  "pointer": {
+   "file": "vxpoint.ptr",
+   "pointer": true
+  },
+  "panorama": {
+   "file": "townavi/townhub{0}.avi",
+   "movie": true
+  },
+  "create.up": {
+   "file": "ICCREATU.BMP",
+   "mask": "00FF00"
+  },
+  "create.over": {
+   "file": "ICCREATO.BMP",
+   "mask": "00FF00"
+  },
+  "create.down": {
+   "file": "ICCREATD.BMP",
+   "mask": "00FF00"
+  },
+  "remove.up": {
+   "file": "ICDELPCU.BMP",
+   "mask": "00FF00"
+  },
+  "remove.over": {
+   "file": "ICDELPCO.BMP",
+   "mask": "00FF00"
+  },
+  "remove.down": {
+   "file": "ICDELPCD.BMP",
+   "mask": "00FF00"
+  },
+  "revert.up": {
+   "file": "ICSAVEU.BMP",
+   "mask": "00FF00"
+  },
+  "revert.over": {
+   "file": "ICSAVEO.BMP",
+   "mask": "00FF00"
+  },
+  "revert.down": {
+   "file": "ICSAVED.BMP",
+   "mask": "00FF00"
+  },
+  "continue.up": {
+   "file": "ICRARRWU.BMP",
+   "mask": "00FF00"
+  },
+  "continue.over": {
+   "file": "ICRARRWO.BMP",
+   "mask": "00FF00"
+  },
+  "continue.down": {
+   "file": "ICRARRWD.BMP",
+   "mask": "00FF00"
+  },
+  "inn.back": {
+   "file": "SHOPINN.BMP"
+  },
+  "hell.back": {
+   "file": "HELLBACK.BMP"
+  },
+  "creation.page": {
+   "file": "PCST4DB.BMP"
+  },
+  "picture.frame": {
+   "file": "PCBUTT00.BMP"
+  },
+  "beer.up": {
+   "file": "ICBEERU.BMP",
+   "mask": "00FF00"
+  },
+  "beer.over": {
+   "file": "ICBEERO.BMP",
+   "mask": "00FF00"
+  },
+  "beer.down": {
+   "file": "ICBEERD.BMP",
+   "mask": "00FF00"
+  },
+  "chat.up": {
+   "file": "ICCHATU.BMP",
+   "mask": "00FF00"
+  },
+  "chat.over": {
+   "file": "ICCHATO.BMP",
+   "mask": "00FF00"
+  },
+  "chat.down": {
+   "file": "ICCHATD.BMP",
+   "mask": "00FF00"
+  },
+  "levelup.up": {
+   "file": "ICLVLUPU.BMP",
+   "mask": "00FF00"
+  },
+  "levelup.over": {
+   "file": "ICLVLUPO.BMP",
+   "mask": "00FF00"
+  },
+  "levelup.down": {
+   "file": "ICLVLUPD.BMP",
+   "mask": "00FF00"
+  },
+  "rename.up": {
+   "file": "ICRENPCU.BMP",
+   "mask": "00FF00"
+  },
+  "rename.over": {
+   "file": "ICRENPCO.BMP",
+   "mask": "00FF00"
+  },
+  "rename.down": {
+   "file": "ICRENPCD.BMP",
+   "mask": "00FF00"
+  },
+  "tavern.back": {
+   "file": "SHOPTVRN.BMP"
+  }
+ },
+ "fonts": {
+  "names": {
+   "file": "D6FNT42.FNT",
+   "palette": "D6FNT42.P16"
+  },
+  "caption": {
+   "file": "D6FNT58.FNT",
+   "palette": "D6FNT58.P16"
+  },
+  "panel": {
+   "file": "D6FNT47.FNT",
+   "palette": "D6FNT47.P16"
+  },
+  "dialog": {
+   "file": "D6FNT57.FNT",
+   "palette": "D6FNT57.P16"
+  },
+  "request": {
+   "file": "D6FNT52.FNT",
+   "palette": "D6FNT52.P16"
+  },
+  "title": {
+   "file": "D6FNT26.FNT",
+   "palette": "D6FNT26.P16"
+  }
+ },
+ "screens": {
+  "World": {
+   "background": "000000",
+   "regions": [
+    {
+     "x": 0,
+     "y": 0,
+     "width": 100,
+     "height": 480,
+     "anchor": "Left"
+    },
+    {
+     "x": 540,
+     "y": 0,
+     "width": 100,
+     "height": 480,
+     "anchor": "Right"
+    },
+    {
+     "x": 100,
+     "y": 374,
+     "width": 440,
+     "height": 106,
+     "anchor": "Bottom"
+    }
+   ],
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "dialog": {
+    "font": "dialog",
+    "x": 116,
+    "bottom": 428,
+    "step": 14,
+    "lines": 4,
+    "colour": "E0FCFF"
+   },
+   "dialogBackdrops": {
+    "1": [
+     { "picture": "main.dialogTop", "x": 100, "y": 289 }
+    ]
+   },
+   "dialogWindows": {
+    "1": {
+     "font": "dialog",
+     "x": 116,
+     "bottom": 428,
+     "step": 14,
+     "lines": 10,
+     "colour": "E0FCFF"
+    }
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Mode",
+     "argument": 0,
+     "up": "mode0.up",
+     "down": "mode0.down",
+     "over": "mode0.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 1,
+     "up": "mode1.up",
+     "down": "mode1.down",
+     "over": "mode1.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 2,
+     "up": "mode2.up",
+     "down": "mode2.down",
+     "over": "mode2.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 3,
+     "up": "mode3.up",
+     "down": "mode3.down",
+     "over": "mode3.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 4,
+     "up": "mode4.up",
+     "down": "mode4.down",
+     "over": "mode4.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 5,
+     "up": "mode5.up",
+     "down": "mode5.down",
+     "over": "mode5.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 6,
+     "up": "mode6.up",
+     "down": "mode6.down",
+     "over": "mode6.over"
+    },
+    {
+     "command": "Mode",
+     "argument": 7,
+     "up": "mode7.up",
+     "down": "mode7.down",
+     "over": "mode7.over"
+    },
+    {
+     "command": "Option",
+     "argument": 20,
+     "up": "option20.up",
+     "down": "option20.down",
+     "over": "option20.over"
+    },
+    {
+     "command": "Option",
+     "argument": 52,
+     "up": "option52.up",
+     "down": "option52.down",
+     "over": "option52.over"
+    },
+    {
+     "command": "Option",
+     "argument": 50,
+     "up": "option50.up",
+     "down": "option50.down",
+     "over": "option50.over"
+    },
+    {
+     "command": "StepMember",
+     "argument": 0,
+     "up": "step0.up",
+     "down": "step0.down",
+     "over": "step0.up"
+    },
+    {
+     "command": "StepMember",
+     "argument": 1,
+     "up": "step1.up",
+     "down": "step1.down",
+     "over": "step1.up"
+    },
+    {
+     "command": "Scroll",
+     "argument": 0,
+     "up": "scroll0.up",
+     "down": "scroll0.down",
+     "over": "scroll0.up"
+    },
+    {
+     "command": "Scroll",
+     "argument": 1,
+     "up": "scroll1.up",
+     "down": "scroll1.down",
+     "over": "scroll1.up"
+    },
+    {
+     "command": "DialogSkull",
+     "up": "skull.up",
+     "down": "skull.down",
+     "over": "skull.up"
+    },
+    {
+     "command": "Repeat",
+     "hidden": true
+    },
+    {
+     "command": "MoveArrow",
+     "hidden": true
+    },
+    {
+     "command": "Answer",
+     "text": {
+      "font": "panel",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     },
+     "overText": {
+      "font": "font10",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     }
+    },
+    {
+     "command": "Keyword",
+     "variant": 1,
+     "text": {
+      "font": "font11",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     },
+     "overText": {
+      "font": "font10",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     }
+    },
+    {
+     "command": "Keyword",
+     "text": {
+      "font": "panel",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     },
+     "overText": {
+      "font": "font10",
+      "x": 1,
+      "y": 0,
+      "hdSize": 0.85
+     }
+    }
+   ]
+  },
+  "TownHub": {
+   "icons": [
+    { "value": "dialog.expanded", "sets": { "back": "main.dialogTop" }, "x": 100, "y": 289 }
+   ],
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Scroll",
+     "argument": 0,
+     "up": "left.up",
+     "down": "left.down",
+     "over": "left.up"
+    },
+    {
+     "command": "Scroll",
+     "argument": 1,
+     "up": "right.up",
+     "down": "right.down",
+     "over": "right.up"
+    },
+    {
+     "command": "View",
+     "up": "panorama"
+    },
+    {
+     "command": "GoToTown",
+     "argument": 0,
+     "up": "town0.up",
+     "down": "town0.down",
+     "over": "town0.over"
+    },
+    {
+     "command": "GoToTown",
+     "argument": 1,
+     "up": "town1.up",
+     "down": "town1.down",
+     "over": "town1.over"
+    },
+    {
+     "command": "GoToTown",
+     "argument": 2,
+     "up": "town2.up",
+     "down": "town2.down",
+     "over": "town2.over"
+    },
+    {
+     "command": "MemberSheet",
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "PoolGold",
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "ExitGame",
+     "up": "option20.up",
+     "down": "option20.down",
+     "over": "option20.over"
+    },
+    {
+     "command": "GameOptions",
+     "up": "option52.up",
+     "down": "option52.down",
+     "over": "option52.over"
+    },
+    {
+     "command": "LoadGame",
+     "up": "option51.up",
+     "down": "option51.down",
+     "over": "option51.over"
+    },
+    {
+     "command": "StepMember",
+     "argument": 0,
+     "up": "step0.up",
+     "down": "step0.down",
+     "over": "step0.up"
+    },
+    {
+     "command": "StepMember",
+     "argument": 1,
+     "up": "step1.up",
+     "down": "step1.down",
+     "over": "step1.up"
+    },
+    {
+     "command": "DialogSkull",
+     "up": "skull.up",
+     "down": "skull.down",
+     "over": "skull.up"
+    },
+    {
+     "command": "Text",
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "DialogLine",
+     "kind": "Text",
+     "text": {
+      "font": "dialog",
+      "colour": "E0FCFF",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ]
+  },
+  "MemberSheet": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    },
+    {
+     "picture": "sheet.header",
+     "x": 100,
+     "y": 0
+    }
+   ],
+   "sets": {
+    "1": [
+     {
+      "picture": "page1",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "2": [
+     {
+      "picture": "page2",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "3": [
+     {
+      "picture": "page3",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "4": [
+     {
+      "picture": "page4",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "5": [
+     {
+      "picture": "page5",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "6": [
+     {
+      "picture": "page6",
+      "x": 100,
+      "y": 136
+     }
+    ]
+   },
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Tab",
+     "argument": 0,
+     "up": "tab0.up",
+     "down": "tab0.down",
+     "over": "tab0.over"
+    },
+    {
+     "command": "Tab",
+     "argument": 1,
+     "up": "tab1.up",
+     "down": "tab1.down",
+     "over": "tab1.over"
+    },
+    {
+     "command": "Tab",
+     "argument": 2,
+     "up": "tab2.up",
+     "down": "tab2.down",
+     "over": "tab2.over"
+    },
+    {
+     "command": "Tab",
+     "argument": 3,
+     "up": "tab3.up",
+     "down": "tab3.down",
+     "over": "tab3.over"
+    },
+    {
+     "command": "Tab",
+     "argument": 4,
+     "up": "tab4.up",
+     "down": "tab4.down",
+     "over": "tab4.over"
+    },
+    {
+     "command": "Tab",
+     "argument": 5,
+     "up": "tab5.up",
+     "down": "tab5.down",
+     "over": "tab5.over"
+    },
+    {
+     "command": "StepMember",
+     "argument": 0,
+     "up": "step0.up",
+     "down": "step0.down",
+     "over": "step0.up"
+    },
+    {
+     "command": "StepMember",
+     "argument": 1,
+     "up": "step1.up",
+     "down": "step1.down",
+     "over": "step1.up"
+    },
+    {
+     "command": "StatusBall",
+     "argument": 4,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Exit",
+     "hidden": true
+    },
+    {
+     "command": "PackCell",
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "WornSlot",
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "BookElement",
+     "text": {
+      "font": "panel",
+      "x": 1,
+      "y": 0
+     }
+    },
+    {
+     "command": "Text",
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "command": "StatusBall",
+     "argument": 0,
+     "up": "rename.up",
+     "down": "rename.down",
+     "over": "rename.over"
+    },
+    {
+     "command": "StatusBall",
+     "argument": 1,
+     "up": "remove.up",
+     "down": "remove.down",
+     "over": "remove.over"
+    },
+    {
+     "command": "StatusBall",
+     "argument": 2,
+     "up": "levelup.up",
+     "down": "levelup.down",
+     "over": "levelup.over"
+    },
+    {
+     "command": "StatusBall",
+     "argument": 3,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    }
+   ]
+  },
+  "SaveLoad": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "party": {
+    "x": 540,
+    "y": 0,
+    "step": 80,
+    "width": 100,
+    "height": 80,
+    "nameX": 3,
+    "nameY": 2,
+    "nameWidth": 94,
+    "nameHeight": 14
+   },
+   "sets": {
+    "0": [
+     {
+      "picture": "save.back",
+      "x": 100,
+      "y": 0
+     }
+    ],
+    "1": [
+     {
+      "picture": "load.back",
+      "x": 100,
+      "y": 0
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Exit",
+     "up": "quit.up",
+     "down": "quit.down",
+     "over": "quit.up"
+    },
+    {
+     "command": "Save",
+     "up": "save.up",
+     "down": "save.down",
+     "over": "save.up"
+    },
+    {
+     "command": "Resume",
+     "up": "save.up",
+     "down": "save.down",
+     "over": "save.up"
+    },
+    {
+     "command": "Slot",
+     "downEdge": "E8C060",
+     "text": {
+      "font": "panel",
+      "x": 6,
+      "y": 4,
+      "step": 16
+     }
+    }
+   ]
+  },
+  "Request": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0,
+     "frame": true
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0,
+     "frame": true
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374,
+     "frame": true
+    },
+    {
+     "picture": "request.back",
+     "x": 168,
+     "y": 203
+    }
+   ],
+   "sets": {
+    "0": [
+     {
+      "picture": "request.inset",
+      "x": 184,
+      "y": 218
+     }
+    ]
+   },
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "party": {
+    "x": 540,
+    "y": 0,
+    "step": 80,
+    "width": 100,
+    "height": 80,
+    "nameX": 3,
+    "nameY": 2,
+    "nameWidth": 94,
+    "nameHeight": 14
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Right",
+     "set": 1,
+     "variant": 2,
+     "up": "cancel.up",
+     "down": "cancel.down",
+     "over": "cancel.up"
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 2,
+     "fill": "080808",
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 3,
+     "variant": 1,
+     "empty": true,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 2,
+      "cursor": "_"
+     }
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 3,
+     "empty": true,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 2
+     }
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 4,
+     "variant": 1,
+     "empty": true,
+     "text": {
+      "font": "tag",
+      "colour": "C59D29",
+      "align": "Centre",
+      "x": 0,
+      "y": 5,
+      "cursor": ""
+     }
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 4,
+     "empty": true,
+     "text": {
+      "font": "tag",
+      "colour": "C59D29",
+      "align": "Centre",
+      "x": 0,
+      "y": 5
+     }
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "text": {
+      "font": "caption",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "command": "Left",
+     "variant": 1,
+     "up": "ok.up",
+     "down": "ok.down",
+     "over": "ok.up"
+    },
+    {
+     "command": "Right",
+     "variant": 1,
+     "up": "ok.up",
+     "down": "ok.down",
+     "over": "ok.up"
+    },
+    {
+     "command": "Left",
+     "up": "yes.up",
+     "down": "yes.down",
+     "over": "yes.up"
+    },
+    {
+     "command": "Right",
+     "up": "no.up",
+     "down": "no.down",
+     "over": "no.up"
+    },
+    {
+     "command": "Text",
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": 30,
+      "step": 20
+     }
+    }
+   ]
+  },
+  "Menu": {
+   "background": "141218",
+   "elements": [
+    {
+     "command": "Text",
+     "text": {
+      "font": "title",
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "*",
+     "kind": "NameBar",
+     "text": {
+      "font": "names",
+      "colour": "D8D0B8",
+      "x": 10,
+      "y": -1,
+      "fit": "box"
+     }
+    },
+    {
+     "command": "*",
+     "fill": "2A2630",
+     "overFill": "3A3442",
+     "downFill": "6A5A2A",
+     "edge": "8A7A50",
+     "text": {
+      "font": "caption",
+      "colour": "F0E8C8",
+      "small": "names",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "fit": "box"
+     }
+    }
+   ]
+  },
+  "Inn": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    },
+    {
+     "picture": "inn.back",
+     "x": 100,
+     "y": 0
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "up": "create.up",
+     "down": "create.down",
+     "over": "create.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "up": "remove.up",
+     "down": "remove.down",
+     "over": "remove.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 6,
+     "up": "revert.up",
+     "down": "revert.down",
+     "over": "revert.over"
+    },
+    {
+     "command": "Roster",
+     "up": "picture.frame"
+    },
+    {
+     "command": "StepMember",
+     "argument": 0,
+     "up": "step0.up",
+     "down": "step0.down",
+     "over": "step0.up"
+    },
+    {
+     "command": "StepMember",
+     "argument": 1,
+     "up": "step1.up",
+     "down": "step1.down",
+     "over": "step1.up"
+    }
+   ]
+  },
+  "Graveyard": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    },
+    {
+     "picture": "hell.back",
+     "x": 100,
+     "y": 0
+    }
+   ],
+   "elements": [
+    {
+     "command": "Grave",
+     "up": "picture.frame",
+     "icon": {
+      "value": "{key}.portrait",
+      "sets": {
+       "dead": "portrait.dead"
+      },
+      "x": 4,
+      "y": 4
+     },
+     "labels": [
+      {
+       "value": "{key}.name.above",
+       "x": -10,
+       "y": -13,
+       "width": 80,
+       "height": 10,
+       "text": {
+        "font": "font4",
+        "colour": "C79F2B",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       },
+       "shadow": "000000"
+      },
+      {
+       "value": "{key}.name.below",
+       "x": -10,
+       "y": 68,
+       "width": 80,
+       "height": 10,
+       "text": {
+        "font": "font4",
+        "colour": "C79F2B",
+        "align": "Centre",
+        "x": 0,
+        "y": 0
+       },
+       "shadow": "000000"
+      }
+     ]
+    },
+    {
+     "command": "Exit",
+     "up": "exit.up",
+     "down": "exit.down"
+    }
+   ]
+  },
+  "Creation": {
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    },
+    {
+     "picture": "sheet.header",
+     "x": 100,
+     "y": 0
+    }
+   ],
+   "sets": {
+    "0": [
+     {
+      "picture": "creation.page",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "1": [
+     {
+      "picture": "creation.page",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "2": [
+     {
+      "picture": "creation.page",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "3": [
+     {
+      "picture": "creation.page",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "4": [
+     {
+      "picture": "page1",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "5": [
+     {
+      "picture": "page3",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "6": [
+     {
+      "picture": "page3",
+      "x": 100,
+      "y": 136
+     }
+    ],
+    "7": [
+     {
+      "picture": "page4",
+      "x": 100,
+      "y": 136
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "Picture",
+     "up": "picture.frame"
+    },
+    {
+     "command": "Back",
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "Continue",
+     "up": "continue.up",
+     "down": "continue.down",
+     "over": "continue.over"
+    }
+   ]
+  },
+  "Building": {
+   "icons": [
+    { "value": "dialog.expanded", "sets": { "back": "main.dialogTop" }, "x": 100, "y": 289 }
+   ],
+   "backdrop": [
+    {
+     "picture": "main.left",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "picture": "main.right",
+     "x": 540,
+     "y": 0
+    },
+    {
+     "picture": "main.bottom",
+     "x": 100,
+     "y": 374
+    }
+   ],
+   "members": {
+    "portrait": "portrait",
+    "portraitX": 17,
+    "portraitY": 20,
+    "hitPoints": {
+     "x": 4,
+     "y": 20,
+     "full": "bar.hp",
+     "empty": "bar.empty",
+     "ramp": true
+    },
+    "mana": {
+     "x": 10,
+     "y": 20,
+     "full": "bar.mana",
+     "empty": "bar.empty"
+    },
+    "name": {
+     "font": "names",
+     "x": 3,
+     "y": 1
+    },
+    "steered": {
+     "nameX": 6,
+     "nameY": 3,
+     "hitX": 87,
+     "manaX": 93,
+     "barY": 59
+    }
+   },
+   "sets": {
+    "12": [
+     {
+      "picture": "tavern.back",
+      "x": 100,
+      "y": 0
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "Member",
+     "kind": "Portrait"
+    },
+    {
+     "command": "DragMember",
+     "kind": "NameBar"
+    },
+    {
+     "command": "DragTarget",
+     "edge": "FF0000"
+    },
+    {
+     "command": "DragHolder",
+     "edge": "FFFFFF"
+    },
+    {
+     "command": "Ball",
+     "argument": 0,
+     "up": "beer.up",
+     "down": "beer.down",
+     "over": "beer.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 1,
+     "up": "chat.up",
+     "down": "chat.down",
+     "over": "chat.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 2,
+     "up": "sheetball.up",
+     "down": "sheetball.down",
+     "over": "sheetball.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 3,
+     "up": "pool.up",
+     "down": "pool.down",
+     "over": "pool.over"
+    },
+    {
+     "command": "Ball",
+     "argument": 4,
+     "up": "exit.up",
+     "down": "exit.down",
+     "over": "exit.over"
+    },
+    {
+     "command": "StepMember",
+     "argument": 0,
+     "up": "step0.up",
+     "down": "step0.down",
+     "over": "step0.up"
+    },
+    {
+     "command": "StepMember",
+     "argument": 1,
+     "up": "step1.up",
+     "down": "step1.down",
+     "over": "step1.up"
+    },
+    {
+     "command": "DialogSkull",
+     "up": "skull.up",
+     "down": "skull.down"
+    }
+   ]
+  }
+ }
+}

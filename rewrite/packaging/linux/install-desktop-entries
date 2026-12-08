@@ -1,0 +1,37 @@
+#!/bin/sh
+# Adds Wizards & Warriors Enhanced to the desktop's application menu (the freedesktop.org menus of GNOME, KDE, Xfce, the Steam Deck's desktop mode ...)
+# for this user: an entry that opens the launcher (WizardsAndWarriorsEnhanced-Launcher, beside this script), whose Play starts the game. The entry points
+# to this folder: run the script again after moving it. Nothing is written outside ~/.local/share/applications (or $XDG_DATA_HOME/applications).
+# --remove takes the entry away. After Darklands Restoration's install-desktop-entries (the same author's, GPL-3).
+# The icon: WizardsAndWarriorsEnhanced.png beside this script when there is one, else the desktop theme's game icon.
+set -e
+here=$(cd "$(dirname "$0")" && pwd)
+apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+entry="$apps/wizards-and-warriors-enhanced.desktop"
+
+if [ "$1" = "--remove" ]; then
+  rm -f "$entry"
+  echo "Removed the Wizards & Warriors Enhanced entry from $apps."
+  exit 0
+fi
+
+if [ -f "$here/WizardsAndWarriorsEnhanced.png" ]; then
+  icon="$here/WizardsAndWarriorsEnhanced.png"
+else
+  icon=applications-games
+fi
+
+mkdir -p "$apps"
+cat > "$entry" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Wizards & Warriors Enhanced
+Comment=Wizards & Warriors (2000), rewritten: the launcher, whose Play starts the game
+Exec="$here/WizardsAndWarriorsEnhanced-Launcher"
+Path=$here
+Icon=$icon
+Terminal=false
+Categories=Game;RolePlaying;
+DESKTOP
+chmod 0644 "$entry"
+echo "Added $entry"

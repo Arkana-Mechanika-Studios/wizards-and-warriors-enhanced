@@ -1,0 +1,7 @@
+field,value,name,meaning,evidence
+flags,1,equipped,item is worn/wielded (set when moved to a worn slot 60..77; cleared when stored or stolen),townsmit.c:40-41; combat.c:6463
+flags,2,cursed,instance is cursed (sticks when equipped); the temple lists these (UNCERTAIN: where set; ItemToInv does not copy the kind cursed byte),townsmit.c:40-42
+flags,4,identified,name and properties known; set at creation for bought items or kinds with flag 2 (always known),townsmit.c:130-133
+flags,8,changed,enchanted or blessed by the player (EnchantItem sets 4|8); NPC thieves do not take it,townsmit.c:40-44; combat.c:6470
+flags,16,invoked,book or tome already used (InvokeTheItem sets it),pcinvent.c:143 and ~215
+flags,32,enchanted,hurts monsters that only magic hurts (read by combat; where set unknown),combat.c:161

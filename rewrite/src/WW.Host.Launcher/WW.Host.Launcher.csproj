@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- "Wizards & Warriors Enhanced Launcher.exe": a small Windows program beside WizardsAndWarriorsEnhanced.exe in the release. It only starts the
+       game program with the setup switch (the program then shows the launcher: the settings screen), so it is built for the .NET Framework every
+       Windows 10 and 11 has: a few kilobytes instead of a second copy of the .NET runtime. It is not a product layer of the solution's rules
+       (it references no other project and is not scanned by the architecture tests)
+       game program's icon (the user's own art, rewrite/packaging/icon). package.ps1 puts it beside the game program. -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>../../packaging/icon/WizardsAndWarriorsEnhanced.ico</ApplicationIcon>
+    <AssemblyName>Wizards &amp; Warriors Enhanced Launcher</AssemblyName>
+    <RootNamespace>WW.Host.Launcher</RootNamespace>
+    <AssemblyTitle>Wizards &amp; Warriors Enhanced launcher</AssemblyTitle>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+</Project>

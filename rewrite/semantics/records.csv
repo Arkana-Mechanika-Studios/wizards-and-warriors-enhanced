@@ -1,0 +1,7 @@
+record,size,runtime_name,source,slice_use
+monster,680,gMonster[] MONSTER (monster.h),monster.c InitMONSToMonster_ builds it from a D6MONS.DAT record,walk (idle) and fight
+pc,10232,pc[] PCREC (d6glob.h) / LPC (lpc.h),pccreate.c and the save game,party in all three parts
+graphobj,172,GRAPHOBJ (graphobj.h),graphobj.c GraphObj_Create_,every placed object (party model monsters props effects)
+d6model,1796,D6MODEL (d6model.h),model.c Model_Read_ builds it from a .mdl file,every drawn object; radius and height used by collision
+effect,156,gEffect[] EFFECT (efx.h),efx.c Effect_Create_,fight (one spell effect)
+item_instance,86,pc[n].item[s] (itemdef.h / d6glob.h),pcinvent.c ItemToInv_ copies a kind to an instance,inventory screen and fight (weapon)

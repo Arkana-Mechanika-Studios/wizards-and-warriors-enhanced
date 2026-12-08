@@ -1,0 +1,67 @@
+using WW.Runner.Assets;
+
+namespace WW.Host.Common.Ui;
+
+/// <summary>
+/// Gives a drawing its skin: the classic skin, a replacement skin's file laid over it (<c>--skin FILE</c>), or none (<c>--skin plain</c>: the plain
+/// drawing), resolved against a game folder, scaled as the display settings say.
+/// </summary>
+// new: no original counterpart
+internal static class InterfaceSkin
+{
+    /// <summary>The <c>--skin</c> value that keeps the plain drawing.</summary>
+    public const string Plain = "plain";
+
+    /// <summary>
+    /// Sets <paramref name="drawing"/>'s skin from <paramref name="skinFile"/> (null: the classic one) over the game folder <paramref name="files"/>, scaled and
+    /// lettered as <paramref name="display"/> says, its screen changes paced by <paramref name="effectsClockMs"/> where given (a scripted run's), else by
+    /// its own stopwatch; returns the drawing.
+    /// </summary>
+    public static IWalkDrawing Attach(IWalkDrawing drawing, IGameFiles files, string? skinFile, Runner.Menus.DisplaySettings display, Func<double>? effectsClockMs = null)
+    {
+        if (skinFile == Plain)
+        {
+            drawing.Skin = null;
+            return drawing;
+        }
+        var skin = skinFile is null ? Skin.Classic : Skin.Load(skinFile, Skin.Classic);
+        drawing.Skin = new SkinPainter(new SkinPictures(skin, new InterfaceAssets(files)))
+        {
+            Scaling = ScalingOf(display.UiScaling), TextMode = TextModeOf(display.Text), EffectsClockMs = effectsClockMs,
+        };
+        return drawing;
+    }
+
+    /// <summary>The settings a skin's drawing follows, live: the scaling, the text's lettering, the town's view, the side bands, the tooltips and their delay, the help cursors.</summary>
+    public static void Apply(SkinPainter? painter, Runner.Menus.GameSettings settings)
+    {
+        if (painter is null)
+        {
+            return;
+        }
+        painter.Scaling = ScalingOf(settings.Display.UiScaling);
+        painter.TextMode = TextModeOf(settings.Display.Text);
+        painter.WideTown = settings.Display.TownView == "edges";
+        painter.BlurredBands = settings.Display.SideBands == "blurred";
+        painter.Tooltips = settings.Interface.Tooltips;
+        painter.TooltipDelayMs = settings.Interface.TooltipDelay;
+        painter.HelpCursors = settings.Gameplay.HelpCursors;
+    }
+
+    /// <summary>The text mode a settings value names (<c>hd</c>, <c>hdOriginal</c> or <c>original</c>; anything else: HD, the default).</summary>
+    public static TextMode TextModeOf(string value) => value switch
+    {
+        "original" => TextMode.Original,
+        "hdOriginal" => TextMode.HdOriginal,
+        _ => TextMode.Hd,
+    };
+
+    /// <summary>The scaling a settings value names (<c>sharp</c>, <c>smooth</c>, <c>integer</c> or <c>fsr</c>; anything else: sharp, the default).</summary>
+    public static UiScaling ScalingOf(string value) => value switch
+    {
+        "smooth" => UiScaling.Smooth,
+        "integer" => UiScaling.Integer,
+        "fsr" => UiScaling.Fsr,
+        _ => UiScaling.Sharp,
+    };
+}

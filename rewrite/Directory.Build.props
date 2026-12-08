@@ -1,0 +1,33 @@
+<Project>
+  <!-- Rewrite of Wizards & Warriors: .NET 10 only (the Unity host targets a .NET 10 runtime). Rules: the project's design notes -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <!-- the release: one version for every project and the program players start (each assembly's AssemblyInformationalVersion; the SDL host's
+         ProductVersion reads it and prints it on the version flag); CHANGELOG.md lists each version -->
+    <Version>0.9.0</Version>
+    <Product>Wizards &amp; Warriors Enhanced</Product>
+    <Copyright>Copyright (C) 2026 Arkana Mechanika Studios, GPL-3.0-or-later</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!-- the version reads "0.9.0", not "0.9.0+<commit>" -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- build output stays out of the tree: code/build/ is ignored by git and regenerable; WW_BUILD_DIR moves it, so parallel workers in one checkout build apart -->
+    <WWBuildRoot Condition="'$(WW_BUILD_DIR)' != ''">$(WW_BUILD_DIR)\</WWBuildRoot>
+    <WWBuildRoot Condition="'$(WW_BUILD_DIR)' == ''">$(MSBuildThisFileDirectory)..\build\</WWBuildRoot>
+    <BaseOutputPath>$(WWBuildRoot)rewrite\bin\$(MSBuildProjectName)\</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(WWBuildRoot)rewrite\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <!-- product code (src): XML docs are required, a missing one (CS1591) fails the build -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Contains('src'))">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <!-- the commit the build was made from (CI sets WW_COMMIT): a problem report's recording is played only by the build that made it -->
+  <ItemGroup Condition="'$(WW_COMMIT)' != ''">
+    <AssemblyMetadata Include="Commit" Value="$(WW_COMMIT)" />
+  </ItemGroup>
+</Project>

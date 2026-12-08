@@ -1,0 +1,195 @@
+// The classic skin's trap screen and the inspect mode's difficulty line
+// (DrawReadyData_): the pictures by their files and places, the bar's colours deep6.pal's 0x4C, 0x3A, 0x25 and 0xBF in 5:6:5, the dialog window of size 2.
+{
+ "name": "classic",
+ "pictures": {
+  "trap.back": {
+   "file": "trapreq3.bmp"
+  },
+  "trap.star": {
+   "file": "trapstar.bmp",
+   "mask": "00FF00"
+  },
+  "trap.device.normal": {
+   "file": "devNM{0:00}.bmp"
+  },
+  "trap.device.twitch": {
+   "file": "devTW{0:00}.bmp"
+  },
+  "trap.device.cleared": {
+   "file": "devGD{0:00}.bmp"
+  },
+  "trap.device.decoy": {
+   "file": "devDK{0:00}.bmp"
+  },
+  "trap.disarm.up": {
+   "file": "trapbd0.bmp"
+  },
+  "trap.disarm.down": {
+   "file": "trapbd1.bmp"
+  },
+  "trap.bash.up": {
+   "file": "trapbb0.bmp"
+  },
+  "trap.bash.down": {
+   "file": "trapbb1.bmp"
+  },
+  "trap.stop.up": {
+   "file": "trapbs0.bmp"
+  },
+  "trap.stop.down": {
+   "file": "trapbs1.bmp"
+  }
+ },
+ "fonts": {
+  "trapTitle": {
+   "file": "D6FNT50.FNT",
+   "palette": "D6FNT50.P16"
+  }
+ },
+ "screens": {
+  "World": {
+   "icons": [
+    {
+     "value": "trap.back",
+     "sets": {
+      "back": "trap.back"
+     },
+     "x": 100,
+     "y": 374
+    },
+    {
+     "value": "trap.stars",
+     "sets": {
+      "star": "trap.star"
+     },
+     "x": 424,
+     "y": 415,
+     "stepX": -11
+    },
+    {
+     "value": "trap.devices",
+     "sets": {
+      "normal": "trap.device.normal",
+      "twitch": "trap.device.twitch",
+      "cleared": "trap.device.cleared",
+      "decoy": "trap.device.decoy"
+     },
+     "x": 448,
+     "y": 388,
+     "stepX": 27,
+     "stepY": 27,
+     "perRow": 3
+    },
+    {
+     "value": "trap.buttons",
+     "sets": {
+      "disarm": "trap.disarm.up",
+      "disarm.down": "trap.disarm.down",
+      "bash": "trap.bash.up",
+      "bash.down": "trap.bash.down",
+      "stop": "trap.stop.up",
+      "stop.down": "trap.stop.down"
+     },
+     "x": 325,
+     "y": 440,
+     "stepX": 39
+    }
+   ],
+   "fills": [
+    {
+     "value": "trap.bar.empty",
+     "x": 329,
+     "y": 425,
+     "width": 103,
+     "height": 6,
+     "colour": "000000"
+    },
+    {
+     "value": "trap.bar.high",
+     "x": 329,
+     "y": 425,
+     "width": 103,
+     "height": 6,
+     "colour": "00CC00"
+    },
+    {
+     "value": "trap.bar.middle",
+     "x": 329,
+     "y": 425,
+     "width": 103,
+     "height": 6,
+     "colour": "F8F820"
+    },
+    {
+     "value": "trap.bar.low",
+     "x": 329,
+     "y": 425,
+     "width": 103,
+     "height": 6,
+     "colour": "F80000"
+    }
+   ],
+   "labels": [
+    {
+     "value": "trap.title",
+     "x": 282,
+     "y": 375,
+     "width": 200,
+     "height": 16,
+     "text": {
+      "font": "trapTitle",
+      "colour": "F8FCF8",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "trap.name",
+     "x": 329,
+     "y": 398,
+     "width": 140,
+     "height": 12,
+     "text": {
+      "font": "tag",
+      "colour": "F8FCF8",
+      "align": "Left",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "ready.difficulty",
+     "x": 0,
+     "y": 409,
+     "width": 100,
+     "height": 12,
+     "text": {
+      "font": "font10",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    }
+   ],
+   "dialogWindows": {
+    "2": {
+     "font": "dialog",
+     "x": 116,
+     "bottom": 456,
+     "step": 14,
+     "lines": 6,
+     "colour": "E0FCFF",
+     "width": 188
+    }
+   },
+   "elements": [
+    {
+     "command": "TrapButton",
+     "hidden": true
+    }
+   ]
+  }
+ }
+}

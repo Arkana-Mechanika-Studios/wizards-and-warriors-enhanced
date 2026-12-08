@@ -1,0 +1,436 @@
+namespace WW.Launcher;
+
+// new: the launcher's one screen: its state and input, after Darklands Restoration's LauncherScreen.cs; the drawing is in LauncherScreen.Render.cs
+/// <summary>
+/// The launcher's screen: pages as tabs, the rows of the page, and the Play and Quit buttons. Keyboard: Up and Down choose a row, Left and Right (or Enter) change it,
+/// Tab and Shift+Tab change the page, Enter on a folder edits it (typed, pasted with Ctrl+V or dropped on the window), Escape quits. Mouse: a tab, a ‹ or ›, a value,
+/// Browse… or a button is clicked. A row the command line fixes is shown with its flag and cannot be changed.
+/// </summary>
+internal sealed partial class LauncherScreen
+{
+    // new: the kinds of control the screen draws
+    /// <summary>What a control is.</summary>
+    public enum Kind
+    {
+        /// <summary>No control.</summary>
+        None,
+
+        /// <summary>A page's tab (the index is the page).</summary>
+        Tab,
+
+        /// <summary>A row of the page (the index is the row).</summary>
+        Row,
+
+        /// <summary>The Play button.</summary>
+        Play,
+
+        /// <summary>The Save and quit button.</summary>
+        Quit,
+
+        /// <summary>The link "make a problem report" (only where the host offers one).</summary>
+        Report,
+    }
+
+    // new: the parts of a control a click can hit
+    /// <summary>The part of a control a click hit.</summary>
+    public enum Part
+    {
+        /// <summary>The control itself (a row's value, a button, a tab).</summary>
+        Body,
+
+        /// <summary>A row's ‹: the previous value.</summary>
+        Previous,
+
+        /// <summary>A row's ›: the next value.</summary>
+        Next,
+
+        /// <summary>A folder row's Browse… button.</summary>
+        Browse,
+    }
+
+    private readonly LauncherModel _model;
+    private readonly LauncherContext _context;
+    private readonly ILauncherSurface _surface;
+    private List<(Rect Area, Kind Kind, int Index, Part Part)> _hotspots = [];
+    private int _page;
+    private (Kind Kind, int Index) _focus;
+    private (Kind Kind, int Index, Part Part)? _pressed;
+    private bool _editing;
+    private string _editText = "";
+    private bool _editFresh;
+    private string? _message;
+    private bool _messageIsProblem;
+    private (Kind Kind, int Index, Part Part) _hover;
+
+    /// <summary>Starts on the Files page, at Play when the game can start, else at the game folder; the reason's problem is the first message.</summary>
+    public LauncherScreen(LauncherModel model, LauncherContext context, ILauncherSurface surface)
+    {
+        _model = model;
+        _context = context;
+        _surface = surface;
+        _focus = model.CanPlay ? (Kind.Play, 0) : (Kind.Row, 0);
+        (_message, _messageIsProblem) = context.Problem is { Length: > 0 } problem ? (problem, true) : context.Notice is { Length: > 0 } notice ? (notice, false) : (null, false);
+    }
+
+    /// <summary>The page shown.</summary>
+    public string Page => LauncherModel.Pages[_page];
+
+    /// <summary>Whether a folder is being typed.</summary>
+    public bool Editing => _editing;
+
+    /// <summary>The control the keyboard is on.</summary>
+    public (Kind Kind, int Index) Focus => _focus;
+
+    /// <summary>The message line's text (what an action said, or why the game could not start), or null.</summary>
+    public string? Message => _message;
+
+    /// <summary>The number of rows on the page shown.</summary>
+    public int RowCount => RowCountOf(_page);
+
+    private static int RowCountOf(int page) => LauncherModel.Pages[page] == LauncherModel.FilesPage ? 4 : LauncherModel.RowsOf(LauncherModel.Pages[page]).Count;
+
+    /// <summary>Where a control was drawn last (throws when it was not).</summary>
+    public Rect Area(Kind kind, int index = 0, Part part = Part.Body) => _hotspots.First(h => h.Kind == kind && h.Index == index && h.Part == part).Area;
+
+    /// <summary>Handles one input; returns the player's choice when the launcher should end.</summary>
+    public LauncherChoice? Handle(LauncherInput input)
+    {
+        switch (input)
+        {
+            case CloseRequested:
+                return LauncherChoice.Quit;
+            case PathDropped dropped:
+                Dropped(dropped.Path);
+                return null;
+            case PointerMoved moved:
+                var over = _hotspots.LastOrDefault(h => h.Area.Contains(moved.X, moved.Y));
+                _hover = (over.Kind, over.Index, over.Part);
+                return null;
+            case PointerPressed press:
+                return Pressed(press.X, press.Y);
+            case PointerReleased released:
+                return Released(released.X, released.Y);
+            case TextTyped typed when _editing:
+                _editText = (_editFresh ? "" : _editText) + typed.Text;
+                _editFresh = false;
+                return null;
+            case KeyPressed key when _editing:
+                EditKey(key);
+                return null;
+            case KeyPressed key:
+                return Key(key);
+            default:
+                return null;
+        }
+    }
+
+    // a button acts when it is let go over itself; a tab, row, ‹ or › at once
+    private LauncherChoice? Pressed(int x, int y)
+    {
+        var hit = _hotspots.LastOrDefault(h => h.Area.Contains(x, y));
+        if (hit.Kind == Kind.None)
+        {
+            StopEditing(apply: true);
+            return null;
+        }
+        if (_editing && !(hit.Kind == Kind.Row && hit.Index == _focus.Index && hit.Part == Part.Body))
+        {
+            StopEditing(apply: true);
+        }
+        if (hit.Kind is Kind.Play or Kind.Quit or Kind.Report || hit.Part == Part.Browse)
+        {
+            _pressed = (hit.Kind, hit.Index, hit.Part);
+            _focus = (hit.Kind, hit.Index);
+            return null;
+        }
+        if (hit.Kind == Kind.Tab)
+        {
+            ShowPage(hit.Index);
+            return null;
+        }
+        if (_editing && hit.Index == _focus.Index)
+        {
+            return null;
+        }
+        _focus = (Kind.Row, hit.Index);
+        return hit.Part switch
+        {
+            Part.Previous => Change(-1),
+            Part.Next => Change(1),
+            _ => IsFolderRow(hit.Index) ? Edit() : Change(1),
+        };
+    }
+
+    private LauncherChoice? Released(int x, int y)
+    {
+        var pressed = _pressed;
+        _pressed = null;
+        var under = _hotspots.LastOrDefault(h => h.Area.Contains(x, y));
+        return pressed is { } p && under.Kind == p.Kind && under.Index == p.Index && under.Part == p.Part ? Activate(p.Kind, p.Index) : null;
+    }
+
+    private LauncherChoice? Key(KeyPressed key)
+    {
+        switch (key.Key)
+        {
+            case LauncherKey.Up:
+                MoveFocus(-1);
+                return null;
+            case LauncherKey.Down:
+                MoveFocus(1);
+                return null;
+            case LauncherKey.Tab:
+                ShowPage((_page + (key.Shift ? -1 : 1) + LauncherModel.Pages.Count) % LauncherModel.Pages.Count);
+                return null;
+            case LauncherKey.Left when _focus.Kind == Kind.Row:
+                return Change(-1);
+            case LauncherKey.Right when _focus.Kind == Kind.Row:
+                return Change(1);
+            case LauncherKey.Left or LauncherKey.Right:
+                MoveFocus(key.Key == LauncherKey.Left ? -1 : 1);
+                return null;
+            case LauncherKey.Enter:
+                return Activate(_focus.Kind, _focus.Index);
+            case LauncherKey.Escape:
+                return LauncherChoice.Quit;
+            case LauncherKey.Paste when _focus.Kind == Kind.Row && IsFolderRow(_focus.Index):
+                Edit();
+                _editText = CleanPath(_surface.Clipboard());
+                _editFresh = false;
+                return null;
+            default:
+                return null;
+        }
+    }
+
+    // a button, or the Enter key on a row: a folder row opens the folder dialog, another row steps
+    private LauncherChoice? Activate(Kind kind, int index)
+    {
+        _message = null;
+        switch (kind)
+        {
+            case Kind.Quit:
+                return LauncherChoice.Quit;
+            case Kind.Play when _model.CanPlay:
+                return LauncherChoice.Play;
+            case Kind.Play:
+                ShowPage(0);
+                Say("Choose the folder with your copy of Wizards & Warriors first.", problem: true);
+                return null;
+            case Kind.Report when _context.ReportProblem is { } report:
+                Say(report(), problem: false);
+                return null;
+            case Kind.Row when IsFolderRow(index):
+                Browse(index);
+                return null;
+            case Kind.Row:
+                return Change(1);
+            default:
+                return null;
+        }
+    }
+
+    // ‹ or › on the row in focus: a settings row steps, the game folder cycles through the folders found, the saves folder returns to its default
+    private LauncherChoice? Change(int step)
+    {
+        _message = null;
+        var index = _focus.Index;
+        if (Page == LauncherModel.FilesPage)
+        {
+            ChangeFolderRow(index, step);
+            return null;
+        }
+        var row = LauncherModel.RowsOf(Page)[index];
+        if (!_model.Step(row, step) && _model.FixedBy(row.Label) is { } by)
+        {
+            Say($"{row.Label} is set by {by} on the command line: change it there.", problem: false);
+        }
+        return null;
+    }
+
+    private void ChangeFolderRow(int index, int step)
+    {
+        switch (index)
+        {
+            case 0 when _model.FixedBy(SettingNames.GameFolder) is { } by:
+                Say($"The game folder is set by {by}: change it there.", problem: false);
+                break;
+            case 0:
+                _model.CycleFoundFolder(step);
+                break;
+            case 1 when _model.FixedBy(SettingNames.SaveFolder) is { } by:
+                Say($"The saves folder is set by {by}: change it there.", problem: false);
+                break;
+            case 1:
+                _model.SetSaveFolder(null);
+                break;
+            case 2 when _model.FixedBy(SettingNames.SavesKept) is { } by:
+                Say($"The saves place is set by {by}: change it there.", problem: false);
+                break;
+            case 2:
+                _model.ToggleSavesKept();
+                break;
+            default:
+                Say("The settings file's place is set by --settings or WW_SETTINGS, not here.", problem: false);
+                break;
+        }
+    }
+
+    private bool IsFolderRow(int index) => Page == LauncherModel.FilesPage && index < 2;
+
+    private void ShowPage(int page)
+    {
+        StopEditing(apply: true);
+        _page = page;
+        _focus = (Kind.Row, 0);
+        _message = null;
+    }
+
+    // Up and Down go through the page's rows, then Play, then Save and quit
+    private void MoveFocus(int step)
+    {
+        var order = Enumerable.Range(0, RowCount).Select(i => (Kind.Row, i)).Append((Kind.Play, 0)).Append((Kind.Quit, 0)).ToList();
+        if (_context.ReportProblem is not null)
+        {
+            order.Add((Kind.Report, 0));
+        }
+        var at = Math.Max(0, order.IndexOf(_focus));
+        _focus = order[(at + step + order.Count) % order.Count];
+    }
+
+    private void Say(string text, bool problem) => (_message, _messageIsProblem) = (text, problem);
+
+    // Enter or a click on a folder row's value: the folder is typed
+    private LauncherChoice? Edit()
+    {
+        var fixedBy = _model.FixedBy(_focus.Index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder);
+        if (fixedBy is not null)
+        {
+            Say($"This folder is set by {fixedBy}: change it there.", problem: false);
+            return null;
+        }
+        _editing = true;
+        _editText = _focus.Index == 0 ? _model.GameFolder ?? "" : _model.SaveFolder ?? "";
+        _editFresh = true;
+        _surface.TextInput(true);
+        return null;
+    }
+
+    // the system's folder dialog; with none, the folder is typed, pasted or dropped instead
+    private void Browse(int index)
+    {
+        _focus = (Kind.Row, index);
+        if (_model.FixedBy(index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder) is { } by)
+        {
+            Say($"This folder is set by {by}: change it there.", problem: false);
+            return;
+        }
+        var current = index == 0 ? _model.GameFolder : _model.SaveFolderShown;
+        var title = index == 0 ? "Choose your Wizards & Warriors folder (the one with deep6.exe, or the GOG or Steam install folder)" : "Choose the folder for your saves";
+        if (_surface.PickFolder is not { } pick)
+        {
+            Edit();
+            Say("Type or paste (Ctrl+V) the folder, or drop it on this window.", problem: false);
+            return;
+        }
+        string? picked;
+        try
+        {
+            picked = pick(title, current ?? "");
+        }
+        catch (NotSupportedException e)
+        {
+            Edit();
+            Say(e.Message + " Type or paste the folder, or drop it on this window.", problem: false);
+            return;
+        }
+        if (picked is not null)
+        {
+            SetFolder(index, picked);
+        }
+    }
+
+    // a folder dropped on the window is the game folder (the saves folder when its row is the one in focus)
+    private void Dropped(string path)
+    {
+        StopEditing(apply: false);
+        var folder = path;
+        var saves = Page == LauncherModel.FilesPage && _focus is { Kind: Kind.Row, Index: 1 };
+        _page = 0;
+        SetFolder(saves ? 1 : 0, folder);
+    }
+
+    private void SetFolder(int index, string chosen)
+    {
+        var folder = FolderOf(chosen);
+        if (_model.FixedBy(index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder) is { } by)
+        {
+            Say($"This folder is set by {by}: change it there.", problem: false);
+            return;
+        }
+        if (index == 1)
+        {
+            if (!_model.SetSaveFolder(folder))
+            {
+                Say("Saves are never kept in the game folder: choose another folder.", problem: true);
+            }
+            return;
+        }
+        _model.SetGameFolder(folder);
+        if (!_model.CanPlay)
+        {
+            Say($"{folder} holds no Wizards & Warriors ({GameFolders.RequiredFiles[0]} and its data files).", problem: true);
+        }
+    }
+
+    private void StopEditing(bool apply)
+    {
+        if (!_editing)
+        {
+            return;
+        }
+        _editing = false;
+        _surface.TextInput(false);
+        if (apply && CleanPath(_editText) is { Length: > 0 } typed)
+        {
+            SetFolder(_focus.Index, typed);
+        }
+        else if (apply && _focus.Index == 1)
+        {
+            _model.SetSaveFolder(null);
+        }
+    }
+
+    private void EditKey(KeyPressed key)
+    {
+        switch (key.Key)
+        {
+            case LauncherKey.Enter or LauncherKey.Tab:
+                StopEditing(apply: true);
+                break;
+            case LauncherKey.Escape:
+                StopEditing(apply: false);
+                break;
+            case LauncherKey.Backspace when _editText.Length > 0:
+                _editText = _editFresh ? "" : _editText[..^1];
+                break;
+            case LauncherKey.Paste:
+                _editText = (_editFresh ? "" : _editText) + CleanPath(_surface.Clipboard());
+                break;
+        }
+        _editFresh = false;
+    }
+
+    /// <summary>A path as pasted or typed: its first line only, with the spaces and the quotes Windows' "Copy as path" puts around it taken off.</summary>
+    internal static string CleanPath(string? text) => (text ?? "").Split('\n', 2)[0].Trim().Trim('"').Trim();
+
+    /// <summary>
+    /// The folder a chosen, typed, pasted or dropped path means: a path to a file (deep6.exe, say) is the folder holding it, and a trailing separator
+    /// ("D:\GOG\W&amp;W\") is dropped (a drive's root keeps its own).
+    /// </summary>
+    internal static string FolderOf(string path)
+    {
+        var folder = File.Exists(path) ? Path.GetDirectoryName(path) ?? path : path;
+        return Path.GetPathRoot(folder) == folder ? folder : Path.TrimEndingDirectorySeparator(folder);
+    }
+}

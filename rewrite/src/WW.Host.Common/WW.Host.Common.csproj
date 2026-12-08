@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The host-neutral half of the hosts: the interface's layout and skin, the software renderer, the GPU renderer's neutral
+       logic, settings and keys, the report and the log, measuring, the sound mixer and the checks' drivers. No window, no device, no SDL, no Godot: each host
+       (WW.Host.Sdl, WW.Host.Godot) supplies a window (IHostWindow), a canvas (ICanvas) and a walk drawing (IWalkDrawing) and uses the rest as it is. -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- the software renderer is the window's frame time: compiled optimised in a Debug build too -->
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+    <ProjectReference Include="..\WW.Recording\WW.Recording.csproj" />
+    <ProjectReference Include="..\WW.Launcher\WW.Launcher.csproj" />
+    <ProjectReference Include="..\WW.PixelFont\WW.PixelFont.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the music's MP3 decoder (managed, MIT; approved by the user 2026-11-17): THIRD-PARTY-NOTICES.md -->
+    <PackageReference Include="NLayer" Version="3.0.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="WW.Host.Common.Ui" />
+    <Using Include="WW.Host.Common.Audio" />
+    <Using Include="WW.Host.Common.Gpu" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Host.Sdl" />
+    <InternalsVisibleTo Include="WW.Host.Godot" />
+    <InternalsVisibleTo Include="WW.Host.Tests" />
+    <InternalsVisibleTo Include="WW.Host.Common.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The classic skin, data only (the game's files are named, never copied): the project's design notes -->
+    <EmbeddedResource Include="Ui/classic-skin.json" LogicalName="skins/classic-skin.json" />
+    <EmbeddedResource Include="Ui/classic-names.json" LogicalName="skins/classic-names.json" />
+    <EmbeddedResource Include="Ui/classic-skin-ui2.json" LogicalName="skins/classic-skin-ui2.json" />
+    <EmbeddedResource Include="Ui/classic-skin-town.json" LogicalName="skins/classic-skin-town.json" />
+    <EmbeddedResource Include="Ui/classic-skin-ui3.json" LogicalName="skins/classic-skin-ui3.json" />
+    <EmbeddedResource Include="Ui/classic-skin-guilds.json" LogicalName="skins/classic-skin-guilds.json" />
+    <EmbeddedResource Include="Ui/classic-skin-screens.json" LogicalName="skins/classic-skin-screens.json" />
+    <EmbeddedResource Include="Ui/classic-skin-front.json" LogicalName="skins/classic-skin-front.json" />
+    <EmbeddedResource Include="Ui/classic-skin-trap.json" LogicalName="skins/classic-skin-trap.json" />
+    <!-- The HD text's font set; its fonts are WW.Launcher's resources (SIL OFL 1.1, THIRD-PARTY-NOTICES.md) -->
+    <EmbeddedResource Include="Ui/Text/hd-fonts.json" LogicalName="fonts/hd-fonts.json" />
+  </ItemGroup>
+</Project>

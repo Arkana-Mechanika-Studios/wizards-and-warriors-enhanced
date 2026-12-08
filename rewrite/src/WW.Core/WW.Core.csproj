@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- the function tests (rewrite/tests/WW.FunctionTests) call the rule members they compare directly, so that a rename fails their build -->
+    <InternalsVisibleTo Include="WW.FunctionTests" />
+  </ItemGroup>
+</Project>

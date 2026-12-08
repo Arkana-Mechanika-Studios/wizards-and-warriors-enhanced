@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launcher: the settings screen shown before the game. It knows the settings (WW.Runner's GameSettings and its setting rows) and draws into
+       its own pixels, reading input through ILauncherSurface, so it knows no window library and writes no file: the host saves. Only a host references it. -->
+  <ItemGroup>
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Launcher.Tests" />
+    <!-- the shots' check reads its PNG files with the launcher's reader (WW.Host.Common/Shots/ShotPicture.cs) -->
+    <InternalsVisibleTo Include="WW.Host.Common" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- TrueType text: public domain / MIT (rewrite/THIRD-PARTY-NOTICES.md) -->
+    <PackageReference Include="StbTrueTypeSharp" Version="1.26.12" />
+    <!-- the fonts (SIL Open Font License 1.1, THIRD-PARTY-NOTICES.md) and the art; a picture missing is drawn in code -->
+    <EmbeddedResource Include="Resources/*.ttf" LogicalName="WW.Launcher.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources/art/*.png;Resources/art/*.slice.txt" LogicalName="WW.Launcher.art.%(Filename)%(Extension)" />
+    <!-- the licence texts, shipped next to the launcher in build and publish output -->
+    <None Include="Resources/OFL-*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>
