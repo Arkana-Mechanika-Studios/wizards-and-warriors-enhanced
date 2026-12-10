@@ -11,7 +11,10 @@ namespace WW.Content.Saves;
 // orig: _pc (d6glob.c); the record's items, gold and load
 public static class MemberItemBytes
 {
-    private const int ItemsAt = 0x298, ItemBytes = 86, GoldAt = 0x108, LoadAt = 0xFC;
+    private const int ItemsAt = 0x298, GoldAt = 0x108, LoadAt = 0xFC;
+
+    /// <summary>The bytes of one item record.</summary>
+    public const int ItemBytes = 86;
 
     /// <summary>The record is long enough to hold the items.</summary>
     public static bool Holds(int recordLength) => recordLength >= ItemsAt + ItemBytes * PartyMember.ItemCount;
@@ -38,8 +41,8 @@ public static class MemberItemBytes
         BinaryPrimitives.WriteInt16LittleEndian(record[LoadAt..], member.Carried);
     }
 
-    // one item's 86 bytes: the offsets of InventoryItem's fields
-    private static void ReadItem(ReadOnlySpan<byte> from, InventoryItem to)
+    /// <summary>One item record's 86 bytes read into an item (the offsets of <see cref="InventoryItem"/>'s fields).</summary>
+    public static void ReadItem(ReadOnlySpan<byte> from, InventoryItem to)
     {
         to.Id = BinaryPrimitives.ReadInt16LittleEndian(from);
         to.Condition = BinaryPrimitives.ReadInt16LittleEndian(from[2..]);
@@ -61,7 +64,8 @@ public static class MemberItemBytes
         from.Slice(0x4E, InventoryItem.TailSize).CopyTo(to.Tail);
     }
 
-    private static void WriteItem(InventoryItem from, Span<byte> to)
+    /// <summary>An item written as its record's 86 bytes.</summary>
+    public static void WriteItem(InventoryItem from, Span<byte> to)
     {
         BinaryPrimitives.WriteInt16LittleEndian(to, from.Id);
         BinaryPrimitives.WriteInt16LittleEndian(to[2..], from.Condition);

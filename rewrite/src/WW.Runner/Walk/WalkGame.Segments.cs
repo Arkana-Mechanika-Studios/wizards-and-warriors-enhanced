@@ -203,4 +203,21 @@ public sealed partial class WalkGame
             _world.Deeds.Enchantments.RemoveAll(member);
         }
     }
+
+    // Call of Home asked the level change home: the events' ask, as the original's one gGameState and gTownNumber
+    // orig: SpellCollide_ (combat.c) sets gGameState 14 and gTownNumber; PlayDeep6_ (deep6.c) runs ReturnToTown_ (d6spoke.c)
+    // the events' state when the level is to be left for a town, else null
+    private Core.Events.EventDeedState? LeaveAsked()
+    {
+        if (_world.Events?.DeedState is not { } asked)
+        {
+            return null;
+        }
+        if (_world.TakeCallOfHome() is { } town)
+        {
+            asked.GameState = Core.Events.EventDeedState.LeaveLevelState;
+            asked.TownNumber = town;
+        }
+        return asked.GameState == Core.Events.EventDeedState.LeaveLevelState ? asked : null;
+    }
 }

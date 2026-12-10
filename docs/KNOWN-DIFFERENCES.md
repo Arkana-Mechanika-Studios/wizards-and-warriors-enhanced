@@ -84,7 +84,7 @@ what differs is listed here. If you find another difference, please report it (s
   reaches the side of the view.
 - **The look of the world is close to the original's, not pixel for pixel.** We follow the original's own (software) renderer, not
   the fog and light of its 3D card path, and draw it at your window's size, so edges and distant details can differ by a pixel or a shade.
-- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.0.0-linux-x64.tar.gz`)
+- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.0.1-linux-x64.tar.gz`)
   is built and packed from the same code. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn. Unpack it with `tar -xzf`, start
   `./WizardsAndWarriorsEnhanced-Launcher` (or `./WizardsAndWarriorsEnhanced`), and `./install-desktop-entries` adds it to the desktop's menu.
   It looks for the GOG copy in Heroic's list, the usual GOG / Heroic / Lutris folders and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris,

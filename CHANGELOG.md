@@ -3,6 +3,16 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.0.1 (2026-12-10)
+
+- **Documents:** FIXED.md and SETTINGS.md are in the repository's `docs` folder too, linked from the README; FIXED.md names no file of ours
+  that is not published.
+- **Fixed in both modes:** an item taken from a level came back after a save and a load; an item dropped on the ground lost its own record
+  (charges, condition, its name) when the level was left or the game saved and loaded.
+- **Fixed in both modes:** Call of Home did nothing: the spell now takes the party to the caster's home town, as in the original.
+- **Fixed in both modes:** a translated text with letters the game's own font lacks (Cyrillic in `translation.json`, say) no longer stops
+  the program when drawn with *Interface text* set to the game's own letters: such a letter shows as "?" (GitHub issue #1).
+
 ## 1.0.0 (2026-12-10)
 
 - **Classic and Fixed rules:** new games play **Fixed** by default, the original with its known bugs and exploits fixed, each one a rule of

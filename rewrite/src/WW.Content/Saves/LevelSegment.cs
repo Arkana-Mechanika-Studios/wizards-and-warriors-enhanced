@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using WW.Core;
 using WW.Core.Physics;
 using WW.Core.Scripts;
@@ -15,8 +16,39 @@ namespace WW.Content.Saves;
 // orig: SegRead_ObjectData_ (segwrite.c); one record, as the original behaves's layout
 public sealed record SegmentObject(int Index, int RecordId, bool IsProp, Vec3 Position, Vec3 Angles, int Frame, byte Visible)
 {
-    /// <summary>The record's extension word and its 168 bytes as read (no rule reads them; the writer gives them back), null where none were read.</summary>
+    /// <summary>The record's extension word and its 168 bytes as read (the writer gives them back), null where none were read.</summary>
     internal (int Word, byte[] Bytes)? Extension { get; init; }
+
+    private const int ExtensionBytes = 168, ExtensionKindAt = 4, InstanceAt = 8, InstanceExtension = 2;
+
+    /// <summary>The item record an item's extension of kind 2 keeps (a dropped item's charges, name, enchantments and pouch key), or null.</summary>
+    // orig: SegRead_ObjectData_ (segwrite.c); the extension read whole; PutItemInTheWorld_ (treasure.c) put the 86 bytes at +8
+    public Core.Fight.InventoryItem? Instance
+    {
+        get
+        {
+            if (IsProp || Extension is not ({ } word, { } bytes) || word == 0 || bytes.Length < InstanceAt + MemberItemBytes.ItemBytes
+                || BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(ExtensionKindAt)) != InstanceExtension)
+            {
+                return null;
+            }
+            var item = new Core.Fight.InventoryItem();
+            MemberItemBytes.ReadItem(bytes.AsSpan(InstanceAt, MemberItemBytes.ItemBytes), item);
+            return item;
+        }
+    }
+
+    /// <summary>The object with an extension of kind 2 keeping <paramref name="instance"/>, as a drop makes it: its slot, the kind, the 86 bytes at +8, zeros after.</summary>
+    // orig: PutItemInTheWorld_ (treasure.c); ObjExt_Create_(obj, 2) zeroed, then the item's 86 bytes at +8
+    // orig: SegWrite_ObjectData_ (segwrite.c); the 168 bytes written after hasExt
+    public SegmentObject WithInstance(Core.Fight.InventoryItem instance)
+    {
+        var bytes = new byte[ExtensionBytes];
+        BinaryPrimitives.WriteInt32LittleEndian(bytes, Index);
+        BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(ExtensionKindAt), InstanceExtension);
+        MemberItemBytes.WriteItem(instance, bytes.AsSpan(InstanceAt, MemberItemBytes.ItemBytes));
+        return this with { Extension = (1, bytes) };
+    }
 }
 
 /// <summary>The dialogue facts of an active NPC, as far as a creature's turn reads them.</summary>

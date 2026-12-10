@@ -78,7 +78,7 @@ internal sealed class HdOriginalLines
         var pen = 1;
         foreach (var c in line)
         {
-            var glyph = c < font.Widths.Count ? c : '?';
+            var glyph = font.Glyph(c);
             for (var gy = 0; gy < font.Height; gy++)
             {
                 for (var gx = 0; gx < font.Widths[glyph]; gx++)

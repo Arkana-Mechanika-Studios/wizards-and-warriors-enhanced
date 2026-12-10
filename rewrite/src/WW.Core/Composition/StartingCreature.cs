@@ -128,6 +128,8 @@ public sealed record StartingObject(uint Tag, Vec3 Position, Vec3 Angles, byte O
     public Creatures.ModelAnimations? Animations { get; init; }
     /// <summary>The number of polygon groups in the model's first linked part.</summary>
     public int Groups { get; init; }
+    /// <summary>The item record a saved item's object extension of kind 2 keeps (a dropped item's), given back to its object; null none.</summary>
+    public Fight.InventoryItem? Instance { get; init; }
 }
 
 /// <summary>One navigation point as the file gives it, its links made 1-based.</summary>

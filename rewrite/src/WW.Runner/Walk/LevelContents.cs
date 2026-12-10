@@ -267,7 +267,7 @@ public static partial class LevelContents
         }
         var name = ModelRoot + ItemFolder + file;
         var placed = new StartingObject(ObjectRef.Item(o.Index).Value, o.Position, o.Angles, (byte)(DefaultObjectFlags | ItemNotCarriedBit | LitAtOnce), 0, 3, 0f, false, models.Lift(name), DefaultRadius, o.Visible, default,
-            o.RecordId, models.Height(name)) { Frame = o.Frame, Groups = models.Groups(name) };
+            o.RecordId, models.Height(name)) { Frame = o.Frame, Groups = models.Groups(name), Instance = o.Instance };
         objects.Add(new ScenicObject(name, o.Angles, o.Frame, placed));
     }
 

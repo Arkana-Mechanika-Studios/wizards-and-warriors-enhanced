@@ -54,11 +54,14 @@ public static class LevelArchive
     // fell to the ground, an item dropped), in slot order
     // orig: SegWrite_ObjectData_ (segwrite.c); as the original behaves: every slot from gFirstTerrObject below gTerrObjN whose gTerrObj is set: its number,
     // gTerrObjData (an item's kind), 'I' for an item (object +0x73 bit 0x40) or 'P' for a prop (bit 8), its place (+8), turn (+0x14), frame (+0x20) and shown byte
-    // C: the kind byte of an object with neither bit is the stack's byte (a made object is always an item)
+    // C: the kind byte of an object with neither bit is the stack's byte (a made object is always an item); a dropped item's extension (kind 2, its instance) is
+    // written with it, as gTerrObjExt holds it
+    // a loaded object that left the world (picked up, smashed) is not written again, nor is one whose slot an item made since took (it is written as made)
     private static List<SegmentObject> Objects(WalkWorld world, LevelSegment loaded)
     {
-        var objects = loaded.Objects.Select(o => Placed(world, o)).ToList();
-        var known = loaded.Objects.Select(o => o.Index).ToHashSet();
+        var madeSlots = world.ItemObjects.Made.Select(m => m.Slot).ToHashSet();
+        var objects = loaded.Objects.Where(o => !madeSlots.Contains(o.Index) && !world.ItemObjects.WasRemoved(o.Index)).Select(o => Placed(world, o)).ToList();
+        var known = objects.Select(o => o.Index).ToHashSet();
         var level = world.ItemObjects.Objects;
         for (var slot = level.First; slot < level.End; slot++)
         {
@@ -68,7 +71,8 @@ public static class LevelArchive
                 // the turn (+0x14): pitch, heading and roll; a missile's body holds its pitch and roll (a fallen arrow's pitch is 0)
                 var flown = world.ItemObjects.Made.FirstOrDefault(m => m.Slot == slot)?.Missile;
                 var turn = new Vec3(flown?.Pitch ?? made.Turn.X, body.Heading, flown?.Roll ?? made.Turn.Z);
-                objects.Add(new SegmentObject(slot, level.Data[slot], prop, body.Position, turn, body.Frame, (byte)body.Visible));
+                var saved = new SegmentObject(slot, level.Data[slot], prop, body.Position, turn, body.Frame, (byte)body.Visible);
+                objects.Add(made.KeptInstance is { } instance ? saved.WithInstance(instance) : saved);
             }
         }
         return [.. objects.OrderBy(o => o.Index)];

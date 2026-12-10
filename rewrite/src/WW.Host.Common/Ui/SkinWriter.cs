@@ -260,7 +260,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
                 {
                     span = (span?.Item1 ?? x + ink.First, x + ink.Last + 1);
                 }
-                x += (c < font.Widths.Count ? font.Widths[c] : 0) + font.Spacing;
+                x += font.Widths[font.Glyph(c)] + font.Spacing;
             }
             return span;
         }
@@ -456,7 +456,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
         }
         foreach (var c in line)
         {
-            var glyph = c < font.Widths.Count ? c : '?';
+            var glyph = font.Glyph(c);
             var width = font.Widths[glyph];
             if (width > 0)
             {

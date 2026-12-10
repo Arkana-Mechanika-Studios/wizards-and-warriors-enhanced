@@ -377,6 +377,11 @@ public sealed partial class LevelLoad(StartingGame start, GameState state, Terra
         var propFlags = new ObjectRef(placed.Tag).IsProp && start.Props.TryGetValue(body.Slot, out var prop) ? prop.Kind : (byte)0;
         body.CreatePolygonGroups(placed.Groups, (propFlags & 0x10) != 0);
         objects.File(body, placed.Angles, placed.Data, propFlags, placed.ModelHeight);
+        // SegRead_ObjectData_: a saved item's extension comes back with it (a dropped item keeps its instance)
+        if (placed.Instance is { } instance)
+        {
+            objects.KeepInstance(body.Slot, instance);
+        }
         if (body.TextureFrames.Count > 0)
         {
             PropPhases.Owner(body);

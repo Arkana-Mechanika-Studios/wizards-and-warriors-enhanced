@@ -27,10 +27,16 @@ public sealed record FontImage(TextureImage Picture, IReadOnlyList<int> Left, IR
         var width = 0;
         foreach (var c in text)
         {
-            width += (c < Widths.Count ? Widths[c] : 0) + Spacing;
+            width += Widths[Glyph(c)] + Spacing;
         }
         return width;
     }
+
+    /// <summary>
+    /// The glyph a character is drawn with: its own, or '?' for a character past the font's glyphs (a translated text's Cyrillic, say). Measuring
+    /// and drawing both ask this, so a line's picture is as wide as its letters (a '?' drawn past a 0-wide measure stopped the program, issue #1).
+    /// </summary>
+    public char Glyph(char c) => c < Widths.Count ? c : '?';
 }
 
 /// <summary>A mouse pointer's picture (its frames side by side), the pixel of a frame that points, and its animation.</summary>

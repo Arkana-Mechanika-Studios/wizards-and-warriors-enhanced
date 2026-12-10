@@ -46,6 +46,7 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
     private readonly Dictionary<int, WorldObject> _bodies = [];
     private readonly SortedDictionary<int, MadeItem> _made = [];
     private readonly Dictionary<WorldObject, int> _kinds = [];
+    private readonly HashSet<int> _removed = [];
 
     /// <summary>Builds the tables over the walk's world.</summary>
     /// <param name="start">The start: the item models' attach points and animated textures, the first terrain slot of the level's own objects.</param>
@@ -105,6 +106,7 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
     public void File(WorldObject body, Vec3 turn, int data, byte propFlags, float modelHeight)
     {
         var slot = body.Slot;
+        _removed.Remove(slot);
         _bodies[slot] = body;
         _world.TerrainObjects[slot] = body;
         Objects.Data[slot] = data;
@@ -183,6 +185,10 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
     public void Remove(int slot)
     {
         var existed = _world.TerrainObjects.ContainsKey(slot);
+        if (existed)
+        {
+            _removed.Add(slot);
+        }
         if (_bodies.Remove(slot, out var body))
         {
             _world.Grid.Remove(body, body.Position);
@@ -206,6 +212,10 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
             Remove(slot);
         }
     }
+
+    /// <summary>Whether the object a slot held left the world and nothing took the slot since (the level's segment no longer holds it).</summary>
+    // orig: SegWrite_ObjectData_ (segwrite.c); it writes only the slots whose gTerrObj is set
+    public bool WasRemoved(int slot) => _removed.Contains(slot);
 
     /// <summary>An object that was in the world left it (<see cref="Remove"/>): the dropped items' list frees its entries.</summary>
     public Action<int>? LeftTheWorld { get; set; }

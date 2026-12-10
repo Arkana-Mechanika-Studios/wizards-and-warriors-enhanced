@@ -265,8 +265,8 @@ public sealed partial class WalkGame
         }
         AttachMap();
         var output = _loadWaits ? new FrameOutput(input.FrameNumber, 0, WalkCursor, _scene.Build(_clockMs)) : WorldFrame(input);
-        // an event asked to leave the level for a town (ENTERTOWN): the next frame is the hub's first turn
-        if (_world.Events?.DeedState is { GameState: Core.Events.EventDeedState.LeaveLevelState } deed)
+        // an event (ENTERTOWN) or Call of Home asked to leave the level for a town: the next frame is the hub's first turn
+        if (LeaveAsked() is { } deed)
         {
             if (_home is not null)
             {

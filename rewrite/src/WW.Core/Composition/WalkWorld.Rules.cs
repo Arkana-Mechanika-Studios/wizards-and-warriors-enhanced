@@ -105,6 +105,22 @@ public sealed partial class WalkWorld
     /// <summary>The portals and calls home as the spells hold them now (what the world data keeps).</summary>
     public WW.Core.Fight.PortalState Portals => WW.Core.Fight.PortalState.Of(_spellWorld);
 
+    /// <summary>
+    /// Call of Home asked the level change home (<c>gGameState</c> 14): the town it goes to (<c>gTownNumber</c>), the ask taken; null when none was made. The
+    /// spell keeps the two globals apart from the events' ENTERTOWN, which sets the same pair: the walk routes both into one level change.
+    /// </summary>
+    // orig: PlayDeep6_ (deep6.c): the world's loop ends on gGameState 14 and ReturnToTown_ (d6spoke.c) takes the party to gTownNumber
+    public int? TakeCallOfHome()
+    {
+        const int GoHome = 14;
+        if (_spellWorld.GameState != GoHome)
+        {
+            return null;
+        }
+        _spellWorld.GameState = 0;
+        return _spellWorld.TownNumber;
+    }
+
     /// <summary>An item changing kind where it lies (an event's item conversion).</summary>
     // orig: ProcMsgI2ITEM_ (network.c)
     public ItemChanges ItemChanges { get; private set; } = null!;
