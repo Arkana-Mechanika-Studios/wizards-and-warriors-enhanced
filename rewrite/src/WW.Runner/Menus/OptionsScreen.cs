@@ -211,16 +211,17 @@ public sealed class OptionsScreen
         var d = new GameSettings();
         var sizes = SettingRows.Sizes;
         string[] offOn = [t["settings.value.optionOff"], t["settings.value.optionOn"]];
+        static string Number(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
         int Index<T>(IReadOnlyList<T> list, T value) => Math.Max(0, list.ToList().IndexOf(value));
         int Nearest(float[] list, float value) => Array.IndexOf(list, list.MinBy(v => Math.Abs(v - value)));
         string[] Choices(string id, IEnumerable<string> values) => [.. values.Select(v => t[$"book.value.{id}.{v}"])];
         List<OurRow> rows =
         [
-            new(t["book.row.windowSize"], [.. sizes.Select(z => $"{z.Width} x {z.Height}")], s => Index(sizes, (s.Display.Width, s.Display.Height)),
+            new(t["book.row.windowSize"], [.. sizes.Select(z => t.Of("settings.value.size", Number(z.Width), Number(z.Height)))], s => Index(sizes, (s.Display.Width, s.Display.Height)),
                 (s, c) => s with { Display = s.Display with { Width = sizes[c].Width, Height = sizes[c].Height } }, 0),
             new(t["book.row.fullScreen"], offOn, s => s.Display.Fullscreen ? 1 : 0, (s, c) => s with { Display = s.Display with { Fullscreen = c == 1 } }, 0),
             new(t["book.row.verticalSync"], offOn, s => s.Display.Vsync ? 1 : 0, (s, c) => s with { Display = s.Display with { Vsync = c == 1 } }, 0),
-            new(t["book.row.smoothing"], [.. DisplaySettings.SampleCounts.Select(n => n == 1 ? offOn[0] : $"{n}x")], s => Index(DisplaySettings.SampleCounts, s.Display.Msaa),
+            new(t["book.row.smoothing"], [.. DisplaySettings.SampleCounts.Select(n => n == 1 ? offOn[0] : t.Of("settings.value.times", Number(n)))], s => Index(DisplaySettings.SampleCounts, s.Display.Msaa),
                 (s, c) => s with { Display = s.Display with { Msaa = DisplaySettings.SampleCounts[c] } }, 0),
             new(t["book.row.renderer"], Choices("renderer", DisplaySettings.Renderers), s => s.Display.Renderer == "cpu" ? 1 : 0,
                 (s, c) => s with { Display = s.Display with { Renderer = DisplaySettings.Renderers[c] } }, 0),

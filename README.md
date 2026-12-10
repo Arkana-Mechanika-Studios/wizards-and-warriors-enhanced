@@ -43,7 +43,7 @@ releases: the program reads your installation and never writes into it (unless y
 
 ## Getting started
 
-1. Download `WizardsAndWarriorsEnhanced-1.0.1-win-x64.zip` from the
+1. Download `WizardsAndWarriorsEnhanced-1.0.2-win-x64.zip` from the
    [releases page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/releases) and unpack it into a folder of
    its own. It holds the game (`WizardsAndWarriorsEnhanced.exe`, with the .NET runtime inside it, and `SDL3.dll`), the launcher
    (`Wizards & Warriors Enhanced Launcher.exe`), the licence and notices, `RELEASE_NOTES.md`, a short `README.txt` and a `docs` folder.
@@ -62,10 +62,10 @@ folder (`save\gameNN.sav`), shared with the original game — the one place the 
 
 ### Linux
 
-There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-1.0.1-linux-x64.tar.gz`. It is built from the same code and plays the same Windows copy
+There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-1.0.2-linux-x64.tar.gz`. It is built from the same code and plays the same Windows copy
 of the game (GOG's), installed through Heroic, Lutris, Wine or Bottles, or simply copied from Windows. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn.
 
-1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-1.0.1-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
+1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-1.0.2-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
    lost that, `chmod +x WizardsAndWarriorsEnhanced WizardsAndWarriorsEnhanced-Launcher install-desktop-entries`). The folder holds the game
    (`WizardsAndWarriorsEnhanced`, with the .NET runtime inside it, and `libSDL3.so.0`), the launcher script
    (`WizardsAndWarriorsEnhanced-Launcher`), `install-desktop-entries`, the same licence, notices, release notes, `README.txt` and `docs`.
@@ -153,7 +153,7 @@ A value out of range is replaced by its default and reported. A command-line opt
 `--fullscreen`, `--gpu-driver`, `--no-sound` and so on) wins over the file for that run. The whole file and the
 command line: [docs/SETTINGS.md](docs/SETTINGS.md), also in the release's `docs` folder.
 
-## Status: version 1.0.1
+## Status: version 1.0.2
 
 The whole game plays: the front end with its logo, intro movie and menus, creating a party, the towns with their guilds and shops, the
 levels and their walk, the fights, the spells, the items, the creatures, the scripts and events of the levels, the automap, the journal,

@@ -152,7 +152,7 @@ public static class SettingRows
             Id = "interfaceLook",
             Help = "Enhanced: your own choices below. Original: the original's look (Ctrl-F9).",
         },
-        new("Display", "Window size", (s, _) => $"{s.Display.Width} x {s.Display.Height}", (s, d) =>
+        new("Display", "Window size", (s, t) => t.Of("settings.value.size", Number(s.Display.Width), Number(s.Display.Height)), (s, d) =>
         {
             var at = Next(Sizes, (s.Display.Width, s.Display.Height), d);
             return s with { Display = s.Display with { Width = at.Width, Height = at.Height } };
@@ -174,7 +174,7 @@ public static class SettingRows
             Help = "Waits for the display's refresh, so the picture never tears. At the next start.",
             Restore = (e, f) => e with { Display = e.Display with { Vsync = f.Display.Vsync } },
         },
-        new("Display", "Anti-aliasing", (s, t) => s.Display.Msaa == 1 ? t["settings.value.off"] : $"{s.Display.Msaa}x",
+        new("Display", "Anti-aliasing", (s, t) => s.Display.Msaa == 1 ? t["settings.value.off"] : t.Of("settings.value.times", Number(s.Display.Msaa)),
             (s, d) => s with { Display = s.Display with { Msaa = Next(DisplaySettings.SampleCounts, s.Display.Msaa, d) } }, Restart: true)
         {
             Id = "antiAliasing",
@@ -494,6 +494,9 @@ public static class SettingRows
     /// <summary>A preset's name for the player ("Fixed", "Classic") from its name in the file, in a translation's words (none: English).</summary>
     public static string PresetName(string name, MenuTexts? texts = null) =>
         (texts ?? MenuTexts.English)[$"settings.value.rules.{RulePresets.Name(RulePresets.Parse(name) ?? RulePresets.ForNewGames)}"];
+
+    // a number as the settings show it (digits only, whatever the culture)
+    private static string Number(int n) => n.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     private static string OnOff(bool on, MenuTexts texts) => texts[on ? "settings.value.on" : "settings.value.off"];
 

@@ -249,6 +249,8 @@
     "button.keyDefault": "def",
     "button.keySet": "set",
     "value.pressAKey": "press a key...",
+    "value.size": "{0} x {1}",
+    "value.times": "{0}x",
     "notice.restartMark": "* shows after a restart",
     "notice.pressKey": "Press a key for {0} (Escape gives up)",
     "notice.applied": "Applied",

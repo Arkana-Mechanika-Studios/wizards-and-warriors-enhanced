@@ -3,6 +3,14 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.0.2 (2026-12-10)
+
+- **Fixed in both modes:** the inn's and the shipyard's pictures (and a translated location picture larger than its frame) ran past the
+  town's view over the portraits' column and the bottom bar; they are cut at the view, as the original draws them (GitHub issue #1).
+- **Translations:** the settings' window size ("1280 x 720") and smoothing ("4x") take their sign from the translation
+  (`settings.value.size`, `settings.value.times` in `translation.json`), so a translation whose font draws the Latin "x" as another letter
+  can choose its own (GitHub issue #1).
+
 ## 1.0.1 (2026-12-10)
 
 - **Documents:** FIXED.md and SETTINGS.md are in the repository's `docs` folder too, linked from the README; FIXED.md names no file of ours

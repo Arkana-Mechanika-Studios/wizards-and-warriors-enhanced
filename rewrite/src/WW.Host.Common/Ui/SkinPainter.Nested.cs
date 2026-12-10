@@ -31,6 +31,18 @@ internal sealed partial class SkinPainter
         return image with { X = image.X + x0 - x, Y = image.Y + y0 - y, Width = x1 - x0, Height = y1 - y0 };
     }
 
+    // a town building's picture (the inn's, a shop's, a guild's, and its item strip) is drawn with gMyClip set to the town's view, (100, 0) to (540, 374): a
+    // picture larger than the view (the original's SHOPINN and SHOPYARD are 460 x 380, a translated one may be larger still) is cut there, never drawn over
+    // the right panel or the bottom bar; the screen's other pictures (the panels, the bar) lie outside the view and are not cut
+    // orig: InitTInn_, TInnReq_ (pccreate.c), WorkBankReq_ (townhall.c); D6_Bitmap_Draw16_ (menu.c) cuts at gMyClip
+    private static bool CutAtView(string screen, Placed placed) =>
+        screen is nameof(HostApi.ScreenKind.Building) or nameof(HostApi.ScreenKind.Inn)
+        && placed.X >= TownViewLeft && placed.X < TownViewLeft + TownViewWidth && placed.Y >= TownViewTop && placed.Y < TownViewTop + TownViewHeight;
+
+    // the part of a rectangle inside a nested painting's rectangle (the rectangle itself without one)
+    private static (int Left, int Top, int Right, int Bottom) Within((int Left, int Top, int Right, int Bottom)? clip, (int Left, int Top, int Right, int Bottom) r) =>
+        clip is not { } c ? r : (Math.Max(c.Left, r.Left), Math.Max(c.Top, r.Top), Math.Min(c.Right, r.Right), Math.Min(c.Bottom, r.Bottom));
+
     private bool Inside(int left, int top, int right, int bottom) =>
         _clip is not { } c || (left >= c.Left && top >= c.Top && right <= c.Right && bottom <= c.Bottom);
 
@@ -40,8 +52,8 @@ internal sealed partial class SkinPainter
     {
         var skin = Pictures.Skin.Screen(shown.Name);
         (_set, _frame, _world) = (shown.Set, shown.Picture, shown.Name == "World");
-        Backdrop(canvas, place, skin.Backdrop);
-        Backdrop(canvas, place, Set(skin, shown).Take(1));
+        Backdrop(canvas, place, skin.Backdrop, shown.Name);
+        Backdrop(canvas, place, Set(skin, shown).Take(1), shown.Name);
         if (!HasView(shown))
         {
             Models(canvas, place, skin, shown.Values);

@@ -108,6 +108,8 @@ public sealed class MenuTexts
         ["settings.button.keyDefault"] = "def",
         ["settings.button.keySet"] = "set",
         ["settings.value.pressAKey"] = "press a key...",
+        ["settings.value.size"] = "{0} x {1}",
+        ["settings.value.times"] = "{0}x",
         ["settings.notice.restartMark"] = "* shows after a restart",
         ["settings.notice.pressKey"] = "Press a key for {0} (Escape gives up)",
         ["settings.notice.applied"] = "Applied",

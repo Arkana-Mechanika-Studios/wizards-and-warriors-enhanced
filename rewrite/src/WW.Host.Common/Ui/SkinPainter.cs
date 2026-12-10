@@ -224,7 +224,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         place = place.Widened(shown.Wide);                                  // the wide hub under a request or a building's wipe keeps its own width
         var (skin, values) = (pictures.Skin.Screen(shown.Name), shown.Values);
         Back(canvas, place, shown);
-        Backdrop(canvas, place, Set(skin, shown).Skip(1));
+        Backdrop(canvas, place, Set(skin, shown).Skip(1), shown.Name);
         if (_clip is not null)
         {
             Elements(canvas, place, skin, shown.Elements, shown.Members, at, values);
@@ -283,13 +283,17 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         Placement?.ToScreen(x, y) ?? ((int)Math.Clamp(x * ScreenWidth / Math.Max(1, canvas.Width), 0, ScreenWidth - 1),
             (int)Math.Clamp(y * ScreenHeight / Math.Max(1, canvas.Height), 0, ScreenHeight - 1));
 
-    private void Backdrop(ICanvas canvas, UiPlacement place, IEnumerable<Placed> backdrop)
+    // a screen's backdrop pictures in order; a town building's (screen) pictures placed in the town's view are cut at the view (InView)
+    private void Backdrop(ICanvas canvas, UiPlacement place, IEnumerable<Placed> backdrop, string screen = "")
     {
         foreach (var placed in backdrop.Where(p => !(p.Frame && _covering)))
         {
             if (Pictures.Picture(placed.Picture) is { } image)
             {
+                var clip = _clip;
+                _clip = CutAtView(screen, placed) ? Within(clip, (TownViewLeft, TownViewTop, TownViewLeft + TownViewWidth, TownViewTop + TownViewHeight)) : clip;
                 Backdrop(canvas, place, image, placed.X, placed.Y);
+                _clip = clip;
             }
         }
     }
