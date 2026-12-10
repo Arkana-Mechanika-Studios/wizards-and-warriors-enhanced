@@ -94,7 +94,7 @@ what differs is listed here. If you find another difference, please report it (s
 ## The original's own flaws: Classic keeps them, Fixed corrects most
 
 The Classic rules are the original's, flaws included. Players have found these, and we have checked that the original does the same. The
-Classic rules keep every one; the Fixed rules (the default; see FIXED.md, which lists every fix) correct those marked so:
+Classic rules keep every one; the Fixed rules (the default; see [FIXED.md](FIXED.md), which lists every fix) correct those marked so:
 
 - The journal lists three classes of a member at most (the Fixed rules correct this: four are listed).
 - Gaining several levels before you visit a guild gives one round of training, not one for each level (the Fixed rules correct this).

@@ -1,0 +1,203 @@
+# Settings
+
+Everything is kept **beside the program**: `settings.json` and the `saves` folder sit in the folder you unpacked, next to
+`WizardsAndWarriorsEnhanced.exe`. Copy or move that folder and your settings and saves come with it. Nothing is written to
+`%APPDATA%` by default.
+
+- **Unwritable folder.** If the program's folder cannot be written (for example under `C:\Program Files`), the settings and the saves
+  go to `%APPDATA%\WizardsAndWarriorsEnhanced` instead, and the launcher says so on its Files page.
+- **Settings from an older start.** A `settings.json` that an earlier version left in `%APPDATA%\WizardsAndWarriorsEnhanced` is read
+  once, if none is beside the program, and saved beside the program from then on. Copy your old `saves` folder next to the program to keep
+  those saves.
+- **Saves in the game's folder.** On the launcher's Files page the row *Saves kept* chooses **beside the program** (the default) or
+  **in the game folder**. The second keeps the saved games in the original game's own `save` folder (`save\gameNN.sav`, seven slots), the same
+  files the original game reads and writes, so both programs share them. It is the one place the program writes into the game's folder,
+  and it writes only the saved games there (the roster and shop files stay beside the program). If the game's folder cannot be written,
+  the saves stay beside the program and the row says so.
+- **Your own folder.** The *Saves folder* row (or `--saves DIR`) names any other folder, but never one inside the game's folder other than its own `save`.
+- **On Linux.** The same rules: `settings.json` and `saves` beside `WizardsAndWarriorsEnhanced`, in the
+  folder you unpacked. Where `%APPDATA%` is named above, Linux uses `~/.config` (or `$XDG_CONFIG_HOME` when it is set): an unwritable
+  program folder (for example one under `/opt`) keeps the settings and saves in `~/.config/WizardsAndWarriorsEnhanced`. The original's
+  `save` folder in the game folder is found whatever the case of its name (`SAVE`, `Save`), and so are the saved games in it. Problem
+  reports go to `reports/` beside the settings file, as on Windows.
+
+## The file
+
+`settings.json` is plain JSON with the sections `display`, `camera`, `mouse`, `keys`, `gameplay`, `sound`, `paths`, `interface`
+and `graphics`. The launcher's three pages (Files, Display, Sound) and the game's own settings (Alt-T on any screen, Escape where the
+original gives it no use) change them. The `gameplay` section is the original game's own options: the game's settings show them on their
+Gameplay page by the original's names, and the original's options book sets the same values. A value out of range is replaced by its
+default and reported. `paths.gameFolder` is your game, `paths.saveFolder` an own saves folder (empty: the place above),
+`paths.savesInGameFolder` the choice described above.
+`rules` is the rules of new games, below.
+
+## The pages
+
+Each row explains itself in the line under the rows (the launcher: in its notice) while you point at it or select it. A `*` after a row
+means the change shows at the next start.
+
+| Page | Row | In the file | Values |
+|---|---|---|---|
+| Display | Interface look | `display.interfaceLook` | Enhanced, Original, Custom (below) |
+| | Window size | `display.width`, `display.height` | 640 x 480 to 2560 x 1440 (any size in the file) |
+| | Full screen | `display.fullscreen` | on, off |
+| | Vertical sync * | `display.vsync` | on (default), off |
+| | Anti-aliasing * | `display.msaa` | off (1), 2x, 4x (default), 8x |
+| | Brightness | `display.gamma` | 0.5 to 3, 1.0 (the game's own colours) by default |
+| | Interface scaling | `display.uiScaling` | below |
+| | Interface text | `display.text` | below |
+| | Town view | `display.townView` | below |
+| | Side bands | `display.sideBands` | below |
+| | GPU driver * (launcher, under *Advanced*) | `display.gpuDriver` | automatic (empty), `vulkan`, `direct3d12` (Windows only; on Linux a `direct3d12` is reported and replaced by automatic) |
+| Mouse | Look button | `mouse.lookButton` | `0` left looks, right looks and walks (default); `1`, `2` right looks (the original's three choices) |
+| | Sideways motion | `mouse.sidewaysSteps` | turns (default), steps |
+| | Up-down motion | `mouse.upDownWalks` | tilts (default), walks |
+| | Sensitivity | `mouse.sensitivity` | 0.25 to 3 in steps of 0.25, 1.0 (the original's) by default: how far the view turns and tilts for a motion of the mouse while looking |
+| | Invert up-down | `mouse.invertUpDown` | off (default), on: the up-down motion turned the other way |
+| Keys | one row an action | `keys.map` | Forward, Back, Step left, Step right, Turn left, Turn right, Look up, Look down, Run, Jump, Pass, Time key (real time or time-phase), Disarm, Menu, Centre view, Override (the safeguard mode's), Distance in, Distance out, Up-down axis, Pause, Dialog window, Talk, Fight, Magic, Steal, Use, Carry, Automap, Open settings, Switch look |
+| Gameplay | Random monsters | `gameplay.encounters` | `0` Seldom, `1` Average (default), `2` Often (the original's spawn frequency) |
+| | Monster difficulty | `gameplay.difficulty` | `0` Easy, `1` Normal (default), `2` Hard |
+| | Safeguard mode | `gameplay.safeMode` | `0` Safe, `1` Protected, `2` Guarded (default), `3` Deathmatch: how your clicks treat friendly characters; hold Ctrl (the override key) to target anyone |
+| | View distance | `gameplay.viewDistance` | `0` (near, 8 tiles) to `100` (far, 16 tiles; the default), in steps of 10 on the page |
+| | Game speed | `gameplay.fightSpeed` | `0` real time (default) to `10` slow time: the speed of real time, which the time key (T) switches to from time-phase |
+| | Movement arrows | `gameplay.moveArrows` | Off (default), On: arrow buttons in the world's view |
+| | Look/move cursors | `gameplay.helpCursors` | On (default), Off: the animated cursors for looking and moving |
+| | Tooltips | `interface.tooltips` | on (default), off |
+| | Tooltip delay | `interface.tooltipDelay` | 0, 250, 500 (default), 1000 ms |
+| | Rules for new games | `rules` | `"fixed"` (default): the original's bugs fixed; `"classic"`: the original's rules, bugs included ([FIXED.md](FIXED.md)). A new game keeps the rules it started with |
+| | Rules for this game (only while a game is played) | not in the file: kept in the saved game | below |
+| Sound | Master, Music, Speech, Effects, Ambient volume | `sound.volumes` | 0 to 100 each (default `[100, 75, 100, 100, 100]`) |
+
+A scripted run (a playthrough, a key or click script) plays with the mouse's sensitivity 1 and no inversion, whatever the file says, so its
+recorded mouse motion moves the view as it did when it was made.
+Its new games play Classic, as the original it was recorded from.
+
+### The rules of a game
+
+Every game keeps its own rules, Fixed or Classic, in its save: a new game takes *Rules for new games*, a game saved by the original game
+or by an earlier version plays Classic. What Fixed changes is listed in [FIXED.md](FIXED.md). The saved game stays in the original's format
+(the rules sit in a part of the file the original never reads), so the original game loads it too.
+
+*Rules for this game* switches the game being played. Choose the row, then press Enter to confirm (any other key keeps the rules). The game
+is first saved as it is into `saves/rules-copies/` (named by the date and the rules it had), then saved with the other rules into the first
+free slot, with the rules added to its description, and play goes on from there; the save you loaded is not changed. It is not allowed in a
+fight, nor when every slot is taken.
+
+If a save's rules cannot be read (a damaged file, or rules from a newer version), the game plays Classic and says so when it starts.
+
+The launcher shows *Rules for new games* as the last row of its Files page; it writes the same `rules` setting. The game's other options
+stay in the game. *Rules for this game* is only in the game.
+
+You choose Fixed or Classic, never single fixes: the save keeps only that choice, and a game plays the fixes of the version that loads it.
+
+### Ludmeister's mod
+
+Enhanced plays Ludmeister's mod v1.1 (2012) when the game folder is patched with it. Patch the folder as the mod's readme says: copy the
+mod's `deep6.exe`, `D6ITEM.dat`, `D6MONS.DAT` and `D6TRLIST.DAT` over the game's (keep a copy of the originals). Enhanced recognises the
+mod's own `deep6.exe`; the launcher's game folder line then ends with "with Ludmeister mod v1.1". Any other changed `deep6.exe` is still
+refused, as before.
+
+With the mod, new games take its items, monsters, treasure lists, experience tables and class skill lists from its files, and play the
+four formulas its program changes: spell levels outside a class's schools (skill less 2 instead of half the skill), skill picks per level
+(a quarter of Intelligence plus half the level, halved while catching up, at least 2), random encounters one step more often, and a Quick
+Learner's pick (15 points more instead of 25). They play with Fixed or Classic alike; [FIXED.md](FIXED.md) lists them under "Ludmeister's
+mod". *Rules for this game* shows "Fixed + Ludmeister mod v1.1" (or Classic).
+
+A saved game keeps whether it was started with the mod, as it keeps Fixed or Classic. A game started with the mod and loaded in a folder
+without it (or the other way round) still loads and keeps its own rules; it says so when it starts, because its tables and items are then
+the folder's. A save made by the original game (or by Classic without the mod) plays as the folder is: with the mod in a patched folder.
+The mod's no-CD and graphics patches have no effect in Enhanced.
+
+## Advanced / for testing
+
+These stay in the file and on the command line, and no page shows them:
+
+| In the file | Flag | What |
+|---|---|---|
+| `display.renderer` | `--renderer gpu\|cpu` | `"gpu"` (default) or `"cpu"`, the software renderer |
+| `camera.startView` | `--camera party\|overhead\|behind` | the debug camera's view the window starts in |
+| `camera.debugViews` | `--debug-views on\|off` | the debug camera's keys work (F8 free, F9 overhead, F10 behind and above, F7 back); `false` by default, and then those keys do nothing |
+| `camera.tacticalPick` | | a click in the debug camera's overhead or behind view picks what is under it there (`true` by default) |
+| `mouse.deadZone` | | the up-down motion's dead zone: `0` (the GOG edition's, default) or `4` (the original code's) |
+| `keys.map` `"ViewResolution"` | | the original's R key (its software renderer's half-size view); kept in the map, does nothing |
+| `gameplay.preset` | | the original options book's *Basic setting*: `0` easy, `1` normal (default), `2` hard |
+| `graphics` | | the original options book's graphics page's choices, kept as the book shows them; the renderer reads none of them |
+
+`display.uiScaling` says how the original's 640 x 480 screens (the menus, the buildings, the character creation and sheet, the load and save
+screens, the panels in the world, the movies) are enlarged to the window (the launcher's Display page, the game's menu, the options book's own page):
+
+- `"sharp"` (the default): as large as fits, each pixel of the original a flat block, only the one screen pixel where two of them meet blended
+  (sharp-bilinear), so the pixels stay crisp and even at 1.5x or 2.25x.
+- `"smooth"`: as large as fits, blended (bilinear); softer, blurry at 1.5x or 2.25x. A settings file written before `"sharp"` existed keeps
+  `"smooth"` if it says so (it is not changed).
+- `"integer"`: by whole numbers only (1x, 2x, 3x ...), the nearest pixel; leaves wider borders (a 1280 x 720 window shows the interface at 1x).
+- `"fsr"`: as large as fits, through AMD FidelityFX Super Resolution 1 (its edge-adaptive upscaler and sharpener) on the graphics card.
+
+The upscaler runs on your own copy of the game's pictures as they are drawn; no upscaled picture is shipped. The software renderer
+(`display.renderer` `"cpu"`) draws `"fsr"` as `"sharp"`. The scaling changes only the drawing: where the screens lie and where
+the pointer points are the same for `"sharp"`, `"smooth"` and `"fsr"`.
+
+Two `display` values shape a window wider than 4:3 (the launcher's Display page, the game's menu and the options book's own page):
+
+- `display.townView`: `"edges"` (the default) puts the town's panels at the window's edges, the original's picture of the view (unchanged,
+  at the interface's scale) in the middle between them and the frame's own blurred, darkened enlargement filling the space beside it;
+  pointing works as in the original's picture. `"original"` keeps the town's screen 4:3.
+- `display.sideBands`: `"blurred"` (the default) fills the sides beside a 4:3 screen (the buildings, the menus, the load screen, the
+  character creation, the sheet) with the screen's own picture, enlarged, blurred and darkened; `"black"` leaves them black (and the town's
+  space beside the frame).
+
+`display.interfaceLook` is the *Interface look*, the first row of the Display page (the launcher's and the game's) and the key Ctrl-F9
+on every screen (`keys.map` `"InterfaceLook"`): a quick way back to the original's look and back again.
+
+- `"enhanced"` (the default): `uiScaling`, `townView` and `sideBands` are your own choices.
+- `"original"`: the original's look: `uiScaling` `"sharp"`, `townView` `"original"`, `sideBands` `"black"`. Your own choices are kept in
+  `display.enhancedLook` (for example `{"uiScaling": "fsr", "townView": "edges", "sideBands": "blurred"}`) and come back with `"enhanced"`.
+  `"sharp"` rather than `"integer"`: both show each of the original's pixels as a flat block, and at a whole-number scale they are the same
+  picture, but `"integer"` only takes whole steps, so a 1280 x 720 window would show the 640 x 480 interface at 1x with wide borders;
+  `"sharp"` fills the window as the original filled its screen.
+- `"custom"`: the look was the original's and one of the three was changed by hand; set it back and the row reads Original again. From
+  Custom, Ctrl-F9 goes to the original's look and the row's right step to your enhanced choices.
+
+`display.text` is the *Interface text* row (the launcher's and the game's Display page): how the interface's lettering is drawn.
+
+- `"hd"` (the default): drawn afresh at the window's own resolution in EB Garamond (bundled, SIL Open Font License), in the original's places,
+  colours and sizes, with the original fonts' shadows, outlines and plates; a line is never wider than the original's room for it (it is made a
+  little smaller or narrower first). The lines break where the original breaks them.
+- `"hdOriginal"`: the game's own letters, smoothed (each letter enlarged by Scale2x and averaged down to the window's pixels as it is drawn;
+  nothing is shipped or saved).
+- `"original"`: the game's own letters as pixels, enlarged as the rest of the interface (`uiScaling`).
+
+The *Interface look* sets it too: `"original"` sets `text` to `"hdOriginal"` (kept with the others in `display.enhancedLook`).
+
+A look that is not one of these becomes `"enhanced"`, and an unknown value in `display.enhancedLook` is left out; both are reported.
+
+`keys.map` holds two keys of this program's own beside the original's: `"Settings"` (Alt-T: the settings on every screen) and
+`"InterfaceLook"` (Ctrl-F9). Only these two take a modifier (`"Ctrl+"`, `"Alt+"`); every other action is a plain key, as in the original.
+
+## Translating the interface
+
+This program's own words in the game's window can be translated: the tooltips' names ("Fight", "Next member"), the settings menu (its pages,
+rows, values, buttons and lines, the Keys page's actions and key names), the main and in-game menus and their notices, and the page of ours in
+the original's options book. The game's own texts (names, dialogue, the options book's other pages) come from the game's files and follow
+them; the launcher stays English.
+
+Copy `docs/translation.example.json`, which lists every text with its English, beside `settings.json` as `translation.json`, and change the
+texts. Its sections are `tooltips` (the names by screen), `settings`, `keys`, `menus` and `book`; a key is the section's name, a dot and the
+key under it (`row.windowSize.name` under `settings` is `settings.row.windowSize.name`), and stays the same when the English changes. `{0}`,
+`{1}` ... stand for a value put in (a name, a number) and may move. A text you leave out stays English; a key the program does not know, a
+value that is not a text, or a file it cannot read, is named in the log (`logs`) and ignored. The file is read when the program starts (start
+it again after a change), and never in scripted runs, recordings or tours. Only what is drawn changes: the settings file, saves and replays
+keep the English names and the file's values.
+
+The text is drawn as written. With *Interface text* set to the game's own letters (`"hdOriginal"` or `"original"`), each character is the
+game font's letter of that code, so a translation whose own modded game fonts (`D6FNTnn.FNT`) draw other letters at Latin codes can type
+its texts in that code (characters above 127 as `\u00XX`). The default HD text draws the characters themselves (EB Garamond has Latin,
+Greek and Cyrillic). Boxes keep their size: a longer text is narrowed a little in HD text and may be cut, so keep row names about as long as the
+English (the Keys page's two columns are the narrowest).
+
+## Command line
+
+An option given on the command line wins over the file for that run and shows as fixed in the launcher:
+`--settings FILE` (or the environment variable `WW_SETTINGS`) names another settings file; `--game DIR`, `--saves DIR`, `--size WxH`,
+`--fullscreen`, `--vsync on|off`, `--msaa N`, `--gpu-driver D`, `--renderer gpu|cpu`, `--gamma G`, `--ui-scale S`, `--text hd|hdOriginal|original`,
+`--camera party|overhead|behind`, `--debug-views on|off`, `--no-sound`, `--setup` (show the launcher), `--no-launcher`, `--version`.

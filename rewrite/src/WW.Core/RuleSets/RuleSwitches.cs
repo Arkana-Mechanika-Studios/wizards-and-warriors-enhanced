@@ -337,6 +337,7 @@ public static class RuleSwitches
         new("8.14", "The Warlock trains the Moon and Fiend schools", NoteGroup.Design, "the manual names those two; the class text is a switch (8.14)"),
         new("R4", "Insanity needs a cure", NoteGroup.Design, "as the manual says: a temple, Restore Health or Exorcism; it does not wear off"),
         new("X5", "Chest contents rolled again by a save and a load", NoteGroup.Design, "saving and loading is the player's choice"),
+        // the evidence of each: the project's study files, section 1c (the note's text is published, so it names no private file)
         new("8.7, Q13, S1, S5, S7, R5, R6, R8, R9, Q14, Q19, Q20", "Toad Village, weapons breaking, hit point rolls and other reports", NoteGroup.Design,
             "each is how the game is made"),
         new("E2, E11, E12, E15, E16", "Starting gold, Vanish, climbing, kiting, ledge skips", NoteGroup.Design, "the player's own tactics"),

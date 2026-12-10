@@ -26,15 +26,16 @@ public sealed partial class RulesRegisterTests
         var uses = Uses();
         var stale = new List<string>();
         // the paths are built from their parts: the public export rewrites a written-out path of the private docs
-        foreach (var (relative, text, isPrivate) in new[]
+        foreach (var (relative, text, privateCheckoutOnly) in new[]
                  {
                      (Path.Combine("docs", "rules-register.md"), Register(uses), true),
                      (Path.Combine("packaging", "docs", "FIXED.md"), PublicList(uses), false),
+                     (Path.Combine("public", "docs", "FIXED.md"), PublicList(uses), true),    // the public repository's docs/ (PublicDocsTests there)
                  })
         {
-            if (RepoPaths.IsPublicTree && isPrivate)
+            if (RepoPaths.IsPublicTree && privateCheckoutOnly)
             {
-                continue;                                                   // the public tree has no rewrite/docs
+                continue;                                                   // the public tree has no rewrite/docs, and its docs/ is at the top
             }
             var path = Path.Combine(RepoPaths.RewriteRoot, relative);
             if (Environment.GetEnvironmentVariable(WriteVariable) == "1")

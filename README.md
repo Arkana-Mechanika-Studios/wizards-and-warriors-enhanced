@@ -151,7 +151,7 @@ and the tooltips. Everything is kept in `settings.json`, beside the program. The
 
 A value out of range is replaced by its default and reported. A command-line option (`--game`, `--saves`, `--size 1600x900`,
 `--fullscreen`, `--gpu-driver`, `--no-sound` and so on) wins over the file for that run. The whole file and the
-command line: `SETTINGS.md`, in the release's `docs` folder and in [`rewrite/packaging/docs`](rewrite/packaging/docs).
+command line: [docs/SETTINGS.md](docs/SETTINGS.md), also in the release's `docs` folder.
 
 ## Status: version 1.0.0
 
@@ -162,11 +162,11 @@ saving and loading in the original's own save format.
 New in 1.0:
 
 - **Classic and Fixed rules.** New games play **Fixed** by default: the original with its known bugs and exploits fixed, each one a
-  separate rule listed in `FIXED.md` (in [rewrite/packaging/docs](rewrite/packaging/docs) and in the release's `docs` folder). **Classic** keeps the original's rules, bugs included. Both fix
+  separate rule listed in [docs/FIXED.md](docs/FIXED.md) (also in the release's `docs` folder). **Classic** keeps the original's rules, bugs included. Both fix
   the bugs that damage saved games, lose items or quests for good, or stop the game. A saved game keeps the rules it was started with;
   games saved by the original or by 0.9.0 play Classic, and "Rules for this game" in the settings switches a running game (a copy is
   kept first).
-- **Ludmeister's mod v1.1** plays in full when your game folder holds it, with Classic or Fixed alike (see `FIXED.md`).
+- **Ludmeister's mod v1.1** plays in full when your game folder holds it, with Classic or Fixed alike (see [FIXED.md](docs/FIXED.md#ludmeisters-mod)).
 - **Your own texts.** A `translation.json` beside `settings.json` replaces the program's own texts (the tooltips, the settings, the
   launcher); `docs/translation.example.json` in the release lists them all. The game's own texts come from your copy of the game.
 - **Linux x64** is a supported release like Windows.
@@ -181,7 +181,7 @@ Not part of this release: multiplayer. Left out on purpose: opening a pouch show
 half-size view, the original's speed aid for slow computers, is not provided.
 
 Everything that knowingly differs from the original is listed with its reason in [docs/KNOWN-DIFFERENCES.md](docs/KNOWN-DIFFERENCES.md);
-what the Fixed rules change is in `FIXED.md`. If anything else differs, or does not work on your machine, please report it.
+what the Fixed rules change is in [docs/FIXED.md](docs/FIXED.md). If anything else differs, or does not work on your machine, please report it.
 
 ## Reporting a problem
 
