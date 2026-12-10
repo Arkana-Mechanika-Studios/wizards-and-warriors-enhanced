@@ -138,6 +138,13 @@ internal interface IHostWindow : IDisposable
     /// <summary>The safe mode's override key is held now, by the key map.</summary>
     bool SafeModeOverrideHeld();
 
+    /// <summary>
+    /// The look holds the cursor (<c>gMouseFreeze</c>) or lets it go: while held the system's pointer stays where it was and the motion is read without
+    /// bounds, so a long turn never stops at the screen's edge; let go, the pointer is back where the hold took it.
+    /// </summary>
+    // new: 8.17/G22 ("the view stops turning left and right"), fixed in both modes: a pointer stopped at the desktop's edge gave no sideways motion
+    void HoldPointer(bool held);
+
     /// <summary>Sets the key map of the walk's keys (the settings' keys) from the settings: the window spells the key names its own way.</summary>
     void BindKeys(WW.Runner.Menus.KeySettings keys);
 }

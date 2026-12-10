@@ -8,7 +8,7 @@ namespace WW.Runner.Menus;
 /// <param name="items">The entries, in order.</param>
 /// <param name="backCommand">What the Back key gives (the in-game menu resumes), None for nothing.</param>
 // new: our own menus; the original's main menu (PlayDeep6_'s case 0, deep6.c) is not ported
-public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCommand backCommand = MenuCommand.None)
+public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCommand backCommand)
 {
     /// <summary>The menu's title.</summary>
     public string Title { get; } = title;
@@ -22,25 +22,33 @@ public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCo
     /// <summary>A line under the entries (what a choice could not do), empty for none.</summary>
     public string Notice { get; set; } = "";
 
-    /// <summary>The main menu: continue (when there is a save), new game (party creation, the inn, the village), load, settings, quit.</summary>
-    public static ListMenu Main(bool canContinue, bool canStartNew, bool canLoad) => new("Wizards & Warriors",
-    [
-        new(MenuCommand.Continue, "Continue", canContinue),
-        new(MenuCommand.NewGame, "New game", canStartNew),
-        new(MenuCommand.Load, "Load", canLoad),
-        new(MenuCommand.Settings, "Settings"),
-        new(MenuCommand.Quit, "Quit"),
-    ]);
+    /// <summary>The main menu: continue (when there is a save), new game (party creation, the inn, the village), load, settings, quit; in a translation's words (null: English).</summary>
+    public static ListMenu Main(bool canContinue, bool canStartNew, bool canLoad, MenuTexts? texts = null)
+    {
+        var t = texts ?? MenuTexts.English;
+        return new(t["menus.main.title"],
+        [
+            new(MenuCommand.Continue, t["menus.main.continue"], canContinue),
+            new(MenuCommand.NewGame, t["menus.main.newGame"], canStartNew),
+            new(MenuCommand.Load, t["menus.main.load"], canLoad),
+            new(MenuCommand.Settings, t["menus.main.settings"]),
+            new(MenuCommand.Quit, t["menus.main.quit"]),
+        ], MenuCommand.None);
+    }
 
-    /// <summary>The in-game menu: resume, save, load, settings, quit to the main menu; Back resumes.</summary>
-    public static ListMenu InGame(bool canSave) => new("Game paused",
-    [
-        new(MenuCommand.Resume, "Resume"),
-        new(MenuCommand.Save, "Save", canSave),
-        new(MenuCommand.Load, "Load", canSave),
-        new(MenuCommand.Settings, "Settings"),
-        new(MenuCommand.MainMenu, "Quit to the main menu"),
-    ], MenuCommand.Resume);
+    /// <summary>The in-game menu: resume, save, load, settings, quit to the main menu; Back resumes; in a translation's words (null: English).</summary>
+    public static ListMenu InGame(bool canSave, MenuTexts? texts = null)
+    {
+        var t = texts ?? MenuTexts.English;
+        return new(t["menus.paused.title"],
+        [
+            new(MenuCommand.Resume, t["menus.paused.resume"]),
+            new(MenuCommand.Save, t["menus.paused.save"], canSave),
+            new(MenuCommand.Load, t["menus.paused.load"], canSave),
+            new(MenuCommand.Settings, t["menus.paused.settings"]),
+            new(MenuCommand.MainMenu, t["menus.paused.mainMenu"]),
+        ], MenuCommand.Resume);
+    }
 
     /// <summary>A key: Up and Down move over the entries that can be chosen, Enter gives the selected one's command, Back the menu's back command.</summary>
     public MenuCommand Press(MenuKey key)

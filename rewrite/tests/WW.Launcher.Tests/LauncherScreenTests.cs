@@ -62,7 +62,7 @@ public sealed class LauncherScreenTests
     {
         var context = Machines.Context(reason: LauncherReason.GameNotFound) with { CheckGameFolder = _ => null };
         var (screen, _, _, canvas) = Open(context);
-        Assert.Null(Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Enter)));
+        Assert.Null(Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Enter)));
         Assert.Contains("Choose the folder", screen.Message);
         Assert.Equal("Files", screen.Page);
     }
@@ -131,6 +131,26 @@ public sealed class LauncherScreenTests
         var (screen, _, _, canvas) = Open();
         Send(screen, canvas, Click(screen.Area(Kind.Tab, 2)));
         Assert.Equal("Sound", screen.Page);
+    }
+
+    /// <summary>The Files page's last row is the rules of new games, the game's own Gameplay row: it explains itself and steps the same <c>rules</c>.</summary>
+    [Fact]
+    public void TheFilesPageEndsWithTheRulesOfNewGames()
+    {
+        var (screen, model, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Tab), Key(LauncherKey.Tab), Key(LauncherKey.Tab));                // round to the Files page: the first row in focus
+        Assert.Equal("Files", screen.Page);
+        Assert.Equal(LauncherModel.FileRows + 1, screen.RowCount);
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down));
+        Assert.Equal((Kind.Row, LauncherModel.FileRows), screen.Focus);
+        Assert.Equal(LauncherModel.NewGameRules.Help, string.Join(" ", screen.NoticeLines));
+        Assert.DoesNotContain(screen.NoticeLines, l => l.Contains('…'));
+        Send(screen, canvas, Key(LauncherKey.Right));
+        Assert.Equal("classic", model.Settings.Rules);
+        Send(screen, canvas, Key(LauncherKey.Left));
+        Assert.Equal("fixed", model.Settings.Rules);
+        var rules = screen.Area(Kind.Row, LauncherModel.FileRows);
+        Assert.True(rules.Bottom <= screen.Area(Kind.Play, 0).Y || rules.Right <= screen.Area(Kind.Play, 0).X, "the row stays above the buttons");
     }
 
     [Fact]
@@ -291,6 +311,44 @@ public sealed class LauncherScreenTests
             Assert.True(rows[^1].Bottom <= screen.Area(Kind.Play).Y, $"{screen.Page}: the last row reaches the buttons");
             Send(screen, canvas, Key(LauncherKey.Tab));
         }
+    }
+
+    /// <summary>
+    /// A page with many rows (Display: eleven and the Advanced heading) gives each row less than the arrow plates' usual 40: the plates shrink to their
+    /// row, so no plate reaches past its row's band into the next (the 0.9.x launcher stacked them over each other).
+    /// </summary>
+    [Theory]
+    [InlineData(1280, 720)]
+    [InlineData(960, 540)]
+    [InlineData(1920, 1080)]
+    public void TheArrowPlatesStayInsideTheirRow(int width, int height)
+    {
+        var (screen, _, _, canvas) = Open(surface: new ScriptedSurface(width, height));
+        foreach (var _ in LauncherModel.Pages)
+        {
+            for (var i = 0; i < screen.RowCount; i++)
+            {
+                var band = screen.Area(Kind.Row, i);
+                foreach (var part in new[] { Part.Previous, Part.Next })
+                {
+                    if (screen.Areas(Kind.Row, i, part) is [var plate])
+                    {
+                        Assert.True(plate.Y >= band.Y && plate.Bottom <= band.Bottom, $"{screen.Page} row {i} {part} {plate} outside its row {band}");
+                    }
+                }
+            }
+            Send(screen, canvas, Key(LauncherKey.Tab));
+        }
+    }
+
+    /// <summary>The "not found" line leaves once the folder in the field plays: it stood under a found game in the 0.9.x launcher.</summary>
+    [Fact]
+    public void TheNotFoundLineGoesWhenTheFolderPlays()
+    {
+        var context = Machines.Context(Machines.WithGame(), reason: LauncherReason.GameNotFound);
+        var (screen, model, _, _) = Open(context);
+        Assert.True(model.CanPlay);
+        Assert.DoesNotContain(screen.NoticeLines, l => l.Contains("was not found"));
     }
 
     /// <summary>The link "make a problem report" is there only where the host offers a report; a click makes it and the notice says where it went.</summary>

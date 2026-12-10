@@ -322,6 +322,7 @@ public sealed unsafe partial class WalkScene
             WavePhase = published.WavePhase,
             SkyType = published.SkyType,
             Underwater = published.Underwater,
+            SpriteLightHeld = _world.GameRules.IsOn(Core.RuleSets.RuleSwitches.SpriteLightRange),
         }, _world.Sky);
         var (shadows, shadowCorners) = Shadows(count);
         return new SceneFrame(timeMs, _spoke, interior, Camera(camera), atmosphere, _objectsAt, count, _placementsAt, _placements.Length, _modelsAt, MovedModels())

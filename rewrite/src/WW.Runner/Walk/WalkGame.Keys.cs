@@ -112,8 +112,13 @@ public sealed partial class WalkGame
 
     // every screen loop of the original reads the held keys (ProcessKeyboardIO_): the save screen (its name typed), a question, the town, the sheet; the
     // world loop reads them in its own turn (WorldLoopTurn)
+    // Fixed (6.13): only the world's own loop reads them, so nothing moves behind a question, a book or a town's screen (a held key acts when it closes)
     private void ScreenLoopKeys(WalkCommands commands)
     {
+        if (Rules.IsOn(Core.RuleSets.RuleSwitches.HeldKeysInWorldOnly))
+        {
+            return;
+        }
         if (_saveLoad is not null || _question is not null || _atHome || _town is not null || _sheet is not null)
         {
             HeldKeyCommands(commands, typing: _saveLoad is not null);

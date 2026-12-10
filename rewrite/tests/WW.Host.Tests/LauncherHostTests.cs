@@ -59,7 +59,7 @@ public sealed class LauncherHostTests
         var files = new HashSet<string>(folders.SelectMany(f => GameFolders.RequiredFiles.Select(r => Path.Combine(f, r))), StringComparer.OrdinalIgnoreCase);
         var probes = new GameFolderProbes(files.Contains, (_, _) => null, _ => null, []);
         var settings = new GameSettings { Paths = new PathSettings { GameFolder = game ? folders[0] : "" } };
-        return new LauncherContext(settings, new Dictionary<string, string>(), "0.9.0", game ? LauncherReason.Asked : LauncherReason.GameNotFound, null,
+        return new LauncherContext(settings, new Dictionary<string, string>(), ProductVersion.Text, game ? LauncherReason.Asked : LauncherReason.GameNotFound, null,
             named => GameFolders.GameFolderIn(named, probes), () => game ? [.. folders.Select(f => (f, "GOG's registration"))] : [],
             @"X:\Player\Wizards and Warriors\settings.json", @"X:\Player\Wizards and Warriors\saves", GogListedGone: () => gogGone);
     }
@@ -129,6 +129,21 @@ public sealed class LauncherHostTests
         Assert.Equal((800, 600), (settings.Display.Width, settings.Display.Height));
         Assert.Equal(game, settings.Paths.GameFolder);
         Assert.Equal(1600, SettingsFile.Read(path).Display.Width);      // nothing was written
+    }
+
+    /// <summary>
+    /// The launcher is told why a game folder's deep6.exe is refused (an empty file here: its size differs from the GOG build's); a folder without one
+    /// gets no refusal (the folder check names the missing file instead).
+    /// </summary>
+    [Fact]
+    public void ARefusedExeIsNamedForTheLauncher()
+    {
+        var game = FakeGameFolder("refused-exe");
+        Assert.StartsWith("deep6.exe: its size (0 bytes", LauncherHost.ExeRefusal(game));
+        Assert.Null(LauncherHost.ExeRefusal(Path.GetDirectoryName(game)!));
+        // a deep6.exe that is not Ludmeister's mod's names no mod, nor does a folder without one
+        Assert.Null(LauncherHost.ModName(game));
+        Assert.Null(LauncherHost.ModName(Path.GetDirectoryName(game)!));
     }
 
     [Fact]

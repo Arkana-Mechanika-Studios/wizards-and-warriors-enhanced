@@ -1,6 +1,7 @@
 using System.Reflection;
 using WW.Core.Collision;
 using WW.Core.Physics;
+using WW.Core.RuleSets;
 using WW.Core.World;
 
 namespace WW.Core.Tests;
@@ -26,7 +27,8 @@ public sealed class TurningCarryTests
         var turning = new TurningObjects(world.Grid);
         var seams = DispatchProxy.Create<IWorldSeams, CarrySeams>();
         var moves = ((CarrySeams)(object)seams).TerrainMoves;
-        var mover = new TurningMover(world, turning, null!, seams);
+        // the blocker already cuts into the ship: the original refuses the turn; 8.19b-ships (on in both modes) would let it turn, so it is off here
+        var mover = new TurningMover(world, turning, null!, seams) { GameRules = GameRules.Classic.With(RuleSwitches.CaughtShipsGoFree, false) };
         var ship = Deck(world, new(16384, 0, 16384));
         ship.Body.Heading = 1024f; // a full turn has the same geometry as zero
         var blocker = Deck(world, new(16420, 0, 16420));

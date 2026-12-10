@@ -85,7 +85,10 @@ public static class TempleRites
     /// its most hit points. Each line is said before the next is written (<paramref name="say"/>, the guildmaster's message); the state and the tiredness 0.
     /// </summary>
     // orig: PerformRosterRite_ (towntmpl.c); as the original behaves: tshopstr 171 to 176 (texts[0] to [5]); abilstr (abilities)
-    public static void Perform(PartyMember member, GameRandom random, IReadOnlyList<string> texts, IReadOnlyList<string> abilities, Action<string> say)
+    // BUG: with switch 1.1.21h on (Fixed) the fifth ability's point is lost only when the draw against the willpower says a point is lost, as the others'
+    // (the original takes it at every rebirth from ashes, outside the test); no draw is added
+    public static void Perform(PartyMember member, GameRandom random, IReadOnlyList<string> texts, IReadOnlyList<string> abilities, Action<string> say,
+        RuleSets.GameRules? rules = null)
     {
         var most = member.MaxHitPoints;
         for (var a = 0; a < HealedAfflictions; a++)
@@ -106,7 +109,8 @@ public static class TempleRites
         }
         if (state > Dead)
         {
-            if (random.Next(LostAbilityWill) > member.Willpower)
+            var tested = random.Next(LostAbilityWill) > member.Willpower;
+            if (tested)
             {
                 int k;
                 do
@@ -121,7 +125,7 @@ public static class TempleRites
                     line = CFormat.Sprintf(texts[3], name, abilities[k]);
                 }
             }
-            if (member.Abilities[FifthAbility] > 1)
+            if (member.Abilities[FifthAbility] > 1 && (tested || !(rules ?? RuleSets.GameRules.Classic).IsOn(RuleSets.RuleSwitches.RebirthLossTested)))
             {
                 member.Abilities[FifthAbility]--;
                 say(line);
@@ -244,7 +248,7 @@ public sealed class Temple(TempleKind kind, int town, ShopStock stock, ShopTrade
         switch (operation)
         {
             case Rites:
-                building.OpenScreen(new RitesScreen(kind, roster, random, building));
+                building.OpenScreen(new RitesScreen(kind, roster, random, building) { GameRules = trade.Prices.GameRules });
                 break;
             case Bless or Uncurse:
                 building.OpenScreen(new ShopListScreen(kind.Lists, operation == Bless ? ShopMode.Bless : ShopMode.Uncurse, stock.List[town], stock, trade, building));
@@ -286,6 +290,9 @@ public sealed class RitesScreen : IPortraitScreen
 
     /// <summary>Per roster slot: its state word (<c>gRitesStatus</c>).</summary>
     public int[] States { get; } = new int[Slots];
+
+    /// <summary>The rules the game plays with (Classic when none is given): the rite asks switch 1.1.21h.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     /// <summary>Per roster slot: the member listed (its record, for its portrait and name), or null.</summary>
     public PartyMember?[] Members { get; } = new PartyMember?[Slots];
@@ -363,12 +370,12 @@ public sealed class RitesScreen : IPortraitScreen
         if (Listed[entry] < 0)
         {
             var record = _roster.Read(entry);
-            TempleRites.Perform(record, _random, _kind.RiteLines, _kind.Abilities, Say);
+            TempleRites.Perform(record, _random, _kind.RiteLines, _kind.Abilities, Say, GameRules);
             _roster.Write(entry, record, _roster.Values[entry]);
         }
         else if (Listed[entry] > 0)
         {
-            TempleRites.Perform(building.Party.Records[Listed[entry] - 1]!, _random, _kind.RiteLines, _kind.Abilities, Say);
+            TempleRites.Perform(building.Party.Records[Listed[entry] - 1]!, _random, _kind.RiteLines, _kind.Abilities, Say, GameRules);
         }
         Button(RiteDone);
         (Listed[entry], Prices[entry]) = (0, 0);

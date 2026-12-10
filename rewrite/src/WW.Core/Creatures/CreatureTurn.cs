@@ -12,7 +12,7 @@ namespace WW.Core.Creatures;
 /// </summary>
 // orig: MonsterUpdateMON_ (monster.c); as the original behaves, less its world_move_ (CreatureWalker) and the timed damage (TurnDamage)
 // tests: WorldMoveOracleTests
-public sealed class CreatureTurn(CreatureTable table, ObjectWorld world, PartyMotion party, CreatureDecisions decisions, CreatureTurning turning, GameRandom random, ICreatureTurnSeams seams)
+public sealed partial class CreatureTurn(CreatureTable table, ObjectWorld world, PartyMotion party, CreatureDecisions decisions, CreatureTurning turning, GameRandom random, ICreatureTurnSeams seams)
 {
     private const byte MovedBit = 0x02;
     private const byte BreathingBit = 0x01;
@@ -348,7 +348,7 @@ public sealed class CreatureTurn(CreatureTable table, ObjectWorld world, PartyMo
         c.FadePeriod = (short)period;
         c.FadeClock = (short)period;
         c.FadeTarget = (byte)target;
-        SetTranslucency(body, (sbyte)c.FadeLevel);
+        SetTranslucency(body, FadeStart(c));
         if (frame.MultiPlayer && frame.Controller)
         {
             seams.NetFade(mon);

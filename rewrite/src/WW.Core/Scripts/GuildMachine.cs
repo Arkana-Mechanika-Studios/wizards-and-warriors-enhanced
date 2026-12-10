@@ -9,7 +9,7 @@ namespace WW.Core.Scripts;
 // orig: GMExecuteCode_, GMCodeLoop_ (guild.c); as the original behaves, the jump table (54 opcodes)
 // tests: WW.FunctionTests VmAdaptersG
 // C: SAY yields: its store of 1 at [esp+0x204] follows a push, so it lands on the run's yield flag ([esp+0x200]), as the SDK says
-public sealed class GuildMachine
+public sealed partial class GuildMachine
 {
     private readonly DialogueTalk _talk;
     private readonly GuildmasterRecord _gm;
@@ -247,7 +247,7 @@ public sealed class GuildMachine
     private void GiveItem() => _seams.GiveItem(Talked, Cursor.Word());
 
     // orig: GMExecuteCode_ (guild.c); L_0054CC5C TAKEITEM item: TakeItemFromPC_
-    private void TakeItem() => _seams.TakeItem(Talked, Cursor.Word());
+    private void TakeItem() => TakeUnlessTheBaton(Cursor.Word());
 
     // orig: GMExecuteCode_ (guild.c); L_0054CC9B GIVEGOLD n: GivePCGold_
     private void GiveGold() => _seams.GiveGold(Talked, Cursor.Word());
@@ -521,38 +521,6 @@ public sealed class GuildMachine
         _talk.JournalAll = 0;
         _seams.PurgeMessages();
     }
-
-    // orig: GMExecuteCode_ (guild.c); L_0054DACE SETQFLAG, L_0054DC06 ADDQFLAG / SUBQFLAG who, q, value: pc +0x1CE6; who -2 every local member,
-    // 6 or more nobody (D6Err_ for q of 256 or more)
-    // BUG: who below -2 (or a negative q) writes outside the records: a fault here
-    private void QuestFlag()
-    {
-        int who = Cursor.Word();
-        int q = Cursor.Word();
-        Check(q >= 0x100, $"QFlag# {q}");
-        var v = (byte)Value();
-        who = who == -1 ? _talk.Member : who;
-        if (who == -2)
-        {
-            foreach (var slot in _talk.Local)
-            {
-                SetQuestFlag(_talk.Record(slot), q, v);
-            }
-            return;
-        }
-        if (who < 6)
-        {
-            SetQuestFlag(_talk.Record(who), q, v);
-        }
-    }
-
-    private void SetQuestFlag(PartyMember m, int q, byte v) =>
-        m.QuestFlags[q] = _opcode switch
-        {
-            0x23 => v,
-            0x24 => (byte)(m.QuestFlags[q] + v),
-            _ => (byte)(m.QuestFlags[q] - v),
-        };
 
     // orig: GMExecuteCode_ (guild.c); L_0054DD85 EXIT: _gGameState = 2, the script runs on
     private void Exit() => _seams.LeaveBuilding();

@@ -138,6 +138,9 @@ public sealed class GuildTrainingScreen : IListScreen
     /// <summary>The guild's rules, with the offers as last made (<c>trainType</c>).</summary>
     public Training Training { get; }
 
+    /// <summary>The guild's number: its bit in the trainings' word.</summary>
+    public int Guild => _guild;
+
     /// <inheritdoc/>
     public BuildingScreen Screen => _screen;
 

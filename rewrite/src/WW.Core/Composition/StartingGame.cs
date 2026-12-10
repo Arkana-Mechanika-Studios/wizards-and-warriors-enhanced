@@ -263,6 +263,13 @@ public sealed record StartingGame(
     public int Difficulty { get; init; } = 1;
 
     /// <summary>
+    /// The rules the game plays with (the save's rules record, a new game's setting). Classic unless a save or a new game says otherwise: every recording,
+    /// replay, oracle comparison and function test of the original plays the original's rules.
+    /// </summary>
+    // new: not in the original; the switch set of release 1.0
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    /// <summary>
     /// <c>gViewDist</c> in tiles (8 to 16): the encounters' creatures stay held while an NPC talks unless a member is within it (<c>MonsterNpcStop_</c>), and the sky
     /// reads it. The product's value comes from the game settings (WalkWorld.UseOptions); 12 is the replay's default, what the start-up gives on the session's machine: <c>ConfigOptions_Load_</c>
     /// sets the medium graphics options there (its gameopt.dat holds zeros, the driver checks put the medium set back), whose slider 50 makes 12 (8 + 50 / 100 × 8).
@@ -397,7 +404,7 @@ public sealed record StartingBodyModel(Creatures.ModelAnimations? Animations, Ph
 
 /// <summary>A read of a member's body model.</summary>
 /// <param name="Member">The member (its model slot is 128 + member).</param>
-/// <param name="Kind">The model kind (<see cref="Characters.MemberForms.Model(Characters.PartyMember)"/>, or the sheet's <see cref="Characters.MemberForms.SheetModel"/>).</param>
+/// <param name="Kind">The model kind (<see cref="Characters.MemberForms.Model(Characters.PartyMember)"/>, or the sheet's <see cref="Characters.MemberForms.SheetModel(Characters.PartyMember)"/>).</param>
 /// <param name="Robed">Whether it wears robes (<see cref="Characters.MemberForms.InRobes(Characters.PartyMember, IReadOnlyList{Fight.ItemKind})"/>): a character body is read as its robe variant.</param>
 /// <param name="FixUps">Whether the read is the creatures' loader's, with its fix-ups of the sequences (<c>LoadMonsterModel_</c>), or the sheet's plain read (<c>PCMChangeModel_</c>).</param>
 // orig: LoadMonsterModel_ (monster.c), PCMChangeModel_ (pcmodel.c); what each asks of the model reader

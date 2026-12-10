@@ -19,7 +19,7 @@ namespace WW.Runner.Tests;
 // new: replaces nothing in the original; the walk's check of the parts and the spells' effects
 public sealed class WalkAttachmentsAndEffectsTests
 {
-    private const int FrameMs = 33, Spider = 62, Arrows = 60, ClickEvery = 30, Caster = 4, BurnId = 20;
+    private const int FrameMs = 45, Spider = 62, Arrows = 60, ClickEvery = 30, Caster = 4, BurnId = 20;
     private const float SpiderX = 91970f, SpiderZ = 35391f, TowardsTheSpider = 512f, BowRange = 3000f;
     // behind trees 1536 and 1537 as seen from the spider (the arrows' arc meets 1536)
     private const float BehindTreeX = 96697f, BehindTreeZ = 30000f;

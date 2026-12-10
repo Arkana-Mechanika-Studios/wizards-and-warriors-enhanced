@@ -95,6 +95,8 @@ WW.Host.Common WW.Runner.Menus.InterfaceSettings
 WW.Host.Common WW.Runner.Menus.KeySettings
 WW.Host.Common WW.Runner.Menus.ListMenu
 WW.Host.Common WW.Runner.Menus.MenuFrames
+# the player's translation of our own words (translation.json): the host reads the file, the menus are built in its words
+WW.Host.Common WW.Runner.Menus.MenuTexts
 WW.Host.Common WW.Runner.Menus.MenuKey
 WW.Host.Common WW.Runner.Menus.MenuLayout
 WW.Host.Common WW.Runner.Menus.MenuLoadScreen

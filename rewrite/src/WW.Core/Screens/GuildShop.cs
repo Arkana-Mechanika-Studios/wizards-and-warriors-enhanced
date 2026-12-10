@@ -74,14 +74,14 @@ public static class TownStockFile
     // orig: PutItemInSmitInventory_ (townsmit.c); as the original behaves: LoadSmitInventory_, AddItemToSmitInventory_, SaveSmitInventory_ of gTownNumber;
     // ReplenishSmitInventory_ after it is empty
     public static bool Dropped(InventoryItem item, IReadOnlyList<ItemKind> kinds, ShopList stock, IReadOnlyList<(short Kind, int Count)> first, IShopFiles files,
-        string name)
+        string name, RuleSets.GameRules? rules = null)
     {
         if (item.Id == 0 || (item.Flags & InventoryItem.Unique) != 0 || kinds[item.Id].Price <= 0 || kinds[item.Id].Category == ItemKind.Gold)
         {
             return false;
         }
         Open(stock, first, files, name);
-        ShopSelling.Stock(stock, item.Id);
+        ShopSelling.Stock(stock, item.Id, (short)(item.Flags & ItemUse.Invoked), rules);
         files.Save(name, stock);
         return true;
     }

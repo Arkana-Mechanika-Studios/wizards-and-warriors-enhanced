@@ -48,6 +48,9 @@ public sealed partial class WalkWorld
         talkSeams.VanishRule = npc => _creatureTurn.Vanish(npc, _roster[npc], World.CreatureObjects[npc], _creatureSeams.Frame);
         WireTrade(npcSeams);
         Npcs.TradeSeams.Traits = Deeds.Sheet;
+        // a thief never takes a quest item (G27, fixed in both modes): the kinds' quest flag and what the NPCs' and guildmasters' scripts take
+        Deeds.Theft.QuestItems = new Scripts.QuestKinds(_start.ItemKinds, _start.NpcScripts, _start.GuildScripts);
+        Npcs.Trade.QuestItems = Deeds.Theft.QuestItems;           // and an NPC keeps a quest gift out of its sale list (switch X3)
         Npcs.TradeSeams.React = Deeds.Bookkeeping.NpcReacts;
         Npcs.TradeSeams.Show = Messages is null ? null : Messages.StandIn;
         if (Messages is not null)

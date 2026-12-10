@@ -122,6 +122,9 @@ public sealed class WalkPolymorphSeams : IPolymorphSeams, IModelReplacementSeams
         _slots[slot] = handle;
     }
 
+    /// <summary>The rules the game plays with: switches 1.1.23 and 1.1.24 (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>
     /// A member's robes changed in the sheet: its slot's model is read again, plainly (no fix-ups), by the sheet's kind and its robes, and its body takes
     /// it in place (its sequences, attach points, frames' moves, lift and height; the body's own state, its parts and groups stay).
@@ -145,7 +148,9 @@ public sealed class WalkPolymorphSeams : IPolymorphSeams, IModelReplacementSeams
             _loaded.Remove(old);
         }
         var handle = ++_nextHandle;
-        var facts = _loaded[handle] = _models(new MemberModelRead(member, MemberForms.SheetModel(m), MemberForms.InRobes(m, _kinds), FixUps: false));
+        // Fixed: the sheet's kind has the ship's form (1.1.24), and the model read again gets LoadMonsterModel_'s fix-ups (1.1.23)
+        var facts = _loaded[handle] = _models(new MemberModelRead(member, MemberForms.SheetModel(m, GameRules), MemberForms.InRobes(m, _kinds),
+            FixUps: GameRules.IsOn(RuleSets.RuleSwitches.RobesKeepAnimations)));
         _slots[slot] = handle;
         if (ObjectOf(member) is not { } body)
         {

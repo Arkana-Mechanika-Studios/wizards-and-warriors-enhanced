@@ -140,6 +140,10 @@ public static class ReportReplay
                 flow.Settings.ApplyTo(game);
             }
         }
+        else if (text.StartsWith("rules:", StringComparison.Ordinal) && WW.Core.RuleSets.RulePresets.Parse(text["rules:".Length..]) is { } preset)
+        {
+            game?.SwitchRules(preset);                          // the settings' "Rules for this game": the copy, the new slot and the load, as the host did them
+        }
         else if (text == "options-closed")
         {
             game?.OptionsClosed();

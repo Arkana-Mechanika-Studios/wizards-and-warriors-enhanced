@@ -20,8 +20,9 @@ internal static class ReportMaker
     /// <param name="recorder">The run's recording.</param>
     /// <param name="screenshot">The last picture as a PNG, or null.</param>
     /// <param name="run">The run's name (<see cref="PendingMarks.NewRun"/>): the pending marks of other runs are told by it in their notes.</param>
-    public static string MakeInGame(string settingsPath, SessionRecorder recorder, byte[]? screenshot, string run) =>
-        Make(new ReportInput(settingsPath, "you asked for it in the game (Ctrl-F12)", screenshot, recorder.Snapshot().ToBytes(), recorder.Describe()), run);
+    /// <param name="rules">The rules of the game being played, or null where none is.</param>
+    public static string MakeInGame(string settingsPath, SessionRecorder recorder, byte[]? screenshot, string run, string? rules) =>
+        Make(new ReportInput(settingsPath, "you asked for it in the game (Ctrl-F12)", screenshot, recorder.Snapshot().ToBytes(), recorder.Describe(), Rules: rules), run);
 
     /// <summary>
     /// The launcher's report: the logs of the last runs and the settings, with the recording of the last crash if there was one; the glitch marks waiting on disk are

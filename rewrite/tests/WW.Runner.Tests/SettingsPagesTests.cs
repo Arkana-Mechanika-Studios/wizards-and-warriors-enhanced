@@ -27,7 +27,7 @@ public sealed class SettingsPagesTests
             "Town view", "Side bands"], Labels("Display"));
         Assert.Equal(["Look button", "Sideways motion", "Up-down motion", "Sensitivity", "Invert up-down"], Labels("Mouse"));
         Assert.Equal(["Random monsters", "Monster difficulty", "Safeguard mode", "View distance", "Game speed", "Movement arrows", "Look/move cursors", "Tooltips",
-            "Tooltip delay"], Labels("Gameplay"));
+            "Tooltip delay", "Rules for new games"], Labels("Gameplay"));
         Assert.Equal(SoundSettings.Names, Labels("Sound"));
         Assert.Equal(["Forward", "Back", "Step left", "Step right", "Turn left", "Turn right", "Look up", "Look down", "Run", "Jump", "Pass", "Time key", "Disarm",
             "Menu", "Centre view", "Override", "Distance in", "Distance out", "Up-down axis", "Pause", "Dialog window", "Talk", "Fight", "Magic", "Steal", "Use",
@@ -89,10 +89,10 @@ public sealed class SettingsPagesTests
         var d = new GameSettings();
         Assert.Equal(2, d.Gameplay.SafeMode);
         Assert.Equal("Guarded", safeguard.Value(d));
-        Assert.Equal(1, d.Rules().SafeMode);                                              // the global the rules read: 3 - 2
+        Assert.Equal(1, d.RuleInputs().SafeMode);                                              // the global the rules read: 3 - 2
         var names = Enumerable.Range(0, 4).Select(c => safeguard.Value(d with { Gameplay = d.Gameplay with { SafeMode = c } })).ToList();
         Assert.Equal(["Safe", "Protected", "Guarded", "Deathmatch"], names);
-        Assert.Equal([3, 2, 1, 0], Enumerable.Range(0, 4).Select(c => (d with { Gameplay = d.Gameplay with { SafeMode = c } }).Rules().SafeMode));
+        Assert.Equal([3, 2, 1, 0], Enumerable.Range(0, 4).Select(c => (d with { Gameplay = d.Gameplay with { SafeMode = c } }).RuleInputs().SafeMode));
         Assert.Equal("Deathmatch", safeguard.Value(safeguard.Step(d, 1)));
         Assert.Equal("Deathmatch", safeguard.Value(safeguard.Step(safeguard.Step(d, 1), 1)));   // held at the end
         Assert.Equal("Protected", safeguard.Value(safeguard.Step(d, -1)));
@@ -153,7 +153,7 @@ public sealed class SettingsPagesTests
         Assert.Contains("Safe", Texts(frame));
         Assert.Equal(0, book.Settings.Gameplay.SafeMode);
         Assert.Equal("Safe", safeguard.Value(book.Settings));
-        Assert.Equal(3, book.Settings.Rules().SafeMode);
+        Assert.Equal(3, book.Settings.RuleInputs().SafeMode);
     }
 
     private static List<string> Texts(ScreenFrame frame) => [.. frame.ElementSpan.ToArray().Select(e => frame.TextOf(e).ToString())];
@@ -242,8 +242,8 @@ public sealed class SettingsPagesTests
         var player = new GameSettings { Mouse = new MouseSettings { Sensitivity = 2.5f, InvertUpDown = true, LookButton = 1 }, Gameplay = new GameplaySettings { Encounters = 2 } };
         var scripted = player.ForScriptedRun();
         Assert.Equal((1f, false, 1, 2), (scripted.Mouse.Sensitivity, scripted.Mouse.InvertUpDown, scripted.Mouse.LookButton, scripted.Gameplay.Encounters));
-        Assert.Equal((1f, false), (scripted.Rules().Mouse.Sensitivity, scripted.Rules().Mouse.InvertUpDown));
-        Assert.Equal((2.5f, true), (player.Rules().Mouse.Sensitivity, player.Rules().Mouse.InvertUpDown));
+        Assert.Equal((1f, false), (scripted.RuleInputs().Mouse.Sensitivity, scripted.RuleInputs().Mouse.InvertUpDown));
+        Assert.Equal((2.5f, true), (player.RuleInputs().Mouse.Sensitivity, player.RuleInputs().Mouse.InvertUpDown));
         if (WalkGameTests.GameFolder() is not { } game)
         {
             TestSettings.NotRun("NOT RUN: the playthrough's settings need WW_GAME_DIR");

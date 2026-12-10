@@ -32,7 +32,8 @@ internal static class LauncherHost
     {
         var shown = SettingsFile.WithFlags(file, option, arguments);
         var fixedRows = new Dictionary<string, string>(SettingNames.Fixed(option, arguments), StringComparer.Ordinal);
-        var holdsGame = GameFolders.GameFolderIn(shown.Paths.GameFolder, Probes) is not null;
+        // a folder whose deep6.exe is refused shows the launcher, which says why (ExeRefusal), rather than a game that cannot begin
+        var holdsGame = GameFolders.GameFolderIn(shown.Paths.GameFolder, Probes) is { } game && ExeRefusal(game) is null;
         if (!holdsGame)
         {
             // a folder named on the command line that holds no game is not fixed: the player chooses another (else the launcher could never start the game)
@@ -109,6 +110,35 @@ internal static class LauncherHost
     public static string OriginalSaves(string gameFolder) =>
         CaseInsensitivePaths.Disk.FindFolder(GameFolders.OriginalSaves(gameFolder)) ?? GameFolders.OriginalSaves(gameFolder);
 
+    /// <summary>
+    /// Why the game folder's deep6.exe is not supported (<see cref="WW.Runner.Screens.NewGame.ExeRefusal"/>), or null: supported, missing (the folder check says so) or
+    /// unreadable (the game's own reading says why).
+    /// </summary>
+    public static string? ExeRefusal(string gameFolder)
+    {
+        try
+        {
+            return WW.Runner.Screens.NewGame.ExeRefusal(new DirectoryGameFiles(gameFolder));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The name of the mod the game folder holds (<see cref="WW.Runner.Screens.NewGame.FolderModName"/>), or null: none, or the folder cannot be read.</summary>
+    public static string? ModName(string gameFolder)
+    {
+        try
+        {
+            return WW.Runner.Screens.NewGame.FolderModName(new DirectoryGameFiles(gameFolder));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     private static LauncherResult Show(LauncherReason reason, string? problem, GameSettings shown, IReadOnlyDictionary<string, string> fixedRows, string settingsPath, string? notice, Func<ILauncherSurface> openSurface)
     {
         var context = new LauncherContext(
@@ -124,7 +154,9 @@ internal static class LauncherHost
             game => WritableOriginalSaves(game),
             notice,
             () => GameFolders.GogListedGone(Probes),
-            () => ReportMaker.MakeFromLauncher(settingsPath));
+            () => ReportMaker.MakeFromLauncher(settingsPath),
+            ExeRefusal,
+            ModName);
         var surface = openSurface();
         using var disposable = surface as IDisposable;
         return new Launcher.Launcher().Run(context, surface);

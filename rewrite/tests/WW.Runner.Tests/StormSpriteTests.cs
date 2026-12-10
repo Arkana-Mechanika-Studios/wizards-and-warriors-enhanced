@@ -165,7 +165,7 @@ public sealed class StormSpriteTests
         var effects = game.World.Effects;
         var slot = effects.Making.Make(38, at, at, start.Game.Steered, -1, -1, 0);
         Assert.True(slot >= 0);
-        effects.Run(16, 0.016f);
+        effects.Run(45, 0.045f);                     // a design frame: a shorter one waits for 45 ms of time (1.1.21d)
         var place = effects.Table[slot]!.Position;
         Assert.Contains(effects.Seams.Lights, l => Math.Abs(l.At.X - place.X) + Math.Abs(l.At.Y - place.Y) + Math.Abs(l.At.Z - place.Z) < 1f && l.WorldReach == 2048f && l.ObjectReach == 0f);
         effects.Seams.ClearLights();

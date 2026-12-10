@@ -122,7 +122,7 @@ public sealed class NewGameTests
         // a further click on a skill changes nothing; the page's texts: no skill line or help, the prompt to continue, the level and meter
         frame = Press(game, frame, "Skill", second);
         Assert.Equal(100, game.Creation.Member.SkillPoints[second]);
-        var texts = ScreenValues.Creation(game.Creation, game.Town.Strings).Texts;
+        var texts = ScreenValues.Creation(game.Creation, game.Town.Strings, game.Town.Rules()).Texts;
         Assert.DoesNotContain(texts.Keys, k => k.StartsWith("Skill@", StringComparison.Ordinal) && (k.EndsWith(".hover", StringComparison.Ordinal) || k.EndsWith(".help", StringComparison.Ordinal)));
         Assert.Equal("Select CONTINUE To Proceed or GO BACK", texts["infobar"]);
         var area = frame.ElementSpan.ToArray().First(e => ScreenCommandNames.Of(frame.Kind, e.Command) == "Skill" && e.Argument == first);

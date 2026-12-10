@@ -19,6 +19,9 @@ public static class LevelEvents
     private const int PerPlayer = 0x3F;
     private const int ObeliskSpoke = 10, ObeliskTrigger = 97;
 
+    // the Pyramid of Cet (level 12): world states 12,73 and 12,80 (WState+0xC49, +0xC50) mark the game won; trigger 89 and bound area 52 are its teleporter
+    private const int PyramidSpoke = 12, PyramidTrigger = 89, PyramidArea = 52, WonStateA = 0xC49, WonStateB = 0xC50;
+
     /// <summary>
     /// The start-up event state of the save's level; <paramref name="doors"/> are the loaded BSP slots' entity tables. A level never visited
     /// (<paramref name="fromSegment"/> false) keeps its tables as their first set-up leaves them: no segment's event block is read over them.
@@ -40,6 +43,7 @@ public static class LevelEvents
         if (fromSegment)
         {
             Overlay(events, triggers, bounds, specials, switches, spoke);
+            DisarmPyramidAfterWin(triggers, bounds, states, spoke, save.GameRules);
         }
         return new StartingEvents(
             code, states, triggers, bounds, specials, switches, new ObjectIds([.. segment.BspObjectFirst], [.. segment.ObjectTags]), doors,
@@ -164,7 +168,7 @@ public static class LevelEvents
         }
     }
 
-    // orig: SegRead_EventData_ (segwrite.c): the saved run-time fields over the level's; level 12's two exceptions are not on an outdoor walk
+    // orig: SegRead_EventData_ (segwrite.c): the saved run-time fields over the level's; level 12's exception is DisarmPyramidAfterWin
     private static void Overlay(SegmentEvents e, EventTrigger[] triggers, BoundArea[] bounds, EventSpecial[] specials, EventSwitch[] switches, int spoke)
     {
         foreach (var s in e.Triggers)
@@ -209,6 +213,21 @@ public static class LevelEvents
             w.OneShot = s.OneShot;
             w.Unlocked = s.Unlocked;
         }
+    }
+
+    /// <summary>
+    /// On level 12, once the game is won (state 12,73 or 12,80 is 1), the Pyramid's teleporter is disarmed: trigger 89 (+0x30) and bound area 52 (+6) set to 0, so a
+    /// party going back in after the end is not thrown out or trapped. The patched game (v1.00) does this after reading the segment's bound areas.
+    /// </summary>
+    // orig: SegRead_EventData_ (segwrite.c); the v1.00 patch's level-12 block (H-11)
+    private static void DisarmPyramidAfterWin(EventTrigger[] triggers, BoundArea[] bounds, byte[] states, int spoke, Core.RuleSets.GameRules rules)
+    {
+        if (!rules.IsOn(Core.RuleSets.RuleSwitches.PyramidTeleporterAfterWin) || spoke != PyramidSpoke || (states[WonStateA] != 1 && states[WonStateB] != 1))
+        {
+            return;
+        }
+        triggers[PyramidTrigger].Armed = 0;
+        bounds[PyramidArea].Armed = 0;
     }
 
     private static StartingQueuedEvent Queued(SavedQueuedEvent q) => new(q.Slot, q.Code, q.Timer, q.Active, q.TimerStarted, q.Who, q.Trigger);

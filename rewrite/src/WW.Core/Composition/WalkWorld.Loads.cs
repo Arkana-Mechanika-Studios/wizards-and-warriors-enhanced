@@ -137,15 +137,22 @@ public sealed partial class WalkWorld
     // InitGenEnc_ sets the encounters' interval, distance and calm, not gGenEncTime; InitSpoke_ does not set manaAccum; body.c's g_it_* and its timers no load
     // writes (the dumps of frames 265 to 267); only HandleSpellEFX_ writes the effects' clock (a blood spurt ticked
     // a frame late after the loads)
-    public void KeepAcrossTheLoad(WalkWorld before)
+    // BUG: with switch 1.5.5 on (Fixed) a load (not a segment change) starts body.c's globals and the view's catch-up afresh, as a new world has them: the
+    // original's load stood the view at the bob and inertia the walk before left (24 units low in the playthrough)
+    public void KeepAcrossTheLoad(WalkWorld before) => KeepAcross(before, segment: false);
+
+    private void KeepAcross(WalkWorld before, bool segment)
     {
         EncounterState.Time = before.EncounterState.Time;
         before.Rest.ManaFraction.CopyTo(Rest.ManaFraction, 0);
-        Body.CopyFrom(before.Body);
-        // orig: PCToCam_ (d6spoke.c); g_fLastCamBase and g_fCamCatchSpeed (body.c): only PCToCam_ writes them, and
-        // g_it_bob only Body_Bob_ (the original's every reference): a load from the main menu after a quit stands the view at the bob the walk before left
-        _viewCamera.CarryFrom(before._viewCamera);
-        LoadView(_loadViewMember);
+        if (segment || !GameRules.IsOn(RuleSets.RuleSwitches.LoadResetsWalkBob))
+        {
+            Body.CopyFrom(before.Body);
+            // orig: PCToCam_ (d6spoke.c); g_fLastCamBase and g_fCamCatchSpeed (body.c): only PCToCam_ writes them, and
+            // g_it_bob only Body_Bob_ (the original's every reference): a load from the main menu after a quit stands the view at the bob the walk before left
+            _viewCamera.CarryFrom(before._viewCamera);
+            LoadView(_loadViewMember);
+        }
         Effects.Table.AnimateClock = before.Effects.Table.AnimateClock;
         // orig: Terrain_Update_ (terrain.c); gWavePhase only ever grows by the frame's time: no load sets it
         Simulation.WavePhase = before.Simulation.WavePhase;
@@ -183,7 +190,7 @@ public sealed partial class WalkWorld
     // orig: NewSpokeSegment_ (d6spoke.c); the unload and load leave gPartyU, gPCOrders, PCFollow, gPCNextOrder and wclock.c's globals
     public void KeepAcrossTheSegment(WalkWorld before)
     {
-        KeepAcrossTheLoad(before);
+        KeepAcross(before, segment: true);
         foreach (var m in World.Party)
         {
             CreatureCopy.Into(_roster[m], before.Creatures[m]);

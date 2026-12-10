@@ -126,6 +126,28 @@ public sealed record SaveGame(
     /// <summary>The saved state of the level the party is on, from the save's archive; null if the archive has none.</summary>
     public LevelSegment? Segment { get; init; }
 
+    /// <summary>
+    /// The rules the game plays with: read from the save's rules record (Classic where it has none or it cannot be read), written back into it
+    /// (<see cref="RulesRecord"/>).
+    /// </summary>
+    // new: not in the original; the save's rules record
+    public Core.RuleSets.GameRules GameRules { get; init; } = Core.RuleSets.GameRules.Classic;
+
+    /// <summary>What the game keeps beyond the original's save, written into the save's gap after the rules record (<see cref="ExtrasRecord"/>); null: nothing.</summary>
+    // new: not in the original
+    public Core.RuleSets.GameExtras? Extras { get; init; }
+
+    /// <summary>What the player is told of the save's rules record when it is loaded (an unreadable record, a mod the folder lacks: <see cref="SavedMods"/>), or null.</summary>
+    public string? RulesNotice { get; init; }
+
+    /// <summary>The save's gap holds a record of the program's own (rules or extras): its rules and its mod (or none) are the game's (<see cref="SavedMods"/>).</summary>
+    // new: not in the original
+    public bool KeepsOwnRecord { get; init; }
+
+    /// <summary>The mods the save's extras record names (<see cref="ExtrasRecord.Mods"/>), known to this version or not.</summary>
+    // new: not in the original
+    public IReadOnlyList<ModMark> ModMarks { get; init; } = [];
+
     /// <summary>The world states of all 16 spokes, 256 bytes each (<c>WState</c>): what the event code's states and switches have set.</summary>
     // orig: RestoreCurrentGame_ (segwrite.c): fread(WState, 4096) after gNpcMBits
     public IReadOnlyList<byte> WorldStates { get; init; } = [];

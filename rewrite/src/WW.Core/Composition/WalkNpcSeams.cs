@@ -138,17 +138,24 @@ public sealed class WalkNpcSeams(Party party, Inventory inventory, CharacterShee
     // ---- items and gold (the items' C#) ----
 
     /// <inheritdoc/>
-    // orig: NetMsg_GIVEITEMTOPC_ (network.c); single play applies GiveItemToPC_'s C# (Inventory.Give, made whole)
+    // orig: NetMsg_GIVEITEMTOPC_ (network.c); single play applies GiveItemToPC_'s C# (Inventory.Give, as found)
+    // orig: ProcMsgGIVEITEMTOPC_ (network.c); as the original behaves: with no instance it passes mode 0 (WalkNpcTradeSeams.GiveItem)
     public void GiveItem(int member, int item)
     {
         if (party[member] is { } m)
         {
-            inventory.Give(m, member, item, ItemSource.Whole, null, out _);
+            inventory.Give(m, member, item, ItemSource.Found, null, out _);
         }
     }
 
     /// <inheritdoc/>
     // orig: NetMsg_TAKEITEMFROMPC_ (network.c); single play applies TakeItemFromPC_'s C# (Inventory.Take)
+    public void TakeDroppedItems(int item) => DroppedItemsTaken?.Invoke(item);
+
+    /// <summary>Takes the items of a kind lying in the level (the walk's item objects); none when not set.</summary>
+    public Action<int>? DroppedItemsTaken { get; set; }
+
+    /// <inheritdoc/>
     public void TakeItem(int member, int item)
     {
         if (party[member] is { } m)

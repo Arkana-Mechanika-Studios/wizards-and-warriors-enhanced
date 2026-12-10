@@ -148,13 +148,13 @@ public sealed class BlowLanding(CreatureTable table, ObjectWorld world, Party pa
             weaponSlot = pc.Ready[choice];
             _weaponSlot = weaponSlot;
             ammoSlot = pc.Ready[4];
-            weapon = pc.Items[weaponSlot].Id;
+            weapon = pc.ItemAt(weaponSlot).Id;
             weapon2 = pc.ItemIdAt(ammoSlot);
-            if ((pc.Items[weaponSlot].Flags & InventoryItem.Magical) != 0)
+            if ((pc.ItemAt(weaponSlot).Flags & InventoryItem.Magical) != 0)
             {
                 kind = Magical;
             }
-            if (pc.Items[weaponSlot].Id == SlayerItem && d.Species == SlayerSpecies)
+            if (pc.ItemAt(weaponSlot).Id == SlayerItem && d.Species == SlayerSpecies)
             {
                 kind = Magical;
             }
@@ -257,14 +257,14 @@ public sealed class BlowLanding(CreatureTable table, ObjectWorld world, Party pa
             return true;
         }
         // to hit
-        var acc = (pc is not null ? pc.Items[weaponSlot].HitBonus : w.HitBonus) + a.Accuracy;
+        var acc = (pc is not null ? pc.ItemAt(weaponSlot).HitBonus : w.HitBonus) + a.Accuracy;
         if (twoPart)
         {
             acc += pc is not null ? pc.ItemAt(ammoSlot).HitBonus : items[weapon2].HitBonus;
         }
         if (size != 0)
         {
-            int heft = pc is not null ? pc.Items[weaponSlot].Heft : w.Heft;
+            int heft = pc is not null ? pc.ItemAt(weaponSlot).Heft : w.Heft;
             if (twoPart)
             {
                 heft += pc is not null ? pc.ItemAt(ammoSlot).Heft : items[weapon2].Heft;
@@ -399,7 +399,7 @@ public sealed class BlowLanding(CreatureTable table, ObjectWorld world, Party pa
             return true;
         }
         // damage
-        var dice = twoPart ? (pc is not null ? pc.ItemAt(ammoSlot).Damage : items[weapon2].Damage) : (pc is not null ? pc.Items[weaponSlot].Damage : w.Damage);
+        var dice = twoPart ? (pc is not null ? pc.ItemAt(ammoSlot).Damage : items[weapon2].Damage) : (pc is not null ? pc.ItemAt(weaponSlot).Damage : w.Damage);
         var rolled = Dice(dice);
         var dmg = rolled;
         if (!natural)
@@ -429,12 +429,12 @@ public sealed class BlowLanding(CreatureTable table, ObjectWorld world, Party pa
             var full = w.Durability.Count * w.Durability.Sides + w.Durability.Bonus;
             if (full > 0)
             {
-                var it = pc.Items[weaponSlot];
+                var it = pc.ItemAt(weaponSlot);
                 dmg -= (dmg - it.Condition * dmg / full) / 2;
                 broke = Wear(att, weaponSlot, it, full, armor);
             }
         }
-        var parry = (twoPart ? (pc is not null ? pc.ItemAt(ammoSlot).Parry : items[weapon2].Parry) : (pc is not null ? pc.Items[weaponSlot].Parry : w.Parry)) + special;
+        var parry = (twoPart ? (pc is not null ? pc.ItemAt(ammoSlot).Parry : items[weapon2].Parry) : (pc is not null ? pc.ItemAt(weaponSlot).Parry : w.Parry)) + special;
         if (roll != AlwaysHits && (roll == AlwaysMisses || parry + acc - armor - shield <= roll))
         {
             var byShield = shield > 0 && parry + acc - armor > roll;

@@ -156,9 +156,14 @@ public sealed class WalkSheet : ISheetParty, ISheetSeams, IItemBoxSeams
             Asked.Add($"level up {member}");
             return;
         }
-        var screen = new LevelUpScreen(member, record, _world.Creatures[member], rules.Setup);
-        var levels = new Levels(rules.Tables, _start.SpellPlaces, _spellIndex, _world.Creatures, _world.Random, screen);
-        screen.Start(new LevelUp(levels, _world.Inventory.Equipment, _world.Random, screen, screen, _world.SoundCues));
+        var extras = rules.Extras?.Invoke();
+        var screen = new LevelUpScreen(member, record, _world.Creatures[member], rules.Setup)
+        {
+            Extras = extras, WithBack = _world.GameRules.IsOn(RuleSets.RuleSwitches.LevelUpBack),
+        };
+        var levels = new Levels(rules.Tables, _start.SpellPlaces, _spellIndex, _world.Creatures, _world.Random, screen) { GameRules = _world.GameRules };
+        var rounds = extras is not null && _world.GameRules.IsOn(RuleSets.RuleSwitches.UntrainedLevelsCounted) ? new TrainingRounds(extras) : null;
+        screen.Start(new LevelUp(levels, _world.Inventory.Equipment, _world.Random, screen, screen, _world.SoundCues) { Rounds = rounds, GameRules = _world.GameRules });
         Rising = screen.Done ? null : screen;
     }
 

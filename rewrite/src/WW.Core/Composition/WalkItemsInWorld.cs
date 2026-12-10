@@ -70,13 +70,13 @@ public sealed class WalkItemsInWorld : ITrapSeams, IItemDeedSeams, IExperienceSe
         _controls = controls;
         Steered = start.Steered;
         Traps = [.. start.Traps];
-        World = new WorldItems(start.ItemKinds, objects.Objects, table, party, world, TrigTables.Game, random, objects) { Spoke = start.Spoke };
+        World = new WorldItems(start.ItemKinds, objects.Objects, table, party, world, TrigTables.Game, random, objects) { Spoke = start.Spoke, GameRules = start.GameRules };
         objects.LeftTheWorld = World.RemoveFromList;
         Experience = new Experience(table, party, fight.Book, this);
         var treasure = new TreasureRules(start.TreasureLists, inventory.Maker, random);
         Boxes = new BoxTreasure(start.ItemKinds, objects.Objects, party, deeds.Sheet, treasure, inventory.Maker, World, Experience, random, this);
         Deeds = new ItemDeeds(objects.Objects, table, party, inventory.Inventory, inventory, this);
-        Rules = new TrapRules(Traps, ids, objects.Objects, table, party, deeds.Sheet, inventory.Keys, switches, fight.Landing, deeds.Spells, Boxes, Deeds, random, this);
+        Rules = new TrapRules(Traps, ids, objects.Objects, table, party, deeds.Sheet, inventory.Keys, switches, fight.Landing, deeds.Spells, Boxes, Deeds, random, this) { GameRules = start.GameRules };
         _boxObjects = objects.Objects;
         _props = start.Props;
         _unknownNames = start.Texts?.KindUnknownNames;

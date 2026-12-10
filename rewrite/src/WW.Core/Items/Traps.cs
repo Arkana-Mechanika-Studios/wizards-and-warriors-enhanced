@@ -157,16 +157,16 @@ public sealed class TrapRules(IReadOnlyList<Trap> traps, ObjectIds ids, LevelObj
 {
     private const int NoTrap = -1, Busy = -2, Unlocked = -1;
     private const int FighterRoles = CharacterSheet.FighterRoles, AnyRole = 0, Thief = 3, MostLevels = 10;
-    private const int DisarmCry = 18, BlownCry = 19;
+    private const int DisarmCry = 18, BlownCry = 19, OutSequence = 250, OtherSequence = 251, MonsterExtension = 3, SpringsQuietly = 2, FromAfar = 4;
     private const float MonsterLift = 140f;
     private const short MonsterOut = 1, MonsterOther = 2;
-    private const int OutSequence = 250, OtherSequence = 251, MonsterExtension = 3;
-    private const int SpringsQuietly = 2, FromAfar = 4;
+
+    /// <summary>The rules the game plays with: trap kind 2's spell asks <see cref="RuleSets.RuleSwitches.TrapKindTwoByLevel"/>.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     /// <summary>How likely the member disarms a trap of a level, percent, 5 to 95: a thief (class 3) 25, a fighter 20, else 5 plus twice its level; plus three times its fighter level (at most 10), the dexterity, 15 with the keen eye, ten per level of the locks skill above the trap's.</summary>
     // orig: DisarmSkill_ (traps.c)
-    // as the original behaves; C: the dexterity is the ability word at pc +0x24; a member with no fighter level counts its level in every role (ClassExpLevel_ kind
-    // 0)
+    // as the original behaves; C: the dexterity is the ability word at pc +0x24; a member with no fighter level counts its level in every role (ClassExpLevel_ kind 0)
     public int DisarmChance(int member, int level)
     {
         var pc = party[member]!;
@@ -358,7 +358,7 @@ public sealed class TrapRules(IReadOnlyList<Trap> traps, ObjectIds ids, LevelObj
 
     /// <summary>A trap kind's spell from the box at the member: kinds 1 to 13, each an effect, a sound and a spell; the power is minus the level (at least 1).</summary>
     // orig: TrapEffect_ (traps.c); as the original behaves; C: only an item's or a prop's tag with its object (else a debug line and nothing)
-    // BUG: kind 2 picks its spell by the power, which is negative here, so always the first (93)
+    // BUG: kind 2 picks its spell by the power, which is negative here, so always the first (93); the Fixed rules pick it by the level (switch 1.1.18c)
     public void Effect(int member, int kind, int tag, int level)
     {
         if (!(ObjectRef.Of(tag).IsItem || ObjectRef.Of(tag).IsProp) || objects[ObjectRef.Of(tag).Index] is not { } box)
@@ -373,7 +373,7 @@ public sealed class TrapRules(IReadOnlyList<Trap> traps, ObjectIds ids, LevelObj
         var (effect, sound, spell) = TrapSpell(kind);
         if (kind == 2)
         {
-            spell = power < 4 ? 93 : power < 9 ? 98 : 102;
+            spell = (GameRules.IsOn(RuleSets.RuleSwitches.TrapKindTwoByLevel) ? -power : power) switch { < 4 => 93, < 9 => 98, _ => 102 };
         }
         Spell(effect, sound, spell, box.Place, member, power);
     }

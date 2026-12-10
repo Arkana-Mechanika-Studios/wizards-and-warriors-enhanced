@@ -32,6 +32,10 @@ public sealed class BspEntity
 
     /// <summary>+0x28: its rotation, rebuilt from <see cref="Angle"/>.</summary>
     public Mat3 Matrix = Mat3.Identity;
+
+    /// <summary>What a turning one's rounded steps fell short of on short frames (<see cref="DoorMover.KeepsFraction"/>); not saved.</summary>
+    // new: the turn's kept fraction (D-Q14, G13: fixed in both modes)
+    public float Fraction;
 }
 
 /// <summary>The entities of one BSP and the models they move: what the BSP's collision sees (<see cref="BspMover.Models"/>), kept up to date by each move.</summary>
@@ -112,6 +116,13 @@ public sealed class DoorMover(TrigTables trig, ClipHullSizes hulls, IEntityPushS
     private const int AngleMask = 0x3FF;
     private const float BspToWorld = 16f;
 
+    /// <summary>
+    /// The frame is shorter than the design frame (<see cref="EventWorld.ShortFrame"/>): a turning entity keeps the part of its step the rounding drops and
+    /// adds it to the next. Off (the original): the step is rounded alone, so a slow turn (speed 2) never moves on frames under 12.5 ms.
+    /// </summary>
+    // new: D-Q14, G13 (the Colosseum's turning room), fixed in both modes; off on frames of 45 ms or more, so the original's recordings are untouched
+    public bool KeepsFraction { get; set; }
+
     /// <summary>Moves entity id <paramref name="id"/> of <paramref name="bsp"/> by <paramref name="step"/> in <paramref name="mode"/>; hull <paramref name="hull"/> sizes the objects' box.</summary>
     // orig: MoveEntity_ (entity.c)
     public EntityMove Move(BspEntities bsp, int id, float step, int hull, int mode)
@@ -166,7 +177,7 @@ public sealed class DoorMover(TrigTables trig, ClipHullSizes hulls, IEntityPushS
             {
                 delta = Track(e.MaxMove, e.Angle, step, mode, ref flags);
             }
-            delta = (float)X87.Floor(delta + 0.5);
+            delta = Rounded(e, delta, flags);
             if (delta == 0f)
             {
                 return new EntityMove(flags, 0f, false);     // C: the out parameter keeps the 0 stored at entry
@@ -225,6 +236,17 @@ public sealed class DoorMover(TrigTables trig, ClipHullSizes hulls, IEntityPushS
             return d;
         }
         return 0f;
+    }
+
+    // a turning entity's step rounded to whole units
+    // orig: MoveEntity_ (entity.c); the turn's floor(step + 0.5)
+    // BUG D-Q14/G13 (fixed in both modes, RuleSwitches.Notes): on short frames the rounding drops the whole step; the fraction is kept until an end
+    private float Rounded(BspEntity e, float delta, int flags)
+    {
+        var raw = KeepsFraction && flags == 0 ? delta + e.Fraction : delta;
+        var rounded = (float)X87.Floor(raw + 0.5);
+        e.Fraction = KeepsFraction && flags == 0 ? raw - rounded : 0f;
+        return rounded;
     }
 
     // the box the move sweeps (the model's box grown by the hull and the move's padding, stretched by the step) and the model's middle in the world

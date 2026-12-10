@@ -263,7 +263,10 @@ public sealed class WeaponChoice(CreatureTable table, ObjectWorld world, Party p
         pc.Ready[Hand] = Fists;
         pc.Ready[OffHand] = NoSlot;
         pc.Ready[SecondHand] = NoSlot;
-        pc.Ready[Belt] = NoSlot;
+        if (!BiteUnderWay(member, pc))
+        {
+            pc.Ready[Belt] = NoSlot;
+        }
         if (pc.Items[WornWeapon].Id != 0)
         {
             pc.Ready[Hand] = WornWeapon;
@@ -280,6 +283,16 @@ public sealed class WeaponChoice(CreatureTable table, ObjectWorld world, Party p
             seams.QuiverTold(member);
         }
     }
+
+    /// <summary>The rules the game plays with: switch G40 (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; set; } = RuleSets.GameRules.Classic;
+
+    // the bite's hand (OpBite_ sets Ready[3] to slot 59 and attacks with hand 3): PCReQuiver_ clears it each frame for a member with no thrown weapon, so
+    // the blow lands with no weapon and stops "out of reach" (G40). Fixed: a bite under way keeps its hand until the blow
+    private bool BiteUnderWay(int member, PartyMember pc) =>
+        GameRules.IsOn(RuleSets.RuleSwitches.BiteKeepsItsHand) && pc.Ready[Belt] == BiteSlot && table[member] is { Action: CreatureAction.Attacking, AttackHand: Belt };
+
+    private const int BiteSlot = 59;
 
     // orig: NextQuiverSlot_, NextHurlSlot_ (combat.c); as the original behaves: the first of the pouches 68 to 70 with an item that matches, or -1
     internal int Pouch(PartyMember pc, Func<ItemKind, bool> matches)

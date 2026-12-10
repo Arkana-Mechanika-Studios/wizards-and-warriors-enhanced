@@ -78,7 +78,7 @@ public sealed partial class TownGame
         {
             var (driver, queue) = MakeVoice();
             return new BuildingTalk(gm, content.Names[gm], content.Scripts[gm], Party, States, Folder.NpcStatus, inventory, _content.Levels(Random),
-                _content.Spells, Restricted(inventory, equipment, content), Random, seams, journal, content.Keywords, Messages) { Speech = queue, Voice = driver, Stock = Stock };
+                _content.Spells, Restricted(inventory, equipment, content), Random, seams, journal, content.Keywords, Messages, Rules()) { Speech = queue, Voice = driver, Stock = Stock };
         };
     }
 

@@ -111,6 +111,9 @@ public sealed class ClassicBuildingLayout(Text.FontMetrics panelFont) : IBuildin
         balls.ToDictionary(b => b.Ball, b => (b.X, b.Y, b.Size));
 
     /// <inheritdoc/>
+    public ScreenArea DialogWindow => ClassicInterface.DialogWindow;
+
+    /// <inheritdoc/>
     // orig: SmitReq_, BuySellSmitReq_, BuySellGuildReq_ (townsmit.c); the fields in their order
     // orig: TempleReq_, BuySellTempleReq_, TEMPLEBLESSITEMReq_ (towntmpl.c); the same, the balls by the screen's table
     // orig: MageReq_, BuySellMageReq_ (townmage.c), DojoReq_ (towndojo.c); the same

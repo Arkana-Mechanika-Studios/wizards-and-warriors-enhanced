@@ -15,6 +15,9 @@ public sealed partial class WalkGame
     // orig: InputKeyStr_ (d6spoke.c); Deep6Spoke_ runs it while the member's ready mode is 33
     public bool Talking => Interface.Screen.Talk is { } talk && (talk.Open || _world.Controls.Modes[Interface.Screen.Steered] == WorldInterface.TalkMode);
 
+    /// <summary>The look holds the cursor (<c>gMouseFreeze</c>): the host holds the system pointer with it.</summary>
+    public bool LookHoldsCursor => _world.Mouse.Frozen;
+
     // one turn of the world loop (MovementLoop_, or the talk's InputKeyStr_): the world's frame, then the interface's half
     // orig: MovementLoop_ (d6spoke.c), Cmd_CenterView_ (cmd.c)
     private void WorldLoopTurn(FrameInput input, WalkButtons buttons, uint target)

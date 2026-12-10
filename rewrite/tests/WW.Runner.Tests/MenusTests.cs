@@ -377,7 +377,7 @@ public sealed class MenusTests
         Assert.Equal([100, 190, 1000], new[] { 0, 1, 10 }.Select(RuleOptions.PhaseClockOf));
         // the defaults are the original's Medium set: spawn 1, difficulty 1, safe mode choice 2 (gSafeMode 1), the GOG dead zone 0;
         // the view distance is ours: the slider's top, 100 (16 tiles, the original's farthest), not Medium's 50 (12 tiles)
-        var rules = new GameSettings().Rules();
+        var rules = new GameSettings().RuleInputs();
         Assert.Equal((1, 1, 1, 16, 0), (rules.SpawnFrequency, rules.Difficulty, rules.SafeMode, rules.ViewDistance, rules.Mouse.DeadZone));
         Assert.Equal(new WW.Core.PartyMovement.MouseOptions(DeadZone: 0), rules.Mouse);
     }

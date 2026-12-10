@@ -37,7 +37,7 @@ public static class SaveGameWriter
     private const int SixInts = 24, Vector = 12;
 
     // the state block, from its start: the spoke, the party's count and the six arrays before the banner's leaders, ... (SaveGameReader's order)
-    private const int BannerLeadersAt = 4 + 4 + SixInts * 4, NextOrderAt = BannerLeadersAt + SixInts * 2;
+    private const int SpokeAt = 0, BannerLeadersAt = 4 + 4 + SixInts * 4, NextOrderAt = BannerLeadersAt + SixInts * 2;
     private const int ReadyModesAt = 4 + 4 + SixInts * 4 + SixInts * 3;
     private const int ReadyDataAt = ReadyModesAt + SixInts, ReadyTargetsAt = ReadyDataAt + SixInts, SteeredAt = ReadyDataAt + SixInts * 5 + 4, CameraManAt = SteeredAt + 4;
     // the state block repeats the world data (WorldData's layout) from the clock on
@@ -64,6 +64,8 @@ public static class SaveGameWriter
     {
         Text(save.Description, 0, now.Description, DescriptionBytes);
         Text(save.Date, 0, now.DateText, DateBytes);
+        // the program's rules record (none for Classic: the original's layout) and its own game record (none when it keeps nothing)
+        save.Gap = SaveGap.Join(RulesRecord.Write(now.GameRules.Preset), ExtrasRecord.Write(now.Extras, now.GameRules.Mod));
         if (save.Archive is { } archive)
         {
             save.Archive = Archive(GameArchive.Parse(archive), now).Bytes();
@@ -71,6 +73,8 @@ public static class SaveGameWriter
 
         // the state block
         var state = save.State;
+        // orig: SaveCurrentGame_ (segwrite.c); gSpokeNumber first: the level the party is on now, not the one the game was loaded on
+        Put(state, SpokeAt, now.Spoke);
         for (var m = 0; m < MemberCount; m++)
         {
             Put(state, TorchAt + m * sizeof(int), now.Torches.Radius[m]);

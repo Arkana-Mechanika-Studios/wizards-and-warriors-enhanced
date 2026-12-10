@@ -71,7 +71,7 @@ internal static class TownInfoLines
                 BuildingCommand.Patient when b.Rules is RitesScreen rites && (uint)e.Argument < (uint)rites.Members.Length => RiteLine(rites, e.Argument, s),
                 BuildingCommand.Item when b.Rules is GuildRolesScreen r => RoleLine(r.Training, b.Party.Steered, b.Steered, e.Argument, s),
                 BuildingCommand.Item when b.Rules is GuildTrainingScreen t && e.Argument < t.Training.Offers.Count =>
-                    TrainLine(t.Training, b.Party.Steered, m, t.Training.Offers[e.Argument], s),
+                    TrainLine(t.Training, b.Party.Steered, t.Guild, m, t.Training.Offers[e.Argument], s),
                 _ => "",
             };
             if (line.Length > 0)
@@ -275,11 +275,12 @@ internal static class TownInfoLines
         : F(s, GuildLines[guild] + NotAllowed, m.NameText);
 
     // orig: GUILDTrainText_ (towntmpl.c)
-    // an offer's line: in training, at its top, its next level's price; a trait's done or its price
-    private static string TrainLine(Training training, int member, PartyMember m, TrainingOffer offer, StringTable s)
+    // an offer's line: trained by this guild this level, at its top, its next level's price; a trait's done or its price
+    // C: the test is the guild's bit of pc +0x27BC (1 << guild, the function's third argument); in Fixed every round counts (Training.AlreadyTrained, 8.10)
+    private static string TrainLine(Training training, int member, int guild, PartyMember m, TrainingOffer offer, StringTable s)
     {
-        const int TopLevel = 17, AbilityNames = 1100, SkillNames = 1800, TraitNames = 2400, AbilityKind = 1, SkillKind = 2, InTraining = 1;
-        if ((m.TrainingsTaken & InTraining) != 0)
+        const int TopLevel = 17, AbilityNames = 1100, SkillNames = 1800, TraitNames = 2400, AbilityKind = 1, SkillKind = 2;
+        if (training.AlreadyTrained(member, guild))
         {
             return F(s, Studying, m.NameText);
         }

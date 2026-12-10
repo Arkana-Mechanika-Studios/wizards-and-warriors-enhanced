@@ -45,6 +45,14 @@ public sealed class SaveFile
     /// <summary>The picture of the view (136 x 111 pixels, 16-bit).</summary>
     public byte[] Picture { get; set; } = new byte[PictureBytes];
 
+    /// <summary>
+    /// The bytes between the picture and the archive of the adventure's start, which neither of the original's readers reads (they seek to each block by the
+    /// header's offsets, and the slot list reads exactly the picture's bytes): the program's rules record (<see cref="RulesRecord"/>), empty in the original's
+    /// saves and in a Classic game's.
+    /// </summary>
+    // new: not in the original, whose writer puts the adventure's copy right after the picture
+    public byte[] Gap { get; set; } = [];
+
     /// <summary>The picture's size in pixels.</summary>
     public const int PictureWidth = 136, PictureHeight = 111;
 
@@ -107,7 +115,10 @@ public sealed class SaveFile
         {
             save.MemberTexts.Add((Slice(file, p, MemberTextBytes), Slice(file, p + MemberTextBytes, MemberTextBytes)));
         }
-        save.Picture = Slice(file, p, h[AdventureWord] - p);
+        // a picture shorter than the original's (none was seen) is taken whole, with no gap after it
+        var picture = Math.Min(PictureBytes, h[AdventureWord] - p);
+        save.Picture = Slice(file, p, picture);
+        save.Gap = Slice(file, p + picture, h[AdventureWord] - p - picture);
         save.AdventureArchive = h[AdventureLengthWord] > 0 ? Slice(file, h[AdventureWord], h[AdventureLengthWord]) : null;
         save.Archive = h[ArchiveLengthWord] > 0 ? Slice(file, h[ArchiveWord], h[ArchiveLengthWord]) : null;
         // the blocks after the state block follow one another in slot order; each ends where the next begins
@@ -141,6 +152,7 @@ public sealed class SaveFile
             stream.Write(state);
         }
         stream.Write(Picture);
+        stream.Write(Gap);
         // the copy of D6ARCHIV.DAT: its offset even where the folder has none (length 0)
         h[AdventureWord] = (int)stream.Position;
         h[AdventureLengthWord] = AdventureArchive?.Length ?? 0;
@@ -165,6 +177,27 @@ public sealed class SaveFile
             BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(i * sizeof(int)), h[i]);
         }
         return bytes;
+    }
+
+    /// <summary>
+    /// Where a save file's <see cref="Gap"/> is (its offset and length), found as <see cref="Parse"/> finds it without copying the blocks; (0, 0) where the file
+    /// is too short to say.
+    /// </summary>
+    public static (int At, int Length) GapOf(ReadOnlySpan<byte> file)
+    {
+        if (file.Length < HeaderWords * sizeof(int) || Int(file, 0) != Format)
+        {
+            return (0, 0);
+        }
+        var summary = Int(file, SummaryWord * sizeof(int));
+        var countAt = summary + DescriptionBytes + DateBytes;
+        if (countAt < 0 || countAt + sizeof(int) > file.Length)
+        {
+            return (0, 0);
+        }
+        var at = countAt + sizeof(int) + (Int(file, countAt) * 2 * MemberTextBytes) + PictureBytes;
+        var end = Int(file, AdventureWord * sizeof(int));
+        return at >= 0 && end > at && end <= file.Length ? (at, end - at) : (0, 0);
     }
 
     private static int Int(ReadOnlySpan<byte> b, int at) => BinaryPrimitives.ReadInt32LittleEndian(b[at..]);

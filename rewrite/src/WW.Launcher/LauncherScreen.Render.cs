@@ -34,7 +34,8 @@ internal sealed partial class LauncherScreen
     private const int RowsTop = 230, RowsBottom = 576, RowLeft = 76, RowWidth = 1128, LabelX = 100, ValueX = 420, ValueRight = 1188;
     /// <summary>Where the line under the painting's logo starts (design y); the tabs follow below it.</summary>
     private const int SubtitleY = 136;
-    private const int TallRow = 92, SettingsRow = 52;
+    // a tall row's status line starts HintTop below the row's top, under its 40-high field, and ends inside the row's band (TallRow - 4)
+    private const int TallRow = 80, SettingsRow = 52, HintTop = 46;
     private static readonly (int X, int Y, int Width, int Height) NoticeBox = (64, 600, 676, 56);
     private static readonly (int X, int Y, int Width, int Height) ReportLink = (66, 658, 420, 24);
     private static readonly (int X, int Y, int Width, int Height) QuitBox = (756, 606, 204, 52);
@@ -163,13 +164,13 @@ internal sealed partial class LauncherScreen
             {
                 canvas.Frame(band, Math.Max(1, v.Len(1.5)), Gold);
             }
-            if (Page == LauncherModel.FilesPage)
+            if (SettingRowAt(i) is { } row)
             {
-                DrawFileRow(canvas, v, i, y, height - 4);
+                DrawSettingRow(canvas, v, row, i, y, height - 4);
             }
             else
             {
-                DrawSettingRow(canvas, v, LauncherModel.RowsOf(Page)[i], i, y, height - 4);
+                DrawFileRow(canvas, v, i, y, height - 4);
             }
             y += height;
         }
@@ -215,9 +216,11 @@ internal sealed partial class LauncherScreen
     // the value between a ‹ at the start of the value area and a › at its end
     private void ValueWithArrows(Canvas canvas, View v, int index, int y, int height, string shown, uint colour)
     {
-        var top = y + ((height - 40) / 2.0);
-        var previous = Hot(v, ValueX, top, 48, 40, Kind.Row, index, Part.Previous);
-        var next = Hot(v, ValueRight - 48, top, 48, 40, Kind.Row, index, Part.Next);
+        // the plates fit the row: a page with many rows gives each less than the plates' 40
+        var plate = Math.Min(40, height - 4);
+        var top = y + ((height - plate) / 2.0);
+        var previous = Hot(v, ValueX, top, 48, plate, Kind.Row, index, Part.Previous);
+        var next = Hot(v, ValueRight - 48, top, 48, plate, Kind.Row, index, Part.Next);
         Plate(canvas, v, previous, "‹", Part.Previous, index);
         Plate(canvas, v, next, "›", Part.Next, index);
         var face = Face(Assets.Strong, 25, v);
@@ -272,21 +275,21 @@ internal sealed partial class LauncherScreen
     {
         var label = Face(Assets.Strong, 25, v);
         var hintFace = Face(Assets.Italic, 21, v);
-        WriteAt(canvas, v, label, SettingNames.SavesKept, LabelX, y + 28, Cream);
+        WriteAt(canvas, v, label, SettingNames.SavesKept, LabelX, y + 24, Cream);
         var fixedBy = _model.FixedBy(SettingNames.SavesKept);
         var value = _model.SavesInGameFolder ? "in the game folder" : "beside the program";
         string hint;
         if (fixedBy is not null)
         {
-            WriteAt(canvas, v, label, $"{value}  (set by {fixedBy})", ValueX, y + 28, Grey);
+            WriteAt(canvas, v, label, $"{value}  (set by {fixedBy})", ValueX, y + 24, Grey);
             hint = $"Set by {fixedBy}: change it there.";
         }
         else
         {
-            ValueWithArrows(canvas, v, 2, y, 56, value, Gold);
+            ValueWithArrows(canvas, v, 2, y, 48, value, Gold);
             hint = !_model.SavesInGameFolder ? BesideProgramHint : _model.InGameSavesUnavailable ? GameFolderNotWritableHint : SharedWithOriginalHint;
         }
-        hintFace.Draw(canvas, Fit(hintFace, hint, v.Len(ValueRight - ValueX), fromEnd: false), v.OffsetX + v.Len(ValueX), v.OffsetY + v.Len(y + 56), Grey);
+        hintFace.Draw(canvas, Fit(hintFace, hint, v.Len(ValueRight - ValueX), fromEnd: false), v.OffsetX + v.Len(ValueX), v.OffsetY + v.Len(y + HintTop), Grey);
     }
 
     /// <summary>The game folder row's line when no game was found anywhere.</summary>
@@ -295,13 +298,20 @@ internal sealed partial class LauncherScreen
     /// <summary>The game folder row's line when the folder named holds no game.</summary>
     internal const string NoGameInFolderHint = "No game here (needs deep6.exe and the data files).";
 
+    /// <summary>The game folder row's line when the folder holds the game but its deep6.exe is refused (the notice says why).</summary>
+    internal const string ExeRefusedHint = "This deep6.exe is not supported (see the note below).";
+
     /// <summary>The game folder row's line when GOG lists the game at a folder that is gone.</summary>
     internal const string GogFolderGoneHint = "GOG's folder is gone: Browse to where the game is now.";
 
-    private string GameFolderStatus() =>
+    internal string GameFolderStatus() =>
         _model.CanPlay
-            ? _model.GameFolderSource is { } source ? $"Found: {source}." : _model.GameFolderChecked == _model.GameFolder ? "A game folder." : $"Uses {_model.GameFolderChecked}."
+            ? WithMod(_model.GameFolderSource is { } source ? $"Found: {source}." : _model.GameFolderChecked == _model.GameFolder ? "A game folder." : $"Uses {_model.GameFolderChecked}.")
+            : _model.ExeRefusal is not null ? ExeRefusedHint
             : _model.GameFolder is null ? (GogGone() is null ? NoGameFoundHint : GogFolderGoneHint) : NoGameInFolderHint;
+
+    // a playable folder's line, naming the mod it holds: "Found: GOG, with Ludmeister mod v1.1."
+    private string WithMod(string status) => _model.ModName is { } mod ? $"{status[..^1]}, with {mod}." : status;
 
     // where GOG lists the game when nothing is there any more, or null
     private string? GogGone() => _context.GogListedGone?.Invoke();
@@ -312,11 +322,11 @@ internal sealed partial class LauncherScreen
     // a folder row: its label, the value in a field (typed in while edited), the status line under it, ‹ › through the folders found, and Browse
     private void DrawFolder(Canvas canvas, View v, string label, int index, int y, int height, string value, string status, uint statusColour)
     {
-        WriteAt(canvas, v, Face(Assets.Strong, 25, v), label, LabelX, y + 28, Cream);
+        WriteAt(canvas, v, Face(Assets.Strong, 25, v), label, LabelX, y + 24, Cream);
         var fixedBy = _model.FixedBy(label);
         var editing = _editing && _focus.Index == index;
         var fieldWidth = fixedBy is null ? (index == 0 && _model.Found.Count > 1 ? 520 : 616) : ValueRight - ValueX;
-        var field = v.Rect(ValueX, y + 6, fieldWidth, 44);
+        var field = v.Rect(ValueX, y + 4, fieldWidth, 40);
         canvas.Fill(field, FieldFill);
         canvas.Frame(field, Math.Max(1, v.Len(editing ? 2 : 1)), editing ? Gold : GoldDim);
         var text = Face(Assets.Text, 24, v);
@@ -327,36 +337,32 @@ internal sealed partial class LauncherScreen
         {
             if (index == 0 && _model.Found.Count > 1)
             {
-                Plate(canvas, v, Hot(v, 950, y + 8, 44, 40, Kind.Row, index, Part.Previous), "‹", Part.Previous, index);
-                Plate(canvas, v, Hot(v, 998, y + 8, 44, 40, Kind.Row, index, Part.Next), "›", Part.Next, index);
+                Plate(canvas, v, Hot(v, 950, y + 4, 44, 40, Kind.Row, index, Part.Previous), "‹", Part.Previous, index);
+                Plate(canvas, v, Hot(v, 998, y + 4, 44, 40, Kind.Row, index, Part.Next), "›", Part.Next, index);
             }
-            Plate(canvas, v, Hot(v, ValueRight - 128, y + 8, 128, 40, Kind.Row, index, Part.Browse), "Browse…", Part.Browse, index);
+            Plate(canvas, v, Hot(v, ValueRight - 128, y + 4, 128, 40, Kind.Row, index, Part.Browse), "Browse…", Part.Browse, index);
         }
         var statusFace = Face(Assets.Italic, 21, v);
         var line = fixedBy is null ? status : $"Set by {fixedBy}: change it there.";
-        statusFace.Draw(canvas, Fit(statusFace, line, v.Len(ValueRight - ValueX), fromEnd: false), v.OffsetX + v.Len(ValueX + 4), v.OffsetY + v.Len(y + 56),
+        statusFace.Draw(canvas, Fit(statusFace, line, v.Len(ValueRight - ValueX), fromEnd: false), v.OffsetX + v.Len(ValueX + 4), v.OffsetY + v.Len(y + HintTop),
             fixedBy is null ? statusColour : Grey);
     }
 
     // why the launcher showed, until an action says something else
     private string? ReasonLine() => _context.Reason switch
     {
+        _ when _model.ExeRefusal is { } refusal => refusal,
         _ when !_model.CanPlay && GogGone() is { } gone => GogGoneLine(gone),
         LauncherReason.FirstRun when _model.CanPlay => "Welcome. Check the folders, then press Play. Hold Shift at the start, or run with --setup, to come back here.",
-        LauncherReason.FirstRun or LauncherReason.GameNotFound => "Wizards & Warriors was not found. Browse to your Wizards & Warriors folder (the one with deep6.exe).",
+        LauncherReason.FirstRun or LauncherReason.GameNotFound when !_model.CanPlay => "Wizards & Warriors was not found. Browse to your Wizards & Warriors folder (the one with deep6.exe).",
         _ => null,
     };
 
-    /// <summary>The explanation of the settings row under the pointer, else of the row in focus; null on the Files page or off the rows.</summary>
+    /// <summary>The explanation of the settings row under the pointer, else of the row in focus; null on a folder row or off the rows.</summary>
     internal string? RowHelp()
     {
-        if (Page == LauncherModel.FilesPage)
-        {
-            return null;
-        }
-        var rows = LauncherModel.RowsOf(Page);
         var at = _hover.Kind == Kind.Row ? _hover.Index : _focus.Kind == Kind.Row ? _focus.Index : -1;
-        return at >= 0 && at < rows.Count && rows[at].Help.Length > 0 ? rows[at].Help : null;
+        return at >= 0 && at < RowCount && SettingRowAt(at) is { Help.Length: > 0 } row ? row.Help : null;
     }
 
     // the notice (a message, the explanation of the row under the pointer or in focus, or the reason line) on a dark bar over the buttons' side, on two lines

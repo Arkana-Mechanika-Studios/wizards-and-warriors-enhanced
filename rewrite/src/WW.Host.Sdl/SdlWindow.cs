@@ -217,7 +217,8 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
             }
             else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_MOTION)
             {
-                (MouseX, MouseY) = ((int)e.motion.x, (int)e.motion.y);
+                // a held pointer stays where the hold took it (HoldPointer); only its motion counts
+                (MouseX, MouseY) = _heldAt ?? ((int)e.motion.x, (int)e.motion.y);
                 // the relative motion, kept for the frame (the look reads it as the original reads the platform's)
                 (_moveX, _moveY) = (_moveX + e.motion.xrel, _moveY + e.motion.yrel);
             }

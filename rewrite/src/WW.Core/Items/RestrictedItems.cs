@@ -72,6 +72,9 @@ public sealed class RestrictedItems(Inventory inventory, Equipment equipment, IR
         return CFormat.Sprintf(lines.Sold, member.NameText, price, name);
     }
 
+    /// <summary>The rules the game plays with (Classic when none is given): the worth asks switches X2 and 1.1.21i, as a sale's.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>
     /// The worth of the item in a member's slot when it is sold off for want of room: the kind's price, by the charges of a priced-per-unit kind, its
     /// enchantments' worth added, by its condition of the most; nothing for an empty slot or gold.
@@ -88,7 +91,7 @@ public sealed class RestrictedItems(Inventory inventory, Equipment equipment, IR
         }
         var k = kinds[item.Id];
         var p = (k.Flags & PricedByValue) != 0 ? k.Price * item.Charges : k.Price;
-        p += ItemEnchants.Value(member, k, slot, bodyPartShares);
+        p += ItemEnchants.Value(member, k, slot, bodyPartShares, GameRules);
         var most = (k.Durability.Count * k.Durability.Sides) + k.Durability.Bonus;
         return most > 0 ? item.Condition * p / most : p;
     }

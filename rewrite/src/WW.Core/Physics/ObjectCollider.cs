@@ -60,6 +60,13 @@ public sealed class ObjectCollider(ObjectGrid grid, Func<TerrainTiles?> terrain)
         if (search.Object is { } hit)
         {
             _hull.FromObject(hit, Pads(moving));
+            if (SideInstead(moving, hit, search.Plane) is var side and not NoSide)
+            {
+                // Fixed (KD-1): out by the side and no pull back (the line from above would meet the top again); it falls on beside the object
+                NoteFace(side);
+                PushOut(moving, side);
+                return (int)hit.ObjectTag;
+            }
             NoteFace(search.Plane);
             PushOut(moving, search.Plane);
             Stop(moving, oldBase, walls);
@@ -322,6 +329,30 @@ public sealed class ObjectCollider(ObjectGrid grid, Func<TerrainTiles?> terrain)
     }
 
     private static bool Reaches(float low, float high, float boxMin, float boxMax) => !X87.Below(high, boxMin) && !X87.Above(low, boxMax);
+
+    private const int TopPlane = 0, FirstSide = 2, Sides = 6, NoSide = -1;
+
+    // new: switch KD-1 (Fixed): a marked item (WorldObject.SlidesOffTops) that meets the top of an object that is no creature leaves by the side its place is
+    // nearest to, instead of resting on the top; anything else keeps the plane it met (NoSide)
+    private int SideInstead(WorldObject moving, WorldObject hit, int plane)
+    {
+        if (plane != TopPlane || !moving.SlidesOffTops || new ObjectRef(hit.ObjectTag).IsCreature)
+        {
+            return NoSide;
+        }
+        var b = moving.CollisionBase;
+        var (side, least) = (NoSide, double.MaxValue);
+        for (var p = FirstSide; p < Sides; p++)
+        {
+            var n = _hull.Normals[p];
+            var depth = _hull.Distance(p) - ((double)b.Y * n.Y + (double)b.X * n.X + (double)b.Z * n.Z);
+            if (depth < least)
+            {
+                (side, least) = (p, depth);
+            }
+        }
+        return side;
+    }
 
     private void NoteFace(int plane)
     {

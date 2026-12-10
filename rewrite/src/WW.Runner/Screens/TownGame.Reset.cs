@@ -20,7 +20,7 @@ public sealed partial class TownGame
         Folder.ResetAdventures();
         PartyToInn();
         var (equipment, _) = _content.Items(Random);
-        RosterReset.Run(Roster, _content.ItemKinds, equipment, _content.Maker(Random));
+        RosterReset.Run(Roster, _content.ItemKinds, equipment, _content.Maker(Random), Rules());
         GarethGreeting = true;
         Party.HasWarship = false;
         Party.Guild.Unique = 0;

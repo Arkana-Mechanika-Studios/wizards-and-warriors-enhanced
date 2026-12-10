@@ -11,7 +11,7 @@ namespace WW.Core.Scripts;
 /// </summary>
 // orig: ExecuteCode_, NPCCodeLoop_ (npc.c); as the original behaves, the jump table (72 opcodes); tests: WW.FunctionTests VmAdaptersN
 // C: SAY yields: its store of 1 at [esp+0x104] follows a push, so it lands on the run's yield flag ([esp+0x100]), as the SDK says
-public sealed class NpcMachine
+public sealed partial class NpcMachine
 {
     private readonly NpcTalk _npc;
     private readonly NpcExpressions _expressions;
@@ -108,7 +108,7 @@ public sealed class NpcMachine
         while (i < self.NpcActionCount)
         {
             var act = self.NpcActions[i];
-            _npc.StopTime = ActStopTime;
+            _npc.StopTime = ActHold(act, _npc.StopTime);
             _npc.TalkString = null;
             Dialogue.Member = act.By;
             if (act.Act is ItemUsedAct or ItemGivenAct)
@@ -1023,30 +1023,6 @@ public sealed class NpcMachine
             {
                 SetBit(_npc.Record(m), _npc.NpcNumber, bit, on);
                 _seams.TellRegisters(_npc.NpcNumber, m);
-            }
-        }
-    }
-
-    // orig: ExecuteCode_ (npc.c); L_004AC8D0 TAKEPARTYITEM item, once: from the linked members in play; once above 0 one item only
-    private void TakePartyItem()
-    {
-        int item = Cursor.Word();
-        int once = Cursor.Word();
-        var searching = true;
-        for (var k = 0; k < _npc.PartyOrder.Count && searching; k++)
-        {
-            var m = _npc.PartyOrder[k];
-            if (_npc.Creatures[m].InUse == 0 || !_npc.Linked(m))
-            {
-                continue;
-            }
-            while (_seams.ItemSlot(_npc.Record(m), item) >= 0 && searching)
-            {
-                _seams.TakeItem(m, item);
-                if (once > 0)
-                {
-                    searching = false;
-                }
             }
         }
     }

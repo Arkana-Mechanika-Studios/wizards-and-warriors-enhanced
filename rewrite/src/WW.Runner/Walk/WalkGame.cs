@@ -36,7 +36,7 @@ public sealed partial class WalkGame
     public WalkGame(WalkStart start)
     {
         _start = start.Game;
-        _walkStart = start;
+        _walkStart = Noticed(start);
         UseWorld(Built(new WalkWorld(start.Game, start.Level), start), start);
         _levelSegment = start.Save?.Segment;
     }
@@ -50,6 +50,7 @@ public sealed partial class WalkGame
         _sheet = null;
         _deadAtStart = [.. Enumerable.Range(0, world.Creatures.Count).Where(s => world.Creatures[s].DeathState != 0)];
         _scene = new WalkScene(world, start);
+        ShareTheExtras();
     }
 
     /// <summary>
@@ -61,6 +62,8 @@ public sealed partial class WalkGame
     {
         _home = home;
         ShareTheTownsMessages();
+        ShareTheRules(home);
+        ShareTheExtras();
         if (!_world.EnterFromTown(entry))
         {
             TownAsked.Add("no room for the party at the entry");
@@ -283,15 +286,6 @@ public sealed partial class WalkGame
     // from a save (the hub's stand-in party, below)
     private readonly TownGame? _home;
     private bool _atHome;
-    // the working files of a walk without its town (a replay's walk from a save): the loaded save's, made when first asked
-    private WorkingFiles? _ownFolder;
-
-    /// <summary>
-    /// The game's working files (the levels the party left as their written segments, the world data, the adventure's archive): the town's,
-    /// else the loaded save's.
-    /// </summary>
-    public WorkingFiles Folder => _home?.Folder ?? (_ownFolder ??= _walkStart.SaveBytes.Length > 0 ? WorkingFiles.FromSave(_walkStart.SaveBytes.ToArray()) : WorkingFiles.Empty);
-
     /// <summary>
     /// The town the walk goes back to: a new game's, or the town of a game loaded from a save (its roster the save's archive's, as
     /// <c>RestoreCurrentGame_</c> restores <c>ROSTER.DAT</c>); null for a replay's walk, whose hub has the walk's party as a stand-in.
@@ -303,10 +297,12 @@ public sealed partial class WalkGame
         {
             _home = value;
             ShareTheTownsMessages();
+            ShareTheRules(value);
             if (value is not null && _walkStart.SaveBytes.Length > 0)
             {
                 RestoreHome(value, _walkStart.SaveBytes.ToArray());
             }
+            ShareTheExtras();
         }
     }
 
@@ -318,26 +314,6 @@ public sealed partial class WalkGame
 
     /// <summary>The party's whole records as the walk holds them now, in the party's order (what <c>ReturnParty_</c> writes to the roster).</summary>
     public IReadOnlyList<byte[]> PartyRecords() => WalkSave.PartyRecords(_world, _walkStart.Save!);
-
-    // the level is left for a town: its segment written and kept for the way back in (the original's D6SEGnn.GAM in its folder), the party's records to the
-    // roster and the town's party, the town's screens open
-    // orig: ReturnToTown_ (d6spoke.c): PCMonsterRemove_ for the living members, SegWrite_Segment_, SaveWorldGameData_, ReturnParty_, UnloadSpokeSegment_
-    // C#: LevelArchive and SegmentWriter for the segment (as EnterTown below); TownGame.Return for ReturnParty_
-    private void ReturnHome(int town, int state)
-    {
-        PutAway(leaving: true);
-        if (_levelSegment is { } loaded)
-        {
-            Folder.WriteSegment(_start.Spoke, SegmentWriter.Write(LevelArchive.Segment(_world, loaded)));
-        }
-        // SaveWorldGameData_: the clock, the NPCs' status and mind bits, the world states and the portals to D6WORLD.DAT
-        Folder.WriteWorld(_world);
-        var records = PartyRecords();
-        _home!.Return(records, town, state, _world.RandomSeed);
-        _atHome = true;
-        _interface = null;
-        _sheet = null;
-    }
 
     // one turn of the town's screens; a gate into a level the walk can enter takes the party there
     // orig: PlayDeep6_ (deep6.c); its loop while gGameState is a town's, its case 4: PlayLocalParty_, SetSpokeEntry_, Deep6Spoke_
@@ -357,9 +333,9 @@ public sealed partial class WalkGame
         home.Leave();
         _atHome = false;
         _walkStart = placed;
-        _start = placed.Game;
+        _start = placed.Game with { GameRules = before.GameRules };      // the town's way back into the world keeps the game's rules
         _levelSegment = placed.Save?.Segment;
-        var world = Built(NewWorld(placed.Game with { FollowsAnotherWorld = true }, placed.Level), placed);
+        var world = Built(NewWorld(_start with { FollowsAnotherWorld = true }, placed.Level), placed);
         if (!world.EnterFromTown(entry))
         {
             TownAsked.Add("no room for the party at the entry");
@@ -464,7 +440,7 @@ public sealed partial class WalkGame
             ? FromTown(reload, save, segment, before)
             : LevelLoader.Placed(_walkStart, [entry.X, entry.Y, entry.Z, entry.Direction]);
         _levelSegment = placed.Save?.Segment ?? _levelSegment;
-        var world = Built(NewWorld(placed.Game with { RandomSeed = before.RandomSeed, FollowsAnotherWorld = true }, placed.Level), placed);
+        var world = Built(NewWorld(placed.Game with { RandomSeed = before.RandomSeed, FollowsAnotherWorld = true, GameRules = before.GameRules }, placed.Level), placed);
         if (_written is not null && !world.EnterFromTown(entry))
         {
             // C: D6Err_ "Unable to assign party camera": the original stops; the walk goes on with the party where it was made
@@ -758,7 +734,7 @@ public sealed partial class WalkGame
         var save = SaveGameReader.Parse(bytes);
         var before = _world;
         var seed = before.RandomSeed;
-        var loaded = reload(save);
+        var loaded = Noticed(reload(save));                // the load's notice: its rules record and its mod against the folder's
         _walkStart = loaded with { SaveBytes = bytes };
         _ownFolder = null;
         _start = loaded.Game with { RandomSeed = seed, FollowsAnotherWorld = true };

@@ -26,9 +26,12 @@ public sealed partial class TownGame
         }
         var layout = new ClassicCreationLayout(sheet, name => _content.PanelFont?.StrWidth(name) ?? 0);
         var screen = new LevelUpScreen(member, record, creature,
-            new LevelUpSetup(layout, _content.Creation, _content.Index, _content.Spells, _content.SpellName, Strings, Sounds));
-        var levels = new Levels(_content.Characters, _content.Spells, _content.Index, new CreatureTable(), Random, screen);
-        screen.Start(new LevelUp(levels, equipment, Random, screen, screen, Sounds));
+            new LevelUpSetup(layout, _content.Creation, _content.Index, _content.Spells, _content.SpellName, Strings, Sounds))
+        {
+            Extras = Folder.Extras, WithBack = Rules().IsOn(Core.RuleSets.RuleSwitches.LevelUpBack),
+        };
+        var levels = new Levels(_content.Characters, _content.Spells, _content.Index, new CreatureTable(), Random, screen) { GameRules = Rules() };
+        screen.Start(new LevelUp(levels, equipment, Random, screen, screen, Sounds) { Rounds = Rounds(), GameRules = Rules() });
         return screen;
     }
 

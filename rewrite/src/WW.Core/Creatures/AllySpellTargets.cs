@@ -19,7 +19,7 @@ public sealed class AllySpellTargets(CreatureTable creatures, ObjectWorld world,
     private const int FarStart = 4096, FrontCone = 288, SpellHarm = 15;
 
     // the spells the cure scores by name: their afflictions (Afflictions indices) and the air spell; spell 84 can never find a target (see Wanted)
-    private const int CurePoison = 62, CureDisease = 3, CureParalysis = 60, CureAll = 67, CureBlindness = 18, WaterBreathing = 69, Restore = 84;
+    private const int CurePoison = 62, Awaken = 3, CureParalysis = 60, CureAll = 67, Exorcism = 18, WaterBreathing = 69, Restore = 84;   // 84: Stone to Flesh
 
     /// <summary>
     /// Chooses the target for the creature's spell and sets it (<see cref="Physics.Creature.Target"/>, the walk distance to it), or leaves it with none. A creature that is
@@ -40,7 +40,7 @@ public sealed class AllySpellTargets(CreatureTable creatures, ObjectWorld world,
         }
         var facing = X87.Chop(c.Angle);
         (int Slot, int Distance, float Score) near = (-1, range, 0f), far = (-1, FarStart, 0f);
-        for (var s = search.InRadius(c.Position, range); s != -1; s = creatures[s].NextInRadius)
+        foreach (var s in Candidates(c, range, spell))
         {
             if (!Wanted(mon, s, spell, targeting))
             {
@@ -81,6 +81,30 @@ public sealed class AllySpellTargets(CreatureTable creatures, ObjectWorld world,
         }
     }
 
+    // orig: AllySpellAIFindTarget_ (monster.c); its MonsterRadialSearch_ list, which holds living creatures only (death state 0). Fixed (1.1.16):
+    // Stone to Flesh looks at the creatures turned to stone within the range instead, the only ones it can help
+    private List<int> Candidates(Physics.Creature c, int range, int spell)
+    {
+        var list = new List<int>();
+        if (spell == Restore && GameRules.IsOn(RuleSets.RuleSwitches.AllySpell84Target))
+        {
+            for (var s = 0; s < CreatureTable.Slots; s++)
+            {
+                var t = creatures[s];
+                if (t.InUse != 0 && t.DeathState == DeathStates.Stone && X87.Below(VectorMath.Magnitude(VectorMath.Delta(t.Position, c.Position)), range))
+                {
+                    list.Add(s);
+                }
+            }
+            return list;
+        }
+        for (var s = search.InRadius(c.Position, range); s != -1; s = creatures[s].NextInRadius)
+        {
+            list.Add(s);
+        }
+        return list;
+    }
+
     // orig: AllySpellAIFindTarget_ (monster.c); the tests of a creature in the list, in the original's order
     // C: an NPC is a candidate only for a creature (not a party member) and only while it is talking to someone
     // BUG: spell 84 wants a target that is lying down (death state 1) and alive (0) at once, so it never finds one
@@ -103,8 +127,15 @@ public sealed class AllySpellTargets(CreatureTable creatures, ObjectWorld world,
         {
             return t.DeathState >= DeathStates.Dead;
         }
+        if (spell == Restore && GameRules.IsOn(RuleSets.RuleSwitches.AllySpell84Target))
+        {
+            return t.DeathState == DeathStates.Stone;   // Fixed (1.1.16): Stone to Flesh is for a companion turned to stone
+        }
         return (spell != Restore || t.DeathState == 1) && t.DeathState == 0;
     }
+
+    /// <summary>The rules the game plays with: switch 1.1.16 (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     // orig: AllySpellAIFindTarget_ (monster.c); its jump table by targeting, and the cure's switch by spell
     private static float Need(Physics.Creature t, int spell, int targeting) => targeting switch
@@ -113,10 +144,10 @@ public sealed class AllySpellTargets(CreatureTable creatures, ObjectWorld world,
         Cure => spell switch
         {
             CurePoison => (uint)t.Afflictions[Affliction.PoisonStrength],
-            CureDisease => (uint)t.Afflictions[Affliction.Asleep],
+            Awaken => (uint)t.Afflictions[Affliction.Asleep],
             CureParalysis => (uint)t.Afflictions[Affliction.Paralyzed],
             CureAll => unchecked((uint)(t.Afflictions[Affliction.PoisonStrength] + t.Afflictions[Affliction.Blinded] + t.Afflictions[Affliction.Diseased] + t.Afflictions[Affliction.Nauseous])),
-            CureBlindness => (uint)t.Afflictions[Affliction.Cursed],
+            Exorcism => (uint)t.Afflictions[Affliction.Cursed],
             WaterBreathing => (t.Flags & Physics.MoveFlags.HeadUnder) != 0 ? Shortfall(t.Air, t.AirMax) : 0f,
             Restore => 100f,
             _ => 0f,

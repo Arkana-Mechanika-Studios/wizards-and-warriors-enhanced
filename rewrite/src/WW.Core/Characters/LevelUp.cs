@@ -41,6 +41,10 @@ public interface ILevelUpSeams
     // orig: LoadSpellPage_, PCLevelUpBuild_, Audio__WavePlay_, ChooseSpell_ (pccreate.c), ClearTextWindow_ seam: the dialog
     void ChooseSpells(PartyMember member, int[] gains);
 
+    /// <summary>The player's Back on the dialog that just closed, taken (switch 8.11a, Fixed; the original's dialogs have no back ball: none).</summary>
+    // new: not in the original; the level-up's Back (LevelUp.Choices)
+    LevelUpBack TakeBack() => LevelUpBack.None;
+
     /// <summary>The levels are done: the text window cleared, the spell page unloaded when the level-up loaded it.</summary>
     // orig: ClearTextWindow_, UnloadSpellPage_, _spellPageLoaded seam: the screen
     void Finish();
@@ -53,6 +57,46 @@ public interface ILevelUpSeams
     // orig: LoadPCToMonster_ (monster.c), GetMaxAirSupply_, GetCurrAirSupply_ (pccreate.c)
     // orig: NetMsg_PCUPDATE_ seam: the creature's copy
     void CopyToCreature(int member);
+}
+
+/// <summary>A Back on a level-up's dialog (switch 8.11a): none, the same stage again, or the stage shown before it again (its choices undone).</summary>
+// new: not in the original
+public enum LevelUpBack
+{
+    /// <summary>No Back: the dialog was finished.</summary>
+    None,
+    /// <summary>The stage's own choices undone, its dialog again.</summary>
+    Again,
+    /// <summary>The stage before (the one shown last before this) again, its choices undone; the same stage when it is the level's first.</summary>
+    Previous,
+}
+
+/// <summary>What a level's choices change in the record (the abilities, the skill points, the spells, the schools' mana), kept to put back on a Back.</summary>
+// new: not in the original; the level-up's Back (switch 8.11a)
+internal sealed class LevelChoices
+{
+    private readonly short[] _abilities, _skills, _maxMana, _mana;
+    private readonly uint[] _spells;
+
+    /// <summary>The member's record as it is now.</summary>
+    public LevelChoices(PartyMember member)
+    {
+        (_abilities, _skills, _spells, _maxMana) = ([.. member.Abilities], [.. member.SkillPoints], [.. member.SpellsKnown], [.. member.MaxMana]);
+        _mana = [.. Enumerable.Range(0, member.Mana.Length).Select(s => member.Mana[s])];
+    }
+
+    /// <summary>The record put back as it was.</summary>
+    public void Restore(PartyMember member)
+    {
+        _abilities.CopyTo(member.Abilities, 0);
+        _skills.CopyTo(member.SkillPoints, 0);
+        _spells.CopyTo(member.SpellsKnown, 0);
+        _maxMana.CopyTo(member.MaxMana, 0);
+        for (var s = 0; s < _mana.Length; s++)
+        {
+            member.Mana[s] = _mana[s];
+        }
+    }
 }
 
 /// <summary>Where a level-up waits for its screen: after the new level is shown, the hit points' gain, the ability points' offer, the skills' and the spells'.</summary>
@@ -82,6 +126,12 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
 {
     private const int MostPractisedSkills = 20, MostAbility = 18;
     private const int StatusNetwork = 1;
+
+    /// <summary>The member's spare rounds of guild training (switch 8.10, Fixed): a level gained without a guild's training keeps its round; null: lost.</summary>
+    public TrainingRounds? Rounds { get; init; }
+
+    /// <summary>The rules in play (<see cref="RuleSets.GameRules.Classic"/> unless the game sets them): a mod's skill picks (LM-2).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     /// <summary>The ability points the last level offered (<c>gABPnts</c>), the dialog's input.</summary>
     public int AbilityPoints;
@@ -127,6 +177,8 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
             sounds?.Play(InterfaceSounds.Ready);
             seams.ShowLevel(member, member.Level);
             yield return LevelUpPause.Level;
+            // BUG 8.10 (switch, Fixed): the word clears at every level, so the training round of a level gained before a guild visit is lost; Fixed keeps it
+            Rounds?.LevelGained(member);
             member.TrainingsTaken = 0;
             levels.GainHitPoints(member, memberNumber);
             // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] when the hit points' gain is shown
@@ -134,34 +186,9 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
             seams.ShowHitPoints(member);
             yield return LevelUpPause.HitPoints;
             AbilityPoints = AbilityPointsOf(member, classLevel);
-            if (AbilityPoints > 0)
+            foreach (var pause in Choices(member, classLevel))
             {
-                // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] when the ability points are offered
-                sounds?.Play(InterfaceSounds.Ready);
-                seams.ChooseAbilities(member, AbilityPoints);
-                yield return LevelUpPause.Abilities;
-            }
-            var picks = member.Level - 1 < member.Abilities[1] / 4 ? member.Level - 1 : member.Abilities[1] / 4;
-            if (picks < 1 || member.Level < classLevel)
-            {
-                picks = 1;
-            }
-            // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] before each skill pick
-            for (var pick = 0; pick < picks; pick++)
-            {
-                sounds?.Play(InterfaceSounds.Ready);
-            }
-            seams.ChooseSkills(member, picks);
-            yield return LevelUpPause.Skills;
-            var gains = new int[6];
-            var schools = levels.SpellGains(member, gains);
-            Focus(member, schools);
-            if (schools != 0)
-            {
-                // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] when the spells are offered
-                sounds?.Play(InterfaceSounds.Ready);
-                seams.ChooseSpells(member, gains);
-                yield return LevelUpPause.Spells;
+                yield return pause;
             }
             Equipment.SetRatings(member);
             Levels.SetRampTime(member);
@@ -179,6 +206,114 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
             seams.CopyToCreature(memberNumber);
         }
         seams.End();
+    }
+
+    // the level's choices, each a stage: the ability points, the skill picks, the spells. A Back on a dialog (switch 8.11a, Fixed; the seams' TakeBack) puts
+    // the record back as it was when that stage, or the stage shown before it, began, and runs that stage again; the rolls made before the choices stay
+    // BUG 8.11a (switch, Fixed): the original's level-up dialogs are called without their back ball (ButtABReq_(pc, 0), ChooseSkill_(pc, 0, ...)), so a misclick stays
+    private IEnumerable<LevelUpPause> Choices(PartyMember member, int classLevel)
+    {
+        const int Stages = 3;
+        var begun = new LevelChoices[Stages];
+        var shown = new Stack<int>();
+        var stage = 0;
+        while (stage < Stages)
+        {
+            begun[stage] = new LevelChoices(member);
+            var pause = stage switch
+            {
+                0 => OfferAbilities(member),
+                1 => OfferSkills(member, classLevel),
+                _ => OfferSpells(member),
+            };
+            if (pause is null)
+            {
+                stage++;
+                continue;
+            }
+            yield return pause.Value;
+            switch (seams.TakeBack())
+            {
+                case LevelUpBack.None:
+                    shown.Push(stage);
+                    stage++;
+                    continue;
+                case LevelUpBack.Previous when shown.Count > 0:
+                    stage = shown.Pop();
+                    break;
+            }
+            begun[stage].Restore(member);
+        }
+    }
+
+    // the ability points' dialog, when the level gives any
+    private LevelUpPause? OfferAbilities(PartyMember member)
+    {
+        if (AbilityPoints <= 0)
+        {
+            return null;
+        }
+        // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] when the ability points are offered
+        sounds?.Play(InterfaceSounds.Ready);
+        seams.ChooseAbilities(member, AbilityPoints);
+        return LevelUpPause.Abilities;
+    }
+
+    /// <summary>
+    /// The skill picks of the member's new level: the level less 1 or a quarter of the second ability, whichever is less; at least 1, and 1 below the class level
+    /// (<paramref name="classLevel"/>, the highest). Ludmeister's mod (switch LM-2): a quarter of the second ability plus half the level, halved below the class
+    /// level, at least 2.
+    /// </summary>
+    // orig: PCLevelUp_ (pccreate.c); its skill picks before the skill dialogs
+    public static int SkillPicks(PartyMember member, int classLevel, RuleSets.GameRules rules)
+    {
+        if (rules.IsOn(RuleSets.RuleSwitches.ModSkillPicksByIntelligence))
+        {
+            return ModSkillPicks(member, classLevel);
+        }
+        var picks = member.Level - 1 < member.Abilities[1] / 4 ? member.Level - 1 : member.Abilities[1] / 4;
+        return picks < 1 || member.Level < classLevel ? 1 : picks;
+    }
+
+    // the skill picks' dialog
+    private LevelUpPause OfferSkills(PartyMember member, int classLevel)
+    {
+        var picks = SkillPicks(member, classLevel, GameRules);
+        // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] before each skill pick
+        for (var pick = 0; pick < picks; pick++)
+        {
+            sounds?.Play(InterfaceSounds.Ready);
+        }
+        seams.ChooseSkills(member, picks);
+        return LevelUpPause.Skills;
+    }
+
+    // new: Ludmeister's mod v1.1 (switch LM-2), its PCLevelUp_+0x437 (42 bytes, read from its deep6.exe): a quarter of the second ability plus
+    // half the level, halved below the class level, at least 2
+    private static int ModSkillPicks(PartyMember member, int classLevel)
+    {
+        var picks = member.Abilities[1] / 4 + member.Level / 2;
+        if (member.Level < classLevel)
+        {
+            picks /= 2;
+        }
+        return picks < 2 ? 2 : picks;
+    }
+
+    // the spells' dialog, when a school gains a level (the focus skill raised first)
+    private LevelUpPause? OfferSpells(PartyMember member)
+    {
+        var gains = new int[6];
+        var schools = levels.SpellGains(member, gains);
+        Focus(member, schools);
+        if (schools == 0)
+        {
+            return null;
+        }
+        // orig: PCLevelUp_ (pccreate.c); sfxHandle[25] when the spells are offered
+        sounds?.Play(InterfaceSounds.Ready);
+        seams.ChooseSpells(member, gains);
+        return LevelUpPause.Spells;
     }
 
     // one point; one more for the gifted, a draw of 0 or 1 more for the lucky; a draw below the +0xF0 word plus 25 spends 10 to 19 of it for one more, and a

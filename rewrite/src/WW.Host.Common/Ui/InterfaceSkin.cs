@@ -15,9 +15,11 @@ internal static class InterfaceSkin
     /// <summary>
     /// Sets <paramref name="drawing"/>'s skin from <paramref name="skinFile"/> (null: the classic one) over the game folder <paramref name="files"/>, scaled and
     /// lettered as <paramref name="display"/> says, its screen changes paced by <paramref name="effectsClockMs"/> where given (a scripted run's), else by
-    /// its own stopwatch; returns the drawing.
+    /// its own stopwatch; returns the drawing. <paramref name="translation"/>, when given, is the player's translation, whose tooltip names it takes
+    /// (<see cref="Skin.WithTranslatedNames"/>; its problems go to the console, as the settings file's do).
     /// </summary>
-    public static IWalkDrawing Attach(IWalkDrawing drawing, IGameFiles files, string? skinFile, Runner.Menus.DisplaySettings display, Func<double>? effectsClockMs = null)
+    public static IWalkDrawing Attach(IWalkDrawing drawing, IGameFiles files, string? skinFile, Runner.Menus.DisplaySettings display, Func<double>? effectsClockMs = null,
+        Translation? translation = null)
     {
         if (skinFile == Plain)
         {
@@ -25,6 +27,7 @@ internal static class InterfaceSkin
             return drawing;
         }
         var skin = skinFile is null ? Skin.Classic : Skin.Load(skinFile, Skin.Classic);
+        skin = translation is null ? skin : skin.WithTranslatedNames(translation.Tooltips, Translation.FileName, Console.WriteLine);
         drawing.Skin = new SkinPainter(new SkinPictures(skin, new InterfaceAssets(files)))
         {
             Scaling = ScalingOf(display.UiScaling), TextMode = TextModeOf(display.Text), EffectsClockMs = effectsClockMs,

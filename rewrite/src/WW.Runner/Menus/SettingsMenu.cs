@@ -1,3 +1,5 @@
+using WW.Core.RuleSets;
+
 namespace WW.Runner.Menus;
 
 /// <summary>
@@ -5,9 +7,42 @@ namespace WW.Runner.Menus;
 /// it to the settings file and applies it, live or at the next start); Back drops it. A key row waits for the next key pressed and binds it.
 /// </summary>
 /// <param name="current">The settings in use.</param>
+/// <param name="game">The game being played, whose rules the Gameplay page's "Rules for this game" switches; null: no game (the row is not shown).</param>
+/// <param name="texts">The words its rows, buttons and lines are drawn in (<see cref="MenuTexts"/>).</param>
 // new: our own settings menu; replaces the original's options book (ConFig_Display_, InitConFigBook_, config.c), which is not ported
-public sealed class SettingsMenu(GameSettings current)
+public sealed class SettingsMenu(GameSettings current, IGameRules? game, MenuTexts texts)
 {
+    /// <summary>The menu without a game being played (no row of the game's rules).</summary>
+    /// <param name="current">The settings in use.</param>
+    public SettingsMenu(GameSettings current)
+        : this(current, null, MenuTexts.English)
+    {
+    }
+
+    /// <summary>The menu in English.</summary>
+    /// <param name="current">The settings in use.</param>
+    /// <param name="game">The game being played, or null.</param>
+    public SettingsMenu(GameSettings current, IGameRules? game)
+        : this(current, game, MenuTexts.English)
+    {
+    }
+
+    // the row of the game's rules: not a setting of the file, an action on the game being played (asked once, then done)
+    private readonly SettingRow? _gameRow = game is null ? null : new SettingRow("Gameplay", SettingRows.RulesForThisGame, (_, t) => RulesName(game!, t), (s, _) => s)
+    {
+        Id = "rulesForThisGame",
+        Help = MenuTexts.EnglishTable["settings.row.rulesForThisGame.help"],
+    };
+
+    /// <summary>The words the menu is drawn in.</summary>
+    public MenuTexts Texts { get; } = texts;
+
+    /// <summary>The preset the player asked to switch the game to, waiting for the answer (Enter, or a click on the row again), or null.</summary>
+    public RulePreset? Asked { get; private set; }
+
+    /// <summary>Called with the preset's name in the file ("fixed", "classic") after the game's rules were switched (the host notes it in its recording).</summary>
+    public Action<string>? RulesSwitched { get; set; }
+
     /// <summary>The bottom buttons, after the rows in the selection's order.</summary>
     public static IReadOnlyList<MenuCommand> Buttons { get; } = [MenuCommand.Apply, MenuCommand.Defaults, MenuCommand.Back];
 
@@ -37,14 +72,16 @@ public sealed class SettingsMenu(GameSettings current)
 
     /// <summary>The line under the rows: the notice, else the hovered row's explanation, else the selected row's, else what the * means.</summary>
     public string Line => Notice.Length > 0 ? Notice
-        : (Hovered ?? Selected) is var at && at >= 0 && at < Rows.Count && Rows[at].Help.Length > 0 ? Rows[at].Help
-        : "* shows after a restart";
+        : (Hovered ?? Selected) is var at && at >= 0 && at < Rows.Count && Rows[at].Help.Length > 0 ? Rows[at].HelpIn(Texts)
+        : Texts["settings.notice.restartMark"];
 
     /// <summary>The pointer is over a row (null: over none); a key pressed after it gives the line back to the selected row.</summary>
     public void Hover(int? row) => Hovered = row is { } r && r >= 0 && r < Rows.Count ? r : null;
 
-    /// <summary>The page's rows.</summary>
-    public IReadOnlyList<SettingRow> Rows => SettingRows.Of(Page);
+    /// <summary>The page's rows (the Gameplay page with the game's rules after the rules of new games, while a game is played).</summary>
+    public IReadOnlyList<SettingRow> Rows => _gameRow is { } row && SettingRows.Pages[Page] == row.Page
+        ? [.. SettingRows.Of(Page).SelectMany(r => r.Label == SettingRows.RulesForNewGames ? new[] { r, row } : [r])]
+        : SettingRows.Of(Page);
 
     /// <summary>The draft differs from the settings in use.</summary>
     public bool Changed => Serialized(Draft) != Serialized(Current);
@@ -60,6 +97,12 @@ public sealed class SettingsMenu(GameSettings current)
         {
             // waiting for a key to bind: Back gives up
             Binding = key == MenuKey.Back ? null : Binding;
+            return;
+        }
+        if (Asked is not null && key != MenuKey.Enter)
+        {
+            // the rules' question: any other key keeps the game's rules
+            (Asked, Notice) = (null, Texts["settings.notice.rulesKept"]);
             return;
         }
         var count = Rows.Count + Buttons.Count;
@@ -94,6 +137,17 @@ public sealed class SettingsMenu(GameSettings current)
     public void Do(MenuCommand command, int argument)
     {
         Notice = "";
+        if (Asked is { } asked && TheGameRow(command, argument) is not null)
+        {
+            Answered(asked);
+            return;
+        }
+        Asked = null;
+        if (TheGameRow(command, argument) is not null)
+        {
+            Ask();
+            return;
+        }
         switch (command)
         {
             case MenuCommand.Tab when argument >= 0 && argument < SettingRows.Pages.Count:
@@ -111,7 +165,7 @@ public sealed class SettingsMenu(GameSettings current)
                 if (row.KeyAction is { } action && command == MenuCommand.Increase)
                 {
                     Binding = action;
-                    Notice = $"Press a key for {row.Label} (Escape gives up)";
+                    Notice = Texts.Of("settings.notice.pressKey", row.NameIn(Texts));
                 }
                 else
                 {
@@ -155,16 +209,55 @@ public sealed class SettingsMenu(GameSettings current)
         Current = applied;
         var parts = InterfaceLooks.Parts.Aggregate(Draft, (d, p) => p.Set(d, p.Get(applied)));
         Draft = parts with { Display = parts.Display with { InterfaceLook = applied.Display.InterfaceLook, EnhancedLook = applied.Display.EnhancedLook } };
-        Notice = $"Interface look: {applied.LookName()}";
+        Notice = Texts.Of("settings.notice.look", applied.LookName(Texts));
+    }
+
+    // the game's rules row's step or value (null for any other command or row)
+    private SettingRow? TheGameRow(MenuCommand command, int argument) =>
+        command is MenuCommand.Increase or MenuCommand.Decrease && argument >= 0 && argument < Rows.Count && ReferenceEquals(Rows[argument], _gameRow) ? _gameRow : null;
+
+    // a step of the game's rules row: the question, or why the rules cannot be switched now
+    private void Ask()
+    {
+        Selected = Rows.ToList().IndexOf(_gameRow!);
+        var to = game!.Rules.Preset == RulePreset.Fixed ? RulePreset.Classic : RulePreset.Fixed;
+        if (game.RulesRefusal(Texts) is { } refusal)
+        {
+            Notice = refusal;
+            return;
+        }
+        Asked = to;
+        Notice = Texts.Of("settings.notice.askRules", Texts[$"settings.value.rules.{RulePresets.Name(to)}"]);
+    }
+
+    // the answer: the game switched (or why not)
+    private void Answered(RulePreset to)
+    {
+        Asked = null;
+        var result = game!.SwitchRules(to, Texts);
+        Notice = result;
+        if (game.Rules.Preset == to)
+        {
+            RulesSwitched?.Invoke(RulePresets.Name(to));
+        }
     }
 
     // the draft becomes the settings in use; the host saves and applies it
     private void Apply()
     {
-        var restart = SettingRows.All.Where(r => r.Restart && r.Value(Draft) != r.Value(Current)).Select(r => r.Label).ToList();
+        var restart = SettingRows.All.Where(r => r.Restart && r.Value(Draft) != r.Value(Current)).ToList();
         Current = Draft;
-        Notice = restart.Count == 0 ? "Applied" : $"Applied; at the next start: {string.Join(", ", restart)}";
-        Applied?.Invoke(Current, restart);
+        Notice = restart.Count == 0 ? Texts["settings.notice.applied"]
+            : Texts.Of("settings.notice.appliedRestart", string.Join(", ", restart.Select(r => r.NameIn(Texts))));
+        Applied?.Invoke(Current, [.. restart.Select(r => r.Label)]);
+    }
+
+    // the game's rules in the menu's words: the preset's name, and the switches set otherwise by their ids (GameRules.ToString's form)
+    private static string RulesName(IGameRules game, MenuTexts texts)
+    {
+        var preset = texts[$"settings.value.rules.{RulePresets.Name(game.Rules.Preset)}"];
+        var line = game.Rules.ToString();
+        return line.StartsWith(game.Rules.Preset.ToString(), StringComparison.Ordinal) ? preset + line[game.Rules.Preset.ToString().Length..] : line;
     }
 
     // the settings as text, to compare two of them by value (records holding lists compare by reference)

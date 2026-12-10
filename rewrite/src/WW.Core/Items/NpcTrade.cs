@@ -80,6 +80,8 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
     /// of what is beyond its purse it pays a tenth.
     /// </summary>
     // orig: GetNPCSellItemPrice_ (npc.c); as the original behaves; the record's word +0xAE and its purse +0x20
+    // BUG: with switch X1b on (Fixed) an NPC short of money pays its purse and no more: the original adds a tenth of the rest, and Sell then floors the purse
+    // at 0 (NPCSellItem_, after the sale), so that tenth was money from nothing and a sale and a buy-back made money
     public int SellPrice(NpcMind mind, int member, int slot)
     {
         int kind = npc.Record(member).Items[slot].Id;
@@ -91,6 +93,10 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
         if (mind.BuyPercent > 0)
         {
             price = mind.BuyPercent * price / Percent;
+        }
+        if (price > mind.Purse && GameRules.IsOn(RuleSets.RuleSwitches.PoorNpcPaysItsPurse))
+        {
+            return mind.Purse < 0 ? 0 : mind.Purse;
         }
         return price > mind.Purse ? (price - mind.Purse) / 10 + mind.Purse : price;
     }
@@ -189,8 +195,28 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
             {
                 price = 1;
             }
+            if (GameRules.IsOn(RuleSets.RuleSwitches.NoResaleBelowPrice) && creature.Mind is { } mind && Paid(creature, mind, entry) is var paid && price < paid)
+            {
+                price = paid;
+            }
         }
         return price;
+    }
+
+    // BUG: with switch X1 on (Fixed) a haggler never buys an item back below what the NPC paid for it: the original's (95 - ability 6) percent of the 125
+    // percent resale goes below the price paid from ability 20 on, so a sale and a buy-back made money. What was paid is read back from the entry's price: an
+    // entry the NPC bought (or was given) has its resale price, not the NPC's own price of the kind, and the resale is a whole part of the price paid
+    // new: a deviation from NPCBuyItem_ (npc.c), which applies the haggle alone; 0 for an entry the NPC did not buy
+    private int Paid(Creature creature, NpcMind mind, int entry)
+    {
+        var price = creature.NpcPrices[entry];
+        int kind = creature.NpcStock[entry];
+        if (kind <= 0 || price == ItemPrice(mind, kind))
+        {
+            return 0;
+        }
+        var rate = mind.SellPercent < ResalePercent ? ResalePercent : mind.SellPercent;
+        return (int)(((long)price * Percent + rate - 1) / rate);
     }
 
     /// <summary>
@@ -276,6 +302,8 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
     /// a sale is, for nothing, and its script is told the kind (act 4). The attitude warms by a draw below a tenth of the gift's worth, plus 2.
     /// </summary>
     // orig: NPCGiveItem_ (npc.c); as the original behaves
+    // BUG: with switch X3 on (Fixed) a quest item the NPC is given (QuestItems: one a script takes or waits for) is a kept entry (not for sale): the original
+    // puts it in stock for sale, so Torin's Dragon Arrow could be bought back and handed in again (GIVENPCITEM still finds a kept entry); other gifts are resold
     // C: the gold's worth is read from the pack slot again after the slot was told to go: in the game the slot is then empty and the worth 0
     public bool Give(int npcSlot, int member, int slot)
     {
@@ -302,6 +330,10 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
         else
         {
             var entry = EntryFor(creature, mind, pack[slot]);
+            if (entry < 0 && TakesTheDragonArrow(mind, kind))
+            {
+                entry = LastEntry;
+            }
             if (entry < 0)
             {
                 return false;
@@ -309,13 +341,33 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
             worth = Resale(mind, SellPrice(mind, member, slot));
             seams.NpcReacts(npcSlot, member, ActSold, kind);
             seams.RemoveItem(member, slot);
-            creature.NpcStock[entry] = unchecked((short)kind);
+            creature.NpcStock[entry] = unchecked((short)(KeptGift(kind) ? -kind : kind));
             creature.NpcPrices[entry] = worth;
             seams.TellStock(npcSlot, entry, creature.NpcStock[entry], worth);
         }
         Warm(creature, member, random.Next(worth / 10) + 2);
         return true;
     }
+
+    /// <summary>The rules the game plays with (Classic when none is given): <see cref="Give"/> asks Torin's switch (8.2, on in both presets) and X3, the prices
+    /// X1 and X1b.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    /// <summary>The quest items (the scripts' takes and hand-ins), which switch X3 keeps out of the sale list; none when not given.</summary>
+    public Scripts.QuestKinds? QuestItems { get; set; }
+
+    // a gift kept out of the stock for sale: a quest item, with switch X3 on
+    private bool KeptGift(int kind) => QuestItems?.Is(kind) == true && GameRules.IsOn(RuleSets.RuleSwitches.QuestItemsNotResold);
+
+    // Torin (NPC 89) takes a Dragon Arrow (256) even with his stock full, in its last entry: his script credits the quest on the hand-in (ONACT 4, L0369)
+    // and gives a refused arrow back from his stock (GIVENPCITEM 256), but the original refuses the gift once his eight entries are full, so later
+    // members can never hand theirs in (original-register.md 8.2; switch 8.2, data-protecting)
+    // orig: NPCGiveItem_ (npc.c); its entry search refuses an unbound kind with the stock full
+    // new: a deviation from it for Torin's arrow
+    private bool TakesTheDragonArrow(NpcMind mind, int kind) =>
+        mind.Number == TorinNpc && kind == DragonArrowKind && GameRules.IsOn(RuleSets.RuleSwitches.TorinKeepsNoDragonArrow);
+
+    private const int TorinNpc = 89, DragonArrowKind = 256;
 
     // what the NPC asks for an item it paid a price for: 125 percent, or its own selling percent when that is 125 or more
     // orig: NPCSellItem_ (npc.c), NPCGiveItem_ (npc.c)

@@ -1,5 +1,6 @@
 using System.Globalization;
 using WW.Core.Composition;
+using WW.Core.RuleSets;
 
 namespace WW.Runner.Menus;
 
@@ -22,13 +23,28 @@ public enum RowPlace
 /// next key pressed instead of stepping.
 /// </summary>
 /// <param name="Page">The page it is on.</param>
-/// <param name="Label">What it says.</param>
-/// <param name="Value">Its value as text.</param>
+/// <param name="Label">What it says, in English (the launcher's label; the game's menu draws <see cref="SettingRow.NameIn"/>).</param>
+/// <param name="Shows">Its value as text, in the words of a translation (<see cref="MenuTexts"/>).</param>
 /// <param name="Step">The settings with the value one step up (+1) or down (-1).</param>
 /// <param name="Restart">A change shows after the program is started again (the window and the GPU device are made once).</param>
 // new: a row of our own settings menu
-public sealed record SettingRow(string Page, string Label, Func<GameSettings, string> Value, Func<GameSettings, int, GameSettings> Step, bool Restart = false)
+public sealed record SettingRow(string Page, string Label, Func<GameSettings, MenuTexts, string> Shows, Func<GameSettings, int, GameSettings> Step, bool Restart = false)
 {
+    /// <summary>The row's id in the translation's keys (<c>settings.row.windowSize</c>; a key row's is its action's, <c>keys.Forward</c>).</summary>
+    public string Id { get; init; } = "";
+
+    /// <summary>Its value as text, in English (what the launcher shows and the menu compares).</summary>
+    public string Value(GameSettings settings) => Shows(settings, MenuTexts.English);
+
+    /// <summary>The start of the row's keys in the translation: <c>settings.row.ID</c>, or <c>keys.ACTION</c> for a key row.</summary>
+    public string TextKey => KeyAction is { } action ? $"keys.{action}" : $"settings.row.{Id}";
+
+    /// <summary>Its label in a translation's words (the English label where the table has no key for it: a row the game's menu never shows).</summary>
+    public string NameIn(MenuTexts texts) => MenuTexts.EnglishTable.ContainsKey(TextKey + ".name") ? texts[TextKey + ".name"] : Label;
+
+    /// <summary>Its line in a translation's words (the English where the table has no key for it).</summary>
+    public string HelpIn(MenuTexts texts) => MenuTexts.EnglishTable.ContainsKey(TextKey + ".help") ? texts[TextKey + ".help"] : Help;
+
     /// <summary>The key action the row binds, or null for a row that steps.</summary>
     public string? KeyAction { get; init; }
 
@@ -114,7 +130,7 @@ public static class SettingRows
     /// <summary>The key actions the Keys page leaves out: the original's r (the view's half resolution), which no command of this program has.</summary>
     public static IReadOnlyList<string> UnshownKeys { get; } = ["ViewResolution"];
 
-    /// <summary>A key action's label on the Keys page (its id where it has none).</summary>
+    /// <summary>A key action's label on the Keys page, in English (its id where it has none).</summary>
     public static string KeyLabel(string action) => KeyWords.TryGetValue(action, out var w) ? w.Label : action;
 
     // the volumes' lines, by place (before All, which reads them)
@@ -124,197 +140,332 @@ public static class SettingRows
         "The ambient sounds' volume.",
     ];
 
+    // the volumes' ids in the translation's keys, by place (before All, which reads them)
+    private static readonly IReadOnlyList<string> SoundIds = ["masterVolume", "musicVolume", "speechVolume", "effectsVolume", "ambientVolume"];
+
     /// <summary>Every row, page by page (the hidden ones too).</summary>
     public static IReadOnlyList<SettingRow> All { get; } =
     [
         // the interface look first: Enhanced (the player's own choices of the rows it sets) or Original (the original's), live; Custom once such a row changes
-        new("Display", "Interface look", s => InterfaceLooks.Name(s.Display.InterfaceLook), InterfaceLooks.Stepped)
+        new("Display", "Interface look", (s, t) => t[$"settings.value.interfaceLook.{s.Display.InterfaceLook}"], InterfaceLooks.Stepped)
         {
+            Id = "interfaceLook",
             Help = "Enhanced: your own choices below. Original: the original's look (Ctrl-F9).",
         },
-        new("Display", "Window size", s => $"{s.Display.Width} x {s.Display.Height}", (s, d) =>
+        new("Display", "Window size", (s, _) => $"{s.Display.Width} x {s.Display.Height}", (s, d) =>
         {
             var at = Next(Sizes, (s.Display.Width, s.Display.Height), d);
             return s with { Display = s.Display with { Width = at.Width, Height = at.Height } };
         })
         {
+            Id = "windowSize",
             Help = "The window's size when it is not full screen.",
             Restore = (e, f) => e with { Display = e.Display with { Width = f.Display.Width, Height = f.Display.Height } },
         },
-        new("Display", "Full screen", s => OnOff(s.Display.Fullscreen), (s, _) => s with { Display = s.Display with { Fullscreen = !s.Display.Fullscreen } })
+        new("Display", "Full screen", (s, t) => OnOff(s.Display.Fullscreen, t), (s, _) => s with { Display = s.Display with { Fullscreen = !s.Display.Fullscreen } })
         {
+            Id = "fullScreen",
             Help = "The game covers the whole display.",
             Restore = (e, f) => e with { Display = e.Display with { Fullscreen = f.Display.Fullscreen } },
         },
-        new("Display", "Vertical sync", s => OnOff(s.Display.Vsync), (s, _) => s with { Display = s.Display with { Vsync = !s.Display.Vsync } }, Restart: true)
+        new("Display", "Vertical sync", (s, t) => OnOff(s.Display.Vsync, t), (s, _) => s with { Display = s.Display with { Vsync = !s.Display.Vsync } }, Restart: true)
         {
+            Id = "verticalSync",
             Help = "Waits for the display's refresh, so the picture never tears. At the next start.",
             Restore = (e, f) => e with { Display = e.Display with { Vsync = f.Display.Vsync } },
         },
-        new("Display", "Anti-aliasing", s => s.Display.Msaa == 1 ? "off" : $"{s.Display.Msaa}x",
+        new("Display", "Anti-aliasing", (s, t) => s.Display.Msaa == 1 ? t["settings.value.off"] : $"{s.Display.Msaa}x",
             (s, d) => s with { Display = s.Display with { Msaa = Next(DisplaySettings.SampleCounts, s.Display.Msaa, d) } }, Restart: true)
         {
+            Id = "antiAliasing",
             Help = "Smooths the edges of the 3D world. At the next start.",
             Restore = (e, f) => e with { Display = e.Display with { Msaa = f.Display.Msaa } },
         },
         // the picture's gamma, named as the original names its slider; the settings file keeps display.gamma
-        new("Display", "Brightness", s => s.Display.Gamma.ToString("0.0", CultureInfo.InvariantCulture),
+        new("Display", "Brightness", (s, _) => s.Display.Gamma.ToString("0.0", CultureInfo.InvariantCulture),
             (s, d) => s with { Display = s.Display with { Gamma = Math.Clamp(MathF.Round((s.Display.Gamma + (0.1f * d)) * 10f) / 10f, 0.5f, 3f) } })
         {
+            Id = "brightness",
             Help = "Brightens or darkens the picture; 1.0 shows the game's own colours.",
             Restore = (e, f) => e with { Display = e.Display with { Gamma = f.Display.Gamma } },
         },
         // the interface's scaling, live
-        new("Display", "Interface scaling", s => UiScalingName(s.Display.UiScaling),
+        new("Display", "Interface scaling", (s, t) => t[$"settings.value.interfaceScaling.{s.Display.UiScaling}"],
             (s, d) => InterfaceLooks.Settle(s with { Display = s.Display with { UiScaling = Next(DisplaySettings.UiScalings, s.Display.UiScaling, d) } }))
         {
+            Id = "interfaceScaling",
             Help = "How the original's 640 x 480 screens are enlarged to the window.",
             Restore = (e, f) => e with { Display = e.Display with { UiScaling = f.Display.UiScaling } },
         },
         // the interface text's lettering, live
-        new("Display", "Interface text", s => TextName(s.Display.Text),
+        new("Display", "Interface text", (s, t) => t[$"settings.value.interfaceText.{s.Display.Text}"],
             (s, d) => InterfaceLooks.Settle(s with { Display = s.Display with { Text = Next(DisplaySettings.Texts, s.Display.Text, d) } }))
         {
+            Id = "interfaceText",
             Help = "How the interface's letters are drawn: sharp HD letters, or the game's own.",
             Restore = (e, f) => e with { Display = e.Display with { Text = f.Display.Text } },
         },
         // the town's view and the sides beside a 4:3 screen, live
-        new("Display", "Town view", s => s.Display.TownView == "edges" ? "panels at the edges" : "original 4:3",
+        new("Display", "Town view", (s, t) => t[$"settings.value.townView.{s.Display.TownView}"],
             (s, d) => InterfaceLooks.Settle(s with { Display = s.Display with { TownView = Next(DisplaySettings.TownViews, s.Display.TownView, d) } }))
         {
+            Id = "townView",
             Help = "In a wide window: the town's panels at the window's edges, or the original 4:3.",
             Restore = (e, f) => e with { Display = e.Display with { TownView = f.Display.TownView } },
         },
-        new("Display", "Side bands", s => s.Display.SideBands,
+        new("Display", "Side bands", (s, t) => t[$"settings.value.sideBands.{s.Display.SideBands}"],
             (s, d) => InterfaceLooks.Settle(s with { Display = s.Display with { SideBands = Next(DisplaySettings.SideBandFills, s.Display.SideBands, d) } }))
         {
+            Id = "sideBands",
             Help = "What fills the window's sides beside a 4:3 screen: its picture blurred, or black.",
             Restore = (e, f) => e with { Display = e.Display with { SideBands = f.Display.SideBands } },
         },
         // the launcher's only: the graphics card's driver (a start that fails with one comes back to the launcher)
-        new("Display", "GPU driver", s => s.Display.GpuDriver.Length == 0 ? "automatic" : s.Display.GpuDriver,
+        new("Display", "GPU driver", (s, _) => s.Display.GpuDriver.Length == 0 ? "automatic" : s.Display.GpuDriver,
             (s, d) => s with { Display = s.Display with { GpuDriver = Next(DisplaySettings.Drivers, s.Display.GpuDriver, d) } }, Restart: true)
         {
+            Id = "gpuDriver",
             Help = "The graphics card's driver: automatic (best), Vulkan or Direct3D 12. At the next start.",
             Place = RowPlace.Advanced,
             Restore = (e, f) => e with { Display = e.Display with { GpuDriver = f.Display.GpuDriver } },
         },
         // hidden: the software renderer is a check of ours (--renderer cpu)
-        new("Display", "Renderer", s => s.Display.Renderer == "gpu" ? "GPU" : "software",
+        new("Display", "Renderer", (s, _) => s.Display.Renderer == "gpu" ? "GPU" : "software",
             (s, d) => s with { Display = s.Display with { Renderer = Next(DisplaySettings.Renderers, s.Display.Renderer, d) } }, Restart: true)
         {
+            Id = "renderer",
             Help = "The GPU renderer, or the software renderer (for testing).",
             Place = RowPlace.Hidden,
             Restore = (e, f) => e with { Display = e.Display with { Renderer = f.Display.Renderer } },
         },
 
         // hidden: the debug camera (renderer.md section 0.4) and its tactical pick are for testing
-        new("Camera", "Start view", s => s.Camera.StartView, (s, d) => s with { Camera = s.Camera with { StartView = Next(CameraSettings.Views, s.Camera.StartView, d) } })
+        new("Camera", "Start view", (s, _) => s.Camera.StartView, (s, d) => s with { Camera = s.Camera with { StartView = Next(CameraSettings.Views, s.Camera.StartView, d) } })
         {
+            Id = "startView",
             Help = "The debug camera's view the window starts in (for testing).",
             Place = RowPlace.Hidden,
             Restore = (e, f) => e with { Camera = e.Camera with { StartView = f.Camera.StartView } },
         },
-        new("Camera", "Debug views", s => OnOff(s.Camera.DebugViews), (s, _) => s with { Camera = s.Camera with { DebugViews = !s.Camera.DebugViews } })
+        new("Camera", "Debug views", (s, t) => OnOff(s.Camera.DebugViews, t), (s, _) => s with { Camera = s.Camera with { DebugViews = !s.Camera.DebugViews } })
         {
+            Id = "debugViews",
             Help = "The debug camera's keys F8 to F10 (F7 back) work (for testing).",
             Place = RowPlace.Hidden,
             Restore = (e, f) => e with { Camera = e.Camera with { DebugViews = f.Camera.DebugViews } },
         },
-        new("Camera", "Tactical pick", s => OnOff(s.Camera.TacticalPick), (s, _) => s with { Camera = s.Camera with { TacticalPick = !s.Camera.TacticalPick } })
+        new("Camera", "Tactical pick", (s, t) => OnOff(s.Camera.TacticalPick, t), (s, _) => s with { Camera = s.Camera with { TacticalPick = !s.Camera.TacticalPick } })
         {
+            Id = "tacticalPick",
             Help = "A click in the debug camera's overhead or behind view picks there (for testing).",
             Place = RowPlace.Hidden,
         },
 
-        new("Mouse", "Look button", s => LookButtons[s.Mouse.LookButton], (s, d) => s with { Mouse = s.Mouse with { LookButton = Wrap(s.Mouse.LookButton + d, MouseSettings.LookButtons) } })
+        new("Mouse", "Look button", (s, t) => t[$"settings.value.lookButton.{s.Mouse.LookButton}"],
+            (s, d) => s with { Mouse = s.Mouse with { LookButton = Wrap(s.Mouse.LookButton + d, MouseSettings.LookButtons) } })
         {
+            Id = "lookButton",
             Help = "Which mouse buttons look around, and which walk (the original's choices).",
         },
-        new("Mouse", "Sideways motion", s => s.Mouse.SidewaysSteps ? "steps" : "turns", (s, _) => s with { Mouse = s.Mouse with { SidewaysSteps = !s.Mouse.SidewaysSteps } })
+        new("Mouse", "Sideways motion", (s, t) => t[s.Mouse.SidewaysSteps ? "settings.value.sidewaysMotion.steps" : "settings.value.sidewaysMotion.turns"],
+            (s, _) => s with { Mouse = s.Mouse with { SidewaysSteps = !s.Mouse.SidewaysSteps } })
         {
+            Id = "sidewaysMotion",
             Help = "Moving the mouse sideways while looking turns the view, or steps sideways.",
         },
-        new("Mouse", "Up-down motion", s => s.Mouse.UpDownWalks ? "walks" : "tilts", (s, _) => s with { Mouse = s.Mouse with { UpDownWalks = !s.Mouse.UpDownWalks } })
+        new("Mouse", "Up-down motion", (s, t) => t[s.Mouse.UpDownWalks ? "settings.value.upDownMotion.walks" : "settings.value.upDownMotion.tilts"],
+            (s, _) => s with { Mouse = s.Mouse with { UpDownWalks = !s.Mouse.UpDownWalks } })
         {
+            Id = "upDownMotion",
             Help = "Moving the mouse up and down while looking tilts the view, or walks.",
         },
-        new("Mouse", "Sensitivity", s => s.Mouse.Sensitivity.ToString("0.0#", CultureInfo.InvariantCulture), SteppedSensitivity)
+        new("Mouse", "Sensitivity", (s, _) => s.Mouse.Sensitivity.ToString("0.0#", CultureInfo.InvariantCulture), SteppedSensitivity)
         {
+            Id = "sensitivity",
             Help = "How far the view turns and tilts for a motion of the mouse; 1.0 is the original's.",
         },
-        new("Mouse", "Invert up-down", s => OnOff(s.Mouse.InvertUpDown), (s, _) => s with { Mouse = s.Mouse with { InvertUpDown = !s.Mouse.InvertUpDown } })
+        new("Mouse", "Invert up-down", (s, t) => OnOff(s.Mouse.InvertUpDown, t), (s, _) => s with { Mouse = s.Mouse with { InvertUpDown = !s.Mouse.InvertUpDown } })
         {
+            Id = "invertUpDown",
             Help = "Turns the mouse's up and down the other way while looking.",
         },
         // hidden: the up-down dead zone, 0 as in the GOG edition (4 in the original code)
-        new("Mouse", "Up-down dead zone", s => s.Mouse.DeadZone == 0 ? "0 (GOG edition)" : "4 (original code)",
+        new("Mouse", "Up-down dead zone", (s, _) => s.Mouse.DeadZone == 0 ? "0 (GOG edition)" : "4 (original code)",
             (s, d) => s with { Mouse = s.Mouse with { DeadZone = Next(MouseSettings.DeadZones, s.Mouse.DeadZone, d) } })
         {
+            Id = "deadZone",
             Help = "The small up-down motion that is ignored: 0 (the GOG edition) or 4 (for testing).",
             Place = RowPlace.Hidden,
         },
 
-        .. KeySettings.Actions.Select(action => new SettingRow("Keys", KeyLabel(action), s => string.Join(", ", s.Keys.KeysOf(action)),
+        .. KeySettings.Actions.Select(action => new SettingRow("Keys", KeyLabel(action), (s, t) => string.Join(", ", s.Keys.KeysOf(action).Select(k => KeyName(k, t))),
             (s, _) => s with { Keys = s.Keys with { Map = new Dictionary<string, IReadOnlyList<string>>(s.Keys.Map) { [action] = KeySettings.Defaults[action] } } })
         {
+            Id = action,
             KeyAction = action,
             Help = KeyWords.TryGetValue(action, out var w) ? w.Help : action,
             Place = UnshownKeys.Contains(action) ? RowPlace.Hidden : RowPlace.Shown,
         }),
 
         // the original's game options (its options book's game page), by its names; the manual's lines
-        new("Gameplay", "Random monsters", s => SpawnNames[s.Gameplay.Encounters],
+        new("Gameplay", "Random monsters", (s, t) => t[$"settings.value.randomMonsters.{s.Gameplay.Encounters}"],
             (s, d) => s with { Gameplay = s.Gameplay with { Encounters = Math.Clamp(s.Gameplay.Encounters + d, 0, SpawnNames.Count - 1) } })
         {
+            Id = "randomMonsters",
             Help = "How often random monsters appear in the world (the original's spawn frequency).",
         },
-        new("Gameplay", "Monster difficulty", s => DifficultyNames[s.Gameplay.Difficulty],
+        new("Gameplay", "Monster difficulty", (s, t) => t[$"settings.value.monsterDifficulty.{s.Gameplay.Difficulty}"],
             (s, d) => s with { Gameplay = s.Gameplay with { Difficulty = Math.Clamp(s.Gameplay.Difficulty + d, 0, DifficultyNames.Count - 1) } })
         {
+            Id = "monsterDifficulty",
             Help = "The monsters' toughness (hit points) and fighting skill.",
         },
-        new("Gameplay", "Safeguard mode", s => SafeguardNames[s.Gameplay.SafeMode],
+        new("Gameplay", "Safeguard mode", (s, t) => t[$"settings.value.safeguardMode.{s.Gameplay.SafeMode}"],
             (s, d) => s with { Gameplay = s.Gameplay with { SafeMode = Math.Clamp(s.Gameplay.SafeMode + d, 0, RuleOptions.SafeModeChoices - 1) } })
         {
+            Id = "safeguardMode",
             Help = "Protects friendly characters from your clicks; hold Ctrl to override.",
         },
-        new("Gameplay", "View distance", s => ViewDistanceName(s.Gameplay.ViewDistance),
+        new("Gameplay", "View distance", (s, t) => ViewDistanceName(s.Gameplay.ViewDistance, t),
             (s, d) => s with { Gameplay = s.Gameplay with { ViewDistance = Math.Clamp(s.Gameplay.ViewDistance + (10 * d), 0, RuleOptions.SliderMost) } })
         {
+            Id = "viewDistance",
             Help = "How far you see, and how far creatures notice you: 8 tiles (near) to 16 (far).",
         },
-        new("Gameplay", "Game speed", s => GameSpeedName(s.Gameplay.FightSpeed),
+        new("Gameplay", "Game speed", (s, t) => GameSpeedName(s.Gameplay.FightSpeed, t),
             (s, d) => s with { Gameplay = s.Gameplay with { FightSpeed = Math.Clamp(s.Gameplay.FightSpeed + d, 0, RuleOptions.SpeedMost) } })
         {
+            Id = "gameSpeed",
             Help = "The speed of real time, which the time key (T) switches to from time-phase.",
         },
-        new("Gameplay", "Movement arrows", s => OffOnName(s.Gameplay.MoveArrows), (s, _) => s with { Gameplay = s.Gameplay with { MoveArrows = !s.Gameplay.MoveArrows } })
+        new("Gameplay", "Movement arrows", (s, t) => OffOnName(s.Gameplay.MoveArrows, t), (s, _) => s with { Gameplay = s.Gameplay with { MoveArrows = !s.Gameplay.MoveArrows } })
         {
+            Id = "movementArrows",
             Help = "Arrow buttons in the world's view to walk with mouse clicks.",
         },
         // the look and move cursors choose the pointer by what a click does (the original stores this option but no code of its reads it: the project's design notes)
-        new("Gameplay", "Look/move cursors", s => OffOnName(s.Gameplay.HelpCursors), (s, _) => s with { Gameplay = s.Gameplay with { HelpCursors = !s.Gameplay.HelpCursors } })
+        new("Gameplay", "Look/move cursors", (s, t) => OffOnName(s.Gameplay.HelpCursors, t), (s, _) => s with { Gameplay = s.Gameplay with { HelpCursors = !s.Gameplay.HelpCursors } })
         {
+            Id = "lookMoveCursors",
             Help = "The animated cursors for looking and moving with the mouse.",
         },
         // the interface's help, live
-        new("Gameplay", "Tooltips", s => OffOnName(s.Interface.Tooltips), (s, _) => s with { Interface = s.Interface with { Tooltips = !s.Interface.Tooltips } })
+        new("Gameplay", "Tooltips", (s, t) => OffOnName(s.Interface.Tooltips, t), (s, _) => s with { Interface = s.Interface with { Tooltips = !s.Interface.Tooltips } })
         {
+            Id = "tooltips",
             Help = "A button's name shows when the pointer rests on it.",
         },
-        new("Gameplay", "Tooltip delay", s => $"{s.Interface.TooltipDelay} ms",
+        new("Gameplay", "Tooltip delay", (s, t) => t.Of("settings.value.milliseconds", s.Interface.TooltipDelay.ToString(CultureInfo.InvariantCulture)),
             (s, d) => s with { Interface = s.Interface with { TooltipDelay = Next(InterfaceSettings.Delays, s.Interface.TooltipDelay, d) } })
         {
+            Id = "tooltipDelay",
             Help = "How long the pointer rests before a tooltip shows.",
         },
 
-        .. Enumerable.Range(0, SoundSettings.Count).Select(i => new SettingRow("Sound", SoundSettings.Names[i],
-            s => $"{s.Sound.Volumes[i]}", (s, d) => s with { Sound = s.Sound with { Volumes = [.. s.Sound.Volumes.Select((v, k) => k == i ? Math.Clamp(v + (5 * d), 0, 100) : v)] } })
+        // the rules of new games, ours; the game being played keeps its own (SettingsMenu's "Rules for this game")
+        new("Gameplay", RulesForNewGames, (s, t) => PresetName(s.Rules, t),
+            (s, d) => s with { Rules = Next([.. RulePresets.Offered.Select(RulePresets.Name)], s.Rules, d) })
         {
+            Id = "rulesForNewGames",
+            Help = "Fixed: bugs fixed. Classic: the original's, bugs included. For new games.",
+        },
+
+        .. Enumerable.Range(0, SoundSettings.Count).Select(i => new SettingRow("Sound", SoundSettings.Names[i],
+            (s, _) => $"{s.Sound.Volumes[i]}", (s, d) => s with { Sound = s.Sound with { Volumes = [.. s.Sound.Volumes.Select((v, k) => k == i ? Math.Clamp(v + (5 * d), 0, 100) : v)] } })
+        {
+            Id = SoundIds[i],
             Help = SoundHelp[i],
         }),
     ];
+
+    /// <summary>
+    /// The translation's keys of the rows the game's menu shows, with their English: each row's name and line, the pages' names, the values' words, and the
+    /// key names of the Keys page (<see cref="MenuTexts.EnglishTable"/>).
+    /// </summary>
+    internal static List<(string Key, string English)> Texts()
+    {
+        var texts = new List<(string Key, string English)>();
+        foreach (var row in All.Where(r => r.Place == RowPlace.Shown))
+        {
+            texts.Add((row.TextKey + ".name", row.Label));
+            texts.Add((row.TextKey + ".help", row.Help));
+        }
+        foreach (var page in Pages)
+        {
+            texts.Add(($"settings.page.{page.ToLowerInvariant()}", page));
+        }
+        texts.AddRange(ValueWords().Select(w => ($"settings.value.{w.Key}", w.English)));
+        texts.AddRange(TranslatedKeyNames.Select(k => ($"keys.key.{k}", k)));
+        return texts;
+    }
+
+    // the values' words by key after "settings.value.", with their English (the rows' value functions and lists hold it)
+    private static List<(string Key, string English)> ValueWords()
+    {
+        var texts = new List<(string Key, string English)>();
+        foreach (var look in InterfaceLooks.Looks)
+        {
+            texts.Add(($"interfaceLook.{look}", InterfaceLooks.Name(look)));
+        }
+        foreach (var scaling in DisplaySettings.UiScalings)
+        {
+            texts.Add(($"interfaceScaling.{scaling}", UiScalingName(scaling)));
+        }
+        foreach (var text in DisplaySettings.Texts)
+        {
+            texts.Add(($"interfaceText.{text}", TextName(text)));
+        }
+        texts.Add(("townView.edges", "panels at the edges"));
+        texts.Add(("townView.original", "original 4:3"));
+        foreach (var fill in DisplaySettings.SideBandFills)
+        {
+            texts.Add(($"sideBands.{fill}", fill));
+        }
+        for (var i = 0; i < LookButtons.Count; i++)
+        {
+            texts.Add(($"lookButton.{i}", LookButtons[i]));
+        }
+        texts.Add(("sidewaysMotion.turns", "turns"));
+        texts.Add(("sidewaysMotion.steps", "steps"));
+        texts.Add(("upDownMotion.tilts", "tilts"));
+        texts.Add(("upDownMotion.walks", "walks"));
+        foreach (var (id, names) in new[] { ("randomMonsters", SpawnNames), ("monsterDifficulty", DifficultyNames), ("safeguardMode", SafeguardNames) })
+        {
+            for (var i = 0; i < names.Count; i++)
+            {
+                texts.Add(($"{id}.{i}", names[i]));
+            }
+        }
+        texts.Add(("viewDistance.near", "0 (near)"));
+        texts.Add(("viewDistance.far", $"{RuleOptions.SliderMost} (far)"));
+        texts.Add(("gameSpeed.realTime", "0 (real time)"));
+        texts.Add(("gameSpeed.slowTime", $"{RuleOptions.SpeedMost} (slow time)"));
+        texts.Add(("on", "on"));
+        texts.Add(("off", "off"));
+        texts.Add(("optionOn", "On"));                       // the original's options book's Off and On (configstr 35 to 38)
+        texts.Add(("optionOff", "Off"));
+        texts.Add(("milliseconds", "{0} ms"));
+        foreach (var preset in RulePresets.Offered)
+        {
+            texts.Add(($"rules.{RulePresets.Name(preset)}", preset.ToString()));
+        }
+        return texts;
+    }
+
+    /// <summary>
+    /// The key names (SDL's) a translation may give on the Keys page: the default keys' and the other common keys' that are words; any other key shows its
+    /// own name.
+    /// </summary>
+    public static IReadOnlyList<string> TranslatedKeyNames { get; } =
+    [
+        "Up", "Down", "Left", "Right", "PageUp", "PageDown", "Home", "End", "Insert", "Delete", "Backspace", "Tab", "Return", "Escape", "Space",
+        "Left Shift", "Right Shift", "Left Ctrl", "Right Ctrl", "Left Alt", "Right Alt", "CapsLock", "Keypad 0", "Keypad 1", "Keypad 2", "Keypad 3",
+        "Keypad 4", "Keypad 5", "Keypad 6", "Keypad 7", "Keypad 8", "Keypad 9", "Keypad -", "Keypad +", "Keypad *", "Keypad /", "Keypad .",
+        "Keypad Enter",
+    ];
+
+    /// <summary>A key's name on the Keys page in a translation's words (SDL's name where the table has none for it).</summary>
+    public static string KeyName(string key, MenuTexts texts) => MenuTexts.EnglishTable.ContainsKey("keys.key." + key) ? texts["keys.key." + key] : key;
 
     /// <summary>The rows the game's settings page shows (<see cref="RowPlace.Shown"/>).</summary>
     public static IReadOnlyList<SettingRow> Of(int page) => [.. All.Where(r => r.Page == Pages[page] && r.Place == RowPlace.Shown)];
@@ -332,21 +483,28 @@ public static class SettingRows
             "Display" => s with { Display = d.Display with { GpuDriver = s.Display.GpuDriver, Renderer = s.Display.Renderer } },
             "Mouse" => s with { Mouse = d.Mouse with { DeadZone = s.Mouse.DeadZone } },
             "Keys" => s with { Keys = d.Keys },
-            "Gameplay" => s with { Gameplay = d.Gameplay, Interface = d.Interface },
+            "Gameplay" => s with { Gameplay = d.Gameplay, Interface = d.Interface, Rules = d.Rules },
             _ => s with { Sound = d.Sound },
         };
     }
 
-    private static string OnOff(bool on) => on ? "on" : "off";
+    /// <summary>The label of the row of the rules of new games, and of the game being played (<see cref="SettingsMenu"/>'s own row).</summary>
+    public const string RulesForNewGames = "Rules for new games", RulesForThisGame = "Rules for this game";
+
+    /// <summary>A preset's name for the player ("Fixed", "Classic") from its name in the file, in a translation's words (none: English).</summary>
+    public static string PresetName(string name, MenuTexts? texts = null) =>
+        (texts ?? MenuTexts.English)[$"settings.value.rules.{RulePresets.Name(RulePresets.Parse(name) ?? RulePresets.ForNewGames)}"];
+
+    private static string OnOff(bool on, MenuTexts texts) => texts[on ? "settings.value.on" : "settings.value.off"];
 
     // the original's options book's Off and On (configstr 35 to 38)
-    private static string OffOnName(bool on) => on ? "On" : "Off";
+    private static string OffOnName(bool on, MenuTexts texts) => texts[on ? "settings.value.optionOn" : "settings.value.optionOff"];
 
     /// <summary>The view distance slider (0 to 100) as the row shows it: near at 0, far at 100.</summary>
-    public static string ViewDistanceName(int slider) => slider switch
+    public static string ViewDistanceName(int slider, MenuTexts texts) => slider switch
     {
-        <= 0 => "0 (near)",
-        >= RuleOptions.SliderMost => $"{RuleOptions.SliderMost} (far)",
+        <= 0 => texts["settings.value.viewDistance.near"],
+        >= RuleOptions.SliderMost => texts["settings.value.viewDistance.far"],
         _ => slider.ToString(CultureInfo.InvariantCulture),
     };
 
@@ -354,10 +512,10 @@ public static class SettingRows
     /// The game speed slider (0 to 10) as the row shows it, in the original's direction: 0 real time (the phase clock 100, normal speed), 10 slow time (the
     /// phase clock 1,000, where real time hardly moves).
     /// </summary>
-    public static string GameSpeedName(int slider) => slider switch
+    public static string GameSpeedName(int slider, MenuTexts texts) => slider switch
     {
-        <= 0 => "0 (real time)",
-        >= RuleOptions.SpeedMost => $"{RuleOptions.SpeedMost} (slow time)",
+        <= 0 => texts["settings.value.gameSpeed.realTime"],
+        >= RuleOptions.SpeedMost => texts["settings.value.gameSpeed.slowTime"],
         _ => slider.ToString(CultureInfo.InvariantCulture),
     };
 

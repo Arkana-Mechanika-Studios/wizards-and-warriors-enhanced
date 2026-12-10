@@ -7,7 +7,12 @@ what differs is listed here. If you find another difference, please report it (s
 
 - **A launcher.** A settings screen before the game: the game folder, the display, the sound, the interface. The original has none.
 - **Escape opens a menu in the world.** Save, load, settings, quit to the main menu. The original does nothing on Escape.
-  In the talk (Enter) Escape ends the talk, as in the original, and opens no menu.
+- **The settings on every screen.** Alt-T opens them anywhere: the main menu, the logo and the intro, character creation, the town and its
+  buildings, the load screen, the world, the sheet and the map; Escape does the same on the town's and the front end's screens. The game
+  waits under them, dimmed, and goes on as it was when they close. The original has its options book only (the hub's and the world's
+  options ball). Where the original reads Escape (a talk, a typed name, the guide's scene, the credits, a movie) it still does.
+- **An "original look" switch.** Ctrl-F9, or *Interface look* on the Display page, sets the interface to the original's look (4:3 town,
+  black sides, crisp pixels) and back to your own choices.
 - **Your own window.** Any window size, full screen, vertical sync, anti-aliasing, a GPU renderer (Direct3D 12 or Vulkan),
   and an interface scale. The original has fixed sizes.
 - **The interface enlarged to the window.** The original's 640 x 480 screens (menus, buildings, character creation and sheet, the panels, movies) fill
@@ -50,6 +55,10 @@ what differs is listed here. If you find another difference, please report it (s
   the pouch holds nothing. The original's pouch screen was never finished and stops the game. Pouches that hold items are planned.
 - **The R key does nothing.** In the original it draws the world's view at half size with its software renderer, a speed aid for slow
   computers; that view is not provided here.
+- **A translated deep6.exe is read.** The game's program file must be the GOG build, or a copy of it with only its text and data edited (a
+  fan translation's names, for example); the launcher says which part of any other file differs and does not offer Play. Edited names
+  are read as the original reads them, byte for byte. A translation whose letters live in its own modded game fonts (`D6FNTnn.FNT`) shows
+  them only with *Interface text* set to the game's own letters; the default HD text draws the same bytes as plain Latin letters.
 
 ## Still open: what is not like the original yet
 
@@ -75,31 +84,68 @@ what differs is listed here. If you find another difference, please report it (s
   reaches the side of the view.
 - **The look of the world is close to the original's, not pixel for pixel.** We follow the original's own (software) renderer, not
   the fog and light of its 3D card path, and draw it at your window's size, so edges and distant details can differ by a pixel or a shade.
-- **Windows (10 or 11, 64-bit); Linux x64 experimental.** The Linux release (`WizardsAndWarriorsEnhanced-0.9.0-linux-x64.tar.gz`)
+- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.0.0-linux-x64.tar.gz`)
   is built and packed from the same code. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn. Unpack it with `tar -xzf`, start
   `./WizardsAndWarriorsEnhanced-Launcher` (or `./WizardsAndWarriorsEnhanced`), and `./install-desktop-entries` adds it to the desktop's menu.
   It looks for the GOG copy in Heroic's list, the usual GOG / Heroic / Lutris folders and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris,
   Heroic, Bottles, Proton), and finds the game's files whatever the case of their names. Its own `libSDL3.so.0` is loaded first, the
   system's SDL 3 if that one is deleted. The graphics card is used through Vulkan only (Direct3D 12 is Windows only).
 
-## The original's own flaws, kept as they are
+## The original's own flaws: Classic keeps them, Fixed corrects most
 
-The game's rules are the original's, flaws included, because the aim is the same game. Players have found these, and we have checked that
-the original does the same; none is changed in this release:
+The Classic rules are the original's, flaws included. Players have found these, and we have checked that the original does the same. The
+Classic rules keep every one; the Fixed rules (the default; see FIXED.md, which lists every fix) correct those marked so:
 
-- The journal lists three classes of a member at most.
-- Gaining several levels before you visit a guild gives one round of training, not one for each level.
-- Enchanting armour with a resistance counts it by the body part's share (boots count less than a helm).
-- The Warlock can train only the Moon and Fiend schools of magic, though its text says all.
-- Create Portal works on every level but one, while Call of Home works only in the open lands.
-- The level-up has no way back, and the world goes on while a member rises.
-- A kill quest whose target was killed before you took the quest is never offered; a member away at the kill loses the quest.
-- Torin keeps every Dragon Arrow handed to him, so after a few hand-ins his stock is full and a further arrow is refused.
-- Medkawa goes back to walking about after every talk.
-- An item that falls onto a low prop (a crate, a barrel, a gravestone) rests on top of it; beside a tree it falls to the ground.
+- The journal lists three classes of a member at most (the Fixed rules correct this: four are listed).
+- Gaining several levels before you visit a guild gives one round of training, not one for each level (the Fixed rules correct this).
+- Enchanting armour with a resistance counts it by the body part's share (boots count less than a helm). This is the design and stays in
+  both rule sets; the item box now shows the value a piece gives when worn beside each protection.
+- The Warlock can train only the Moon and Fiend schools of magic, though its text says all (the design; the Fixed rules correct the text).
+- Create Portal works on every level but the Pyramid of Cet, which the design protects, while Call of Home works only in the open lands, as
+  the manual says.
+- The level-up has no way back, and the world goes on while a member rises (the Fixed rules correct this: a Back button undoes your own
+  choices on that level, never the rolls, and the world waits).
+- A kill quest whose target was killed before you took the quest is never offered; a member away at the kill loses the quest (the Fixed
+  rules correct this).
+- Medkawa goes back to walking about after every talk (the Fixed rules correct this).
+- An item that falls onto a low prop (a crate, a barrel, a gravestone) rests on top of it; beside a tree it falls to the ground (the Fixed
+  rules correct this).
 
 ## Not seen in the original, not yet understood
 
-A few things players report could not be reproduced and are open: the Elder's animation, a cursor that stays red after holding Ctrl, the
+A few things players report could not be reproduced and are open: a cursor that stays red after holding Ctrl, the
 view that now and then will not turn, snags in tight corridors under water, and the Glowstone missing from a Sunken City chest. The
 Leprechaun's charm (the Stone Of Clover) did not crash the game when tried.
+
+Reported, but no place is known and they have not been reproduced; if you meet one, please send a save made just before it or a short video
+(see `REPORTING.md`, which also shows how to mark the spot in the game):
+
+- Trolls walking into damaged walls.
+- The vat in the Colosseum counting as above the water.
+- Creatures' models reaching into doors and altars.
+- The Stout Mines' trolley staying stuck after a ride with nobody in it, its lever no longer answering (a ride with nobody in it came back and
+  the lever worked again in our tests).
+- A crash when entering or leaving a place, going back to town or loading a map (players of the original reported these; the program's
+  loading is written anew and has not crashed in our runs).
+- Odd movement in water (the swimming and the sinking follow the original's rules).
+- A secret door that shows because it is lit lighter or darker than the wall around it (each door carries its own light in the level's data,
+  as in the original; a save in front of the door tells us which one).
+- A quest in the crab hunt that cannot be finished (no quest of the game names the crabs; tell us whose quest it was).
+- A member sinking into the roof of the crypt's lift (standing on the roof, inside it and under it, nobody sank in our tests).
+- A member thrown out of Skull Castle's eye sockets (a party standing a minute in each socket did not move in our tests).
+- Chests moved in a dungeon being gone after leaving it (chests pushed by walking in Shurugeon and in the Serpent Temple stayed where they were
+  pushed after saving and loading, and after leaving the level and coming back, in our tests).
+- The game stopping at Kerah after she asks for Holy Water (nothing stopped in four tries, and handing her the water cured her and she left).
+- At the Portal of Isis only Cet coming, and Kerah never appearing (after the narrator Kerah appeared at the portal in our tests).
+- The Serpent Temple's left path blocked by a false Xydusa (the decoy went away, and the west skull lever opened its gate in our tests).
+- G'Ezerred Ra's room in Skull Castle staying locked after he gets the Holy Relic (with the party beside him through his scene, the way out
+  opened in our tests).
+- The pit in the Shrine of Anephas being impossible to cross (a party walked into the Pit Trap Room and down into the pit in our tests; we found no
+  place where it would be stuck).
+- The door of Skull Island's castle staying shut after monsters were crushed in it (its lever took the party in, in our tests).
+- Toad villagers blocking the only tunnel for good (in a minute and a half the toads in their village stood still or took a few steps, as they
+  do in the original game, in our tests).
+- Being caught under water in Skull Castle's playroom pool or by the Dragon Spire's pool (a party swam about freely in both in our tests).
+- Monsters walking under water (none did at the water places we watched).
+- A creaky metal sound looping on in a Skull Castle room (the castle's looping sounds are its fires, fountains and torches, and none played on
+  in our tests; with the Fixed rules a looping sound whose object is gone stops).

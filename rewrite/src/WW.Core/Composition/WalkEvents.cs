@@ -66,15 +66,15 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
         // the 51 instructions are the table (EventInstructions) over the walk's deed state, objects and item kinds; their callees are the walk's
         deedSeams.Events = World;
         DeedState = deedState;
-        Instructions = new EventInstructions(World, deedState, party, objects, Inventory.Kinds, random, deedSeams, translation);
+        Instructions = new EventInstructions(World, deedState, party, objects, Inventory.Kinds, random, deedSeams, translation) { GameRules = game.GameRules };
         _machine = new EventMachine(World, new BspTranslation(World, translation), Instructions);
         _checks = new EventChecks(World, _machine, new EventQueueRunner(World, _machine));
-        _switches = new SwitchHits(World, _machine, party, Inventory.Kinds, this);
+        _switches = new SwitchHits(World, _machine, party, Inventory.Kinds, this) { GameRules = game.GameRules };
         // the props' animation, the crusher's items and the obelisk level's rules
         var outside = new WalkObeliskSeams(() => _doors.Count == 0 ? 0 : _doors.Keys.Max() + 1, BspLoaded, deedSeams.BspOrigin, () => deedSeams.WalkEffects);
         Props = new PropAnimation(World, deedState, deedSeams, outside);
         var soundSeams = new WalkEntitySoundSeams(() => deedSeams.Sounds, EntityPlace, () => walk.SoundOff);
-        PropSounds = new PropSounds(World, deedState, soundSeams);
+        PropSounds = new PropSounds(World, deedState, soundSeams) { GameRules = game.GameRules };
         _entitySounds = new EntitySounds(World, game.EventSounds, soundSeams);
         _crush = new CrushedItems(World, objects, deedSeams);
         if (game.Obelisks is { } places)
@@ -154,6 +154,7 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
     public void Frame(int frameMs, int updateRate, uint timeOfDay)
     {
         World.FrameMs = frameMs;
+        _mover.KeepsFraction = World.ShortFrame;
         World.UpdateRate = updateRate;
         World.TimeOfDay = timeOfDay;
         World.PlayerSteered[0] = World.Steered;                 // MonsterUpdate_ sets the local player's steered member each frame
@@ -248,14 +249,27 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
     }
 
     /// <inheritdoc/>
-    public void TellSlotEmptied(int member, int slot)
-    {
-    }
+    /// <remarks>Single play applies the message here: the key used up leaves the slot (it was kept: the drawer's writ doubled).</remarks>
+    // orig: NetMsg_ZEROINVITEM_ (network.c) calls ProcMsgZEROINVITEM_ before its multiplayer test; C# (Inventory.Remove)
+    public void TellSlotEmptied(int member, int slot) => Inventory.Inventory.Remove(member, slot);
 
     /// <inheritdoc/>
-    public void GiveItem(int member, int item)
+    /// <remarks>Single play applies the message here: a switch turned off gives its key back (it was lost).</remarks>
+    // orig: NetMsg_GIVEITEMTOPC_ (network.c) with way 0 and no instance; ProcMsgGIVEITEMTOPC_, C# (ItemDeeds.Receive)
+    public void GiveItem(int member, int item) => _walk.Items.Deeds.Receive(member, item, WW.Core.Items.Receipt.PickedUp, null);
+
+    /// <inheritdoc/>
+    // new: the item made as found (as GiveItem makes it), its flags the ones it had, handed on (switch X6)
+    public void GiveItemMarked(int member, int item, byte flags)
     {
+        var instance = new WW.Core.Fight.InventoryItem();
+        Inventory.Maker.Make(instance, item, WW.Core.Items.MakeMode.Found);
+        instance.Flags = flags;
+        _walk.Items.Deeds.Receive(member, item, WW.Core.Items.Receipt.PickedUp, instance);
     }
+
+    /// <summary>The switches keep the sockets' key marks in what the game keeps beyond the original's save (the walk gives the game's).</summary>
+    public void ShareExtras(RuleSets.GameExtras extras) => _switches.Extras = extras;
 
     /// <inheritdoc/>
     public void TellPolygons(int objectSlot, int group, int hide)

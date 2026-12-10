@@ -183,7 +183,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
         }
         else if (_building is { } building)
         {
-            building.Turn(pointer, elapsed);
+            BuildingTurn(building, pointer, elapsed, typed);
             if (building.Left)
             {
                 LeaveBuilding();
@@ -343,7 +343,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     public void Create(int slot, Action done)
     {
         _created = done;
-        _creation = _content.Begin(Random, new ClassicRequestLayout(), slot, Town, Sounds);
+        _creation = _content.Begin(Random, new ClassicRequestLayout(), slot, Town, Sounds, Rules());
     }
 
     // orig: CreateChar_ (pccreate.c); its end: SavePC_(slot, tempPC, 0) when the member was named
@@ -352,6 +352,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
         if (creation.Created)
         {
             Roster.Write(creation.Slot, creation.Member, Inn.AtTheInn);
+            Folder.Extras.NewMember(creation.Slot);                       // nothing an earlier member of the slot left (picks, training rounds) waits for the new one
         }
         _creation = null;
         _created!();
@@ -598,21 +599,6 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
             _ => [BuildingScreen.DojoGuild, BuildingScreen.DojoSpecials, BuildingScreen.DojoRoles, BuildingScreen.DojoTraining],
         };
         return new GuildKind(guild, screens[0], screens[1], screens[2], screens[3], content.GuildBalls[guild]);
-    }
-
-    /// <summary>The open building's shop rules (its prices, use rules, guilds), null before a shop opens: its screens' lines read them.</summary>
-    public ShopTrade? OpenTrade { get; private set; }
-
-    // the shops' shared rules: the prices, the buying, the guilds' specials and their joining over the building's party (the guildmaster answers)
-    private ShopTrade Trade(BuildingContent content)
-    {
-        var (equipment, _) = _content.Items(Random);
-        var prices = new ShopPrices(_content.ItemKinds, content.ArmourShares);
-        return OpenTrade = new ShopTrade(prices, new ShopBuying(prices, equipment, _content.ItemKinds), _content.ItemKinds, equipment, content.GuildSpecials,
-            b => new Training(b.Party.Records, _content.Characters, b.Inventory, _content.Levels(Random), new GuildAnswers(b)))
-        {
-            Enchanting = new Enchanting(_content.ItemKinds, _content.Levels(Random), content.ArmourShares),
-        };
     }
 
     // orig: PlayDeep6_ (deep6.c); SaveLocalParty_ after each building: C# TownReturn.SaveLocalParty; Deep6Yard_'s SaveYardInventory_

@@ -15,6 +15,8 @@ namespace WW.Core.SpellAnimation;
 // orig: SpellEff_CreateExplosion_ (spelleff.c); as the original behaves; tests: WW.FunctionTests AiAdaptersK
 public sealed class EffectMaking(EffectTable effects, EffectFrame frame, CreatureTable creatures, ObjectWorld world, IEffectMakingSeams seams)
 {
+    /// <summary>The rules the game plays with: switches 1.1.17a, 1.1.17b and 1.1.17c (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     /// <summary>The attach point an effect starts from when the caller names none (<c>EFX_Init_</c>'s sixth argument).</summary>
     public const int NoAttach = -1;
@@ -134,8 +136,9 @@ public sealed class EffectMaking(EffectTable effects, EffectFrame frame, Creatur
         }
         e.Spell = spell;
         KeepCasterPlace(e, owner, from);
-        if (lightning)
+        if (lightning && !GameRules.IsOn(RuleSets.RuleSwitches.LightningKeepsTrails))
         {
+            // the slot's number names an effect, not a trail: Fixed (1.1.17c) leaves the trails' marks alone, since a lightning has no trail of its own
             seams.ClearTrailMark(slot);
         }
         else
@@ -234,14 +237,9 @@ public sealed class EffectMaking(EffectTable effects, EffectFrame frame, Creatur
                 CutBeam(e, length, reach);
                 break;
             case 45:
-                // BUG: the light beam is cut at its reach and its travel is then set back to its full length
+                // BUG: the light beam is cut at its reach and its travel is then set back to its full length; Fixed (1.1.17a) keeps the cut
                 Halves(e, EffectAnimation.LightBeam, EffectDrawing.LightBeamDraw);
-                if (X87.Above(length, reach))
-                {
-                    e.Target = -1;
-                }
-                e.Aux[0] = 0;
-                e.Travel = length;
+                CutBeam(e, length, reach, GameRules.IsOn(RuleSets.RuleSwitches.LightBeamKeepsReach));
                 break;
             case 6:
                 Halves(e, EffectAnimation.MagicMissile, EffectDrawing.MMissileDraw);
@@ -358,9 +356,9 @@ public sealed class EffectMaking(EffectTable effects, EffectFrame frame, Creatur
                 AtTarget(e, EffectAnimation.Plasma, EffectDrawing.PlasmaDraw, to);
                 break;
             case 48:
-                // BUG: the collapse's model starts at the cylinder model's first frame
+                // BUG: the collapse's model starts at the cylinder model's first frame; Fixed (1.1.17b) at its own
                 Halves(e, EffectAnimation.Collapse, EffectDrawing.PCollapseDraw);
-                e.Model = Model(EffectModelKind.Collapse, 0x2D, 512f, to, from, to, EffectModelKind.Cylinder);
+                e.Model = Model(EffectModelKind.Collapse, 0x2D, 512f, to, from, to, GameRules.IsOn(RuleSets.RuleSwitches.CollapseFirstFrame) ? EffectModelKind.Collapse : EffectModelKind.Cylinder);
                 e.Scale = 1f;
                 e.Size = 0.1f;
                 e.Extra = 0;
@@ -447,14 +445,14 @@ public sealed class EffectMaking(EffectTable effects, EffectFrame frame, Creatur
     }
 
     // orig: Effect_Create_ (spelleff.c); a beam reaches its target, or its reach without a target
-    private static void CutBeam(Effect e, float length, float reach)
+    private static void CutBeam(Effect e, float length, float reach, bool keepsCut = true)
     {
         e.Aux[0] = 0;
         e.Travel = length;
         if (X87.Above(length, reach))
         {
             e.Target = -1;
-            e.Travel = reach;
+            e.Travel = keepsCut ? reach : length;
         }
     }
 

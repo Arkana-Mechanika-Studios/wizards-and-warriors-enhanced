@@ -717,6 +717,6 @@ public sealed class MoveRequest
     public int HitObject;
 }
 
-/// <summary>The values a move reads from the frame and the game's tunable constants.</summary>
+/// <summary>What a move reads from the frame and the tunable constants; DesignPace: the walk keeps the 45 ms pace on short frames (1.1.21e).</summary>
 // orig: world_physics_ (wcoll.c); g_sysframetime, pl_gravity, pl_swimsink, pl_jumpvel; tests: WorldMoveOracleTests
-public readonly record struct PhysicsFrame(float FrameTime, float Gravity, float SwimSink, float JumpVelocity);
+public readonly record struct PhysicsFrame(float FrameTime, float Gravity, float SwimSink, float JumpVelocity, bool DesignPace = false);

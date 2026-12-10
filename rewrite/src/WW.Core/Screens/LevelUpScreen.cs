@@ -22,8 +22,9 @@ public sealed record LevelUpSetup(ICreationLayout Layout, CreationTables Tables,
 /// <param name="Tables">The character tables (the levels' rules).</param>
 /// <param name="Setup">The screen's set-up.</param>
 /// <param name="Record">A member's whole record to rise (the walk's record keeps only some fields), null: the walk's own.</param>
+/// <param name="Extras">What the game keeps beyond the original's save (the waiting skill picks), null: none.</param>
 // new: the walk's sheet's level-up inputs
-public sealed record LevelUpRules(CharacterTables Tables, LevelUpSetup Setup, Func<int, PartyMember?>? Record = null);
+public sealed record LevelUpRules(CharacterTables Tables, LevelUpSetup Setup, Func<int, PartyMember?>? Record = null, Func<RuleSets.GameExtras?>? Extras = null);
 
 /// <summary>
 /// The level-up as a screen over the member's sheet: the steps of <see cref="LevelUp.Steps"/> played turn by turn, the text window's three lines
@@ -39,6 +40,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     private const int GainHitPoint = 2742, GainHitPoints = 2743, MadeLevel = 2744, MadeHighLevel = 2745, GainAbilityPoints = 2746, GainAbilityPoint = 2775,
         PickSkill = 2748, PickSkills = 2749, Ordinals = 1900, HighLevel = 10;
     private const int ShowMs = 1000, ClearMs = 200, NetworkStatus = 1;
+    private const int MostSkillLevel = 12;                 // a skill at 12 takes no point (SkillChoice.Pick's test)
 
     private readonly int _member;
     private readonly PartyMember _record;
@@ -47,7 +49,11 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     private readonly List<(int Ms, Action? Then)> _waits = [];
     private IEnumerator<LevelUpPause>? _steps;
     private int _picks;
+    private int? _levelWaiting;                            // the waiting picks (G23) this level took
+    private readonly Stack<short[]> _picked = [];          // the skill points before each pick of this stage (Back, 8.11a)
+    private LevelUpBack _back;
     private int[] _gains = [];
+    private RuleSets.GameRules _gameRules = RuleSets.GameRules.Classic;   // the level-up's rules: the skill dialog plays them too (LM-4)
 
     /// <summary>A level-up of a member of the world (its record and its creature).</summary>
     public LevelUpScreen(int member, PartyMember record, Creature creature, LevelUpSetup setup)
@@ -61,6 +67,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     /// <summary>The level-up's steps begin (the rules made over this screen as their seams).</summary>
     public void Start(LevelUp rules)
     {
+        _gameRules = rules.GameRules;
         _steps = rules.Steps(_record, _member).GetEnumerator();
         Advance();
     }
@@ -120,6 +127,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
             a.Turn(pointer, elapsedMs);
             if (a.Closed)
             {
+                _back = a.Result < 0 ? LevelUpBack.Previous : LevelUpBack.None;
                 Abilities = null;
                 Clear();
                 Advance();
@@ -131,6 +139,11 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
             if (s.Closed)
             {
                 Clear();
+                if (s.Result < 1)
+                {
+                    PickBack(s.Picked);
+                    return;
+                }
                 NextPick();
             }
         }
@@ -139,6 +152,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
             p.Turn(pointer, elapsedMs);
             if (p.Closed)
             {
+                _back = p.Result switch { 0 => LevelUpBack.Again, < 0 => LevelUpBack.Previous, _ => LevelUpBack.None };
                 Spell = null;
                 Clear();
                 Page = SheetBook.Statistics;
@@ -150,6 +164,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     // the next step of the rules, or the end
     private void Advance()
     {
+        var again = _back != LevelUpBack.None;            // a stage asked again after a Back opens at once
         if (_steps is null || !_steps.MoveNext())
         {
             Done = true;
@@ -162,7 +177,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
                 _waits.Add((ShowMs, null));
                 break;
             case LevelUpPause.Abilities:
-                _waits.Add((ShowMs, () => { Clear(); Abilities = new AbilityPoints(_record, _points, new NoBackLayout(_setup.Layout), _setup.Sounds); }));
+                _waits.Add((again ? 0 : ShowMs, () => { Clear(); Abilities = new AbilityPoints(_record, _points, DialogLayout(), _setup.Sounds); }));
                 break;
             case LevelUpPause.Skills:
                 Page = SheetBook.Skills;
@@ -170,26 +185,58 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
                 break;
             case LevelUpPause.Spells:
                 Page = SheetBook.Spells;
-                Spell = new SpellChoice(_record, _gains, _setup.Index, _setup.Spells, _setup.SpellName, new NoBackLayout(_setup.Layout), _setup.Sounds);
+                Spell = new SpellChoice(_record, _gains, _setup.Index, _setup.Spells, _setup.SpellName, DialogLayout(), _setup.Sounds);
                 break;
         }
     }
 
     // the next skill pick ("Choose n Skills To Increase", the last confirmed by the continue ball), or the next step
     // orig: PCLevelUp_ (pccreate.c); its do-while over v28 with ChooseSkill_(pc, 0, v28-- <= 1, prompt)
+    // BUG G23 (fixed in both modes, RuleSwitches.Notes): the original asks for the pick even when every listed skill is at level 12; ChooseSkill_ refuses each
+    // click with a buzz and offers no back ball, so the game never goes on. The picks end when no listed skill can take a point; those left wait in the game's
+    // own record (Extras) for the member's next level-up, which adds them to its own
     private void NextPick()
     {
-        if (_picks <= 0)
+        var skill = _picks > 0 ? new SkillChoice(_record, _picks <= 1, _setup.Tables, DialogLayout(), _setup.Sounds, _gameRules) : null;
+        if (skill is null || skill.Listed().All(s => _record.BaseSkillLevel(s) >= MostSkillLevel))
         {
+            Extras?.KeepPicks(_record.RosterSlot, _picks);
+            _picks = 0;
             Skill = null;
             Page = SheetBook.Statistics;
             Advance();
             return;
         }
         SkillPrompt = CFormat.Sprintf(_setup.Strings.Text(_picks <= 1 ? PickSkill : PickSkills), _picks);
-        Skill = new SkillChoice(_record, _picks <= 1, _setup.Tables, new NoBackLayout(_setup.Layout), _setup.Sounds);
+        Skill = skill;
+        _picked.Push([.. _record.SkillPoints]);
         _picks--;
     }
+
+    // a Back on a skill pick (8.11a): a pick made on it is undone and it is asked again; else the pick before it in this stage is undone and asked again;
+    // with none before, the stage before (LevelUp.Choices)
+    private void PickBack(bool picked)
+    {
+        if (!picked)
+        {
+            _picked.Pop();                                 // the pick asked now: nothing of it to undo
+            _picks++;
+        }
+        if (_picked.Count > 0)
+        {
+            _picked.Pop().CopyTo(_record.SkillPoints, 0);
+            _picks++;
+            NextPick();
+            return;
+        }
+        Skill = null;
+        Page = SheetBook.Statistics;
+        _back = LevelUpBack.Previous;
+        Advance();
+    }
+
+    // creation's places: with the back ball where Back is on (8.11a, Fixed), else without it, as the original's level-up calls its dialogs
+    private ICreationLayout DialogLayout() => WithBack ? _setup.Layout : new NoBackLayout(_setup.Layout);
 
     // ClearTextWindow_
     private void Clear() => Array.Fill(Lines, "");
@@ -216,6 +263,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     // splvlstr[level]; 45 with the number from the 10th)
     public void ShowLevel(PartyMember member, int level)
     {
+        _levelWaiting = null;
         Clear();
         var made = level >= HighLevel ? CFormat.Sprintf(_setup.Strings.Text(MadeHighLevel), level)
             : CFormat.Sprintf(_setup.Strings.Text(MadeLevel), _setup.Strings.Text(Ordinals + level));
@@ -236,7 +284,31 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     }
 
     /// <inheritdoc/>
-    public void ChooseSkills(PartyMember member, int picks) => _picks = picks;
+    /// <remarks>
+    /// The picks an earlier level-up could not spend (<see cref="Extras"/>) are added (G23, both modes). The skills asked again after a Back (8.11a) add the same
+    /// waiting picks, and those the stage had kept come back from the record.
+    /// </remarks>
+    public void ChooseSkills(PartyMember member, int picks)
+    {
+        var waiting = Extras?.TakePicks(_record.RosterSlot) ?? 0;
+        _levelWaiting ??= waiting;
+        _picks = picks + _levelWaiting.Value;
+        _picked.Clear();
+    }
+
+    /// <inheritdoc/>
+    public LevelUpBack TakeBack()
+    {
+        var back = _back;
+        _back = LevelUpBack.None;
+        return back;
+    }
+
+    /// <summary>The dialogs have creation's back ball, which undoes the player's choices of the level (switch 8.11a, Fixed); false: none, as the original's.</summary>
+    public bool WithBack { get; init; }
+
+    /// <summary>What the game keeps beyond the original's save: the member's waiting skill picks; null: picks that cannot be spent are dropped.</summary>
+    public RuleSets.GameExtras? Extras { get; init; }
 
     /// <inheritdoc/>
     public void ChooseSpells(PartyMember member, int[] gains) => _gains = gains;

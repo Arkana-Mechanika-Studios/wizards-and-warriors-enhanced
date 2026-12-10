@@ -26,12 +26,17 @@ public static class RosterReset
         (0x27C8, 0x20),         // guild purchase masks followed by 12 unnamed bytes
     ];
 
+    private const int RoleLevelsAt = 0x279C;
+
     // the pack's slots the quest items are taken from: the pack, then the worn places (the natural weapons' four, 56 to 59, are made again)
     private const int PackEnd = Equipment.PackSlots, WornStart = Equipment.FirstWorn, NaturalWeapons = 4;
 
     /// <summary>Resets every listed member of <paramref name="roster"/> (a record whose slot word is not its slot is skipped, as the original's debug line does).</summary>
-    public static void Run(RosterFile roster, IReadOnlyList<ItemKind> kinds, Equipment equipment, ItemMaker maker)
+    // BUG: with switch G49 on (Fixed) the roles' levels (+0x279C, a former class's level) are kept: the manual says the reset leaves the characters untouched,
+    // but the original zeroes them, so a member who changed class lost its former class and its levels' cost
+    public static void Run(RosterFile roster, IReadOnlyList<ItemKind> kinds, Equipment equipment, ItemMaker maker, Core.RuleSets.GameRules? rules = null)
     {
+        var keepsRoles = (rules ?? Core.RuleSets.GameRules.Classic).IsOn(Core.RuleSets.RuleSwitches.ResetKeepsFormerClasses);
         foreach (var slot in RosterRules.Listed(roster))
         {
             var member = roster.Read(slot);
@@ -47,7 +52,7 @@ public static class RosterReset
                 maker.Make(member.Items[Equipment.FirstNatural + n], 1 + n, MakeMode.Whole);     // ItemToInv_(slot 56 + n, kind 1 + n, 1)
             }
             roster.WriteRecord(slot, member);
-            roster.EditRecord(slot, ClearAdventureFields);
+            roster.EditRecord(slot, record => ClearAdventureFields(record, keepsRoles));
         }
     }
 
@@ -65,9 +70,9 @@ public static class RosterReset
         }
     }
 
-    private static void ClearAdventureFields(byte[] record)
+    private static void ClearAdventureFields(byte[] record, bool keepsRoles)
     {
-        foreach (var (at, bytes) in Cleared)
+        foreach (var (at, bytes) in Cleared.Where(c => !keepsRoles || c.At != RoleLevelsAt))
         {
             Array.Clear(record, at, bytes);
         }

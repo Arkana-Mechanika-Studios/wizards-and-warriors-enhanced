@@ -13,6 +13,9 @@ public readonly record struct SceneAtmosphere(SceneColor FogColor, int FogPercen
     /// <summary>Which sky the game chose for the camera's place (ResetTheSky_'s answer; in the walk a stand-in).</summary>
     public int SkyType { get; init; }
 
+    /// <summary>The game's rules hold a sprite's and a model's light to its range (switch 1.1.25, Fixed): no extreme light wraps to black.</summary>
+    public bool SpriteLightHeld { get; init; }
+
     /// <summary>The camera is under the outdoor water's surface this frame.</summary>
     public bool Underwater { get; init; }
 

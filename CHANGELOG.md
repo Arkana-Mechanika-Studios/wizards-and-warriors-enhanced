@@ -3,6 +3,83 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.0.0 (2026-12-10)
+
+- **Classic and Fixed rules:** new games play **Fixed** by default, the original with its known bugs and exploits fixed, each one a rule of
+  its own (`FIXED.md` in the docs lists them, generated from the program's table); **Classic** keeps the original's rules. Both fix what damages
+  saves, loses items or quests for good, or stops the game. A save keeps the rules its game was started with (in a small record the original
+  ignores; the original's and 0.9.0's saves play Classic); "Rules for new games" is on the launcher's Files page and in the settings, and
+  "Rules for this game" switches a running game, a copy of the save kept first.
+- **Launcher:** the ‹ › buttons fit their rows on a page with many rows (Display), the line under a folder row stays inside its frame, and
+  "Wizards & Warriors was not found" goes once the game folder is found.
+- **Linux x64** is a supported release like Windows: the "experimental" label is gone.
+- **Ludmeister's mod v1.1:** a game folder patched with the mod (its `deep6.exe` and three data files) plays it in full: the mod's
+  `deep6.exe` is recognised by its exact contents and read like the GOG build (its experience and skill tables), and its four formula changes
+  (spell levels, skill picks per level, random encounter rates, the Quick Learner) are rules of their own beside Fixed or Classic. A save keeps
+  whether its game was started with the mod and says so when loaded in a folder that differs; the launcher names the mod on the game folder
+  line (SETTINGS.md, "Ludmeister's mod").
+- **Translations:** a `deep6.exe` edited only in its text and data (a fan translation's names) is accepted and read as the original reads
+  it; the launcher names the part of any other file that differs and does not offer Play (before, any edited file stopped New Game
+  without a word).
+- **Translations:** this program's own words in the game's window can be translated with a `translation.json` beside the settings: the
+  tooltips' names, the settings menu (rows, values, lines, the Keys page's actions and key names), the main and in-game menus and the page of
+  ours in the options book (`docs/translation.example.json` lists every text with its English; SETTINGS.md, "Translating the interface").
+- **Saves:** the members' quest flags are kept by a save and a load; a save made after a change of level names the level the party is on.
+- **The return to town** ends the members' enchantments, as in the original (Toughen no longer leaves hit points above the maximum).
+- **Quests:** Torin takes a Dragon Arrow from every member, even with his stock full; the guildmaster leaves the Samurai baton with the new
+  Samurai; the Stout Mines' guard lets a party back in after it left the mines another way; the writ and other items an NPC gives come back
+  as found (unidentified), as in the original.
+- **Items:** a Pouch given by an NPC goes into the pack instead of being lost.
+- **Items:** the fight parchment, and the steal mode's after a theft, name an item not yet identified by its unknown name ("?Sword?"), as the
+  fight lines and the original do; they showed the real name before.
+- **Fixed mode, the steal parchment:** once a stolen item has left the slot it landed in, the parchment names it by its own kind (its unknown
+  name), not by whatever item now sits in that slot, as the original does.
+- **Names:** "Cursed Rapier -1", "Moat Piranha" and "Venomous Bat" are spelt right; the yellow gem is the "Topaz Gem".
+- **Fixed in both modes:** the Pyramid of Cet's teleporter is off after the game is won; the spell memory's step no longer hangs when no
+  spell has mana; the level-up goes on when every listed skill is at level 12; thieves never take quest items; doors, lifts, the
+  Colosseum's turning room, spell effects and a blast's push keep the design's pace on fast displays; the view keeps turning during a long
+  mouse look (the system pointer is held while the look holds the cursor).
+- **Fixed in both modes (2):** a quest item sold to a shop by mistake can be bought back by any member; the skill picks a level-up could not
+  spend wait in the save for the member's next level-up.
+- **The Fixed rules** also correct: NPCs' trade prices (a haggler's buy-back never below what the NPC paid, a poor NPC pays its purse, a
+  quest item given is not resold, a shop counts only added enchantments and prices an added spell by its kind); a used item sold and bought back stays
+  used, and the Evil Eye comes back from its socket as it went in; a drop in the town no longer brings back what was just bought; kill
+  quests are offered when the target is already dead and pay a holder who was away; the Spirit of Rumphy pays his experience once and
+  says, at his death, the game's own unused line that he reforms; the Golden Lamp's three wishes stay with the lamp; level 10's scorpion
+  levers work once; a role quest begun no longer opens its guild; Reset Adventures keeps former classes; Medkawa stays after his talk; a
+  temple rebirth takes the fifth ability only by the willpower test; the Vampire's Ring and the Stone of Clover drain as other cursed items
+  do; a load keeps walking NPCs walking, starts the view afresh, gives creatures their own height.
+- **Fixed in both modes:** a blow from a hand whose weapon slot was cleared (a bite under way after a change of class) no longer stops the
+  program.
+- **Fixed mode, fights and effects:** a light beam stops at its reach; a collapse starts at its own first frame; lightning leaves other
+  effects' trails; bouncing and sliding effects stay at a wall; an event's effect at a member leaves the member where it stands; a fade start
+  of 128 or more is the most see-through, not a flash; sprites keep their light at the extremes; a bite under way keeps its hand; allies cast
+  Stone to Flesh on a companion turned to stone; summoned creatures carry no loot.
+- **Fixed mode, the world:** an item dropped on a low object (a crate, a headstone) slides off it; a step back on a ladder climbs down; a
+  rider takes no hold of a ladder; a standing raft or ship takes no other creature's bump; a gone object's looping sound stops; an NPC that has left
+  the party no longer holds back the random encounters (level 3).
+- **Fixed mode, the interface:** the journal lists a fourth class; the world waits while a member levels up; the view-distance keys don't act
+  behind a question or a book; the sheet shows the ship's form at sea and keeps a body's animation fix-ups after a change of robes.
+- **Buildings, both modes:** a click on the dialog window, or Space or Enter, shows the guildmaster's waiting lines at once (they stay in the
+  history, and the quest checks and rewards still happen); a guild's training line says "already trained" for that guild's own training.
+- **Fixed mode, the town and the level-up:** several levels gained before a guild visit give a round of training each; the level-up's
+  dialogs have a Back ball that undoes the choices made on that level (nothing is rolled again); during one visit a guildmaster does not
+  repeat a line to a member who heard it, and greets with the opening lines once.
+- **Ships, both modes:** a ship whose outline is caught on another ship or a wreck (the Marooned Shipwreck by Talrik's camp) can turn and
+  sail off it; the original holds it there for good and "Going ashore..." leaves the party aboard, a soft lock, so Classic has the fix too.
+- **The item box** (both modes) shows beside each protection what it gives worn: armour counts by the share of the body it covers, so Fire
+  20% on boots gives 3% ("Protect Fire:20% (worn 3%)"); a weapon's, a shield's or clothing's protections give none.
+- **Fixed mode:** the Warlock's class text at creation names the Moon and Fiend schools, the ones its guild trains.
+- **Both modes:** a body saved while it sinks is there after the load and vanishes when its time is up, as in the original (a run of the
+  original showed the load keeps it; the earlier Classic drop is gone).
+- **Fixed mode:** a reformed Spirit of Rumphy drops no treasure (only his first death does); the five kill quests whose guild checks the
+  level's own mark of the creature's death (the Werewolf, Doshi-Gin, Bloodbeard, Xydusa, the Hydra) are offered and paid late like the
+  others.
+- **Both modes:** a member who died stays dead after a change of level. Before, the next level (and a save made there) brought the member
+  back at 0 hit points: no blow could hurt it, so a fight around it never ended and the party was never counted as wiped out.
+- **Names, modified data:** the yellow gem is renamed "Topaz Gem" only while both gems are named "Amethyst Gem"; a data file that renamed
+  them itself (Ludmeister's mod: 164 "Topaz Gem") keeps its own names instead of showing two Topaz Gems.
+
 ## 0.9.0 (first public release)
 
 The first public release of the rewrite: a new program in C# (.NET 10) that plays Wizards & Warriors (Heuristic Park, 2000) from the

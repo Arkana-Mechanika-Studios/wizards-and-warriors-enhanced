@@ -20,6 +20,9 @@ public sealed class WalkMoveSeams : IWorldSeams
 
     /// <summary>The turning objects' own moves and turns.</summary>
     public TurningMover TurningMover => _turningMover;
+
+    /// <summary>The rules the turning objects' moves play with (switch 8.19b-ships).</summary>
+    public RuleSets.GameRules GameRules { set => _turningMover.GameRules = value; }
     private readonly Pusher _pusher;
 
     /// <summary>The push code, which a latched prop's drag also asks for its stack.</summary>

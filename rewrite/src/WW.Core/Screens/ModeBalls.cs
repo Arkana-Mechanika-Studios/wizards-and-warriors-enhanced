@@ -89,6 +89,9 @@ public sealed class ModeBalls(PartyControls controls, bool[] panelDirty, IModeFa
     /// <summary>Each member's special operation (<c>gPCSpecOpMode</c>): the party's controls' (one state with the click on a creature).</summary>
     public int[] SpecialOperation => controls.SpecialOperations;
 
+    /// <summary>The rules the game plays (<see cref="RuleSets.RuleSwitches.SpellMemoryStepEnds"/>); Classic by default, as the function tests build it.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>The use list's current entry (<c>gUseItemIDX</c>).</summary>
     public int UseIndex { get; internal set; }
 
@@ -344,13 +347,20 @@ public sealed class ModeBalls(PartyControls controls, bool[] panelDirty, IModeFa
         }
     }
 
-    /// <summary>A scroll button in the spell mode: the remembered spells turn by one (forward or back) until one whose school has mana comes first, which is readied.</summary>
-    // orig: AdvanceSpellMemory_ (d6spoke.c)
+    /// <summary>
+    /// A scroll button in the spell mode: the remembered spells turn by one (forward or back) until one whose school has mana comes first, which is readied.
+    /// BUG 1.2.5 (<see cref="RuleSets.RuleSwitches.SpellMemoryStepEnds"/>, on in both modes): the original stops only when the first entry comes round again; a
+    /// memory whose first entry is empty, with spells behind it and no mana for any, never gives it back (the condense fills the slot), and the game hangs. The
+    /// fix stops after five turns, one round of the memory.
+    /// </summary>
+    // orig: AdvanceSpellMemory_ (d6spoke.c); the hang: its step loop, in the original
     public void AdvanceSpellMemory(int member, int step)
     {
         var memory = SpellMemory[member];
         var record = facts.Record(member);
         var first = memory[0];
+        var stepEnds = GameRules.IsOn(RuleSets.RuleSwitches.SpellMemoryStepEnds);
+        var turns = 0;
         if (step != 0)
         {
             int spell;
@@ -389,7 +399,7 @@ public sealed class ModeBalls(PartyControls controls, bool[] panelDirty, IModeFa
                 spell = memory[0];
                 skip = spell == NoSpell || record.Mana[facts.School(spell)] <= 0;
             }
-            while (skip && spell != first);
+            while (skip && spell != first && (!stepEnds || ++turns < Remembered));
         }
         controls.PanelClear = 1;
         panelDirty[member] = true;

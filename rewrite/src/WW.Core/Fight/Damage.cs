@@ -268,6 +268,7 @@ public sealed class Damage(CreatureTable table, Party party, AttackQueue queue, 
         }
         c.HitPoints = 0;
         c.DeathState = DeathStates.Dead;
+        RumphyReforms(c);
         if ((c.AiFlags & CreatureFlags.NoReward) == 0)
         {
             Reward(mon, c, attacker);
@@ -282,6 +283,37 @@ public sealed class Damage(CreatureTable table, Party party, AttackQueue queue, 
         c.RiseLimit = (float)((double)y - c.Height);
         c.FallStart = BodyRestMs;
     }
+
+    /// <summary>The rules the game plays with (Classic when none is given): a kill asks switch G47.</summary>
+    public RuleSets.GameRules GameRules { get; set; } = RuleSets.GameRules.Classic;
+
+    /// <summary>Shows a text of TEXTPAK by number on the message line (none in tests).</summary>
+    public Action<int>? ShowText { get; set; }
+
+    // the Spirit of Rumphy (D6MONS record 12, NPC 86) and the game's unused text of his reforming
+    private const short RumphyKind = 12;
+    private const int RumphyReformsText = 1130;
+
+    // BUG: with switch G47 on (Fixed) the Spirit of Rumphy pays his experience and drops his treasure once: level 1's triggers make him anew (T142) each time
+    // the party walks from Kerah's statue into his chamber after his death, each copy with its full 6,954 and its treasure, so he could be farmed. A copy made
+    // after his first death (his NPC's life state already written) pays 0 and drops nothing (Reward), and each death shows text 1130, which the game has but
+    // no trigger shows ("...the remnants of the ghost begin to reform")
+    private void RumphyReforms(Creature c)
+    {
+        if (c.Kind != RumphyKind || !GameRules.IsOn(RuleSets.RuleSwitches.RumphyPaysOnce))
+        {
+            return;
+        }
+        if (IsReformedRumphy(c))
+        {
+            c.ExperienceValue = 0;
+        }
+        ShowText?.Invoke(RumphyReformsText);
+    }
+
+    // a copy of Rumphy made after his first death, with switch G47 on; his NPC's life state is written only after the reward, so it holds the earlier death
+    private bool IsReformedRumphy(Creature c) =>
+        c.Kind == RumphyKind && GameRules.IsOn(RuleSets.RuleSwitches.RumphyPaysOnce) && c.Species != 0 && book.NpcStatus[c.Species] != 0;
 
     // the kill's credit, counters, quests, experience and treasure
     // C: the killer's latched prop is told first; its kill counts only with its record's flag, and a remote member's score is told to the network
@@ -309,7 +341,7 @@ public sealed class Damage(CreatureTable table, Party party, AttackQueue queue, 
         steps.ShareExperience(mon, attacker);
         c.ExperienceValue = 0;
         c.Damagers = 0;
-        if (mon >= CreatureTable.PartySlots && c.Type is { } t)
+        if (mon >= CreatureTable.PartySlots && c.Type is { } t && !IsReformedRumphy(c))
         {
             seams.DropTreasure(t.Treasure, mon);
         }

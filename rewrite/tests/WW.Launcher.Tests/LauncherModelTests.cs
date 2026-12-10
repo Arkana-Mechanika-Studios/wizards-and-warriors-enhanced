@@ -178,6 +178,21 @@ public sealed class LauncherModelTests
     }
 
     [Fact]
+    public void TheRulesOfNewGamesAreTheGamesOwnRowAndWriteTheSameSetting()
+    {
+        Assert.DoesNotContain("Gameplay", LauncherModel.Pages);                      // the game's options stay in the game (0.9.0)
+        var model = new LauncherModel(Machines.Context(Machines.WithGame()));
+        var rules = LauncherModel.NewGameRules;
+        Assert.Same(Assert.Single(SettingRows.All, r => r.Label == SettingRows.RulesForNewGames), rules);
+        Assert.Equal("Fixed", rules.Value(model.Settings));                            // the default
+        Assert.True(model.Step(rules, 1));
+        Assert.Equal(("classic", "Classic"), (model.Settings.Rules, rules.Value(model.Settings)));
+        Assert.Equal("classic", model.Result().Rules);
+        Assert.True(model.Step(rules, 1));
+        Assert.Equal("fixed", model.Settings.Rules);
+    }
+
+    [Fact]
     public void AFixedRowDoesNotChange()
     {
         var model = new LauncherModel(Machines.Context(Machines.WithGame(), new Dictionary<string, string> { ["Vertical sync"] = "--vsync" }));

@@ -175,6 +175,7 @@ public static partial class LevelLoader
         var exe = files.Read(ExeName);
         var image = ExeImage.Open(exe);
         var tables = GameExeTables.Read(exe);
+        save = SavedMods.Settle(save, LudmeisterBridge.ModOf(exe));   // the mod the game plays against the folder's (1.0 bridge: the mod's program)
         var (map, interiors) = Terrain(save.Spoke, files, tables);
         // a dungeon's placeholder entry (Terrain_BSPNull_) has no BSP: an empty one, which no box or tile rectangle reaches
         var bsps = interiors.Interiors.Select(p => p.Name == PlacedInterior.NullName ? null : BspLevel.Parse(files.Read(p.Name + ".bsp"))).ToArray();
@@ -192,7 +193,7 @@ public static partial class LevelLoader
             Creatures = contents.Creatures,
             CreatureCount = contents.CreatureCount,
             Nav = contents.Nav,
-            RandomSeed = contents.RandomSeed,
+            RandomSeed = contents.RandomSeed, GameRules = save.GameRules,
             Ready = (save.ReadyModes, save.ReadyData), ReadyTargets = save.ReadyTargets,
             Torches = save.Torches, SpellLights = save.SpellLights, SpiritEye = save.SpiritEye,
             Held = (save.CombatIds, save.LatchedProps, save.InspectLevels, save.InspectTraps),
@@ -239,8 +240,7 @@ public static partial class LevelLoader
                 path => SpeechFiles.PlayMs(files.Read(path))),
         };
         var itemModels = tables.Models.Items.Select(m => m.FileName.Length == 0 ? "" : ModelRoot + ItemFolder + m.FileName).ToArray();
-        game = WithItemModels(game, itemModels, tables, files);
-        game = WithSavedLists(game with { FreshEntries = contents.FreshEntries }, save, image);
+        game = WithSavedLists(WithItemModels(game, itemModels, tables, files) with { FreshEntries = contents.FreshEntries }, save, image);
         return new WalkStart(game, level, modelFiles, contents.Objects, contents.CreatureModels)
         {
             Foliage = contents.Foliage,
@@ -357,6 +357,12 @@ public static partial class LevelLoader
 
     // one dialogue file's scripts by number, none where the file is missing
     // orig: LoadNpcPakHead_, NPCLoadCode_ (npc.c); LoadGmPakHead_, GMLoadCode_ (guild.c); C# (DialoguePak)
+    /// <summary>The quest items of the game's files: the kinds' quest mark and the kinds the NPCs' and guildmasters' scripts take or wait for.</summary>
+    // new: the town's shops ask it (switch S3), as the walk's thefts do (WalkWorld's QuestKinds)
+    public static WW.Core.Scripts.QuestKinds QuestItems(IGameFiles files, IReadOnlyList<WW.Core.Fight.ItemKind> kinds) =>
+        new(kinds, Scripts(files, DialoguePak.NpcFile, DialoguePak.NpcSlots, DialoguePak.Npcs, DialoguePak.Npc),
+            Scripts(files, DialoguePak.GuildFile, DialoguePak.GuildSlots, DialoguePak.Guildmasters, DialoguePak.Guildmaster));
+
     private static IReadOnlyList<DialogueScript> Scripts(IGameFiles files, string file, int slots, int count, Func<IReadOnlyList<byte[]>, int, DialogueScript> script)
     {
         if (!files.Exists(file))
@@ -382,7 +388,7 @@ public static partial class LevelLoader
         {
             members[m.Slot] = m.Character.Name;
         }
-        var templates = MonsterDatabase.Parse(files.Read(MonsterFile)).Records.Select((r, i) => (Id: i + 1, r.Name)).ToDictionary(t => t.Id, t => t.Name);
+        var templates = MonsterDatabase.Parse(files.Read(MonsterFile)).Records.ToDictionary(r => r.Id, r => NameFixes.Monster(r.Id, r.Name));
         var kinds = new string[ItemKindReader.Slots];
         var unknown = new string[ItemKindReader.Slots];
         Array.Fill(kinds, string.Empty);
@@ -390,7 +396,7 @@ public static partial class LevelLoader
         var items = ItemDatabase.Parse(files.Read(ItemFile)).Records;
         for (var i = 0; i < items.Count && i + 1 < kinds.Length; i++)
         {
-            kinds[i + 1] = items[i].Name;
+            kinds[i + 1] = NameFixes.Item(items[i].Id, n => n >= 1 && n <= items.Count ? items[n - 1].Name : string.Empty);
             unknown[i + 1] = items[i].UnidentifiedName;
         }
         return new StartingTexts(TextReaders.ReadStrings(files.Read(TextReaders.StringFile)), TextReaders.ReadMessages(files.Read(TextReaders.MessageFile)),

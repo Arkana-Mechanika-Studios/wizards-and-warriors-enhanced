@@ -87,9 +87,13 @@ public static class SaveGameReader
 
         var members = Enumerable.Range(0, MemberCount).Where(i => header[MemberPresentWord + i] != 0)
             .Select(i => { r.Seek(header[MemberOffsetWord + i]); return Member(r, i); }).ToList();
+        var (rules, modMarks, ownRecord) = SavedMods.Records(file.Span);   // the program's own records in the gap the original never reads
         return new SaveGame(description, date, spoke, slots[..Math.Clamp(partyCount, 0, MemberCount)], leaders, steered, cameraMan, rotation, ownCamera, clock, members)
         {
             Segment = Segment(file, header[ArchiveOffsetWord], spoke),
+            GameRules = SavedMods.Rules(rules.Rules, modMarks),
+            RulesNotice = rules.Notice,
+            KeepsOwnRecord = ownRecord, ModMarks = modMarks,
             WorldStates = worldStates,
             ReadyModes = readyModes,
             ReadyData = readyData,
@@ -186,6 +190,10 @@ public static class SaveGameReader
             MaxMana = Shorts(At(new ByteReader(record, "roster character"), MaxManaOffset), Schools),
         };
     }
+
+    /// <summary>A member's character as its record (pc, 10,232 bytes) holds it now: a record the walk laid its fields over reads as a load would read it.</summary>
+    // orig: RestoreCurrentGame_ (segwrite.c); the pc record read whole
+    public static SavedCharacter CharacterOf(byte[] record) => Character(new ByteReader(record, "save character"));
 
     // orig: _pc (d6glob.c); the record's fields by rewrite/semantics/pc.csv
     private static SavedCharacter Character(ByteReader r)

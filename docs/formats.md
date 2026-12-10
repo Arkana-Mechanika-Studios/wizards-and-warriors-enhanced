@@ -229,8 +229,9 @@ The `Member*Bytes.cs` files split a member record into item, spell, experience a
 
 Folder: `rewrite/src/WW.Content/ExeTables/`.
 Entry point: `GameExeTables.cs`, which takes the bytes of the player's `deep6.exe`.
-`ExeImage.cs` checks the file's SHA-256 and accepts one known build.
-Any other file raises an error that names the actual and the supported hash.
+`ExeImage.cs` checks the file's SHA-256 and accepts the GOG build, or a copy of it edited only in its data segment (DGROUP: names, texts, tables),
+checked by the SHA-256 of every other part.
+Any other file raises an error that names the part that differs and the actual and the supported hash.
 Addresses are turned into file offsets through the PE section table.
 
 | Table | Reader | Content |

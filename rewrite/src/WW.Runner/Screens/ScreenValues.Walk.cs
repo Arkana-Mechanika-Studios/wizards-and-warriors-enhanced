@@ -32,7 +32,7 @@ public static partial class ScreenValues
         }
         if (sheet.Current is JournalBook journal)
         {
-            JournalValues.Add(journal, pc, Saved(game, member) ?? pc, t.Strings, texts, images);
+            JournalValues.Add(journal, pc, Saved(game, member) ?? pc, t.Strings, texts, images, game.Rules);
         }
         if (sheet.Current is MapBook map)
         {

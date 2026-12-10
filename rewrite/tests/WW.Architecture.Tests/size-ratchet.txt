@@ -12,15 +12,15 @@ file WW.Core/Items/Traps.cs 603
 file WW.Core/Missiles/MissileFlight.cs 618
 file WW.Core/Physics/WorldMover.cs 794
 file WW.Core/Physics/WorldObject.cs 722
-file WW.Core/Scripts/GuildMachine.cs 764
-file WW.Core/Scripts/NpcMachine.cs 1129
+file WW.Core/Scripts/GuildMachine.cs 732
+file WW.Core/Scripts/NpcMachine.cs 1105
 file WW.Core/SpellAnimation/MovingEffects.cs 684
 file WW.Core/Walking/CreatureWalker.cs 656
 file WW.Core/Walking/PathFinder.cs 1020
 file WW.Host.Sdl/Gpu/GpuRenderer.cs 734
 file WW.Runner/Replay/SessionReplay.cs 646
-file WW.Runner/Screens/TownGame.cs 665
-file WW.Runner/Walk/WalkGame.cs 880
+file WW.Runner/Screens/TownGame.cs 651
+file WW.Runner/Walk/WalkGame.cs 856
 method WW.Content/Records/ItemDatabase.cs ItemDatabase.Decode 108
 method WW.Content/Records/MonsterDatabase.cs MonsterDatabase.Decode 131
 method WW.Core/Atmosphere/Sky.cs Sky.SkyColors 143
@@ -65,7 +65,7 @@ method WW.Core/Screens/TalkRequest.cs TalkRequest.Carry 83
 method WW.Core/Screens/TownHub.cs TownHub.Turn 88
 method WW.Core/Screens/WorldInterface.cs WorldInterface.LoopTurn 87
 method WW.Core/Scripts/NpcMessages.cs .NpcMessages 374
-method WW.Core/SpellAnimation/EffectMaking.cs EffectMaking.SetUp 212
+method WW.Core/SpellAnimation/EffectMaking.cs EffectMaking.SetUp 207
 method WW.Core/Text/DialogQueue.cs DialogQueue.Check 95
 method WW.Core/Text/FightText.cs FightText.Effect 94
 method WW.Core/Walking/CreatureWalker.cs CreatureWalker.OrderedStep 90

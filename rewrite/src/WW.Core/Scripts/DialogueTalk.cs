@@ -18,6 +18,9 @@ public sealed class DialogueTalk(Party members, WorldStates states, short[] npcS
     /// <summary>The running script's code and program counter (shared with the NPCs' machine).</summary>
     public ScriptCursor Cursor { get; } = new();
 
+    /// <summary>The rules the game plays with (Classic when none is given): the guilds' kill quests ask switch 8.5.</summary>
+    public RuleSets.GameRules GameRules { get; set; } = RuleSets.GameRules.Classic;
+
     /// <summary>The party slot the running script is for (<c>_PCNUM</c>).</summary>
     public int Member { get; set; }
 

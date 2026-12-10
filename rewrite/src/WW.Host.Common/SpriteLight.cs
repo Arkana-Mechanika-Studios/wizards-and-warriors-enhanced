@@ -37,7 +37,8 @@ public static class SpriteLight
     /// </summary>
     // orig: Part_DrawSprite_ (model.c); its light level
     // C: the negated light is a byte (-128 stays -128, unclamped); the faded light is chopped to an int (__CHP, fistp) and only its low byte read, as signed
-    public static int Level(sbyte light, int adjust, bool fullLight, float depth, float start, float slope, bool perPixel = false)
+    // Fixed (1.1.25, held): the negated light and the faded light are held to 0 to 31 as whole numbers, so no extreme light wraps to black
+    public static int Level(sbyte light, int adjust, bool fullLight, float depth, float start, float slope, bool perPixel = false, bool held = false)
     {
         if (fullLight)
         {
@@ -45,10 +46,11 @@ public static class SpriteLight
         }
         if (light < 0)
         {
-            return unchecked((sbyte)-light);
+            return held ? Math.Clamp(-light, 0, Brightest) : unchecked((sbyte)-light);
         }
-        var faded = unchecked((sbyte)Chop(Faded(adjust + light, depth, start, slope, perPixel)));
-        return Math.Clamp((int)faded, 0, Brightest);
+        var chopped = Chop(Faded(adjust + light, depth, start, slope, perPixel));
+        var faded = held ? chopped : unchecked((sbyte)chopped);
+        return Math.Clamp(faded, 0, Brightest);
     }
 
     // __CHP then fistp dword: the value cut toward zero; NaN and out of range give the integer indefinite (0x80000000)

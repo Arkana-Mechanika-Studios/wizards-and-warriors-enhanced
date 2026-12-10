@@ -34,7 +34,7 @@ public sealed partial class WalkWorld
         var seconds = (float)(frameMs / MsPerSecond);
         var clock = new FrameClock(frameMs, frameMs / ThrottleBase, seconds);
         Simulation.Clock.PumpTick(frameMs, RunningStatusFlag, _net);
-        _partySeams.Physics = new PhysicsFrame(seconds, Gravity, SwimSink, JumpVelocity);
+        _partySeams.Physics = new PhysicsFrame(seconds, Gravity, SwimSink, JumpVelocity, DesignPace: true);
         _creatureSeams.Physics = _partySeams.Physics;
         Simulation.CheckFightRamp();
         _partyFrame = new PartyFrame(clock, Simulation.Ramping, EncounterState.Distance, _start.Spoke, Time.PhaseMultiplier, false, _start.OwnCamera, Steered);

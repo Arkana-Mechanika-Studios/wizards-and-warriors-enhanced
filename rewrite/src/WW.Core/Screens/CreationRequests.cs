@@ -302,14 +302,19 @@ public sealed class AbilityPoints(PartyMember member, int points, ICreationLayou
 /// <param name="tables">Which skills the role can train.</param>
 /// <param name="layout">Where the skills are.</param>
 /// <param name="sounds">Where the interface sounds go; none for a request without sound.</param>
+/// <param name="rules">The game's rules (none: Classic): a mod's Quick Learner (LM-4).</param>
 // orig: ChooseSkill_, ChooseSkillReq_ (pccreate.c); as the original behaves
 // tests: NewGameTests, CreationReplayTests (the replay: screen trace hook 18), ScrolledSkillsTests
-public sealed class SkillChoice(PartyMember member, bool confirm, CreationTables tables, ICreationLayout layout, SoundCues? sounds = null)
+public sealed class SkillChoice(PartyMember member, bool confirm, CreationTables tables, ICreationLayout layout, SoundCues? sounds = null,
+    RuleSets.GameRules? rules = null)
 {
-    private const int MostListed = 20, MostLevel = 12, Raise = 100, StudyBonus = 25;
+    private const int MostListed = 20, MostLevel = 12, Raise = 100, StudyBonus = 25, ModStudyBonus = 15;
 
     /// <summary>The ball's press.</summary>
     public CreationBall Ball { get; } = new(sounds);
+
+    /// <summary>The points a pick adds to a skill: 100, and a Quick Learner's 25 more (with the rules' LM-4, Ludmeister's ChooseSkill_+0x656: 15).</summary>
+    public int PickPoints => Raise + (!member.HasTrait(Trait.QuickLearner) ? 0 : rules?.IsOn(RuleSets.RuleSwitches.ModQuickLearnerFifteen) == true ? ModStudyBonus : StudyBonus);
 
     /// <summary>A skill was raised.</summary>
     public bool Picked { get; private set; }
@@ -397,11 +402,7 @@ public sealed class SkillChoice(PartyMember member, bool confirm, CreationTables
         // orig: ChooseSkill_ (pccreate.c); sfxHandle[23] when a skill is raised
         sounds?.Play(InterfaceSounds.Click);
         Picked = true;
-        member.SkillPoints[skill] += Raise;
-        if (member.HasTrait(Trait.QuickLearner))
-        {
-            member.SkillPoints[skill] += StudyBonus;
-        }
+        member.SkillPoints[skill] += (short)PickPoints;
         if (!confirm)
         {
             Result = 1;

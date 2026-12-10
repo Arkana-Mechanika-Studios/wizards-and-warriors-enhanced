@@ -2,6 +2,7 @@ using WW.Content;
 using WW.Content.ExeTables;
 using WW.Content.Models;
 using WW.Content.Records;
+using WW.Content.Saves;
 using WW.Content.Textures;
 using WW.Core.Creatures;
 using WW.Core.Physics;

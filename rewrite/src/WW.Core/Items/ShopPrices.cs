@@ -26,7 +26,7 @@ public enum PriceFor
 /// <param name="bodyPartShares">An armour's share by body part (<c>_ACBodyPart</c>), for its resistances' worth; none: 0 each.</param>
 // orig: GetSaleItemPrice_ (townsmit.c); from the original, checked against the original
 // tests: WW.FunctionTests Screens6Adapters (GetSaleItemPrice_), Screens7Adapters (with enchantments)
-public sealed class ShopPrices(IReadOnlyList<ItemKind> kinds, IReadOnlyList<short>? bodyPartShares = null)
+public sealed partial class ShopPrices(IReadOnlyList<ItemKind> kinds, IReadOnlyList<short>? bodyPartShares = null)
 {
     private readonly IReadOnlyList<short> _shares = bodyPartShares ?? new short[ItemEnchants.BodyParts];
 
@@ -118,5 +118,5 @@ public sealed class ShopPrices(IReadOnlyList<ItemKind> kinds, IReadOnlyList<shor
 
     // the worth of an item's enchantments (the mage's tally by kind)
     // orig: CalcEnchantItemValue_ (townmage.c); C#: ItemEnchants.Value
-    private int EnchantValue(PartyMember member, int kind, int slot) => ItemEnchants.Value(member, kinds[kind], slot, _shares);
+    private int EnchantValue(PartyMember member, int kind, int slot) => ItemEnchants.Value(member, kinds[kind], slot, _shares, GameRules);
 }

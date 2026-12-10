@@ -29,6 +29,7 @@ internal sealed unsafe partial class GpuRenderer
     // scene's time unless `world` is false (a screen's model, no fog), the far plane, the lights near
     private void PushFrame(SDL_GPUCommandBuffer* commands, in SceneFrame scene, in Atmosphere.Look look, in ViewPoint view, float aspect, bool world = true)
     {
+        _lightHeld = scene.Atmosphere.SpriteLightHeld;
         if (world)
         {
             _fogTables.Advance(scene.TimeMs, look.FogColour);
@@ -64,5 +65,8 @@ internal sealed unsafe partial class GpuRenderer
     // not faded by depth (per-pixel colouring keeps the light: the fog is FogAmount's)
     // orig: Part_Draw_ (model.c); its software path's face light (the light and point light bytes, kept within 0 to 31): SpriteLight.Level; a
     // FULLBRIGHT object (+0x75 bit 1) at row 31, its faces and its sprites
-    private static int ModelLevel(in SceneObject o) => SpriteLight.Level(o.Light, o.PointLight, o.FullyLit, 0f, 0f, 0f, perPixel: true);
+    private int ModelLevel(in SceneObject o) => SpriteLight.Level(o.Light, o.PointLight, o.FullyLit, 0f, 0f, 0f, perPixel: true, held: _lightHeld);
+
+    // the frame's rules hold the light to its range (SceneAtmosphere.SpriteLightHeld: switch 1.1.25, Fixed)
+    private bool _lightHeld;
 }

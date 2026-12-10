@@ -246,6 +246,9 @@ public sealed class WorldItems(IReadOnlyList<ItemKind> kinds, LevelObjects objec
         return slot;
     }
 
+    /// <summary>The rules the game plays with: switch KD-1 (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>An item dropped near a place (radius as given, lifted 256, the dropped mode) and listed for the purge; its slot or 0.</summary>
     // orig: DropItemInTheWorld_ (treasure.c); as the original behaves
     public int Drop(int kind, Vec3 at, int radius, InventoryItem? instance)
@@ -253,6 +256,10 @@ public sealed class WorldItems(IReadOnlyList<ItemKind> kinds, LevelObjects objec
         var slot = Put(kind, at, DropLift, radius, DropMode, instance);
         if (slot != 0)
         {
+            if (GameRules.IsOn(RuleSets.RuleSwitches.DroppedItemsSlideOff) && world.TerrainObjects.TryGetValue(slot, out var body))
+            {
+                body.SlidesOffTops = true;    // Fixed (KD-1): a member's drop or a creature's loot slides off a low object's top
+            }
             AddToList(slot);
         }
         return slot;

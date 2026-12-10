@@ -138,6 +138,9 @@ public interface IBuildingLayout
     /// <remarks><paramref name="portraits"/> are the entries of a list of portraits (the temple's rites), or null.</remarks>
     ScreenLayout Build(BuildingScreen screen, int partyCount, IReadOnlyList<BuildingBall> balls, IReadOnlyList<int>? items, IReadOnlyList<string> answers,
         IReadOnlyList<int>? portraits = null);
+
+    /// <summary>The dialog window, where a click fast-forwards the guildmaster's lines.</summary>
+    ScreenArea DialogWindow { get; }
 }
 
 /// <summary>What one building's screen does with its balls: its own rules (<see cref="Tavern"/>, <see cref="Shipyard"/>, <see cref="TownHall"/>, their sub screens).</summary>
@@ -414,6 +417,11 @@ public sealed partial class TownBuilding : IBuildingSeams
         var field = Layout.Field(LastField);
         InputRead?.Invoke();
         var onAnswer = field is { Command: (int)BuildingCommand.Answer };
+        // new: a click on the dialog window (not on its skull) fast-forwards the lines waiting, through the block (both modes; BuildingTalk.FastForward)
+        if (pointer.Clicked && field is not { Command: (int)BuildingCommand.DialogSkull } && _layout.DialogWindow.Holds(pointer.X, pointer.Y))
+        {
+            Talk.FastForward();
+        }
         if (Talk.CheckBlock(onAnswer, Party.Steered, queued: Talk.Queued, elapsedMs) != 0)
         {
             field = null;

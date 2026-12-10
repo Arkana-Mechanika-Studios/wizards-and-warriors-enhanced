@@ -130,6 +130,20 @@ public sealed class EventWorld(EventCode code, WorldStates states, CreatureTable
     // orig: _g_frameMS (d6spoke.c), _gUPDFreq (monster.c), _gWorldClock (wclock.c)
     public int FrameMs { get; set; }
 
+    /// <summary>
+    /// The game's design frame in milliseconds (<c>CheckW95Msg_</c>'s time_throttle = g_frameMS / 45.0, d6win95.c): the length of every frame of the original's
+    /// recordings (45 or 46 ms), and the pace the doors' steps are timed at on a shorter frame (<see cref="ShortFrame"/>).
+    /// </summary>
+    // new: the frame the event queue's per-frame counts are made for (D-Q14, G13: fixed in both modes; as the town's turn, original-register.md 8.20)
+    public const int DesignFrameMs = 45;
+
+    /// <summary>
+    /// The frame is shorter than the design frame (a display above 22 frames a second): the event queue keeps what a frame's step falls short of, so a door
+    /// moves by the time as on the design frame (<see cref="EventQueueRunner"/>, <see cref="DoorMover.KeepsFraction"/>). A frame of 0 ms (a replay's pause)
+    /// and every frame of 45 ms or more run as the original's.
+    /// </summary>
+    public bool ShortFrame => FrameMs is > 0 and < DesignFrameMs;
+
     /// <summary>The update rate a speed is given in (<c>gUPDFreq</c>).</summary>
     public int UpdateRate { get; set; } = 50;
 

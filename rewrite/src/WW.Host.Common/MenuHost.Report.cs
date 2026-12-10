@@ -25,7 +25,8 @@ internal sealed partial class MenuHost
         {
             Say("report: no picture to attach yet (nothing is drawn)");
         }
-        var line = ReportMaker.MakeInGame(_settingsPath, _recorder, picture is { } shot ? PngWriter.Encode(shot.Width, shot.Height, shot.Rgba) : null, _run);
+        var line = ReportMaker.MakeInGame(_settingsPath, _recorder, picture is { } shot ? PngWriter.Encode(shot.Width, shot.Height, shot.Rgba) : null, _run,
+            _session?.Game.RulesLine);
         Console.WriteLine("report: " + line);
         if (ReportAt is null)
         {

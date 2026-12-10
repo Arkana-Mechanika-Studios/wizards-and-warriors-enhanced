@@ -31,8 +31,14 @@ public static class ItemEnchants
     /// </summary>
     // orig: CountItemEnchants_ (townmage.c); as the original behaves: a jump table of 13; cases 0 to 2 share one block that counts once, so
     // only count 0 can be 1; damage and armour are not clamped (a negative count adds to the total)
-    public static int Count(PartyMember member, ItemKind kind, int slot, int[] counts)
+    // BUG: with switches 1.1.21i and X2 on (Fixed) the count is the one the code meant: an added spell counts under its own enchantment (Zap 0, Flamestrike 1,
+    // Iceball 2: their price rates 200, 300, 400), and the resistances, heft and regeneration count only what is above the kind's own (CountItemEnchants_
+    // takes the kind's own for damage, toughness and armour, not for these), so a shop item is not worth more than its price
+    public static int Count(PartyMember member, ItemKind kind, int slot, int[] counts, RuleSets.GameRules? rules = null)
     {
+        rules ??= RuleSets.GameRules.Classic;
+        var spellByKind = rules.IsOn(RuleSets.RuleSwitches.AddedSpellByKind);
+        var addedOnly = rules.IsOn(RuleSets.RuleSwitches.SaleCountsAddedEnchantments);
         Array.Clear(counts, 0, Kinds);
         if (slot == NoSlot)
         {
@@ -43,16 +49,17 @@ public static class ItemEnchants
         // a spell the kind does not carry (the kind's word +0x5C 0, the instance's +0x20 not)
         if (kind.Spell == 0 && item.Spell != 0)
         {
-            counts[Spell] = 1;
+            counts[spellByKind ? SpellEnchantment(item.Spell) : Spell] = 1;
             total++;
         }
         for (var r = 0; r < CountedResistances.Length; r++)
         {
-            counts[FirstResistance + r] = item.Resistances[CountedResistances[r]] / ResistanceStep;
+            var resisted = item.Resistances[CountedResistances[r]] - (addedOnly ? kind.Resistances[CountedResistances[r]] : 0);
+            counts[FirstResistance + r] = resisted > 0 ? resisted / ResistanceStep : 0;
             total += counts[FirstResistance + r];
         }
         // the heft above the kind's, a negative kind's taken off (a cursed kind's heft is not a debt), never below 0
-        var heft = item.Heft - (kind.Heft < 0 ? kind.Heft : 0);
+        var heft = item.Heft - (kind.Heft < 0 || addedOnly ? kind.Heft : 0);
         counts[Heft] = heft > 0 ? heft : 0;
         total += counts[Heft];
         counts[Damage] = item.Damage.Bonus - kind.Damage.Bonus;
@@ -62,10 +69,11 @@ public static class ItemEnchants
         total += counts[Toughness];
         counts[Armor] = item.ArmorClass - kind.ArmorClass;
         total += counts[Armor];
-        if (item.Regeneration > 0)
+        var regeneration = item.Regeneration - (addedOnly ? kind.Regeneration : 0);
+        if (regeneration > 0)
         {
-            counts[Regeneration] = item.Regeneration;
-            total += item.Regeneration;
+            counts[Regeneration] = regeneration;
+            total += regeneration;
         }
         if (item.Tail[MarkByte] > 0)
         {
@@ -82,14 +90,14 @@ public static class ItemEnchants
     /// </summary>
     // orig: CalcEnchantItemValue_ (townmage.c); as the original behaves: a jump table of 13; _ACBodyPart (pccreate.c: the armour's share by
     // body part, words; part 5 reads part 2's); 32-bit products
-    public static int Value(PartyMember member, ItemKind kind, int slot, IReadOnlyList<short> bodyPartShares)
+    public static int Value(PartyMember member, ItemKind kind, int slot, IReadOnlyList<short> bodyPartShares, RuleSets.GameRules? rules = null)
     {
         if (slot == NoSlot)
         {
             return 0;
         }
         var counts = new int[Kinds];
-        var n = Count(member, kind, slot, counts) + 1;
+        var n = Count(member, kind, slot, counts, rules) + 1;
         var charges = member.Items[slot].Charges;
         var resistances = counts[FirstResistance] + counts[FirstResistance + 1] + counts[FirstResistance + 2];
         var resisted = false;
@@ -133,6 +141,10 @@ public static class ItemEnchants
         }
         return sum;
     }
+
+    // the enchantment an added spell is, by the spell the magic shop lays (Enchanting.Lay): Flamestrike 1, Iceball 2, else Zap 0
+    // new: CountItemEnchants_'s cases 1 and 2 as the code meant them (switch 1.1.21i)
+    private static int SpellEnchantment(short spell) => spell switch { Enchanting.FlamestrikeSpell => 1, Enchanting.IceballSpell => 2, _ => Spell };
 
     // the resistances' base: 2,500, an armour's (category 3) by its body part's share in percent (part 5 reads part 2's)
     private static int ResistanceWorth(ItemKind kind, IReadOnlyList<short> shares)

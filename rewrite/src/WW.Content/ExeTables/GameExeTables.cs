@@ -20,7 +20,7 @@ public sealed record GameExeTables(
 {
     /// <summary>
     /// Reads every table from the bytes of <c>deep6.exe</c>. Throws <see cref="ContentFormatException"/> for any file other
-    /// than the supported GOG build (see <see cref="ExeImage.SupportedSha256"/>).
+    /// than the supported GOG build or a copy of it edited only in its data (see <see cref="ExeImage.Refusal"/>).
     /// </summary>
     public static GameExeTables Read(ReadOnlyMemory<byte> exeFile)
     {

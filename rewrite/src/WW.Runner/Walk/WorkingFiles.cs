@@ -1,5 +1,6 @@
 using WW.Content.Saves;
 using WW.Core.Fight;
+using WW.Core.RuleSets;
 using WW.Runner.Assets;
 
 namespace WW.Runner.Walk;
@@ -35,6 +36,9 @@ public sealed class WorkingFiles
 
     /// <summary>The folder's files: world data, segments, journals, automap, shops, the roster as last restored (the town keeps its own); the party's flags in its header.</summary>
     public GameArchive Files { get; private set; }
+
+    /// <summary>What the game keeps beyond the original's save (a loaded save's gap's, else nothing yet): the town and the walk share it, a save writes it.</summary>
+    public GameExtras Extras { get; private init; } = new();
 
     /// <summary>The archive of the last adventure's start (<c>D6ARCHIV.DAT</c>), null where the folder has none; the inn offers the revert while there is one.</summary>
     public byte[]? Adventure { get; private set; }
@@ -117,7 +121,7 @@ public sealed class WorkingFiles
         var files = file.Archive is { } archive ? GameArchive.Parse(archive) : new GameArchive();
         files.Warship = file.Warship;
         files.UniqueBits = file.UniqueBits;
-        return new WorkingFiles(files, file.AdventureArchive ?? []);
+        return new WorkingFiles(files, file.AdventureArchive ?? []) { Extras = ExtrasRecord.Read(SaveGap.Extras(file.Gap)) };
     }
 
     /// <summary>The folder's files packed (<c>SaveArchive_</c>), with the town's roster where it is given (else the roster the files hold).</summary>

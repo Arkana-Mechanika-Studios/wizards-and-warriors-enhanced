@@ -167,4 +167,40 @@ public sealed partial class WalkGame
 
         public void ClearInput() => game._world.ClearPointer();
     }
+
+    // the level is left for a town: its segment written and kept for the way back in (the original's D6SEGnn.GAM in its folder), the party's records to the
+    // roster and the town's party, the town's screens open
+    // orig: ReturnToTown_ (d6spoke.c): PCMonsterRemove_ for the living members, SegWrite_Segment_, SaveWorldGameData_, ReturnParty_, UnloadSpokeSegment_
+    // C#: LevelArchive and SegmentWriter for the segment (as EnterTown below); TownGame.Return for ReturnParty_
+    private void ReturnHome(int town, int state)
+    {
+        EndEnchantments();
+        PutAway(leaving: true);
+        if (_levelSegment is { } loaded)
+        {
+            Folder.WriteSegment(_start.Spoke, SegmentWriter.Write(LevelArchive.Segment(_world, loaded)));
+        }
+        // SaveWorldGameData_: the clock, the NPCs' status and mind bits, the world states and the portals to D6WORLD.DAT
+        Folder.WriteWorld(_world);
+        var records = PartyRecords();
+        _home!.Return(records, town, state, _world.RandomSeed);
+        _atHome = true;
+        _interface = null;
+        _sheet = null;
+    }
+
+    // every member's enchantments end before its record goes to the town, so Toughen's hit points do not come home above the maximum (switch H-13, on in
+    // both modes: the patched game's)
+    // orig: ReturnToTown_ (d6spoke.c): PCMonsterRemove_ calls RemoveAllEnchantments_ before ReturnParty_
+    private void EndEnchantments()
+    {
+        if (!Rules.IsOn(Core.RuleSets.RuleSwitches.EnchantmentsEndInTown))
+        {
+            return;
+        }
+        foreach (var member in _world.World.Party)
+        {
+            _world.Deeds.Enchantments.RemoveAll(member);
+        }
+    }
 }

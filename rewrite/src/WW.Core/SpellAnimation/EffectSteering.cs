@@ -12,6 +12,8 @@ namespace WW.Core.SpellAnimation;
 // new: spelleff.c's movement helpers, each method citing its function; as the original behaves; tests: WW.FunctionTests AiAdaptersE
 public sealed class EffectSteering(CreatureTable creatures, ObjectWorld world, EffectTable effects, IEffectSeams seams)
 {
+    /// <summary>The rules the game plays with: switch 1.1.17d (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
     /// <summary>The cone a homing effect keeps (the cosine) when the caller passes the default.</summary>
     public const float DefaultCone = 0.9f;
 
@@ -308,14 +310,20 @@ public sealed class EffectSteering(CreatureTable creatures, ObjectWorld world, E
 
     // orig: EFX_Move_Collide_, EFX_Bounce_Collide_ (spelleff.c); the effect stands where the level stopped it
     // BUG: the original works out how far the clip moved it (Vec3_SubVec3Copy_) and then adds the clipped place itself, not that difference, to its graphic object
-    private static void Settle(Effect effect, Vec3 at)
+    private void Settle(Effect effect, Vec3 at)
     {
+        var moved = BodyShift(effect.Position, at, GameRules);
         effect.Position = at;
         if (effect.Body is { } body)
         {
-            body.Position = VectorMath.Sum(at, body.Position);
+            body.Position = VectorMath.Sum(moved, body.Position);
         }
     }
+
+    /// <summary>What a clipped effect's graphic object is moved by: the clipped place itself (the original's slip), or with switch 1.1.17d how far the clip moved it.</summary>
+    // orig: EFX_Move_Collide_, EFX_Bounce_Collide_ (spelleff.c); Vec3_SubVec3Copy_ then Vec3_AddVec3_ of the place, not the difference
+    public static Vec3 BodyShift(Vec3 unclipped, Vec3 clipped, RuleSets.GameRules rules) =>
+        rules.IsOn(RuleSets.RuleSwitches.BounceAtWall) ? VectorMath.Delta(unclipped, clipped) : clipped;
 
     // orig: EFX_Move_Collide_, EFX_Bounce_Collide_ (spelleff.c); their SM_Model_Collide_ call and its answer
     private bool HitModel(Effect effect, Vec3 from, Vec3 to)

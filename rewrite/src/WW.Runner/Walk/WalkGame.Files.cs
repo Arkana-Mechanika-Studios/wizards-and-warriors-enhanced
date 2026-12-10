@@ -12,6 +12,15 @@ namespace WW.Runner.Walk;
 // level is left or the game saved
 public sealed partial class WalkGame
 {
+    // the working files of a walk without its town (a replay's walk from a save): the loaded save's, made when first asked
+    private WorkingFiles? _ownFolder;
+
+    /// <summary>
+    /// The game's working files (the levels the party left as their written segments, the world data, the adventure's archive): the town's,
+    /// else the loaded save's.
+    /// </summary>
+    public WorkingFiles Folder => _home?.Folder ?? (_ownFolder ??= _walkStart.SaveBytes.Length > 0 ? WorkingFiles.FromSave(_walkStart.SaveBytes.ToArray()) : WorkingFiles.Empty);
+
     // a save's game becomes the town's: the town's party to the roster, then the roster and the levels' segments from the save's archive
     // orig: RestoreCurrentGame_, RestoreArchive_ (segwrite.c); PartyToInn_, and the save's archive restored (ROSTER.DAT, D6SEGnn.GAM ...)
     private void RestoreHome(TownGame home, byte[] save)
@@ -129,7 +138,7 @@ public sealed partial class WalkGame
         {
             var layout = new ClassicCreationLayout(sheet, name => c.PanelFont?.StrWidth(name) ?? 0);
             _levelUpRules = new Core.Screens.LevelUpRules(c.Characters, new Core.Screens.LevelUpSetup(layout, c.Creation, c.Index, c.Spells, c.SpellName, c.Strings, _world.SoundCues),
-                WholeRecord);
+                WholeRecord, () => Folder.Extras);
         }
         return _levelUpRules;
     }
@@ -158,7 +167,11 @@ public sealed partial class WalkGame
     private FrameOutput RisingFrame(WalkSheet sheet, Core.Screens.LevelUpScreen rise, FrameInput input)
     {
         _clockMs += input.ElapsedMilliseconds;
-        _world.StatusTurn((int)input.ElapsedMilliseconds, rise.Member);
+        if (!Rules.IsOn(Core.RuleSets.RuleSwitches.WorldPausesForLevelUp))
+        {
+            // PCLevelUpDelay_ shows the world view (ShowWorldView_), which runs the world; Fixed (8.11b): the world waits while the level-up is open
+            _world.StatusTurn((int)input.ElapsedMilliseconds, rise.Member);
+        }
         rise.Turn(PointerOf(input, (WalkButtons)input.PressedButtons), (int)input.ElapsedMilliseconds);
         // the party's column drawn again from the record raised (PCPartyBox_ each status frame: the member's level mark goes as the level-up starts)
         LastOverlay = LastOverlay with { Members = Overlay().Members };
@@ -211,7 +224,7 @@ public sealed partial class WalkGame
     {
         PutAway(leaving: false);
         _world.Automap?.Reset();
-        return WalkSave.Write(WalkSave.Of(_world, Interface.Screen.Steered, _walkStart.Save!, _levelSegment, description, date) with { Roster = _home?.Roster.Bytes() },
+        return WalkSave.Write(WalkSave.Of(_world, Interface.Screen.Steered, _walkStart.Save!, _levelSegment, description, date) with { Roster = _home?.Roster.Bytes(), Extras = Folder.Extras },
             _walkStart.SaveBytes.ToArray(), Folder, StatusText);
     }
 

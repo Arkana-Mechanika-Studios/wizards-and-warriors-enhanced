@@ -298,7 +298,7 @@ public sealed class TownGateCrossingTests
     }
 
     // the hub's view turned (an arrow pressed a turn at a time) until it stands on a frame that shows the spot, then the pointer onto it; its place
-    private static (short X, short Y) PointAt(TownGame home, TownSpotKind kind, int number, Func<short, short, PointerButtons, ScreenFrame> turn)
+    internal static (short X, short Y) PointAt(TownGame home, TownSpotKind kind, int number, Func<short, short, PointerButtons, ScreenFrame> turn)
     {
         var hub = home.Hub!.Hub;
         var showing = Enumerable.Range(0, TownView.LastFrame + 1).Where(f => SpotPoint(home, kind, number, f) is not null).ToList();

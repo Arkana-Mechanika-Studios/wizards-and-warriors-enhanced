@@ -13,6 +13,9 @@ public sealed class EventEffects(EventWorld w, EventDeedState state, IEventDeedS
     /// <summary>No creature.</summary>
     public const int Nobody = -1;
 
+    /// <summary>The rules in play (<see cref="RuleSets.GameRules.Classic"/> unless the events' set them).</summary>
+    public RuleSets.GameRules GameRules { get; set; } = RuleSets.GameRules.Classic;
+
     // orig: EventSpell_ (events.c); the floats (3.0) and (0.25)
     private const float HeightThirds = 3f, Quarter = 0.25f;
     private const int EffectSoundKind = 4;
@@ -48,7 +51,8 @@ public sealed class EventEffects(EventWorld w, EventDeedState state, IEventDeedS
     // C: reach is the two models' radii plus 128, measured at the member's own height; the two tests may be passed by different ladders
     public void LadderClimb(int who, ReadOnlySpan<int> ladders)
     {
-        if (who == Nobody)
+        // the original reads no mount: a rider takes hold and carries its mount up; with switch 8.19a a rider does not
+        if (who == Nobody || (w.Creatures[who].Riding >= 0 && GameRules.IsOn(RuleSets.RuleSwitches.HorsesStayOffLadders)))
         {
             return;
         }

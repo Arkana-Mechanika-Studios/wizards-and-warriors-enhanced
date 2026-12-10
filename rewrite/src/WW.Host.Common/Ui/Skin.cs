@@ -189,11 +189,7 @@ internal sealed record Skin(string Name)
     // a replacement skin's names file laid over the names under it (a file that cannot be read keeps them, and says why)
     private static Dictionary<string, Dictionary<string, string>> MergedNames(Dictionary<string, Dictionary<string, string>> under, Skin over)
     {
-        var names = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
-        foreach (var (screen, keys) in under)
-        {
-            names[screen] = new Dictionary<string, string>(keys, StringComparer.OrdinalIgnoreCase);
-        }
+        var names = Copy(under);
         if (over.Names.Length == 0)
         {
             return names;
@@ -218,6 +214,48 @@ internal sealed record Skin(string Name)
             Console.WriteLine($"skin: the names file {path} is not readable ({e.Message}); the names under it are kept");
         }
         return names;
+    }
+
+    // a names table's copy, to change without touching the one it came from
+    private static Dictionary<string, Dictionary<string, string>> Copy(Dictionary<string, Dictionary<string, string>> table)
+    {
+        var names = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (screen, keys) in table)
+        {
+            names[screen] = new Dictionary<string, string>(keys, StringComparer.OrdinalIgnoreCase);
+        }
+        return names;
+    }
+
+    /// <summary>
+    /// This skin with a translation's tooltip names (<paramref name="translated"/>: screen, then the keys of <see cref="NameTable"/>, as the shipped
+    /// translation example lists them; <see cref="Translation"/>) in place of its own; a key it does not name keeps its text. A key this skin has no name for
+    /// is reported and ignored; no names: this skin. The text is drawn as it is written, so with the game's own letters each character is the game font's
+    /// glyph of that code (U+0000..U+00FF: the font's bytes).
+    /// </summary>
+    // new: a translation of our own tooltip names (they are not the game's text), laid over the English ones
+    public Skin WithTranslatedNames(IReadOnlyDictionary<string, Dictionary<string, string>> translated, string source, Action<string> report)
+    {
+        if (translated.Count == 0)
+        {
+            return this;
+        }
+        var names = Copy(NameTable);
+        foreach (var (screen, keys) in translated)
+        {
+            foreach (var (key, name) in keys)
+            {
+                if (names.TryGetValue(screen, out var into) && into.ContainsKey(key))
+                {
+                    into[key] = name;
+                }
+                else
+                {
+                    report($"names: {source}: no tooltip has the key \"{key}\" under \"{screen}\"; it is ignored");
+                }
+            }
+        }
+        return this with { NameTable = names };
     }
 
     /// <summary>A screen's skin, or an empty one (every element plain).</summary>

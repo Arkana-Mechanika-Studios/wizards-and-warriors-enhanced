@@ -24,6 +24,12 @@ public interface INpcScriptSeams
     // orig: NetMsg_TAKEITEMFROMPC_ (network.c) seam; the network, and TakeItemFromPC_ for a local member
     void TakeItem(int member, int item);
 
+    /// <summary>Every item of a kind lying in the level where a member dropped it leaves the world (switch X4; none by default).</summary>
+    // new: switch X4's take of the Golden Lamp
+    void TakeDroppedItems(int item)
+    {
+    }
+
     /// <summary>A member's gold changes by <paramref name="amount"/> (signed).</summary>
     // orig: NetMsg_PCGOLD_ (network.c) seam; the network, and the gold for a local member
     void Gold(int member, int amount);

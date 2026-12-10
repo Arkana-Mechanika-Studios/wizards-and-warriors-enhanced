@@ -27,7 +27,7 @@ with the world drawn twice as far as the original draws it, a crypt, a spell on 
 <sub>Gareth the guide, a late-game character's inventory, the spellbook, the automap.</sub>
 
 <p align="center">
-<img src="docs/screenshots/launcher.png" width="60%" alt="The launcher's Files page: the game folder, the saves folder, where the saves are kept, the settings file" />
+<img src="docs/screenshots/launcher.png" width="60%" alt="The launcher's Files page: the game folder, the saves folder, where the saves are kept, the settings file, the rules for new games" />
 </p>
 
 <sub>The launcher, a settings screen before the game. The game's pictures above are the original's, drawn by this program from your copy.</sub>
@@ -43,7 +43,7 @@ releases: the program reads your installation and never writes into it (unless y
 
 ## Getting started
 
-1. Download `WizardsAndWarriorsEnhanced-0.9.0-win-x64.zip` from the
+1. Download `WizardsAndWarriorsEnhanced-1.0.0-win-x64.zip` from the
    [releases page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/releases) and unpack it into a folder of
    its own. It holds the game (`WizardsAndWarriorsEnhanced.exe`, with the .NET runtime inside it, and `SDL3.dll`), the launcher
    (`Wizards & Warriors Enhanced Launcher.exe`), the licence and notices, `RELEASE_NOTES.md`, a short `README.txt` and a `docs` folder.
@@ -60,13 +60,12 @@ that folder cannot be written (a copy under Program Files) they go to `%APPDATA%
 says so. The launcher's *Saves kept* row can choose **in the game folder** instead: the saves then go to the original's own `save`
 folder (`save\gameNN.sav`), shared with the original game — the one place the program writes in the game's folder.
 
-### Linux (experimental)
+### Linux
 
-There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-0.9.0-linux-x64.tar.gz`. It is built from the same code and packed
-with care; it is **experimental**: please report what you find. It plays the same Windows copy
+There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-1.0.0-linux-x64.tar.gz`. It is built from the same code and plays the same Windows copy
 of the game (GOG's), installed through Heroic, Lutris, Wine or Bottles, or simply copied from Windows. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn.
 
-1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-0.9.0-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
+1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-1.0.0-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
    lost that, `chmod +x WizardsAndWarriorsEnhanced WizardsAndWarriorsEnhanced-Launcher install-desktop-entries`). The folder holds the game
    (`WizardsAndWarriorsEnhanced`, with the .NET runtime inside it, and `libSDL3.so.0`), the launcher script
    (`WizardsAndWarriorsEnhanced-Launcher`), `install-desktop-entries`, the same licence, notices, release notes, `README.txt` and `docs`.
@@ -154,29 +153,35 @@ A value out of range is replaced by its default and reported. A command-line opt
 `--fullscreen`, `--gpu-driver`, `--no-sound` and so on) wins over the file for that run. The whole file and the
 command line: `SETTINGS.md`, in the release's `docs` folder and in [`rewrite/packaging/docs`](rewrite/packaging/docs).
 
-## Status: version 0.9.0
+## Status: version 1.0.0
 
-The first public release. The whole game plays: the front end with its logo, intro movie and menus, creating a party, the towns with
-their guilds and shops, the levels and their walk, the fights, the spells, the items, the creatures, the scripts and events of the
-levels, the automap, the journal, saving and loading in the original's own save format.
+The whole game plays: the front end with its logo, intro movie and menus, creating a party, the towns with their guilds and shops, the
+levels and their walk, the fights, the spells, the items, the creatures, the scripts and events of the levels, the automap, the journal,
+saving and loading in the original's own save format.
+
+New in 1.0:
+
+- **Classic and Fixed rules.** New games play **Fixed** by default: the original with its known bugs and exploits fixed, each one a
+  separate rule listed in `FIXED.md` (in [rewrite/packaging/docs](rewrite/packaging/docs) and in the release's `docs` folder). **Classic** keeps the original's rules, bugs included. Both fix
+  the bugs that damage saved games, lose items or quests for good, or stop the game. A saved game keeps the rules it was started with;
+  games saved by the original or by 0.9.0 play Classic, and "Rules for this game" in the settings switches a running game (a copy is
+  kept first).
+- **Ludmeister's mod v1.1** plays in full when your game folder holds it, with Classic or Fixed alike (see `FIXED.md`).
+- **Your own texts.** A `translation.json` beside `settings.json` replaces the program's own texts (the tooltips, the settings, the
+  launcher); `docs/translation.example.json` in the release lists them all. The game's own texts come from your copy of the game.
+- **Linux x64** is a supported release like Windows.
 
 The renderer is the program's own and draws at any window size. It follows the original's software renderer — its sky by the game's
 clock, its fog and light — with a few improvements: the horizon stays steady and the far hills keep their place as you turn, nothing at
 the edge of the view pops in and out, and outdoors the world is drawn twice as far as the original draws it (the rules keep the
 original's distance).
 
-Not done yet, so you are not surprised:
+Not part of this release: multiplayer. Left out on purpose: opening a pouch shows the member's own pack and the pouch holds nothing
+(the original never finished pouches: its own screen stops the game; pouches that hold items are planned for 1.1), and the R key's
+half-size view, the original's speed aid for slow computers, is not provided.
 
-- multiplayer is not part of this release;
-- **Windows (10 or 11, 64-bit); Linux x64 experimental** (see *Linux* above).
-
-Left out on purpose: opening a pouch shows the member's own pack and the pouch holds nothing (the original never finished pouches: its own
-screen stops the game; pouches that hold items are planned), and the R key's half-size view, the original's speed aid for slow computers,
-is not provided.
-
-The original's own flaws are kept, as part of the game. Everything that knowingly differs from the original, on purpose or not yet, is
-listed with its reason in [docs/KNOWN-DIFFERENCES.md](docs/KNOWN-DIFFERENCES.md). If anything else differs, or does not work on your
-machine, please report it.
+Everything that knowingly differs from the original is listed with its reason in [docs/KNOWN-DIFFERENCES.md](docs/KNOWN-DIFFERENCES.md);
+what the Fixed rules change is in `FIXED.md`. If anything else differs, or does not work on your machine, please report it.
 
 ## Reporting a problem
 
@@ -219,7 +224,7 @@ dotnet run --project rewrite\src\WW.Host.Sdl -- --game "<your game folder>"
 powershell -File rewrite\package.ps1         # the release zip, with a start check
 ```
 
-`package.ps1` also builds the Linux x64 tarball (experimental): the same program published for `linux-x64` with
+`package.ps1` also builds the Linux x64 tarball: the same program published for `linux-x64` with
 `libSDL3.so.0` beside it, built once from the source of the Windows `SDL3.dll` by `rewrite/packaging/build_sdl3.sh` in an `ubuntu:22.04`
 container (Docker), packed with Unix modes so the program and the scripts stay executable, and checked statically (it cannot be started
 on Windows). `-NoLinux` skips it.

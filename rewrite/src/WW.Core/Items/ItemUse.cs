@@ -262,6 +262,28 @@ public sealed class ItemUse(IReadOnlyList<ItemKind> kinds, IReadOnlyList<SpellPl
 
     private const short Potion = 9;
 
+    /// <summary>The rules the game plays with (Classic when none is given): the worn items' tick asks switch H-4b.</summary>
+    public RuleSets.GameRules GameRules { get; set; } = RuleSets.GameRules.Classic;
+
+    // a cursed kind's drain period: its own; with switch H-4b on (Fixed) a period of 0 is the most common period of the draining cursed kinds in the data
+    // BUG: the Vampire's Ring (200) and the Stone of Clover (261) have period 0: the CD game divided by it and crashed, v1.00 skips them (CheckPCItemCurses_'s
+    // jl), so their curse never comes; their meant period is unknown. When no period is the most common alone, the Ludmeister mod's 10 (cdmod.md)
+    private int CursePeriod(ItemKind k) =>
+        k.CurseTicks >= 1 || !GameRules.IsOn(RuleSets.RuleSwitches.CursePeriodFromData) ? k.CurseTicks : _commonCursePeriod ??= CommonCursePeriod(kinds);
+
+    private int? _commonCursePeriod;
+
+    /// <summary>The most common curse period of the draining cursed kinds (cursed 1, effect 1, period 1 or more); the fallback 10 when none is most common alone.</summary>
+    // new: switch H-4b's period, from the data (in the shipped data periods 2 and 30 come 4 times each: the fallback)
+    public static int CommonCursePeriod(IReadOnlyList<ItemKind> kinds)
+    {
+        var counts = kinds.Where(k => k is { Cursed: 1, CurseEffect: 1, CurseTicks: >= 1 }).GroupBy(k => (int)k.CurseTicks).Select(g => (Period: g.Key, Count: g.Count()))
+            .OrderByDescending(p => p.Count).ToList();
+        return counts.Count > 0 && (counts.Count == 1 || counts[0].Count > counts[1].Count) ? counts[0].Period : FallbackCursePeriod;
+    }
+
+    private const int FallbackCursePeriod = 10;
+
     /// <summary>
     /// What a member's state and worn items do at a tick: the draining affliction may take an ability point or some of the most hit points once in 360
     /// minutes on average; every third tick a worn item's regeneration heals; a worn cursed item of the draining kind takes a hit point at its own pace,
@@ -324,7 +346,8 @@ public sealed class ItemUse(IReadOnlyList<ItemKind> kinds, IReadOnlyList<SpellPl
                 changed |= 1;
             }
             var k = kinds[it.Id];
-            if ((it.Flags & InventoryItem.CursedWorn) == 0 || k.Cursed != 1 || k.CurseEffect != 1 || k.CurseTicks < 1 || tick % k.CurseTicks != 0)
+            var period = CursePeriod(k);
+            if ((it.Flags & InventoryItem.CursedWorn) == 0 || k.Cursed != 1 || k.CurseEffect != 1 || period < 1 || tick % period != 0)
             {
                 continue;
             }

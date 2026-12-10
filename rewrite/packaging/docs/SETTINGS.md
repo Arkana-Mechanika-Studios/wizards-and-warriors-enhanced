@@ -15,7 +15,7 @@ Everything is kept **beside the program**: `settings.json` and the `saves` folde
   and it writes only the saved games there (the roster and shop files stay beside the program). If the game's folder cannot be written,
   the saves stay beside the program and the row says so.
 - **Your own folder.** The *Saves folder* row (or `--saves DIR`) names any other folder, but never one inside the game's folder other than its own `save`.
-- **On Linux (experimental).** The same rules: `settings.json` and `saves` beside `WizardsAndWarriorsEnhanced`, in the
+- **On Linux.** The same rules: `settings.json` and `saves` beside `WizardsAndWarriorsEnhanced`, in the
   folder you unpacked. Where `%APPDATA%` is named above, Linux uses `~/.config` (or `$XDG_CONFIG_HOME` when it is set): an unwritable
   program folder (for example one under `/opt`) keeps the settings and saves in `~/.config/WizardsAndWarriorsEnhanced`. The original's
   `save` folder in the game folder is found whatever the case of its name (`SAVE`, `Save`), and so are the saved games in it. Problem
@@ -29,6 +29,7 @@ original gives it no use) change them. The `gameplay` section is the original ga
 Gameplay page by the original's names, and the original's options book sets the same values. A value out of range is replaced by its
 default and reported. `paths.gameFolder` is your game, `paths.saveFolder` an own saves folder (empty: the place above),
 `paths.savesInGameFolder` the choice described above.
+`rules` is the rules of new games, below.
 
 ## The pages
 
@@ -63,10 +64,49 @@ means the change shows at the next start.
 | | Look/move cursors | `gameplay.helpCursors` | On (default), Off: the animated cursors for looking and moving |
 | | Tooltips | `interface.tooltips` | on (default), off |
 | | Tooltip delay | `interface.tooltipDelay` | 0, 250, 500 (default), 1000 ms |
+| | Rules for new games | `rules` | `"fixed"` (default): the original's bugs fixed; `"classic"`: the original's rules, bugs included ([FIXED.md](FIXED.md)). A new game keeps the rules it started with |
+| | Rules for this game (only while a game is played) | not in the file: kept in the saved game | below |
 | Sound | Master, Music, Speech, Effects, Ambient volume | `sound.volumes` | 0 to 100 each (default `[100, 75, 100, 100, 100]`) |
 
 A scripted run (a playthrough, a key or click script) plays with the mouse's sensitivity 1 and no inversion, whatever the file says, so its
 recorded mouse motion moves the view as it did when it was made.
+Its new games play Classic, as the original it was recorded from.
+
+### The rules of a game
+
+Every game keeps its own rules, Fixed or Classic, in its save: a new game takes *Rules for new games*, a game saved by the original game
+or by an earlier version plays Classic. What Fixed changes is listed in [FIXED.md](FIXED.md). The saved game stays in the original's format
+(the rules sit in a part of the file the original never reads), so the original game loads it too.
+
+*Rules for this game* switches the game being played. Choose the row, then press Enter to confirm (any other key keeps the rules). The game
+is first saved as it is into `saves/rules-copies/` (named by the date and the rules it had), then saved with the other rules into the first
+free slot, with the rules added to its description, and play goes on from there; the save you loaded is not changed. It is not allowed in a
+fight, nor when every slot is taken.
+
+If a save's rules cannot be read (a damaged file, or rules from a newer version), the game plays Classic and says so when it starts.
+
+The launcher shows *Rules for new games* as the last row of its Files page; it writes the same `rules` setting. The game's other options
+stay in the game. *Rules for this game* is only in the game.
+
+You choose Fixed or Classic, never single fixes: the save keeps only that choice, and a game plays the fixes of the version that loads it.
+
+### Ludmeister's mod
+
+Enhanced plays Ludmeister's mod v1.1 (2012) when the game folder is patched with it. Patch the folder as the mod's readme says: copy the
+mod's `deep6.exe`, `D6ITEM.dat`, `D6MONS.DAT` and `D6TRLIST.DAT` over the game's (keep a copy of the originals). Enhanced recognises the
+mod's own `deep6.exe`; the launcher's game folder line then ends with "with Ludmeister mod v1.1". Any other changed `deep6.exe` is still
+refused, as before.
+
+With the mod, new games take its items, monsters, treasure lists, experience tables and class skill lists from its files, and play the
+four formulas its program changes: spell levels outside a class's schools (skill less 2 instead of half the skill), skill picks per level
+(a quarter of Intelligence plus half the level, halved while catching up, at least 2), random encounters one step more often, and a Quick
+Learner's pick (15 points more instead of 25). They play with Fixed or Classic alike; [FIXED.md](FIXED.md) lists them under "Ludmeister's
+mod". *Rules for this game* shows "Fixed + Ludmeister mod v1.1" (or Classic).
+
+A saved game keeps whether it was started with the mod, as it keeps Fixed or Classic. A game started with the mod and loaded in a folder
+without it (or the other way round) still loads and keeps its own rules; it says so when it starts, because its tables and items are then
+the folder's. A save made by the original game (or by Classic without the mod) plays as the folder is: with the mod in a patched folder.
+The mod's no-CD and graphics patches have no effect in Enhanced.
 
 ## Advanced / for testing
 
@@ -133,6 +173,27 @@ A look that is not one of these becomes `"enhanced"`, and an unknown value in `d
 
 `keys.map` holds two keys of this program's own beside the original's: `"Settings"` (Alt-T: the settings on every screen) and
 `"InterfaceLook"` (Ctrl-F9). Only these two take a modifier (`"Ctrl+"`, `"Alt+"`); every other action is a plain key, as in the original.
+
+## Translating the interface
+
+This program's own words in the game's window can be translated: the tooltips' names ("Fight", "Next member"), the settings menu (its pages,
+rows, values, buttons and lines, the Keys page's actions and key names), the main and in-game menus and their notices, and the page of ours in
+the original's options book. The game's own texts (names, dialogue, the options book's other pages) come from the game's files and follow
+them; the launcher stays English.
+
+Copy `docs/translation.example.json`, which lists every text with its English, beside `settings.json` as `translation.json`, and change the
+texts. Its sections are `tooltips` (the names by screen), `settings`, `keys`, `menus` and `book`; a key is the section's name, a dot and the
+key under it (`row.windowSize.name` under `settings` is `settings.row.windowSize.name`), and stays the same when the English changes. `{0}`,
+`{1}` ... stand for a value put in (a name, a number) and may move. A text you leave out stays English; a key the program does not know, a
+value that is not a text, or a file it cannot read, is named in the log (`logs`) and ignored. The file is read when the program starts (start
+it again after a change), and never in scripted runs, recordings or tours. Only what is drawn changes: the settings file, saves and replays
+keep the English names and the file's values.
+
+The text is drawn as written. With *Interface text* set to the game's own letters (`"hdOriginal"` or `"original"`), each character is the
+game font's letter of that code, so a translation whose own modded game fonts (`D6FNTnn.FNT`) draw other letters at Latin codes can type
+its texts in that code (characters above 127 as `\u00XX`). The default HD text draws the characters themselves (EB Garamond has Latin,
+Greek and Cyrillic). Boxes keep their size: a longer text is narrowed a little in HD text and may be cut, so keep row names about as long as the
+English (the Keys page's two columns are the narrowest).
 
 ## Command line
 

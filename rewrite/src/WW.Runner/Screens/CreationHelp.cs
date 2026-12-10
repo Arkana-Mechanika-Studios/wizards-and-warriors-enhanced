@@ -1,5 +1,6 @@
 using System.Globalization;
 using WW.Core.Characters;
+using WW.Core.RuleSets;
 using WW.Core.Screens;
 using WW.Core.Text;
 using WW.Runner.Walk;
@@ -36,10 +37,11 @@ internal static class CreationHelp
     public const string Portraits = "portrait";
 
     // a skill's top level and its first level's points, the quick learner's share (SkillMeter_, ChooseSkill_)
-    private const int TopSkillLevel = 12, FirstLevelPoints = 100, Learner = 12500, Plain = 10000;
+    private const int TopSkillLevel = 12, FirstLevelPoints = 100;
 
     /// <summary>The values of creation's section now shown.</summary>
-    public static void Add(PartyCreation creation, StringTable s, Dictionary<string, string> texts, Dictionary<string, IReadOnlyList<PanelPicture>> pictures)
+    public static void Add(PartyCreation creation, StringTable s, Dictionary<string, string> texts, Dictionary<string, IReadOnlyList<PanelPicture>> pictures,
+        GameRules rules)
     {
         // the left box's member: its jewel, and once its role is chosen the role's disc and its armour (PCBox_: PCHead_, DrawPCShield_)
         var m = creation.Member;
@@ -52,7 +54,7 @@ internal static class CreationHelp
         switch (creation.Request)
         {
             case PictureChoice choice:
-                Pictures(creation, choice, s, texts, pictures);
+                Pictures(creation, choice, s, texts, pictures, rules);
                 break;
             case AbilityPoints points:
                 AbilityLines(points, s, texts);
@@ -68,7 +70,7 @@ internal static class CreationHelp
 
     // the four pickers: each picture's portrait or icon in its frame and its name under it, its lines; the ball's line
     private static void Pictures(PartyCreation creation, PictureChoice choice, StringTable s, Dictionary<string, string> texts,
-        Dictionary<string, IReadOnlyList<PanelPicture>> pictures)
+        Dictionary<string, IReadOnlyList<PanelPicture>> pictures, GameRules rules)
     {
         var m = creation.Member;
         var tables = creation.Tables;
@@ -122,11 +124,23 @@ internal static class CreationHelp
                 default:
                     texts[key + Name] = s.Text(Roles + k);
                     texts[key + Hover] = Format(s.Text(ChooseRoleOf), s.Text(Roles + k));
-                    texts[key + Help] = s.Text(RoleHelp + k);
+                    texts[key + Help] = RoleHelpText(k, s, rules);
                     break;
             }
         }
     }
+
+    /// <summary>
+    /// A role's help on the role picker: the game's text (helprolestr, string 5500 + role); in Fixed (8.14) the Warlock's names the two schools its
+    /// guild trains (Moon and Fiend, as the manual says) instead of "magic spells of all the different varieties".
+    /// </summary>
+    // orig: ShowRoleAbils_ (pccreate.c); the Warlock's schools: _skilltable (role 11 trains Moon's and Fiend's skills only)
+    internal static string RoleHelpText(int role, StringTable s, GameRules rules) =>
+        role == Warlock && rules.IsOn(RuleSwitches.WarlockClassText) ? WarlockHelpFixed : s.Text(RoleHelp + role);
+
+    // the Warlock's role number (rolestr 1411) and its Fixed help, written in the game's other role texts' style (5501 the Wizard's, 5506 the Samurai's)
+    private const int Warlock = 11;
+    internal const string WarlockHelpFixed = "The Warlock is the mightiest sorcerer of all, able to acquire magic spells of the Moon and Fiend varieties";
 
     // the abilities' page: the points left, an ability's line and help; its marks: "+" on an ability raised in this section, the arrows on the one pointed
     // at (PCDrawAbil_: _lptabil 0x1E and _rptabil 0x1F in font 6, the "+" in its place once raised)
@@ -189,10 +203,10 @@ internal static class CreationHelp
                 texts[key + Hover] = Format(s.Text(SkillAtMost), name);
                 continue;
             }
-            // the points between this level and the next, the share already made and what a pick adds (100 points, 125 for a quick learner)
+            // the points between this level and the next, the share already made and what a pick adds (SkillChoice.PickPoints)
             var (from, to) = (LevelPoints(level), LevelPoints(level + 1));
             var span = to - from;
-            var share = ((m.SkillPoints[e.Argument] - from) * 100 / span) + ((m.HasTrait(Trait.QuickLearner) ? Learner : Plain) / span);
+            var share = ((m.SkillPoints[e.Argument] - from) * 100 / span) + (skills.PickPoints * 100 / span);
             texts[key + Hover] = share >= 100 ? Format(s.Text(ImproveSkill), name, level + 1) : Format(s.Text(ImproveSkillPercent), name, level + 1, share, '%');
             texts[key + Help] = s.Text(SkillHelp + e.Argument);
         }

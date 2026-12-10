@@ -1,3 +1,4 @@
+using WW.Core.RuleSets;
 using WW.Runner.Replay;
 
 namespace WW.Runner.Tests;
@@ -191,8 +192,8 @@ public sealed partial class RecordedSessionsTests
         Assert.All(replay.SheetResults, r => Assert.Equal(DeathSheetTurns, r.Equal));
     }
 
-    // the session replayed from its fixture: the frames, the dumps, every column on every frame, no dumped field different
-    private static SessionReplay? AssertWhole(string session, string fixture, int frames, int dumps)
+    // the session replayed from its fixture: the frames, the dumps, every column on every frame, no dumped field different; rules: Classic unless given
+    private static SessionReplay? AssertWhole(string session, string fixture, int frames, int dumps, GameRules? rules = null)
     {
         if (SessionReplayTests.Load(session, fixture) is not { } loaded || SessionReplayTests.ScreenTurns(session) is not { } turns)
         {
@@ -200,7 +201,7 @@ public sealed partial class RecordedSessionsTests
         }
         var (creatureDumps, objectDumps) = (SessionReplayTests.Dumps("mon", session), SessionReplayTests.Dumps("obj", session));
         Assert.Equal(dumps, creatureDumps.Count);
-        var replay = new SessionReplay(loaded.Session, loaded.Save, loaded.Start, null, turns)
+        var replay = new SessionReplay(loaded.Session, loaded.Save, loaded.Start, null, turns, rules: rules)
         {
             Mouse = SessionReplayTests.Mouse(session), CreatureDumps = creatureDumps, ObjectDumps = objectDumps,
         };

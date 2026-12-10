@@ -40,7 +40,7 @@ public interface IBuildingSeams
 // the message queue as the original times it, with the speech queue's files when the game has them for the guildmaster and without them as the oracle's
 // run (no sound) did; the dialog window's lines and the talking animation are the host's (STAND-IN(AnimRandSeq_): AnimRandSeq_'s draws: the replay sets the generator)
 // tests: TavernTests (a tavern visit), the tour's replay
-public sealed class BuildingTalk : IGuildScriptSeams
+public sealed partial class BuildingTalk : IGuildScriptSeams
 {
     /// <summary>How long input is blocked after the guildmaster acts (ms).</summary>
     public const int BlockMs = 500;
@@ -77,11 +77,12 @@ public sealed class BuildingTalk : IGuildScriptSeams
     /// <param name="keywords">The guildmaster keyword table from GMDATA.PAK.</param>
     /// <param name="messages">The program's message globals the NPCs' talk shares (the ids and the queue), or null: a set of its own.</param>
     /// <param name="journal">The town's journal entries (the local members' journals open), or null: none written.</param>
+    /// <param name="rules">The rules the game plays with, or null: Classic.</param>
     // orig: GMInitGM_, LoadGM_, GMExecuteCode_ (guild.c); GMNUM and PCNUM set, the script run from its start
     // orig: InitGM_, GMInitSpoke_ (guild.c); each visit starts fresh queues, IDs, replies, input and journal flags
     public BuildingTalk(int number, string name, DialogueScript script, TownParty party, WorldStates states, short[] npcStatus, Inventory inventory, Levels levels,
         IReadOnlyList<SpellPlace> spells, RestrictedItems restricted, GameRandom random, IBuildingSeams seams, Journal.IJournalEntries? journal = null, Lexicon? keywords = null,
-        MessageTables? messages = null)
+        MessageTables? messages = null, RuleSets.GameRules? rules = null)
     {
         _messages = messages ?? new();
         _messages.ClearForGuildmaster();
@@ -101,7 +102,11 @@ public sealed class BuildingTalk : IGuildScriptSeams
         {
             members[slot] = party.Records[slot];
         }
-        _talk = new DialogueTalk(members, states, npcStatus, party.Guild);
+        _talk = new DialogueTalk(members, states, npcStatus, party.Guild) { GameRules = rules ?? RuleSets.GameRules.Classic };
+        foreach (var slot in party.Order)
+        {
+            KillQuests.CatchUp(party.Records[slot]!, states, _talk.GameRules);     // a holder away at the kill is paid on return (switch 8.5)
+        }
         // the script's party-wide tests and takes (LOCALQFLAG, LOCALHASITEM, LOCALQUANTITY, the local takes) read gLocalI and gLocalN: the town's party
         _talk.Local.AddRange(party.Order);
         _gm =new GuildmasterRecord { Id = number, Script = script };
@@ -152,6 +157,7 @@ public sealed class BuildingTalk : IGuildScriptSeams
     // orig: GMGreet_ (guild.c); as the original behaves: gBlockInput 500, the wait {member, 1, 0, 0}, a 16th entry kept at 15
     public void Greet(int member)
     {
+        _pace.Greeted();
         Blocked = BlockMs;
         _gm.Waits.Add(new ScriptWait { Member = (short)member, Kind = GreetWait, Resume = 0, MsLeft = 0 });
         if (_gm.Waits.Count >= MostWaits)
@@ -168,11 +174,18 @@ public sealed class BuildingTalk : IGuildScriptSeams
     // orig: GMProcessItemButton_ (guild.c); GMProcessButton_'s entry with the item's kind at +8
     public void ItemButton(int member, int button, int item)
     {
+        _pace.Ended();
+        Post(new GuildEvent((short)member, ButtonEvent, 0, (short)button, (short)item));
+    }
+
+    // an event joins the guildmaster's queue (D6Err_ "GM ActQueue Size exceeded" at 16)
+    private void Post(GuildEvent ev)
+    {
         if (_gm.Events.Count >= MostEvents)
         {
             throw new ScriptFault("GM ActQueue Size exceeded");
         }
-        _gm.Events.Add(new GuildEvent((short)member, ButtonEvent, 0, (short)button, (short)item));
+        _gm.Events.Add(ev);
     }
 
     /// <summary>The guildmaster's frame: queued events run, then the first waiting run resumes (<c>GMUpdate_</c>).</summary>
@@ -224,6 +237,15 @@ public sealed class BuildingTalk : IGuildScriptSeams
         }
         else if (_showing)
         {
+            if (_pace.Hurrying && _timer != WaitsForAnswer)
+            {
+                // the fast-forward: the line starts (a question then waits) and ends in this turn
+                if (_timer == 0)
+                {
+                    Start();
+                }
+                _timer = _timer == WaitsForAnswer ? _timer : -1;
+            }
             if (_timer > 0)
             {
                 if (_timer != WaitsForAnswer)
@@ -262,16 +284,32 @@ public sealed class BuildingTalk : IGuildScriptSeams
             _timer = 0;
             _combat.ShopQueued();
         }
+        _pace.Settle(Queue.Count > 0 || _gm.Events.Count > 0);
         // CheckSFXQueue_ follows the dialog queue's check in every building's loop
         Speech?.Check();
     }
+
+    /// <summary>
+    /// The player fast-forwards the talk (a click on the dialog window or a key, both modes): every line waiting, and each the script says after it, is shown
+    /// at once and kept in the history, its voice stopped; the script runs on (GuildTalkPace), until nothing waits or a question does. Nothing is purged.
+    /// </summary>
+    // new: not in the original (GuildTalkPace)
+    public void FastForward()
+    {
+        if (Queued && _pace.Hurry())
+        {
+            Speech?.Clear();
+        }
+    }
+
+    private readonly GuildTalkPace _pace = new();
 
     // orig: ShopMsgStartDialog_ (guild.c): the time by the text's length; the journal's entry (MakeGMJournalEntry_ while the script has it on);
     // a line with answers locks the member's reply and waits
     private void Start()
     {
         var m = Queue[0];
-        if (m.Line != -1)
+        if (m.Line != -1 && !_pace.Hurrying)
         {
             Speech?.Queue(Number + TownParty.Size, (short)m.Line, SpeechQueue.Guildmaster);
         }
@@ -286,6 +324,7 @@ public sealed class BuildingTalk : IGuildScriptSeams
         }
         if (m.Answers > 0)
         {
+            _pace.Settle(false);                            // a question waits for its answer: the fast-forward ends there
             Replies[m.Member] = new GuildReply(m.Answers, m.Resume, m.Response);
             _messages.Ids.Take(m.Id);
             m.Resume = 0;
@@ -299,13 +338,9 @@ public sealed class BuildingTalk : IGuildScriptSeams
         _showing = false;
         _timer = 0;
         var m = Queue[0];
-        if (m.Resume != 0 && m.Answers == 0 && _messages.Ids.Take(m.Id))
+        if (m.Answers == 0 && _messages.Ids.Take(m.Id))
         {
-            if (_gm.Events.Count >= MostEvents)
-            {
-                throw new ScriptFault("GM ActQueue Size exceeded");
-            }
-            _gm.Events.Add(new GuildEvent((short)m.Member, ResumeEvent, (short)m.Resume, 0, 0));
+            Resume(m.Member, m.Resume);
         }
         Queue.RemoveAt(0);
     }
@@ -319,12 +354,9 @@ public sealed class BuildingTalk : IGuildScriptSeams
             return;
         }
         Blocked = BlockMs;
+        _pace.Ended();
         var choice = value < 0 || value >= reply.Count ? reply.Count - 1 : value;
-        if (_gm.Events.Count >= MostEvents)
-        {
-            throw new ScriptFault("GM ActQueue Size exceeded");
-        }
-        _gm.Events.Add(new GuildEvent((short)member, ReplyEvent, (short)reply.Resume, (short)choice, (short)reply.First));
+        Post(new GuildEvent((short)member, ReplyEvent, (short)reply.Resume, (short)choice, (short)reply.First));
         Replies[member] = null;
         // the question shown waits no more (npcMsgTimer -1, gDialogQueueTimer -1 while it waits)
         if (_showing && _timer == WaitsForAnswer && Queue.Count > 0 && Queue[0].Answers > 0)
@@ -387,11 +419,25 @@ public sealed class BuildingTalk : IGuildScriptSeams
             return;
         }
         ResponseKeys.Clear();
+        if (_pace.Hides(member, text, replies, resume, _talk.Journal, _talk.GameRules.IsOn(RuleSets.RuleSwitches.GreetingsOncePerVisit)))
+        {
+            Resume(member, resume);                         // a line left out: the script resumes after it at once
+            return;
+        }
         GuildReplyText.Response(strings[text], _party.Records[member]?.NameText ?? "", _keywords, line =>
         {
             _combat.Said($"{Name}: {line}");
             Display($"{NameColour}{Name}: {TextColour}{line}", member, resume, replies, firstAnswer, text);
         }, ResponseKeys.Add);
+    }
+
+    // the script resumes after a line (event 5), when it has a place to resume
+    private void Resume(int member, int resume)
+    {
+        if (resume != 0)
+        {
+            Post(new GuildEvent((short)member, ResumeEvent, (short)resume, 0, 0));
+        }
     }
 
     /// <summary>
@@ -513,71 +559,5 @@ public sealed class BuildingTalk : IGuildScriptSeams
             list.Ids[entry] = (short)item;
         }
         list.Counts[entry]++;
-    }
-
-    // ---- IGuildScriptSeams: the rules ----
-
-    /// <inheritdoc/>
-    // orig: GMExecuteCode_ (guild.c); GIVEITEM: GiveItemToPC_(&lpc[PCNUM], -1, item, 1, 0, &slot): made whole (it was a handed instance)
-    public void GiveItem(PartyMember member, int item) => _inventory.Give(member, Inventory.None, item, ItemSource.Whole, null, out _);
-
-    /// <inheritdoc/>
-    public void TakeItem(PartyMember member, int item) => _inventory.Take(member, Inventory.None, item);
-
-    /// <inheritdoc/>
-    // orig: TakeQTYFromPC_ (townsmit.c); C# ItemQuantities
-    public void TakeQuantity(PartyMember member, int item, int count) => ItemQuantities.Take(member, _inventory.Maker.Kinds, item, count, _inventory.Load);
-
-    /// <inheritdoc/>
-    public void GiveGold(PartyMember member, int gold) => _inventory.GiveGold(member, Inventory.None, gold);
-
-    /// <inheritdoc/>
-    public void TakeGold(PartyMember member, int gold) => _inventory.TakeGold(member, Inventory.None, gold);
-
-    /// <inheritdoc/>
-    public int ItemSlot(PartyMember member, int item) => Inventory.Find(member, item);
-
-    /// <inheritdoc/>
-    // orig: PCHaveQTY_ (townsmit.c); C# ItemQuantities
-    public int Quantity(PartyMember member, int item) => ItemQuantities.Count(member, _inventory.Maker.Kinds, item);
-
-    /// <inheritdoc/>
-    public bool HasTrait(PartyMember member, int trait) => member.HasTrait((Trait)trait);
-
-    /// <inheritdoc/>
-    // orig: GivePCTrait_ (pcskill.c); C# (PartyTraits.Give)
-    public void GiveTrait(PartyMember member, int trait) => Composition.PartyTraits.Give(member, trait);
-
-    /// <inheritdoc/>
-    public void TakeTrait(PartyMember member, int trait) => Levels.TakeTrait(member, trait);
-
-    /// <inheritdoc/>
-    public bool HasSpell(PartyMember member, int spell) => _levels.Knows(member, spell);
-
-    /// <inheritdoc/>
-    public void LearnSpell(PartyMember member, int spell) => ItemUse.LearnSpell(member, _spells, spell);
-
-    /// <inheritdoc/>
-    public void ForgetSpell(PartyMember member, int spell) => _levels.Forget(member, spell);
-
-    /// <inheritdoc/>
-    public int SkillLevel(PartyMember member, int skill) => member.SkillLevel((Skill)skill);
-
-    /// <inheritdoc/>
-    public int RoleTrait(PartyMember member) => Levels.RoleTrait(member);
-
-    /// <inheritdoc/>
-    // orig: GMExecuteCode_ (guild.c); its CurrentPCLevel_ call with 1 (capped at the member's own level); C# (Levels.ReachedLevel)
-    public void Relevel(PartyMember member) => _levels.ReachedLevel(member, true);
-
-    /// <inheritdoc/>
-    // orig: RemoveAllRestrictedItems_ (townsmit.c); C# RestrictedItems; each item's line queued as the combat messages are (QueueCombatMsg_)
-    public void DropRestricted(PartyMember member, int slot)
-    {
-        foreach (var line in _restricted.RemoveAll(member))
-        {
-            _combat.Said(line);
-            Display($"{TextColour}{line}", slot, 0, 0, 0);
-        }
     }
 }

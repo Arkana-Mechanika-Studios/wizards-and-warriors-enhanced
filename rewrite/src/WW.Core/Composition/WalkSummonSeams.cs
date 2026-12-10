@@ -43,11 +43,26 @@ public sealed class WalkSummonSeams(WalkLevel level, ObjectWorld world, Creature
 
     /// <inheritdoc/>
     // orig: CreateMonsterObject_ (scenload.c); C# (WalkWorld.MakeCreature, CreatureEntry)
-    public int CreateCreature(int kind, Vec3 at, Vec3 angles) => makeCreature(-1, kind, at, angles, CreatureTable.NoTarget, SummonFlags);
+    public int CreateCreature(int kind, Vec3 at, Vec3 angles) => WithoutLoot(makeCreature(-1, kind, at, angles, CreatureTable.NoTarget, SummonFlags));
 
     /// <inheritdoc/>
     // orig: RECreateMonsterObject_ (scenload.c); C# (WalkWorld.MakeCreature, CreatureEntry)
-    public int RecreateCreature(int slot, int kind, Vec3 at, Vec3 angles) => makeCreature(slot, kind, at, angles, CreatureTable.NoTarget, SummonFlags);
+    public int RecreateCreature(int slot, int kind, Vec3 at, Vec3 angles) => WithoutLoot(makeCreature(slot, kind, at, angles, CreatureTable.NoTarget, SummonFlags));
+
+    /// <summary>The rules in play (<see cref="RuleSets.GameRules.Classic"/> unless the walk sets them).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    // MonsterEntry_ rolls a summoned creature's loot as any creature's (MakeMonInventory_ before any test of the entry flags), so a summon can be robbed
+    // of stat ankhs; with switch X7 its rolled loot is dropped (the rolls stay, so the dice that follow are the same)
+    // orig: MonsterEntry_ (monster.c); its call of MakeMonInventory_
+    private int WithoutLoot(int mon)
+    {
+        if (mon >= 0 && GameRules.IsOn(RuleSets.RuleSwitches.SummonedCarryNoLoot))
+        {
+            Array.Clear(table[mon].Loot);
+        }
+        return mon;
+    }
 
     /// <inheritdoc/>
     /// <remarks>STAND-IN(NPCGreet_): NPC talk is the script machines'.</remarks>

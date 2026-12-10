@@ -66,6 +66,9 @@ public readonly record struct EncounterFrame(int FrameMs, int Spoke, bool RulesH
 public sealed class RandomEncounters(CreatureTable table, ObjectWorld world, Func<TerrainTiles?> terrain, Party party, CharacterSheet sheet, EncounterTables tables,
     EncounterState state, ConjureState grid, TrigTables trig, Damage damage, GameRandom random, IEncounterSeams seams)
 {
+    /// <summary>The rules in play (<see cref="RuleSets.GameRules.Classic"/> unless the walk sets them): a mod's spawn rates (LM-3).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     // RollForRandomEncounter_: a 7 on Random_(24) makes an encounter, of any type, with the creature flag, over the whole grid
     private const int Die = 24, EncounterFace = 7, AnyKind = -1, CreatureFlag = 0x10, WholeGrid = 25;
     // GenerateEncounter_'s flag bits: 0x20 is always cleared, 0x40 when the spot is searched
@@ -126,17 +129,25 @@ public sealed class RandomEncounters(CreatureTable table, ObjectWorld world, Fun
         Track();
     }
 
-    // the option's three timers: few (0), normal (1 and any other), many (2)
+    // orig: RollForRandomEncounter_ (genenc.c); the timers set as the option says (Timers)
+    private void SetTimers() => (state.Distance, state.NextRoll, state.Interval) = Timers(state.SpawnFrequency, GameRules);
+
+    /// <summary>
+    /// The option's three timers (the walk between forced rolls, the calm after an encounter, the milliseconds between rolls): few (0), normal (1 and any
+    /// other), many (2); Ludmeister's mod (switch LM-3) one step more often.
+    /// </summary>
     // orig: RollForRandomEncounter_ (genenc.c); the inline copy of SetSpawnFreq_ (genenc.c)
-    private void SetTimers()
-    {
-        (state.Distance, state.NextRoll, state.Interval) = state.SpawnFrequency switch
+    // Ludmeister's mod v1.1: its RollForRandomEncounter_'s three constant sets, read from its deep6.exe: few the original's normal, normal its many, many a step past
+    public static (int Distance, int NextRoll, int Interval) Timers(int spawnFrequency, RuleSets.GameRules rules) =>
+        (rules.IsOn(RuleSets.RuleSwitches.ModSpawnRatesStepUp), spawnFrequency) switch
         {
-            0 => (12288, 360000, 20000),
-            2 => (4096, 180000, 6000),
-            _ => (6144, 240000, 10000),
+            (false, 0) => (12288, 360000, 20000),
+            (false, 2) => (4096, 180000, 6000),
+            (false, _) => (6144, 240000, 10000),
+            (true, 0) => (6144, 240000, 10000),
+            (true, 2) => (2048, 144000, 4000),
+            (true, _) => (4096, 180000, 6000),
         };
-    }
 
     /// <summary>
     /// An encounter for the member: at <paramref name="where"/> when <paramref name="preset"/>, else at a spot searched (written to <paramref name="where"/>); of

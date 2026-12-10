@@ -45,6 +45,9 @@ public struct PropSound
 // orig: DoPropSFX_, KillPropSFX_, RemovePropSFX_, SetPropSFX_, DoRadialFog_ (events.c)
 public sealed class PropSounds(EventWorld w, EventDeedState moves, IPropSoundSeams seams)
 {
+    /// <summary>The rules the game plays with: switch PB-creak (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>How many entries the table holds (a full table overwrites its last).</summary>
     public const int Capacity = 0x400;
 
@@ -70,6 +73,11 @@ public sealed class PropSounds(EventWorld w, EventDeedState moves, IPropSoundSea
             ref var e = ref Table[n];
             if (w.Objects.TerrainObjects.GetValueOrDefault(e.Object) is not { } prop)
             {
+                // the original drops the entry with its sound still playing: a looping sound plays on for good. Fixed: it is stopped first
+                if (e.Playing != 0 && GameRules.IsOn(RuleSets.RuleSwitches.GonePropSoundStops))
+                {
+                    seams.Stop(e.Sound, e.Voice);
+                }
                 Count--;
                 for (var j = n; j < Count; j++)
                 {

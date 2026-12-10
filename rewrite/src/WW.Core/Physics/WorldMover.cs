@@ -9,7 +9,7 @@ namespace WW.Core.Physics;
 /// original's order, rounded where the original stores. What it does not own goes through <see cref="IWorldSeams"/>.
 /// </summary>
 // orig: world_move_ (wcoll.c), world_physics_ (wcoll.c); checked against the original; tests: WorldMoveOracleTests
-public sealed class WorldMover(IWorldSeams seams) : IGround
+public sealed partial class WorldMover(IWorldSeams seams) : IGround
 {
     private const int InSecondLiquid = -5;
     private const int InWater = -3;
@@ -520,7 +520,7 @@ public sealed class WorldMover(IWorldSeams seams) : IGround
         }
         else if ((c.Flags2 & MoveFlags2.Ladder) != 0)
         {
-            speed = LadderVelocity(c, r.OldPosition);
+            speed = LadderSpeed(c, r.OldPosition, GameRules);
             c.Flags2 &= ~MoveFlags2.Ladder;
         }
         else
@@ -783,8 +783,8 @@ public sealed class WorldMover(IWorldSeams seams) : IGround
         c.Position = VectorMath.Sum(c.Position, VectorMath.Scale(c.ImpulseDirection, travelled));
         var speed = c.ImpulseSpeed - (double)travelled * 2f;
         c.ImpulseSpeed = (float)speed;
-        // C: fst, so the end test sees the unrounded speed; jae, so a NaN ends it
-        if (!X87.AboveOrEqual(speed * frame.FrameTime, 16f))
+        // C: fst, jae (a NaN ends it); BUG 1.1.21e (fixed in both modes): a walk frame under 44.5 ms tests the 45 ms travel, else fast displays end it early
+        if (!X87.AboveOrEqual(speed * (frame.DesignPace && frame.FrameTime is > 0f and < 0.0445f ? Events.EventWorld.DesignFrameMs / 1000.0 : frame.FrameTime), 16f))
         {
             c.ImpulseSpeed = 0f;
             c.ImpulseDirection = default;

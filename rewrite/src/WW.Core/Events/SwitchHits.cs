@@ -38,6 +38,10 @@ public interface ISwitchSeams
     // orig: NetMsg_GIVEITEMTOPC_ (network.c) seam; its last two arguments are 0
     void GiveItem(int member, int item);
 
+    /// <summary>The switch gives its key back to the member with the flags the key had when the lock took it (switch X6).</summary>
+    // new: a deviation from NetMsg_GIVEITEMTOPC_'s new item; without the walk's items, the item as GiveItem gives it
+    void GiveItemMarked(int member, int item, byte flags) => GiveItem(member, item);
+
     /// <summary>The others are told a prop's polygon group was hidden or shown.</summary>
     // orig: NetMsg_XPOLYS_ (network.c) seam
     void TellPolygons(int objectSlot, int group, int hide);
@@ -149,14 +153,14 @@ public sealed class SwitchHits(EventWorld w, EventMachine machine, Party party, 
             // what the switch does: a world state, or (a negative number) a trigger's routine for the member
             if (sw.Target >= 0)
             {
-                w.States[sw.Target] = sw.On;
+                SetTarget(sw);
             }
             else
             {
                 var t = w.Triggers[-sw.Target];             // C: cdq, xor, sub: the absolute value
                 machine.Run(t.Code, member, t.Data);
             }
-            if (sw.OneShot != 0)
+            if (sw.OneShot != 0 || SpawnsOnce(n))
             {
                 sw.Enabled = 0;
             }
@@ -172,6 +176,44 @@ public sealed class SwitchHits(EventWorld w, EventMachine machine, Party party, 
             seams.Talk(member, SaysItWorked, "");
         }
     }
+
+    /// <summary>The rules the game plays with (Classic when none is given): the level-3 drawer asks the Stout Mines' switch (D-S2, on in both presets), a socket
+    /// X6, level 10's scorpion levers RU-3.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    /// <summary>What the game keeps beyond the original's save: the marks of the keys the sockets hold (X6); null: none kept.</summary>
+    public RuleSets.GameExtras? Extras { get; set; }
+
+    // BUG: with switch X6 on (Fixed) a lock that uses up a single key and gives it back when switched off (a socket: the Evil Eye's in level 6) keeps the key's
+    // flags and gives it back with them: the original gives a new item (NetMsg_GIVEITEMTOPC_ with no instance), so an Eye that was invoked came back fresh
+    private bool KeepsMarks(EventSwitch sw) =>
+        Extras is not null && (sw.Flags & (UsesKey | GivesKey)) == (UsesKey | GivesKey) && (items[sw.KeyItem].Flags & ItemKind.Stacks) == 0
+        && GameRules.IsOn(RuleSets.RuleSwitches.SocketKeepsTheEye);
+
+    // The writ put in the level-3 drawer (switch W10, state 24) clears state 30, "the party is inside the mines": a party at that drawer stands on level 3,
+    // outside. The guard (NPC 14) reads state 30 to know which way the party goes; only his level-5 path (L00f4, which needs 5,73) sets it back to 0, so a
+    // party that left the mines another way was told "Some 'o yer friends are still outside..." for good and never let in again (repro-3.md, D-S2).
+    // orig: HitTheSwitch_ (events.c) sets the switch's world state; new: level 3's state 24 also clears 30 (switch D-S2, data-protecting)
+    private void SetTarget(EventSwitch sw)
+    {
+        w.States[sw.Target] = sw.On;
+        if (w.States.Spoke == MinesSpoke && sw.Target == DrawerState && sw.On != 0 && GameRules.IsOn(RuleSets.RuleSwitches.StoutMinesReentry))
+        {
+            w.States[InsideState] = 0;
+        }
+    }
+
+    private const int MinesSpoke = 3, DrawerState = 24, InsideState = 30;
+
+    // BUG: with switch RU-3 on (Fixed) level 10's levers W3, W4 and W5 work once, as one-shot switches: each runs a SPAWNAMONSTER trigger (T14 to T16, a Gold
+    // Scorpion of 3,454 experience) that is not one-shot, and neither is the lever, so a lever pulled again and again made a scorpion each time, a farm
+    private bool SpawnsOnce(int n) => ScorpionLeverOnce(w.States.Spoke, n, GameRules);
+
+    /// <summary>Whether switch <paramref name="n"/> of level <paramref name="spoke"/> turns itself off after a pull under <paramref name="rules"/> (RU-3).</summary>
+    public static bool ScorpionLeverOnce(int spoke, int n, RuleSets.GameRules rules) =>
+        spoke == ScorpionSpoke && n is >= FirstScorpionLever and <= LastScorpionLever && rules.IsOn(RuleSets.RuleSwitches.ScorpionLeversOnce);
+
+    private const int ScorpionSpoke = 10, FirstScorpionLever = 3, LastScorpionLever = 5;
 
     // level 12, switch 12: one of two quest items in hand becomes a magic item and sets its world state; the hit ends there
     private bool QuestItem(int member, int slot)
@@ -204,6 +246,10 @@ public sealed class SwitchHits(EventWorld w, EventMachine machine, Party party, 
                 return false;
             }
             var held = party[member]!.Items[slot];
+            if (held.Id == sw.KeyItem && KeepsMarks(sw))
+            {
+                Extras!.SocketMarks[sw.KeyItem] = held.Flags;
+            }
             if (held.Id == sw.KeyItem)
             {
                 // a stack loses one; anything else is used up
@@ -223,7 +269,15 @@ public sealed class SwitchHits(EventWorld w, EventMachine machine, Party party, 
         }
         else if (sw.KeyItem != 0 && (sw.Flags & GivesKey) != 0)
         {
-            seams.GiveItem(member, sw.KeyItem);                     // switched off: the key comes back
+            // switched off: the key comes back
+            if (KeepsMarks(sw) && Extras!.SocketMarks.Remove(sw.KeyItem, out var flags))
+            {
+                seams.GiveItemMarked(member, sw.KeyItem, flags);
+            }
+            else
+            {
+                seams.GiveItem(member, sw.KeyItem);
+            }
         }
         if (kind != 1 && (sw.Flags & HidesPolygons) != 0)
         {

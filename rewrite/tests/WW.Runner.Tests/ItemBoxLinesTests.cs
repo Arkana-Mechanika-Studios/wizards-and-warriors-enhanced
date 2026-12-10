@@ -114,4 +114,31 @@ public sealed class ItemBoxLinesTests
         var k = new ItemKind { Category = 0, Toughness = 20, Regeneration = 1, Charges = new Dice(1, 1, 2), Weight = 10 };
         Assert.Equal(["Special", "Tough:20% Regen+1", "1.0 Lbs"], lines.OfKind(k).Where(l => l.Length > 0));
     }
+
+    /// <summary>
+    /// The worn share of a protection (8.13, both modes): boots (the feet's 15%) with Fire 20 show "(worn 3%)", the same on a ring (counted whole) shows no
+    /// note, on a shield (not counted) "(worn 0%)"; the stock box shows it as the owned one does.
+    /// </summary>
+    [Fact]
+    public void AProtectionShowsWhatItGivesWornBeside()
+    {
+        if (Lines() is not { } lines)
+        {
+            return;
+        }
+        const int Fire = 0;
+        string Protection(ItemKind k, bool owned)
+        {
+            k.Resistances[Fire] = 20;
+            var item = Owned(k, InventoryItem.Identified, 0);
+            item.Resistances[Fire] = 20;
+            var shown = owned ? lines.OfOwned(item, k, true).Lines : lines.OfKind(k);
+            return Assert.Single(shown, l => l.StartsWith("Protect ", StringComparison.Ordinal));
+        }
+        var boots = new ItemKind { Category = ItemKind.Armor, WeaponKind = 4, Weight = 10 };
+        Assert.EndsWith(":20% (worn 3%)", Protection(boots, owned: true), StringComparison.Ordinal);
+        Assert.EndsWith(":20% (worn 3%)", Protection(boots, owned: false), StringComparison.Ordinal);
+        Assert.EndsWith(":20%", Protection(new ItemKind { Category = ItemKind.Jewelry, Weight = 1 }, owned: true), StringComparison.Ordinal);
+        Assert.EndsWith(":20% (worn 0%)", Protection(new ItemKind { Category = ItemKind.Shield, Weight = 50 }, owned: true), StringComparison.Ordinal);
+    }
 }

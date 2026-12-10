@@ -87,7 +87,15 @@ internal sealed partial class LauncherScreen
     /// <summary>The number of rows on the page shown.</summary>
     public int RowCount => RowCountOf(_page);
 
-    private static int RowCountOf(int page) => LauncherModel.Pages[page] == LauncherModel.FilesPage ? 4 : LauncherModel.RowsOf(LauncherModel.Pages[page]).Count;
+    private static int RowCountOf(int page) =>
+        LauncherModel.Pages[page] == LauncherModel.FilesPage ? LauncherModel.FileRows + 1 : LauncherModel.RowsOf(LauncherModel.Pages[page]).Count;
+
+    // the settings row at an index of the page: the Files page's rules row after its folders, else the page's own
+    private Runner.Menus.SettingRow? SettingRowAt(int index) =>
+        Page != LauncherModel.FilesPage ? LauncherModel.RowsOf(Page)[index] : index == LauncherModel.FileRows ? LauncherModel.NewGameRules : null;
+
+    /// <summary>Every drawn area of a part (none when the row has no such part).</summary>
+    public IReadOnlyList<Rect> Areas(Kind kind, int index, Part part) => _hotspots.Where(h => h.Kind == kind && h.Index == index && h.Part == part).Select(h => h.Area).ToList();
 
     /// <summary>Where a control was drawn last (throws when it was not).</summary>
     public Rect Area(Kind kind, int index = 0, Part part = Part.Body) => _hotspots.First(h => h.Kind == kind && h.Index == index && h.Part == part).Area;
@@ -235,12 +243,11 @@ internal sealed partial class LauncherScreen
     {
         _message = null;
         var index = _focus.Index;
-        if (Page == LauncherModel.FilesPage)
+        if (SettingRowAt(index) is not { } row)
         {
             ChangeFolderRow(index, step);
             return null;
         }
-        var row = LauncherModel.RowsOf(Page)[index];
         if (!_model.Step(row, step) && _model.FixedBy(row.Label) is { } by)
         {
             Say($"{row.Label} is set by {by} on the command line: change it there.", problem: false);
@@ -377,7 +384,11 @@ internal sealed partial class LauncherScreen
             return;
         }
         _model.SetGameFolder(folder);
-        if (!_model.CanPlay)
+        if (_model.ExeRefusal is { } refusal)
+        {
+            Say(refusal, problem: true);
+        }
+        else if (!_model.CanPlay)
         {
             Say($"{folder} holds no Wizards & Warriors ({GameFolders.RequiredFiles[0]} and its data files).", problem: true);
         }

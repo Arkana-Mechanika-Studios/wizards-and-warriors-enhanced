@@ -87,6 +87,9 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
         game.Town.ShopFiles = ShopFiles(game.Town);
         game.Town.Messages = ProgramMessages(game.Town);
         game.Difficulty = () => Settings.Gameplay.Difficulty;
+        // the rules of new games as the settings say when the game begins (a later change is for the next), with the mod the game folder holds
+        var mod = NewGame.FolderMod(files);
+        game.Rules = () => Settings.RulesForNewGames().WithMod(mod);
         NewGame = game;
         Stage = ProgramStage.NewGame;
     }

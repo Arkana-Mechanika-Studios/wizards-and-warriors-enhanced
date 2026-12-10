@@ -120,7 +120,7 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
             }
             _rasterizer.CurrentPick = ScenePick.Object(o.Id);
             // orig: Part_Draw_ (model.c); the face's row, a negative light its own fixed row (SpriteLight.Level, not faded: per-pixel colouring)
-            var light = SpriteLight.Level(o.Light, o.PointLight, o.FullyLit, 0f, 0f, 0f, perPixel: true);
+            var light = SpriteLight.Level(o.Light, o.PointLight, o.FullyLit, 0f, 0f, 0f, perPixel: true, held: scene.Atmosphere.SpriteLightHeld);
             var brightness = (light + 1) / (float)ShadeRows;
             foreach (var batch in assets.PosedModel(modelNames[o.ModelId], o.Frame, o.TexturePhases, o.HiddenGroups, keep: true))
             {
@@ -280,7 +280,7 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
         var (cx, cy, cz) = view.ToCamera(centre.X, centre.Y, centre.Z);
         var (start, slope) = SpriteLight.Fade(air.LightFadeOff, air.LightFullOff);
         var level = fullyLit ? SpriteLight.Brightest
-            : air.LightFadeOff > air.LightFullOff ? SpriteLight.Level(unchecked((sbyte)light), 0, false, cz, start, slope) : light < 0 ? -light : light;
+            : air.LightFadeOff > air.LightFullOff ? SpriteLight.Level(unchecked((sbyte)light), 0, false, cz, start, slope, held: air.SpriteLightHeld) : light < 0 ? -light : light;
         var brightness = (Math.Clamp(level, 0, ShadeRows - 1) + 1) / (float)ShadeRows;
         float halfWidth = sprite.Width / 2f, halfHeight = sprite.Height / 2f;
         if (sprite.YLocked)

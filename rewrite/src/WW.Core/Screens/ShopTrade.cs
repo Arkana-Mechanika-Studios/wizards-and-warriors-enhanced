@@ -37,7 +37,7 @@ public sealed class ShopBuying(ShopPrices prices, Equipment equipment, IReadOnly
             button(NoGold);
             return false;
         }
-        if (!equipment.MayUse(member, kind))
+        if (!equipment.MayUse(member, kind) && !QuestItemBoughtBack(kind))
         {
             button(NotUsable);
             return false;
@@ -48,9 +48,14 @@ public sealed class ShopBuying(ShopPrices prices, Equipment equipment, IReadOnly
             list.Counts[entry] = 0;
             return false;
         }
-        if (inventory.Give(member, Inventory.None, kind, ItemSource.Whole, null, out _) > -1)
+        if (inventory.Give(member, Inventory.None, kind, ItemSource.Whole, null, out _) is var slot and > -1)
         {
             inventory.TakeGold(member, Inventory.None, cost);
+            var keepsMarks = prices.GameRules.IsOn(RuleSets.RuleSwitches.ShopsKeepTheUsedMark);
+            if (keepsMarks && slot < member.Items.Length)
+            {
+                member.Items[slot].Flags |= (byte)ShopSelling.MarkOf(list, entry);
+            }
             var left = list.Counts[entry];
             if (left > 0)
             {
@@ -58,6 +63,7 @@ public sealed class ShopBuying(ShopPrices prices, Equipment equipment, IReadOnly
                 if (left == 1)
                 {
                     list.Ids[entry] = 0;
+                    list.Pads[entry] = keepsMarks ? (short)0 : list.Pads[entry];
                 }
             }
             itemButton(Bought, kind);
@@ -66,6 +72,13 @@ public sealed class ShopBuying(ShopPrices prices, Equipment equipment, IReadOnly
         button(NoRoom);
         return false;
     }
+
+    /// <summary>The quest items (the kinds the scripts take or wait for, and the kinds' quest mark); none: no kind is one (the original's refusal stands).</summary>
+    public Scripts.QuestKinds? QuestItems { get; init; }
+
+    // BUG: switch S3 (data-protecting, on in both presets): a quest item sold by mistake is bought back by any member, whatever its class, race, sex or
+    // alignment (the Ring of Saints sold to a dealer could never come back, and its quest could not be finished); other kinds keep the original's refusal 903
+    private bool QuestItemBoughtBack(int kind) => QuestItems?.Is(kind) == true && prices.GameRules.IsOn(RuleSets.RuleSwitches.BoundItemsSoldToAll);
 }
 
 /// <summary>
@@ -123,6 +136,7 @@ public static class ShopSelling
         var price = prices.Price(member, kind, slot, PriceFor.Sale);
         var item = member.Items[slot];
         var ownMake = (item.Flags & OwnMake) != 0;
+        var mark = (short)(item.Flags & ItemUse.Invoked);
         item.Id = 0;
         item.Flags &= unchecked((byte)~Worn);
         if (member.Ready[WeaponHand] == slot)
@@ -140,7 +154,7 @@ public static class ShopSelling
         inventory.GiveGold(member, Inventory.None, price);
         if (!ownMake)
         {
-            Stock(town, kind);
+            Stock(town, kind, mark, prices.GameRules);
         }
         itemButton(Sold, kind);
         return true;
@@ -148,11 +162,15 @@ public static class ShopSelling
 
     /// <summary>A shop's list has one more of a kind: its entry counted up, else the first empty entry takes it (a full list: nothing).</summary>
     // orig: AddItemToSmitInventory_ (townsmit.c); the kind is looked for only before the first empty entry
-    public static void Stock(ShopList list, short kind)
+    // BUG: with switch G26c on (Fixed) an item that was invoked keeps its mark in the entry's pad word (which the original keeps in the file and never reads),
+    // apart from the kind's unmarked entry, so it is bought back invoked: the original keeps only the kind, and the Amulet of Holding came back fresh to teach
+    // its Strength again
+    public static void Stock(ShopList list, short kind, short mark = 0, RuleSets.GameRules? rules = null)
     {
+        var keepsMarks = (rules ?? RuleSets.GameRules.Classic).IsOn(RuleSets.RuleSwitches.ShopsKeepTheUsedMark);
         for (var e = 0; e < ShopList.Entries; e++)
         {
-            if (list.Ids[e] == kind)
+            if (list.Ids[e] == kind && (!keepsMarks || list.Pads[e] == mark))
             {
                 list.Counts[e]++;
                 return;
@@ -160,8 +178,13 @@ public static class ShopSelling
             if (list.Ids[e] == 0)
             {
                 (list.Ids[e], list.Counts[e], list.Identified[e]) = (kind, 1, -1);
+                list.Pads[e] = keepsMarks ? mark : list.Pads[e];
                 return;
             }
         }
     }
+
+    /// <summary>The used mark a stock entry keeps for its items (switch G26c): the invoked flag, or 0.</summary>
+    // new: the pad word of an entry as the mark of its items (see Stock)
+    public static int MarkOf(ShopList list, int entry) => list.Pads[entry] & ItemUse.Invoked;
 }

@@ -24,17 +24,6 @@ public sealed class KillBookkeeping(CreatureTable table, ObjectWorld world, Part
     private const short FirstSpirit = 118, SecondSpirit = 116;
     private const int FirstSpiritFlag = 55, SecondSpiritFlag = 56;
 
-    /// <summary>The quest creatures by kind: the member's quest flag that goes from begun to its creature killed, and the world state set (spoke * 256 + n).</summary>
-    // orig: QuestKillTest_ (combat.c); its second switch, in the C's case order
-    private static (int Flag, int State)? QuestCreature(short kind) => kind switch
-    {
-        134 => (35, 3 * 256 + 200), 139 => (43, 11 * 256 + 200), 149 => (40, 3 * 256 + 201), 353 => (60, 0 * 256 + 200), 354 => (61, 0 * 256 + 201),
-        355 => (62, 0 * 256 + 202), 356 => (63, 3 * 256 + 202), 357 => (64, 4 * 256 + 200), 23 => (65, 2 * 256 + 200), 358 => (67, 7 * 256 + 200),
-        282 => (66, 3 * 256 + 203), 359 => (68, 10 * 256 + 200), 145 => (69, 11 * 256 + 201), 360 => (70, 11 * 256 + 202), 361 => (71, 8 * 256 + 200),
-        362 => (72, 11 * 256 + 203),
-        _ => null,
-    };
-
     /// <summary>
     /// A creature died: for each living member, a spirit's death sets its quest flag and ends the spirit for good; a quest creature's death moves the member's
     /// flag from begun to killed (and the network is told), and sets the creature's world state.
@@ -58,7 +47,7 @@ public sealed class KillBookkeeping(CreatureTable table, ObjectWorld world, Part
             }
             return;
         }
-        if (QuestCreature(kind) is not { } quest)
+        if (Scripts.KillQuests.OfKind(kind) is not { } quest)
         {
             return;
         }

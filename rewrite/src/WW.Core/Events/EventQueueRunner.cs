@@ -222,7 +222,12 @@ public sealed class EventQueueRunner(EventWorld w, EventMachine machine)
             machine.Done(n, e.Code);
             return;
         }
-        d[counter] += speed;
+        // BUG D-Q14/G13 (fixed in both modes, RuleSwitches.Notes): the original counts the distance in raw speed once a frame while the step is timed, so on a
+        // short frame a command moves its door a fraction of the design's way (a sixth at 144 Hz); on a short frame the count is made once a design frame
+        if (CountsThisFrame(e))
+        {
+            d[counter] += speed;
+        }
         if (limit <= d[counter])
         {
             d[counter] = 0;
@@ -234,6 +239,24 @@ public sealed class EventQueueRunner(EventWorld w, EventMachine machine)
             d[SoundStarted] = 0;
         }
         w.Seams.TellEntityMove(bsp, entity, move.Position, 0, 0);
+    }
+
+    // whether a MOVEENTITY counts its speed this frame: always on a frame of the design's length or more (the original), else once per design frame of time
+    // new: the design frame's pace (D-Q14, G13: fixed in both modes); EventWorld.ShortFrame
+    private bool CountsThisFrame(QueuedEvent e)
+    {
+        if (!w.ShortFrame)
+        {
+            e.PacedMs = 0;
+            return true;
+        }
+        e.PacedMs += w.FrameMs;
+        if (e.PacedMs < EventWorld.DesignFrameMs)
+        {
+            return false;
+        }
+        e.PacedMs -= EventWorld.DesignFrameMs;
+        return true;
     }
 
     // a forward move ends at the far end (the sign bit), a move back at the near end

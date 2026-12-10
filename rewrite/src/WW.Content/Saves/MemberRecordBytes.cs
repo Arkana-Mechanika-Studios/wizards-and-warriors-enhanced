@@ -81,7 +81,7 @@ public static class MemberRecordBytes
         {
             m.Mana[s] = I16(r, FarManaAt + 2 * (s - FarManaSchool));
         }
-        r.Slice(QuestsAt, m.QuestFlags.Length).CopyTo(m.QuestFlags);
+        ReadQuestFlags(r, m);
         r.Slice(GuildRanksAt, m.GuildRanks.Length).CopyTo(m.GuildRanks);
         for (var guild = 0; guild < m.GuildPurchases.Length; guild++)
         {
@@ -157,7 +157,7 @@ public static class MemberRecordBytes
         }
         MemberItemBytes.Write(m, r);
         PutShorts(r, ReadyAt, m.Ready);
-        m.QuestFlags.CopyTo(r[QuestsAt..]);
+        WriteQuestFlags(m, r);
         MemberNpcBytes.Write(m, r);
         MemberLexiconBytes.Write(m, r);
         Put16(r, RoleLockAt, m.RoleLock);
@@ -223,6 +223,20 @@ public static class MemberRecordBytes
             Put16(r, FarManaAt + 2 * (s - FarManaSchool), m.Mana[s]);
         }
     }
+
+    /// <summary>The quest flags (pc +0x1CE6, 256 bytes) of a whole record (the walk's records are filled part by part); none from a shorter one.</summary>
+    // orig: RestoreCurrentGame_ (segwrite.c); the record read whole, its quest flags with it (the scripts' SETQFLAG and QFLAG read them)
+    public static void ReadQuestFlags(ReadOnlySpan<byte> r, PartyMember m)
+    {
+        if (r.Length >= QuestsAt + m.QuestFlags.Length)
+        {
+            r.Slice(QuestsAt, m.QuestFlags.Length).CopyTo(m.QuestFlags);
+        }
+    }
+
+    /// <summary>The quest flags (pc +0x1CE6), which the scripts and the kills set in the walk, written into a record.</summary>
+    // orig: SaveCurrentGame_ (segwrite.c); the record written whole, its quest flags with it
+    public static void WriteQuestFlags(PartyMember m, Span<byte> r) => m.QuestFlags.CopyTo(r[QuestsAt..]);
 
     /// <summary>The skills' points (pc +0x140), which a blow raises by use, written into a record.</summary>
     // orig: ExecFight_ (combat.c); its raises of pc +0x140 (C#: BlowLanding)

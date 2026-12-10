@@ -17,6 +17,15 @@ internal sealed class LauncherModel
     /// <summary>The pages in order: the folders, then the pages of <see cref="SettingRows"/> the launcher offers.</summary>
     public static IReadOnlyList<string> Pages { get; } = [FilesPage, "Display", "Sound"];
 
+    /// <summary>The Files page's rows before its settings row: the game folder, the saves folder, the saves kept, the settings file.</summary>
+    public const int FileRows = 4;
+
+    /// <summary>
+    /// The Files page's one settings row after the folders: the rules of new games (Fixed or Classic), the game's own Gameplay row, so the two write the same
+    /// <c>rules</c>. The game's other options stay in its options book and settings, not on the launcher.
+    /// </summary>
+    public static SettingRow NewGameRules { get; } = SettingRows.All.Single(r => r.Label == SettingRows.RulesForNewGames);
+
     private readonly LauncherContext _context;
 
     /// <summary>Starts from the settings the host gave; a game folder named there (or on the command line) or found in the usual places is taken.</summary>
@@ -72,8 +81,14 @@ internal sealed class LauncherModel
         SaveFolder = null;
     }
 
-    /// <summary>The game can start: the game folder holds the game.</summary>
-    public bool CanPlay => GameFolderChecked is not null;
+    /// <summary>Why the game folder's deep6.exe is not supported, or null (no game folder, or its deep6.exe is supported).</summary>
+    public string? ExeRefusal { get; private set; }
+
+    /// <summary>The name of the mod the game folder holds ("Ludmeister mod v1.1"), or null: none.</summary>
+    public string? ModName { get; private set; }
+
+    /// <summary>The game can start: the game folder holds the game and its deep6.exe is supported.</summary>
+    public bool CanPlay => GameFolderChecked is not null && ExeRefusal is null;
 
     /// <summary>The rows of a page of <see cref="SettingRows"/>: the shown ones, then the advanced ones (none for the Files page).</summary>
     public static IReadOnlyList<SettingRow> RowsOf(string page) => SettingRows.OnLauncher(page);
@@ -97,6 +112,8 @@ internal sealed class LauncherModel
     {
         GameFolder = folder is null ? null : FullPath(folder);
         GameFolderChecked = GameFolder is null ? null : _context.CheckGameFolder(GameFolder);
+        ExeRefusal = GameFolderChecked is { } checkedGame ? _context.ExeRefusal?.Invoke(checkedGame) : null;
+        ModName = GameFolderChecked is { } modGame && ExeRefusal is null ? _context.ModName?.Invoke(modGame) : null;
         GameFolderSource = GameFolderChecked is null ? null : source;
         if (SaveFolder is { } saves && GameFolderChecked is { } game && GameFolders.IsRefused(saves, game))
         {

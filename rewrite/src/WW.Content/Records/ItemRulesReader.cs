@@ -19,6 +19,7 @@ public static class ItemRulesReader
         for (var id = 1; id <= table.Records.Count; id++)
         {
             Fill(kinds[id], table[id]);
+            NameFixes.ItemNameBytes(id, kinds[id].Name, n => n <= table.Records.Count ? table[n].Name : string.Empty);
         }
         return kinds;
     }

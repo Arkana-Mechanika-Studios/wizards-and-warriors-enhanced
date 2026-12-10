@@ -32,6 +32,9 @@ public static class MemberForms
     // orig: PCMMyPCModel_ (pcmodel.c); as the original behaves: its switch has cases 0, 1 and 2 only
     public static int SheetModel(PartyMember member) => member.WisdomTest == Ship ? member.ModelPicture : Model(member);
 
+    /// <summary>The sheet's model kind under the game's rules: Fixed (1.1.24) gives the ship's form its ship (<see cref="Model(PartyMember)"/>), Classic <see cref="SheetModel(PartyMember)"/>.</summary>
+    public static int SheetModel(PartyMember member, RuleSets.GameRules rules) => rules.IsOn(RuleSets.RuleSwitches.SheetShipForm) ? Model(member) : SheetModel(member);
+
     /// <summary>The portrait the panels show: 55 with the head item's bit 2 (+0x1FD4), the beast's by sex in form 1, else the one chosen (+0x132).</summary>
     // orig: MyPCPortrait_ (monster.c)
     public static short Portrait(PartyMember member) => (member.HeadItemFlags & PortraitMark) != 0 ? MarkedPortrait

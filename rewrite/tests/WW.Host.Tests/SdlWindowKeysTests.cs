@@ -107,4 +107,35 @@ public sealed unsafe class SdlWindowKeysTests
             Marshal.FreeCoTaskMem(text);
         }
     }
+
+    /// <summary>
+    /// 8.17 (the view stops turning): while the look holds the cursor, the pointer stays where the hold took it and the motion still counts, so a long turn has
+    /// no edge; let go, the pointer moves again.
+    /// </summary>
+    [Fact]
+    public void AHeldPointerStaysAndItsMotionStillCounts()
+    {
+        using var window = Open();
+        Move(20, 10, 0, 0);
+        Assert.True(window.PollEvents());
+        window.TakeMouseMotion();
+        window.HoldPointer(true);
+        Move(63, 10, 43, 0);
+        Move(63, 12, 30, 2);
+        Assert.True(window.PollEvents());
+        Assert.Equal(20, window.MouseX);
+        Assert.Equal(((short)73, (short)2), window.TakeMouseMotion());
+        window.HoldPointer(false);
+        Move(30, 11, 10, 1);
+        Assert.True(window.PollEvents());
+        Assert.Equal(30, window.MouseX);
+    }
+
+    private static void Move(float x, float y, float dx, float dy)
+    {
+        var e = new SDL_Event();
+        e.motion.type = SDL_EventType.SDL_EVENT_MOUSE_MOTION;
+        (e.motion.x, e.motion.y, e.motion.xrel, e.motion.yrel) = (x, y, dx, dy);
+        Assert.True(SDL3.SDL_PushEvent(&e));
+    }
 }

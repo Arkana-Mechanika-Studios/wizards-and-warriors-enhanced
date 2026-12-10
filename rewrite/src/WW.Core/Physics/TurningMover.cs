@@ -1,4 +1,5 @@
 using WW.Core.Collision;
+using WW.Core.RuleSets;
 using WW.Core.World;
 
 namespace WW.Core.Physics;
@@ -40,6 +41,9 @@ public sealed class TurningMover(ObjectWorld world, TurningObjects turning, ITur
     private const double Half = 0.5;
 
     private readonly List<Carried> _moveList = [];
+
+    /// <summary>The rules the game plays with: switch 8.19b-ships (Classic, the original's, unless set).</summary>
+    public GameRules GameRules { get; set; } = GameRules.Classic;
 
     /// <summary><c>s_nCorners</c>: which bow corner was over water at the last validity test (1) or not (0). State: a corner off the map keeps its old verdict.</summary>
     public int[] BowCorners { get; } = new int[2];
@@ -167,7 +171,7 @@ public sealed class TurningMover(ObjectWorld world, TurningObjects turning, ITur
                     }
                     if (k.Turning is { } other)
                     {
-                        if (t.MoveCollides(step, other))
+                        if (Holds(t, other, t.MoveCollides(step, other)))
                         {
                             turning.Skip = null;
                             PutBack();
@@ -312,7 +316,7 @@ public sealed class TurningMover(ObjectWorld world, TurningObjects turning, ITur
                     }
                     if (k.Turning is { } other)
                     {
-                        if (t.TurnCollides(step, other))
+                        if (Holds(t, other, t.TurnCollides(step, other)))
                         {
                             return Refuse();
                         }
@@ -327,6 +331,11 @@ public sealed class TurningMover(ObjectWorld world, TurningObjects turning, ITur
         pushList.AddRange(_moveList.Select(e => e.Object));
         return true;
     }
+
+    // new: whether another turning object stops a step or turn the collision test refused; with 8.19b-ships on (both presets) it does not when the footprint
+    // already cuts into it where it stands, so a ship caught on another (the Marooned Shipwreck) can sail and turn off it; switched off: it always does
+    private bool Holds(TurningObject t, TurningObject other, bool collides) =>
+        collides && !(GameRules.IsOn(RuleSwitches.CaughtShipsGoFree) && t.MoveCollides(default, other));
 
     // orig: Rotate_RotObj_ (rotobj.c); its way out at L_005694BF: the skip cleared, what was carried put back
     private bool Refuse()

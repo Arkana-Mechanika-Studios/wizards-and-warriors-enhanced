@@ -68,6 +68,7 @@ internal sealed partial class MenuHost : IDisposable
     private readonly Dictionary<uint, string[]> _scriptedMenus;
     private readonly FrameClock _turnClock;
     private readonly string? _skinFile;                      // --skin (null: the classic skin; "plain": none)
+    private readonly Ui.Translation _translation;             // the player's translation of our own words (none in a scripted run)
     private GameSettings _settings;
     private WalkSession? _session;
     private Mode _mode = Mode.MainMenu;
@@ -89,6 +90,10 @@ internal sealed partial class MenuHost : IDisposable
         _endWithWalk = endWithWalk;
         _frames = new MenuFrames(new MenuScreens(layout));
         _scriptedMenus = ParseMenuScript(menuScript);
+        _scripted = menuScript is not null || clickScript is not null || playthrough > 0;
+        // the player's translation of our own words, beside the settings; never in a scripted run (recordings and tours stay the same on every machine)
+        _translation = _scripted ? Ui.Translation.None
+            : Ui.Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? "", Ui.Translation.FileName), Console.WriteLine);
         var display = settings.Display;
         var gpuAsked = display.Renderer != "cpu";
         _backend = backend;
@@ -99,7 +104,6 @@ internal sealed partial class MenuHost : IDisposable
         {
             Console.WriteLine($"no GPU renderer: {why}; the software renderer draws");
         }
-        _scripted = menuScript is not null || clickScript is not null || playthrough > 0;
         _menuDrawing = Drawing(GameFiles, [], [], clock: null);
         // a scripted run is the same on every run: each turn of the screens is one design frame and the clock's seed is fixed (the walk's scripts give
         // their frames fixed times too), so a script's turns fall on the same screens whatever the machine's speed
@@ -150,7 +154,7 @@ internal sealed partial class MenuHost : IDisposable
         var assets = new SceneAssets(files);
         var drawing = _backend.WindowDrawing(_window, assets, modelNames, bspNames, _picture, _settings.Display.Gamma, clock);
         // the interface drawn with the skin, the game's pointer instead of the system's when the skin has one
-        InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null);
+        InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null, _translation);   // the player's tooltip names
         InterfaceSkin.Apply(drawing.Skin, _settings);              // the tooltips and the help cursors
         if (drawing.Skin is { } skin)
         {
@@ -197,6 +201,10 @@ internal sealed partial class MenuHost : IDisposable
     private void PlayTurn()
     {
         var session = _session!;
+        if (session.Game.TakeRulesNotice() is { } notice)
+        {
+            Say(notice);                                        // a save's rules record that could not be read: the game plays Classic, and says so
+        }
         if (MenuAsked() && !session.TakesEscape)
         {
             if (session.InScreen)
@@ -204,7 +212,7 @@ internal sealed partial class MenuHost : IDisposable
                 OpenSettings();                                 // the town: no save or load there, and its own red cross quits
                 return;
             }
-            _list = ListMenu.InGame(canSave: session.Game.CanSave);
+            _list = ListMenu.InGame(canSave: session.Game.CanSave, _translation.Texts);
             _pausedUnder = session;
             Console.WriteLine($"menu: the in-game menu opens before frame {session.Played} (the walk paused)");
             Enter(Mode.GameMenu);
@@ -421,7 +429,7 @@ internal sealed partial class MenuHost : IDisposable
         var from = _flow.Stage;
         if (makesWalk)
         {
-            _list.Notice = "Loading...";
+            _list.Notice = _translation.Texts["menus.notice.loading"];
             Show(_menuDrawing, _frames.Frame(_list), "loading");
         }
         try
@@ -430,7 +438,7 @@ internal sealed partial class MenuHost : IDisposable
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            _list.Notice = "Cannot start: " + e.Message;
+            _list.Notice = _translation.Texts.Of("menus.notice.cannotStart", e.Message);
             Console.WriteLine("cannot start: " + e.Message);
             if (_front is not null)
             {
@@ -554,8 +562,8 @@ internal sealed partial class MenuHost : IDisposable
     {
         var hasGame = Directory.Exists(_settings.Paths.GameFolder);
         var menu = ListMenu.Main(canContinue: hasGame && _flow.Folder.Newest() is not null,
-            canStartNew: hasGame, canLoad: hasGame);
-        menu.Notice = hasGame ? "" : "No game folder: give one with --game DIR or in the settings file (paths.gameFolder)";
+            canStartNew: hasGame, canLoad: hasGame, _translation.Texts);
+        menu.Notice = hasGame ? "" : _translation.Texts["menus.notice.noGameFolder"];
         return menu;
     }
 

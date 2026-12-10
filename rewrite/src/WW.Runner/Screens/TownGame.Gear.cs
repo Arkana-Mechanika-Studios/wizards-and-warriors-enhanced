@@ -14,12 +14,34 @@ public sealed partial class TownGame
 
     /// <inheritdoc/>
     // orig: PutItemInSmitInventory_ (townsmit.c); C# TownStockFile.Dropped, over the town's armory's stock file
-    public void Dropped(InventoryItem item) =>
-        TownStockFile.Dropped(item, _content.ItemKinds, Stock.List[Town], Buildings.SmitStock, ShopFiles, TownStockFile.Name(ArmoryFile, Town));
+    // BUG: with switch G26a on (Fixed) the open building's list stays as it is: the drop reads the armory's file into the town's one shop list (the original's
+    // one gSmitInfo), which the open shop shows, so what was bought in this visit came back to the list and could be bought again. An open shop's list is
+    // written first (its own Close); after the drop the open armory reads its file again (the drop is in it), any other building gets its list back
+    public void Dropped(InventoryItem item)
+    {
+        var open = Rules().IsOn(Core.RuleSets.RuleSwitches.DropKeepsTheShopList) ? _building?.Rules : null;
+        var list = Stock.List[Town];
+        (short[] Ids, short[] Pads, int[] Counts, short[] Identified)? kept = open is null ? null : ([.. list.Ids], [.. list.Pads], [.. list.Counts], [.. list.Identified]);
+        (open as GuildShop)?.Close();
+        (open as ModeShop)?.Close();
+        var armoryName = TownStockFile.Name(ArmoryFile, Town);
+        TownStockFile.Dropped(item, _content.ItemKinds, list, Buildings.SmitStock, ShopFiles, armoryName, Rules());
+        if (open is ModeShop armory && armory.FileName == armoryName)
+        {
+            armory.Open();
+        }
+        else if (kept is { } k)
+        {
+            k.Ids.CopyTo(list.Ids, 0);
+            k.Pads.CopyTo(list.Pads, 0);
+            k.Counts.CopyTo(list.Counts, 0);
+            k.Identified.CopyTo(list.Identified, 0);
+        }
+    }
 
     // the rules that take off a new role's forbidden gear, their lines D6STRING 7004 and 7005
     private RestrictedItems Restricted(Inventory inventory, Equipment equipment, BuildingContent content) =>
-        new(inventory, equipment, content.ArmourShares, (Strings.Text(RestrictedItems.SoldLine), Strings.Text(RestrictedItems.PackedLine)));
+        new(inventory, equipment, content.ArmourShares, (Strings.Text(RestrictedItems.SoldLine), Strings.Text(RestrictedItems.PackedLine))) { GameRules = Rules() };
 
     // the town's sheet shows an item's notices in its item box (ItemNoticeBoard); the seam has nothing more to do
     // new: the notices' seam of the town's sheet

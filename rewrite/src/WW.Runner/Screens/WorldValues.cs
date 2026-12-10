@@ -407,6 +407,8 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
     }
 
     // an item's icon, name and count (DrawShadedItemIcon_, ItemName_, the count of a stack); the name in font 11 when its spell is a kind one
+    // orig: DrawReadyData_ (d6spoke.c), ItemName_ (combat.c); as the original behaves: the fight and use modes name the slot by ItemName_
+    // with the member, so an item neither identified nor unique shows the kind's unknown name (+0x16), as the fight lines do
     private void Item(PartyMember pc, int slot, Dictionary<string, string> texts, Dictionary<string, IReadOnlyList<PanelPicture>> pictures, bool kindName)
     {
         if ((uint)slot >= (uint)pc.Items.Length || pc.Items[slot] is not { Id: > 0 } item || Kind(item.Id) is not { } kind)
@@ -415,7 +417,8 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
         }
         pictures["ready.icon"] = [new("item", kind.Icon)];
         var kindSpell = item.Spell > 0 && ItemSpellRow(item.Spell) is >= 0 and var row && row < start.Spells.Count && start.Spells[row].Targeting != 0;
-        texts[kindName || kindSpell ? "ready.kindName" : "ready.name"] = NameOf(item.Id);
+        var shown = WW.Core.Items.ItemNames.OfSlot(pc, slot);
+        texts[kindName || kindSpell ? "ready.kindName" : "ready.name"] = System.Text.Encoding.Latin1.GetString(WW.Core.Items.ItemNames.Text(shown, kind, item));
         if ((kind.Flags & ItemKind.Stacks) != 0)
         {
             texts["ready.count"] = item.Charges.ToString(System.Globalization.CultureInfo.InvariantCulture);

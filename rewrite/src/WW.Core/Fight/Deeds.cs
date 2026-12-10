@@ -55,6 +55,9 @@ public sealed class Deeds(CreatureTable table, ObjectWorld world, Party party, I
     private const int FadeOut = 1, FadeIn = -1, HiddenFade = 6, FadePeriod = 500;
     private const int LightDimmedBit = 0x08;
     private const int FighterRoles = CharacterSheet.FighterRoles;
+
+    /// <summary>The quest items a thief never takes from a member (G27, fixed in both modes); none: the original's test alone (the function tests).</summary>
+    public Scripts.QuestKinds? QuestItems { get; set; }
     private const int ThiefClass = 3, RangerClass = 5, BardClass = 10;
     private const int WaryKind = 3;
     private const int HideFloor = 5, HideCeiling = 95, StealFloor = 2, StealCeiling = 95;
@@ -224,7 +227,10 @@ public sealed class Deeds(CreatureTable table, ObjectWorld world, Party party, I
         var item = slot == CreatureTable.NoTarget ? 0 : (int)pv.Items[slot].Id;
         if (item != 0)
         {
-            if ((pv.Items[slot].Flags & InventoryItem.Equipped) != 0 || (items[item].Flags & CannotBeStolen) != 0 || items[item].Category == QuestCategory)
+            // BUG G27 (fixed in both modes, RuleSwitches.Notes): the original keeps only kinds of flag 0x1000 and category 13 from a thief, so a key, an idol or a
+            // quest's potion or ring can be stolen and the quest stalls until the thief is found; a quest item (QuestKinds) is never taken
+            if ((pv.Items[slot].Flags & InventoryItem.Equipped) != 0 || (items[item].Flags & CannotBeStolen) != 0 || items[item].Category == QuestCategory
+                || QuestItems?.Is(item) == true)
             {
                 item = 0;
             }

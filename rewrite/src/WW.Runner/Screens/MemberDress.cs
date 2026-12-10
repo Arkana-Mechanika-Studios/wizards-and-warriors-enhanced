@@ -56,10 +56,13 @@ public sealed class MemberDress(IGameFiles files)
     private bool _read;
 
     /// <summary>The member's look, or null when its model's number names no file.</summary>
-    public MemberLook? Of(PartyMember member, IReadOnlyList<ItemKind> kinds)
+    public MemberLook? Of(PartyMember member, IReadOnlyList<ItemKind> kinds) => Of(member, kinds, Core.RuleSets.GameRules.Classic);
+
+    /// <summary>The member's look under the game's rules (the sheet's model kind: <see cref="MemberForms.SheetModel(PartyMember, Core.RuleSets.GameRules)"/>).</summary>
+    public MemberLook? Of(PartyMember member, IReadOnlyList<ItemKind> kinds, Core.RuleSets.GameRules rules)
     {
         Read();
-        if (ModelNumber(member) is not { } number || File(member, number, kinds) is not { } file || Model(file) is not { } model)
+        if (ModelNumber(member, rules) is not { } number || File(member, number, kinds) is not { } file || Model(file) is not { } model)
         {
             return null;
         }
@@ -81,14 +84,14 @@ public sealed class MemberDress(IGameFiles files)
     public string? ModelFile(PartyMember member, IReadOnlyList<ItemKind> kinds)
     {
         Read();
-        return ModelNumber(member) is { } number ? File(member, number, kinds) : null;
+        return ModelNumber(member, Core.RuleSets.GameRules.Classic) is { } number ? File(member, number, kinds) : null;
     }
 
     // the form word (+0x2762): 1 a polymorph by sex, 2 the shade; else the record's model picture (+0x130)
     // orig: PCMMyPCModel_ (pcmodel.c); PCMSetCostume_ (pcmodel.c) asks the same for the helmet's data
-    private int? ModelNumber(PartyMember member)
+    private int? ModelNumber(PartyMember member, Core.RuleSets.GameRules rules)
     {
-        var number = MemberForms.SheetModel(member);
+        var number = MemberForms.SheetModel(member, rules);
         return _names is null || number < 0 || number >= _names.Monsters.Count || _names.Monsters[number].Model.FileName.Length == 0 ? null : number;
     }
 

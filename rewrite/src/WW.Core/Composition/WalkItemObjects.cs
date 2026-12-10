@@ -197,6 +197,16 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
         }
     }
 
+    /// <summary>Every item of a kind made while the walk runs (a drop among them) leaves the world (<see cref="Remove"/>).</summary>
+    // new: switch X4's take of a lamp lying in the world
+    public void RemoveMade(int kind)
+    {
+        foreach (var slot in _made.Where(m => m.Value.Kind == kind).Select(m => m.Key).ToList())
+        {
+            Remove(slot);
+        }
+    }
+
     /// <summary>An object that was in the world left it (<see cref="Remove"/>): the dropped items' list frees its entries.</summary>
     public Action<int>? LeftTheWorld { get; set; }
 

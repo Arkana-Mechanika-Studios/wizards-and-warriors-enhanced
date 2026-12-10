@@ -25,15 +25,15 @@ They are beside the program: settings.json and the saves folder, in this folder,
 saved games in the original game's own save folder, shared with the original game; the program then writes only the saved games
 there. More: docs\SETTINGS.md. Reporting a problem: docs\REPORTING.md.
 What differs from the original game, and what is not finished: docs\KNOWN-DIFFERENCES.md.
+The Fixed rules (the default for new games) and the Classic rules (the original's, bugs included): docs\FIXED.md.
 
   WizardsAndWarriorsEnhanced.exe --version   prints the version
   WizardsAndWarriorsEnhanced.exe --game DIR  starts with that game folder
 
-Linux (experimental)
---------------------
-The Linux x64 release (WizardsAndWarriorsEnhanced-<version>-linux-x64.tar.gz) holds the same program for Linux. It is experimental:
-please report what you find. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus
-show but the 3D world is not drawn. Unpack it with tar -xzf (it keeps the program executable), then run
+Linux
+-----
+The Linux x64 release (WizardsAndWarriorsEnhanced-<version>-linux-x64.tar.gz) holds the same program for Linux. It needs
+a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn. Unpack it with tar -xzf (it keeps the program executable), then run
 ./WizardsAndWarriorsEnhanced-Launcher for the launcher, or ./WizardsAndWarriorsEnhanced to go straight to the game.
 ./install-desktop-entries adds the game to the desktop's application menu (--remove takes it away). The game is your GOG copy,
 installed through Heroic, Lutris, Wine or Bottles, or copied from Windows: the program looks in those places and finds the game's

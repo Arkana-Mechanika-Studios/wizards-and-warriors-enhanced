@@ -18,11 +18,12 @@ internal static class JournalValues
     private const ushort BarColour = 0x31A5;
 
     /// <summary>The values of the journal book <paramref name="book"/>: its index, its lit row's bar, the experience page or the entry's page.</summary>
-    public static void Add(JournalBook book, PartyMember m, PartyMember saved, StringTable s, Dictionary<string, string> texts, Dictionary<string, Assets.TextureImage> images)
+    public static void Add(JournalBook book, PartyMember m, PartyMember saved, StringTable s, Dictionary<string, string> texts, Dictionary<string, Assets.TextureImage> images,
+        Core.RuleSets.GameRules rules)
     {
         if (book.IndexType == 0 && book.Entry == -1)
         {
-            Add(m, saved, s, texts);
+            Add(m, saved, s, texts, OtherRolesOf(saved, rules));
         }
         for (var r = 0; r < book.IndexRows.Count; r++)
         {
@@ -64,13 +65,20 @@ internal static class JournalValues
     private const int OrdinalLevel = 1, HighLevel = 2, FirstLevel = 3, Experience = 4, NextLevel = 5, Attained = 6, StillNeeded = 7, Needed = 8, GuildLevel = 10;
     private const int IndexEntries = 3, OtherRoles = 2, OrdinalsUpTo = 10;
 
+    // Fixed (8.9): three other roles, so a member of four classes has each listed (the page's room: the fourth line stands above the experience)
+    private const int OtherRolesFixed = 3;
+
     // the experience page of <paramref name="m"/> (its name and roles from <paramref name="saved"/>, the walk's record keeping neither)
-    private static void Add(PartyMember m, PartyMember saved, StringTable s, Dictionary<string, string> texts)
+    /// <summary>The other roles with a level, highest first (an equal level keeps the roles' order): at most two, three in Fixed (8.9).</summary>
+    // orig: JournalExpPage_ (journal.c); its loop over pc +0x279C, which stops at two (cmp ecx, 2)
+    internal static IEnumerable<int> OtherRolesOf(PartyMember saved, Core.RuleSets.GameRules rules) =>
+        Enumerable.Range(0, saved.RoleLevels.Length).Where(r => saved.RoleLevels[r] > 0).OrderByDescending(r => saved.RoleLevels[r])
+            .Take(rules.IsOn(Core.RuleSets.RuleSwitches.JournalAllClasses) ? OtherRolesFixed : OtherRoles);
+
+    private static void Add(PartyMember m, PartyMember saved, StringTable s, Dictionary<string, string> texts, IEnumerable<int> others)
     {
         texts["journal.name"] = saved.NameText;
         texts["journal.role.0"] = RoleLevel(saved.Level, saved.ClassCode, s);
-        // the other roles with a level, highest first (an equal level keeps the roles' order), at most two
-        var others = Enumerable.Range(0, saved.RoleLevels.Length).Where(r => saved.RoleLevels[r] > 0).OrderByDescending(r => saved.RoleLevels[r]).Take(OtherRoles);
         var line = 1;
         foreach (var role in others)
         {

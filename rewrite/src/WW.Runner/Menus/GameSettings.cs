@@ -1,5 +1,6 @@
 using WW.Core.PartyMovement;
 using WW.Core.Composition;
+using WW.Core.RuleSets;
 
 namespace WW.Runner.Menus;
 
@@ -38,6 +39,15 @@ public sealed record GameSettings
     /// <summary>The original's graphics page's choices (kept; our renderer draws its own way).</summary>
     public GraphicsSettings Graphics { get; init; } = new();
 
+    /// <summary>
+    /// The rules of new games (<c>rules</c> in the file): <c>"fixed"</c> (the default) or <c>"classic"</c> (<see cref="RulePresets"/>). A saved game keeps the rules
+    /// it was started with whatever this says.
+    /// </summary>
+    public string Rules { get; init; } = RulePresets.Name(RulePresets.ForNewGames);
+
+    /// <summary>The rules a new game starts with: the preset <see cref="Rules"/> names.</summary>
+    public GameRules RulesForNewGames() => GameRules.Of(RulePresets.Parse(Rules) ?? RulePresets.ForNewGames);
+
     /// <summary>The settings with every value in its range: a value out of range or unknown is replaced by its default, and named in <paramref name="problems"/>.</summary>
     public GameSettings Validated(out IReadOnlyList<string> problems)
     {
@@ -53,6 +63,7 @@ public sealed record GameSettings
             Paths = Paths ?? new PathSettings(),
             Interface = (Interface ?? new InterfaceSettings()).Validated(found),
             Graphics = (Graphics ?? new GraphicsSettings()).Validated(found),
+            Rules = OneOf(Rules, [.. RulePresets.Offered.Select(RulePresets.Name)], RulePresets.Name(RulePresets.ForNewGames), "rules", found),
         };
         problems = found;
         return InterfaceLooks.Settle(valid);         // a look that says "original" while a part was changed by hand reads "custom"
@@ -62,16 +73,17 @@ public sealed record GameSettings
     public GameSettings LookToggled() => InterfaceLooks.Toggled(this);
 
     /// <summary>The interface look's name as the settings menu shows it (Enhanced, Original, Custom).</summary>
-    public string LookName() => InterfaceLooks.Name(Display.InterfaceLook);
+    public string LookName(MenuTexts? texts = null) => (texts ?? MenuTexts.English)[$"settings.value.interfaceLook.{Display.InterfaceLook}"];
 
     /// <summary>
     /// The settings a scripted run plays with (a playthrough, a key or click script): the mouse's sensitivity and inversion are the original's (1, off), so a
-    /// script's mouse motion moves the look as it did when the script was made, whatever the player chose; everything else is kept.
+    /// script's mouse motion moves the look as it did when the script was made, whatever the player chose; a new game plays Classic, as the original whose
+    /// recordings the scripts follow; everything else is kept.
     /// </summary>
-    public GameSettings ForScriptedRun() => this with { Mouse = Mouse with { Sensitivity = 1f, InvertUpDown = false } };
+    public GameSettings ForScriptedRun() => this with { Mouse = Mouse with { Sensitivity = 1f, InvertUpDown = false }, Rules = RulePresets.Name(RulePreset.Classic) };
 
     /// <summary>The rule inputs these settings choose, for the walk.</summary>
-    public RuleOptions Rules() => new(Gameplay.Encounters, Gameplay.Difficulty, RuleOptions.SafeModeOf(Gameplay.SafeMode), RuleOptions.ViewDistanceOf(Gameplay.ViewDistance),
+    public RuleOptions RuleInputs() => new(Gameplay.Encounters, Gameplay.Difficulty, RuleOptions.SafeModeOf(Gameplay.SafeMode), RuleOptions.ViewDistanceOf(Gameplay.ViewDistance),
         RuleOptions.PhaseClockOf(Gameplay.FightSpeed),
         Mouse.Options()) { MoveArrows = Gameplay.MoveArrows, ViewSlider = Gameplay.ViewDistance };
 
@@ -525,26 +537,6 @@ public sealed record SoundSettings
         }
         return this with { Volumes = [.. given.Select((v, i) => GameSettings.Within(v, 0, 100, defaults[i], $"volume {i}", problems))] };
     }
-}
-
-/// <summary>Where the game's files are, where the saves go, and the save a new game starts from.</summary>
-// new: no original counterpart (the original runs in its own folder)
-public sealed record PathSettings
-{
-    /// <summary>A copy of the game's folder (empty: none; a command line's <c>--game</c> gives it).</summary>
-    public string GameFolder { get; init; } = "";
-
-    /// <summary>The folder of the saves' slots, <c>gameNN.sav</c> (empty: <c>saves</c> beside the settings file).</summary>
-    public string SaveFolder { get; init; } = "";
-
-    /// <summary>
-    /// The saves go to the original's own saves folder (<c>save</c> in the game folder, shared with the original game) instead of beside the program; used when
-    /// <see cref="SaveFolder"/> names none. The host falls back to beside the program where the game folder cannot be written.
-    /// </summary>
-    public bool SavesInGameFolder { get; init; }
-
-    /// <summary>The save a new game starts from, a test seam (empty: none).</summary>
-    public string NewGameSave { get; init; } = "";
 }
 
 /// <summary>

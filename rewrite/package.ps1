@@ -13,7 +13,7 @@
  A release needs DirectXShaderCompiler (BUILDING.md): without it the build stops (WWRequireShaders) rather than ship a host without shaders.
  The start check runs the unpacked program with --version, then its front end for a few frames on SDL's dummy video driver, without sound and
  without a game folder (the menu says so): that first start must write settings.json beside the program (nothing in %APPDATA%).
- The Linux x64 release (experimental, not yet tested on Linux) is built beside it: the same program published for linux-x64
+ The Linux x64 release is built beside it: the same program published for linux-x64
  (src\WW.Host.Sdl\Properties\PublishProfiles\linux-x64.pubxml) with libSDL3.so.0, the launcher script and the desktop-entries script, the same licence,
  notices and docs, packed as WizardsAndWarriorsEnhanced-<version>-linux-x64.tar.gz (with its .sha256) by packaging\PackTar.cs, which sets the Unix modes
  (a zip made on Windows has none) and checks the tarball statically: the files there, the program and the scripts executable, the ELF files x86-64.
@@ -57,7 +57,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish of the launcher failed ($LASTEX
 Copy-Item -LiteralPath (Join-Path $launcherOut 'Wizards & Warriors Enhanced Launcher.exe') $stage
 # the player's documents, the same in both packages: each beside this script, or at the repository's top (where the public repository keeps the licence,
 # the notices and the changelog); the changelog is the player's RELEASE_NOTES.md
-$documents = @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'RELEASE_NOTES.md', 'README.txt', 'docs\SETTINGS.md', 'docs\REPORTING.md', 'docs\KNOWN-DIFFERENCES.md')
+$documents = @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'RELEASE_NOTES.md', 'README.txt', 'docs\SETTINGS.md', 'docs\REPORTING.md', 'docs\KNOWN-DIFFERENCES.md', 'docs\FIXED.md')
 function Add-Documents([string]$into) {
     foreach ($file in @(@('LICENSE', 'LICENSE'), @('THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md'), @('CHANGELOG.md', 'RELEASE_NOTES.md'), @('packaging\README.txt', 'README.txt'))) {
         $source = @((Join-Path $rewrite $file[0]), (Join-Path (Split-Path $rewrite -Parent) $file[0])) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
@@ -124,7 +124,7 @@ if (-not $NoLinux) {
     if ($LASTEXITCODE -ne 0) { throw "packing or checking $tarball failed ($LASTEXITCODE)" }
     $linuxHash = (Get-FileHash -LiteralPath $tarball -Algorithm SHA256).Hash.ToLowerInvariant
     Set-Content -LiteralPath "$tarball.sha256" -Value "$linuxHash  $linuxName.tar.gz" -Encoding ascii
-    Write-Host ("{0}: {1:N1} MB ({2} files; Linux: experimental, not started here)" -f $tarball, ((Get-Item -LiteralPath $tarball).Length / 1MB), (Get-ChildItem -LiteralPath $linuxStage -Recurse -File).Count)
+    Write-Host ("{0}: {1:N1} MB ({2} files; Linux: not started here)" -f $tarball, ((Get-Item -LiteralPath $tarball).Length / 1MB), (Get-ChildItem -LiteralPath $linuxStage -Recurse -File).Count)
 }
 # the play tester's copy: the zip is over the 30 MB a file may have when sent from a session; 7-Zip's LZMA2 makes the same files about 27 MB
 if ($Send) {

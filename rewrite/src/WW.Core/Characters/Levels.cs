@@ -83,6 +83,9 @@ public sealed class Levels(CharacterTables tables, IReadOnlyList<SpellPlace> spe
     private const int MostPracticedSkills = 20, MostSkillLevel = 12;
     private const int ManaAbility = 2, QualifiedRoles = 12;
 
+    /// <summary>The rules in play (<see cref="RuleSets.GameRules.Classic"/> unless the game sets them): a mod's spell levels (LM-1).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>
     /// The level the member's experience reaches (from 1; each step the last times the class's growth, at most 250,000), or its own level when
     /// <paramref name="capAtOwn"/> and it reaches that; the experience the next level takes is stored (+0x114).
@@ -253,7 +256,8 @@ public sealed class Levels(CharacterTables tables, IReadOnlyList<SpellPlace> spe
                 var ofClass = ClassSchool(member.ClassCode, s);
                 if (!ofClass)
                 {
-                    gains[s] /= 2;
+                    // Ludmeister's mod (switch LM-1) makes each school's halving two decrements; below 1 the spell count is 0 and the gain 0
+                    gains[s] = GameRules.IsOn(RuleSets.RuleSwitches.ModSpellLevelSkillLessTwo) ? gains[s] - 2 : gains[s] / 2;
                 }
                 gains[s] = Math.Min(Math.Min(gains[s], MostSpellLevel), member.Level);
                 var points = member.SkillPoints[FirstSpellSkill + s];

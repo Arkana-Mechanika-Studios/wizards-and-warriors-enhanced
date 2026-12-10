@@ -30,7 +30,7 @@ public sealed class WalkInterface : IWorldParty, IWorldInterfaceSeams, IModeFact
         _world = world;
         _start = start;
         _use = world.ItemUse;
-        Modes = new ModeBalls(world.Controls, world.Motion.PanelDirty, this, this);
+        Modes = new ModeBalls(world.Controls, world.Motion.PanelDirty, this, this) { GameRules = world.GameRules };
         if (world.Clicks is { } clicks)
         {
             clicks.Chests.Modes = Modes;

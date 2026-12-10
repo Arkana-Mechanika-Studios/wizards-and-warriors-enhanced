@@ -124,20 +124,45 @@ public sealed class ExeTablesTests
         Assert.Equal((-68 + 257 + 63, -61 + 143 + 50, -68 + 257 + 63 + 150, -61 + 143 + 50 + 119), crypta.StreamingBounds);
     }
 
-    /// <summary>Any other executable is refused with a message that names the supported build; so is a damaged copy of the right one.</summary>
+    /// <summary>Any other executable is refused with a message that says which part differs and what is supported.</summary>
     [Fact]
     public void AnotherExecutableIsRefusedWithAClearError()
     {
         var wrong = Assert.Throws<ContentFormatException>(() => GameExeTables.Read(new byte[1000]));
         Assert.Contains(ExeImage.SupportedSha256, wrong.Message);
-        Assert.Contains("unsupported", wrong.Message);
+        Assert.StartsWith("deep6.exe: its size (1000 bytes, the GOG build's 2304147) differs", wrong.Message);
+        Assert.Contains("Only the GOG build, or a copy of it with only its text and data edited, is supported", wrong.Message);
+    }
+
+    /// <summary>
+    /// A copy of the player's GOG build with a guildmaster's name changed in DGROUP (as a translation does) is accepted, and the name comes out as its
+    /// new bytes; the same copy with one byte changed in the code, the relocations or the debug information after the sections is refused, naming the part.
+    /// </summary>
+    [Fact]
+    public void ACopyEditedOnlyInItsDataIsReadAndAnyOtherChangeIsRefused()
+    {
         var files = GameFiles.Find("deep6.exe");
         if (files.Count == 0)
         {
             return;
         }
-        var damaged = File.ReadAllBytes(files[0]);
-        damaged[^1] ^= 1;
-        Assert.Throws<ContentFormatException>(() => GameExeTables.Read(damaged));
+        const uint FirstGuildmasterName = 0x5ED43C, DgroupStart = 0x5C0000;
+        const int DgroupInFile = 0x1A5400; // the GOG build's section table: DGROUP, its file bytes from 0x1A5400
+        var original = File.ReadAllBytes(files[0]);
+        Assert.Null(ExeImage.Refusal(original));
+        var nameAt = (int)(FirstGuildmasterName - DgroupStart) + DgroupInFile;
+        var edited = (byte[])original.Clone();
+        "Kmufh"u8.CopyTo(edited.AsSpan(nameAt));
+        Assert.Null(ExeImage.Refusal(edited));
+        Assert.Equal("Kmufh"u8.ToArray(), ExeImage.Open(edited).Bytes(FirstGuildmasterName, 5).ToArray());
+        _ = GameExeTables.Read(edited);
+        foreach (var (offset, part) in new[] { (0x1000, "the code (BEGTEXT)"), (0x1D9E10, "the relocations (.reloc)"), (original.Length - 1, "the debug information") })
+        {
+            var broken = (byte[])edited.Clone();
+            broken[offset] ^= 1;
+            var refused = Assert.Throws<ContentFormatException>(() => ExeImage.Open(broken));
+            Assert.StartsWith("deep6.exe: " + part, refused.Message);
+            Assert.Contains("is supported", refused.Message);
+        }
     }
 }

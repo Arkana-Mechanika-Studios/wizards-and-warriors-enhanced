@@ -35,7 +35,7 @@ public sealed class ItemRulesReaderTests
             var k = kinds[id];
             var r = table[id];
             var at = $"item {id}";
-            Assert.True(r.Name == System.Text.Encoding.Latin1.GetString(k.Name).Split('\0')[0], $"{at} name");
+            Assert.True(NameFixes.Item(id, n => table[n].Name) == System.Text.Encoding.Latin1.GetString(k.Name).Split('\0')[0], $"{at} name");
             Assert.True(r.Weight == k.Weight && r.Icon == k.Icon && r.Price == k.Price && (uint)r.Restrictions == k.Restrictions, $"{at} weight, icon, price, restrictions");
             Assert.True(r.Charges.Count == k.Charges.Count && r.Charges.Sides == k.Charges.Sides && r.Charges.Bonus == k.Charges.Bonus, $"{at} charges");
             Assert.True(r.ArmorClass == k.ArmorClass && r.Penalty == k.Penalty && r.Regeneration == k.Regeneration && r.DamageExtra[1] == k.Guard, $"{at} armour");

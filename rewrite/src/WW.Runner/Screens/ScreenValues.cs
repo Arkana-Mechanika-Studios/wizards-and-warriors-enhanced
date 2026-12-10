@@ -91,7 +91,7 @@ public static partial class ScreenValues
     {
         if (home.Creation is { } creation)
         {
-            return Creation(creation, home.Strings);
+            return Creation(creation, home.Strings, home.Rules());
         }
         var gold = home.Party.Count > 0 ? ScrollGold(home.Party.Records[home.Party.Steered]!, home.Strings) : PanelValues.Empty;
         if (home.Building is { Rules: IItemScreen list } building)
@@ -139,7 +139,7 @@ public static partial class ScreenValues
         {
             var texts = new Dictionary<string, string>();
             var images = new Dictionary<string, Assets.TextureImage>();
-            JournalValues.Add(journal, pc, pc, home.Strings, texts, images);
+            JournalValues.Add(journal, pc, pc, home.Strings, texts, images, home.Rules());
             gold = Merged(gold, new PanelValues { Texts = texts, Images = images });
         }
         gold = Merged(gold, PortraitLines([.. home.Party.Order.Select(m => home.Party.Records[m]?.NameText ?? "")], home.Strings));
@@ -302,7 +302,7 @@ public static partial class ScreenValues
     /// </summary>
     // orig: PCCRDrawScreen_ (pccreate.c), PCNameSet_ (pccreate.c), PCAbilSet_ (pccreate.c)
     // creation draws the sheet's header and its pages over the member being made (tempPC)
-    public static PanelValues Creation(PartyCreation creation, Core.Text.StringTable strings)
+    public static PanelValues Creation(PartyCreation creation, Core.Text.StringTable strings, Core.RuleSets.GameRules rules)
     {
         var m = creation.Member;
         var texts = new Dictionary<string, string>();
@@ -322,7 +322,7 @@ public static partial class ScreenValues
                 texts[$"ability.{Number(i)}"] = Number(m.Abilities[i]);
             }
         }
-        CreationHelp.Add(creation, strings, texts, pictures);
+        CreationHelp.Add(creation, strings, texts, pictures, rules);
         if (creation.Request is SkillChoice choice)
         {
             // the role's skills to choose from: each its name and its level's box, the level and the meter (the share of the way to the next level) once it

@@ -92,4 +92,36 @@ public sealed class TownReturnTests
         Assert.All(RosterRules.Listed(town.Roster).Where(s => town.Party.Members.Any(m => m.RosterSlot == s)), s => Assert.Equal(Inn.InTheParty, town.Roster.Values[s]));
         Assert.Equal(HostApi.ScreenKind.TownHub, walk.Frame(new HostApi.FrameInput { FrameNumber = 3, ElapsedMilliseconds = 45 }).Screen.Kind);
     }
+
+    /// <summary>
+    /// The return to town ends every enchantment before the records go home (switch H-13, both modes, as the patched game's <c>ReturnToTown_</c> through
+    /// <c>PCMonsterRemove_</c>): a member under Toughen (kind 5, +10) comes home with the hit points and the most it had before the spell, in Classic too.
+    /// </summary>
+    [Fact]
+    public void TheReturnToTownEndsTheEnchantments()
+    {
+        if (SaveFile() is not { } path || !File.Exists(path) || WalkGameTests.GameFolder() is not { } folder)
+        {
+            Assert.False(Environment.GetEnvironmentVariable("WW_REQUIRE_GAME") == "1", "NOT RUN: the return needs the game folder and save100-game00");
+            return;
+        }
+        var files = new FolderGameFiles(folder);
+        var walk = new WalkGame(LevelLoader.LoadSave(File.ReadAllBytes(path), files)) { Home = Screens.TownGame.Open(files, null, _ => { }, 1) };
+        Assert.Same(Core.RuleSets.GameRules.Classic, walk.Rules);
+        walk.Frame(new HostApi.FrameInput { FrameNumber = 1, ElapsedMilliseconds = 45 });
+        var member = walk.World.World.Party[0];
+        var c = walk.World.Creatures[member];
+        var (hitPoints, most) = (c.HitPoints, c.MaxHitPoints);
+        walk.World.Deeds.Enchantments.Add(member, ToughenKind, 10, 300000);
+        Assert.Equal(hitPoints + 10, c.HitPoints);
+        var deed = walk.World.Events!.DeedState;
+        deed.TownNumber = Village;
+        deed.GameState = Core.Events.EventDeedState.LeaveLevelState;
+        walk.Frame(new HostApi.FrameInput { FrameNumber = 2, ElapsedMilliseconds = 45 });
+        Assert.True(walk.AtHome);
+        var home = walk.Home!.Party.Members.First();
+        Assert.Equal(((int)hitPoints, (int)most), ((int)home.HitPoints, (int)home.MaxHitPoints));
+    }
+
+    private const int ToughenKind = 5;
 }

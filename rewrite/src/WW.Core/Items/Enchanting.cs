@@ -33,7 +33,7 @@ public sealed class Enchanting(IReadOnlyList<ItemKind> kinds, Levels levels, IRe
     // the spells each enchantment needs (HasSpell_ ids): the mage's and the priest's
     private const int Fire = 0x22, Cold = 0x28, Lightning = 0x4E, Strike = 0x10, Toughen = 0x44, Might = 0x58;
     // the spells an enchantment of kind 0, 1, 2 gives the item (+0x20)
-    private const short ZapSpell = 76, FlamestrikeSpell = 24, IceballSpell = 35;
+    internal const short ZapSpell = 76, FlamestrikeSpell = 24, IceballSpell = 35;
     private const int ResistanceKinds = ItemEnchants.FirstResistance;
 
     // the skill of a mode: 26 the mage's, 27 the priest's

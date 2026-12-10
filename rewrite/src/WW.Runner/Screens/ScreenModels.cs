@@ -76,7 +76,7 @@ public sealed class ScreenModels(IGameFiles files)
         {
             (_keeper, _building) = (null, null);
         }
-        if (home.Party.Count > 0 && home.Party.Records[home.Party.Steered] is { } steered && Snapshot(steered, home.ItemKinds) is { } body)
+        if (home.Party.Count > 0 && home.Party.Records[home.Party.Steered] is { } steered && Snapshot(steered, home.ItemKinds, home.Rules()) is { } body)
         {
             shown[Body] = body;
         }
@@ -94,7 +94,7 @@ public sealed class ScreenModels(IGameFiles files)
         var world = game.World;
         var member = game.Sheet is { Sheet: { Closed: false } sheet } ? sheet.Current.Member : world.Steered;
         var pc = member >= 0 && member < world.Inventory.Members.Count ? world.Inventory.Members[member] : null;
-        return pc is not null && Snapshot(pc, world.Inventory.Kinds) is { } body ? new Dictionary<string, ScreenModel> { [Body] = body } : new Dictionary<string, ScreenModel>();
+        return pc is not null && Snapshot(pc, world.Inventory.Kinds, game.Rules) is { } body ? new Dictionary<string, ScreenModel> { [Body] = body } : new Dictionary<string, ScreenModel>();
     }
 
     /// <summary>The world's overlay with its left box's member dressed (<see cref="Walk"/>); as it is in a town or without a member.</summary>
@@ -128,9 +128,9 @@ public sealed class ScreenModels(IGameFiles files)
     /// </summary>
     // orig: PCMSnapshot_ (pcmodel.c): PCMInit_(rec, 0, 0, 18, 0, -28), PCMLoadModel_ (PCMSetModel_'s first frame of set 47), PCMMakeMaskSnap_
     // PCMLoadModel_ dresses the model (PCMSetCostume_)
-    public ScreenModel? Snapshot(PartyMember member, IReadOnlyList<Core.Fight.ItemKind> kinds)
+    public ScreenModel? Snapshot(PartyMember member, IReadOnlyList<Core.Fight.ItemKind> kinds, Core.RuleSets.GameRules? rules = null)
     {
-        if (_dress.Of(member, kinds) is not { } look || _dress.Model(look.File) is not { } model)
+        if (_dress.Of(member, kinds, rules ?? Core.RuleSets.GameRules.Classic) is not { } look || _dress.Model(look.File) is not { } model)
         {
             return null;
         }

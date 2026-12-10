@@ -88,6 +88,8 @@ public static class FightData
         WW.Content.Saves.MemberRecordBytes.ReadResistances(m.Record.ToArray(), p);
         // the ratings, the ramp time and the body's weight (pc +0x100 to +0x12F): the statistics page shows them, wearing starts from the weight
         WW.Content.Saves.MemberRecordBytes.ReadRatings(m.Record.ToArray(), p);
+        // the quest flags (pc +0x1CE6): the scripts and the kills read and set them in the walk; the save lays them back (OriginalColumns.LayMember)
+        WW.Content.Saves.MemberRecordBytes.ReadQuestFlags(m.Record.ToArray(), p);
         p.Sex = sex;
         p.Willpower = s.Willpower;
         p.FatigueLimit = s.FatigueLimit;

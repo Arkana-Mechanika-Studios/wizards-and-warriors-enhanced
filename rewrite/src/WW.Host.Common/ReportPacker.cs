@@ -13,8 +13,10 @@ namespace WW.Host.Common;
 /// <param name="Recording">The input recording (<c>recording.wwrec</c>'s bytes), or null; <paramref name="RecordingNote"/> says what it holds.</param>
 /// <param name="RecordingNote">One line about the recording (or why there is none).</param>
 /// <param name="Marks">The glitch marks the player made in this run (<c>marks.json</c> and their pictures go in the zip), or null.</param>
+/// <param name="Rules">The rules of the game being played ("Fixed", "Classic, with 1.1.18c on"), or null where no game is played (the newest save's are given).</param>
 // new: not in the original; a problem report's contents (rewrite/public/the project's design notes)
-internal sealed record ReportInput(string SettingsPath, string Why, byte[]? Screenshot, byte[]? Recording, string RecordingNote, WW.Recording.Marks.MarkBook? Marks = null);
+internal sealed record ReportInput(string SettingsPath, string Why, byte[]? Screenshot, byte[]? Recording, string RecordingNote, WW.Recording.Marks.MarkBook? Marks = null,
+    string? Rules = null);
 
 /// <summary>
 /// Packs a problem report into one zip beside the program, <c>reports\ww-report-DATE-TIME.zip</c> (the newest <see cref="Keep"/> are kept): the logs of this
@@ -93,6 +95,7 @@ internal static class ReportPacker
             + $"{GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024 * 1024)} MB of memory");
         text.AppendLine("game program: " + GameProgram(input.SettingsPath));
         text.AppendLine("recording: " + input.RecordingNote);
+        text.AppendLine("rules: " + RulesLine(input));
         text.AppendLine("glitch marks: " + (input.Marks?.Count ?? 0));
         foreach (var mark in input.Marks?.Marks ?? [])
         {
@@ -134,6 +137,14 @@ internal static class ReportPacker
             return at < 0 ? "" : string.Join('\n', lines.Skip(at).Take(40)).TrimEnd();
         }
         return "";
+    }
+
+    // the game's rules (the game played, else the newest save's record) and the rules of new games (the settings')
+    private static string RulesLine(ReportInput input)
+    {
+        var game = input.Rules is { } played ? $"this game {played}"
+            : NewestSave(input.SettingsPath) is { } save ? $"the newest save {Runner.Walk.WalkGame.RulesOfSave(File.ReadAllBytes(save))}" : "no game";
+        return $"{game}; new games {Runner.Menus.SettingRows.PresetName(SettingsFile.Read(input.SettingsPath).Rules)}";
     }
 
     // the saved game written last in the saves folder (the settings' folder, else the default beside the settings)

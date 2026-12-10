@@ -26,7 +26,7 @@ public enum ItemSource
 // orig: ProcMsgZEROINVITEM_ (network.c)
 // as the original behaves; tests: WW.FunctionTests ItemAdapters
 // a member outside the world (party creation) has no fight: its weapon choice is absent, and only the thrown weapons' pouch needs it
-public sealed class Inventory(ItemMaker maker, Equipment equipment, IReadOnlyList<IconSize> icons, IReadOnlyList<PartyMember?> party, WeaponChoice? weapons, GameRandom random,
+public sealed partial class Inventory(ItemMaker maker, Equipment equipment, IReadOnlyList<IconSize> icons, IReadOnlyList<PartyMember?> party, WeaponChoice? weapons, GameRandom random,
     IInventorySeams seams)
 {
     /// <summary>The kind that is gold.</summary>
@@ -275,7 +275,7 @@ public sealed class Inventory(ItemMaker maker, Equipment equipment, IReadOnlyLis
         }
         while (true)
         {
-            var slot = k.Category == ItemKind.Resource ? Equipment.FirstNatural : FreeSlot(member, kind);
+            var slot = k.Category == ItemKind.Resource ? ResourceSlot(member, kind) : FreeSlot(member, kind);
             if (slot == None)
             {
                 if (source == ItemSource.Handed)

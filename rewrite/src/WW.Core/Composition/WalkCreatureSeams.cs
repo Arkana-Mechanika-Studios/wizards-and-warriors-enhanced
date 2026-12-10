@@ -163,11 +163,13 @@ public sealed class WalkCreatureSeams(CreatureTable table, ObjectWorld world, Wa
     // (the wall hit) and [esp+0x128] (the object hit). BUG: world_move_ writes neither for a creature whose body turns (the raft's, the ship's) or stands,
     // so such a creature reads what the creature updated before it left in the same stack slot: the raft takes another creature's bump as its own
     // (Monster2MonsterCollideAI_). The request is kept from move to move for that
+    // Fixed (1.5.4): every move starts with no hits, so a boat takes only its own bumps
     public (int WallHit, int HitObject) Move(WalkMove move)
     {
+        var kept = GameRules.IsOn(RuleSets.RuleSwitches.BoatsTakeOwnBumpsOnly) ? null : _request;
         _request = new MoveRequest
         {
-            Object = move.Object, OldPosition = move.OldPosition, Radius = move.Radius, Mode = move.Mode, WallHit = _request?.WallHit ?? 0, HitObject = _request?.HitObject ?? 0,
+            Object = move.Object, OldPosition = move.OldPosition, Radius = move.Radius, Mode = move.Mode, WallHit = kept?.WallHit ?? 0, HitObject = kept?.HitObject ?? 0,
         };
         mover.Move(_request, Physics);
         return (_request.WallHit, _request.HitObject);
@@ -175,6 +177,9 @@ public sealed class WalkCreatureSeams(CreatureTable table, ObjectWorld world, Wa
 
     // the last creature move's request: what its stack slot still holds for the next
     private MoveRequest? _request;
+
+    /// <summary>The rules the game plays with: switch 1.5.4 (Classic, the original's, unless set).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     // ---- the seams that are not ported: stand-in ----
 

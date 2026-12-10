@@ -14,7 +14,8 @@ namespace WW.Runner.Tests;
 // new: replaces nothing in the original; the walk's check of the events' instructions
 public sealed class WalkEventInstructionsTests
 {
-    private const int FireTrigger = 16, LadderObjectId = 1100025;
+    private const int FireTrigger = 16;
+    internal const int LadderObjectId = 1100025;
 
     // inside bound area 11, the fire's first box
     internal static readonly float[] AtTheFire = [152600f, 1000f, 263700f, 512f];

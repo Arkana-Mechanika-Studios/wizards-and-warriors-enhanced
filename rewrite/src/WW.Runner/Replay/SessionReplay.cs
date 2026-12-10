@@ -121,8 +121,7 @@ public sealed partial class SessionReplay
     public (int Turns, int PointerEqual) TownTurns => (_townTurns, _townPointerEqual);
 
     /// <summary>Builds the replay over a session and the walk's start from the session's save.</summary>
-    /// <param name="session">The recording.</param>
-    /// <param name="save">The save the session started from.</param>
+    /// <param name="session">The recording.</param> <param name="save">The save the session started from.</param>
     /// <param name="start">The walk's start, loaded from <paramref name="save"/>.</param>
     /// <param name="creatureRecords">Raw creature records to lay the C#'s fields over for the <c>mon</c> column, or null (replay.md section 4).</param>
     /// <param name="screenTurns">The session's screen trace, or null.</param>
@@ -131,8 +130,9 @@ public sealed partial class SessionReplay
     /// first line's); null: the walk from the save's own place.</param>
     /// <param name="worldBefore">The world the program played before the recording's first line (a load from the main menu after a quit goes on from its
     /// globals: <see cref="WW.Core.Composition.WalkWorld.KeepAcrossTheLoad"/>); null: the program's first walk.</param>
+    /// <param name="rules">The rules played: null, Classic; a recording of a fault fixed in both modes gives Classic with that fix off (8.19b-ships).</param>
     public SessionReplay(RecordedSession session, SaveGame save, WalkStart start, byte[]? creatureRecords, IReadOnlyList<RecordedScreenTurn>? screenTurns = null,
-        TownGame? home = null, EntryPlace? gate = null, WW.Core.Composition.WalkWorld? worldBefore = null)
+        TownGame? home = null, EntryPlace? gate = null, WW.Core.Composition.WalkWorld? worldBefore = null, WW.Core.RuleSets.GameRules? rules = null)
     {
         (_home, _worldBefore) = (home, worldBefore);
         (_gate, _gateSeed) = (gate, GateSeed(gate, screenTurns));
@@ -145,7 +145,7 @@ public sealed partial class SessionReplay
         _worldTurns = (screenTurns ?? []).Where(t => t.Hook is RecordedScreens.World or TalkHook).GroupBy(t => t.AfterFrame).ToDictionary(g => g.Key, g => g.First());
         ReadScreens3(screenTurns);
         _session = session;
-        _start = start;
+        _start = start with { Game = start.Game with { GameRules = rules ?? WW.Core.RuleSets.GameRules.Classic } };   // the original's recording plays the original's rules
         _creatureRecords = creatureRecords;
         _tgt = session.ColumnIndex("tgt");
         _frameMs = session.ColumnIndex(RecordedSession.FrameMsColumn);

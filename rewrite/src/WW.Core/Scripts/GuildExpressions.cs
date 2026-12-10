@@ -131,7 +131,8 @@ public sealed class GuildExpressions
     {
         int spoke = Cursor.Word();
         int n = Cursor.Word();
-        return _talk.States.All[(spoke << 8) + n];
+        var index = (spoke << 8) + n;
+        return KillQuests.StateRead(index, _talk.States.All[index], Talked.QuestFlags, _talk.GameRules);
     }
 
     // orig: GMEvalExpr_ (guild.c); L_0054C035 HASITEM(item): PCHaveItem_ of the member talked to

@@ -58,7 +58,7 @@ for the .NET Framework every Windows has: it only starts `WizardsAndWarriorsEnha
 `build\package\WizardsAndWarriorsEnhanced-<version>-win-x64.zip`, then unpacks the zip and checks that the program starts (`--version`,
 then its front end for a few frames on SDL's dummy video driver, then the launcher program, which must start the game program with `--setup`). The version is `Version` in `rewrite/Directory.Build.props`.
 
-### The Linux x64 release (experimental)
+### The Linux x64 release
 
 The same script then builds `build\package\WizardsAndWarriorsEnhanced-<version>-linux-x64.tar.gz` (with its `.sha256`), on Windows; `-NoLinux`
 leaves it out. It publishes the SDL host for linux-x64 (`rewrite/src/WW.Host.Sdl/Properties/PublishProfiles/linux-x64.pubxml`: self-contained,

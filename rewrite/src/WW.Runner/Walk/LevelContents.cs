@@ -115,7 +115,7 @@ public static partial class LevelContents
         var monsters = MonsterDatabase.Parse(files.Read(MonsterFile));
         var treasure = LevelTreasure.Records(files);
         var sounds = MonsterSoundDatabase.Parse(files.Read(MonsterSoundFile));
-        var (creatures, drawn) = Creatures(segment, monsters, sounds, tables, models, treasure);
+        var (creatures, drawn) = Creatures(segment, monsters, sounds, tables, models, treasure, save.GameRules);
         // a level never visited starts with the party's slots only (InitWorldObjects_: gCreaturesN 6); its lists' creatures enter as the world is built
         var entries = fresh is null ? null : FreshEntries(fresh, files, props, monsters, tables, models, radii, objects, kinds, drawn);
         var count = fresh is null ? segment.CreatureCount : LevelObjectLoad.FirstCreatureSlot;
@@ -274,14 +274,15 @@ public static partial class LevelContents
     // orig: SegRead_MonsterData_ (segwrite.c), InitMONSToMonster_, LoadMonsterModel_ (monster.c)
     // the fields a turn reads; difficulty and the rest of the record stay as the template says
     private static (List<StartingCreature> Creatures, Dictionary<int, ScenicCreature> Drawn) Creatures(LevelSegment segment, RecordTable<MonsterRecord> monsters, RecordTable<MonsterSoundRecord> sounds, GameExeTables tables,
-        ModelCache models, IReadOnlyList<IReadOnlyList<TreasureEntry>?> treasure)
+        ModelCache models, IReadOnlyList<IReadOnlyList<TreasureEntry>?> treasure, WW.Core.RuleSets.GameRules rules)
     {
         var npcs = segment.Npcs.ToDictionary(n => n.Creature);
         var modelRadii = new Dictionary<int, float>();
         var types = new Dictionary<int, CreatureType>();
         var creatures = new List<StartingCreature>();
         var drawn = new Dictionary<int, ScenicCreature>();
-        foreach (var c in segment.Creatures)
+        var modelHeights = rules.IsOn(WW.Core.RuleSets.RuleSwitches.SegmentModelHeights);
+        foreach (var c in segment.Creatures)       // a body sinking at the save too: its clocks are in its record, it vanishes on its own time (1.4.1)
         {
             var record = monsters[c.RecordId];
             var name = ModelName(record, tables);
@@ -290,7 +291,7 @@ public static partial class LevelContents
                 type = TypeOf(record);
                 types[c.RecordId] = type;
             }
-            var (_, lift) = BodyHeights(record, models.Height(name));
+            var (height, lift) = BodyHeights(record, models.Height(name));
             if (!modelRadii.TryGetValue(record.Model, out var radius))
             {
                 radius = Radius(record);
@@ -300,7 +301,7 @@ public static partial class LevelContents
             var npc = npcs.GetValueOrDefault(c.Slot);
             var fighter = FightData.Creature(c, record);
             var model = models.Body(name, c.Slot, record);
-            creatures.Add(new StartingCreature(c.Slot, c.RecordId, slot => Restore(slot, c, record, type, npc, fighter), body, models.Turning.For(type, c.Turning)) { Animations = model.Animations, Frame = c.Man.ObjectFrame, Attachments = model.Attachments, FrameMotion = model.FrameMotion, Sounds = Voice(record, sounds), EyeParts = models.EyeParts(name),
+            creatures.Add(new StartingCreature(c.Slot, c.RecordId, slot => Restore(slot, c, record, type, npc, fighter, modelHeights ? height : null), body, models.Turning.For(type, c.Turning)) { Animations = model.Animations, Frame = c.Man.ObjectFrame, Attachments = model.Attachments, FrameMotion = model.FrameMotion, Sounds = Voice(record, sounds), EyeParts = models.EyeParts(name),
                 TextureFrames = models.MonsterTextures(name, record.Model, tables), Template = TemplateFacts(record, models.Height(name), treasure), AttachedItems = c.AttachedItems });
             drawn[c.Slot] = new ScenicCreature(name, c.Man.ObjectFrame);
         }
@@ -419,14 +420,15 @@ public static partial class LevelContents
         // how many come when it is summoned (+0x13C, the template's group size)
         Appearing = new WW.Core.Fight.Dice(r.GroupSize.Count, r.GroupSize.Sides, r.GroupSize.Bonus),
         // what a random encounter reads of the template (its name, the companion group)
-        Name = r.Name,
+        Name = NameFixes.Monster(r.Id, r.Name),
         Companions = new WW.Core.Encounters.EncounterCompanions(r.CompanionPercent, r.CompanionA, r.CompanionB),
     };
 
     // orig: SegRead_MonsterData_ (segwrite.c); the saved fields it reads over the record InitMONSToMonster_ (monster.c) set up (the
     // set-up is the level load's, CreatureEntry.Init, before this); the type, in use and the template's mass are MonRec_Load_'s and LoadMonsterGFX_'s; the height
     // is the saved one (SegRead_MonsterData_ freads +0x5C over the model's)
-    private static void Restore(Creature c, SegmentCreature saved, MonsterRecord record, CreatureType type, SegmentNpc? npc, StartingFighter? fighter)
+    // BUG: switch 1.5.11 (Fixed): the model's height; the game's own starting segments hold other models' heights, kept until a later write (register 1.5.11)
+    private static void Restore(Creature c, SegmentCreature saved, MonsterRecord record, CreatureType type, SegmentNpc? npc, StartingFighter? fighter, float? modelHeight)
     {
         var man = saved.Man;
         c.InUse = 1;
@@ -435,7 +437,7 @@ public static partial class LevelContents
         c.Kind = (short)saved.RecordId;
         c.Species = record.NpcId;
         c.TemplateMass = record.Weight;
-        c.Height = saved.Height;
+        c.Height = modelHeight ?? saved.Height;
 
         c.Position = saved.Position;
         c.Angles = saved.Angles;

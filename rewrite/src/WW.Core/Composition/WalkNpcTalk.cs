@@ -82,7 +82,7 @@ public sealed class WalkNpcTalk
         ReachSeams = new WalkNpcReachSeams(table, () => this) { ItemSpells = itemSpells };
         Reach = new NpcReach(table, world, targets, ReachSeams);
         // one state where the original has one memory: the NPCs' life states (gNpcStatus) and the experience owed (gPCExpAcc) are the fight's
-        Dialogue = new DialogueTalk(party, states, book.NpcStatus);
+        Dialogue = new DialogueTalk(party, states, book.NpcStatus) { GameRules = start.GameRules };
         Npc = new NpcTalk(Dialogue, table, world, party, book.ExperienceOwed);
         Npc.PartyOrder.AddRange(start.PartySlots);
         TradeList = new WalkTradeList(table, Npc, inventory.Kinds);
@@ -95,7 +95,7 @@ public sealed class WalkNpcTalk
         Local = new NpcLocalMessages(Npc, Messages);
         Conversation = new NpcConversation(Npc, Machine, Acts, Lexicon, TalkSeams);
         TradeSeams = new WalkNpcTradeSeams(this, inventory, party);
-        Trade = new NpcTrade(Npc, inventory.Kinds, new TreasureRules(start.TreasureLists, inventory.Maker, random), random, TradeSeams);
+        Trade = new NpcTrade(Npc, inventory.Kinds, new TreasureRules(start.TreasureLists, inventory.Maker, random), random, TradeSeams) { GameRules = start.GameRules };
         seams.Talk = this;
         // the save's mind bits (RestoreCurrentGame_ reads gNpcMBits before the level's load runs the NPCs' scripts)
         // orig: RestoreCurrentGame_ (segwrite.c); the 640 bytes after gNpcStatus
@@ -229,6 +229,7 @@ public sealed class WalkNpcTalk
             // the dialogue facts the creature was restored with are the record's (+0x65, +0xC0, +0xC4, +0xCA, +0xD0, +0xE8): LoadNPC_ zeroes the record (its talker
             // -1, its greeting reach 4,096) and SegRead_NPCData_ reads them back after the start's run
             var facts = (c.Npc, Greeted: c.NpcGreeted.ToArray(), BusyFor: c.NpcBusyFor.ToArray(), Wait: c.NpcWait.ToArray(), c.NpcGreetRange);
+            var motion = start.GameRules.IsOn(RuleSets.RuleSwitches.NpcScriptsResumeAfterLoad) ? SavedMotion.Of(c) : null;
             LoadNpc(start, saved.Creature);
             try
             {
@@ -246,9 +247,27 @@ public sealed class WalkNpcTalk
                 facts.BusyFor.CopyTo(c.NpcBusyFor, 0);
                 facts.Wait.CopyTo(c.NpcWait, 0);
                 c.NpcGreetRange = facts.NpcGreetRange;
+                motion?.Restore(c);
             }
             saved.Restore(c, c.Mind!);
             _active.Add(saved.Creature);
+        }
+    }
+
+    // BUG: with switch 1.5.3 on (Fixed) an NPC's motion is as it was saved: the start's run (SetNPCMode_, mode 0 or -1) set an NPC saved walking (action 1)
+    // to stand or idle, with its ready set queued, so a load stopped every walking NPC and a save made right after differed from the one loaded
+    // the creature's action, its argument, gait, animation, phase and queued sets, and the idle bit SetNPCMode_ writes
+    // new: a creature's motion kept across the start's run (switch 1.5.3)
+    private sealed record SavedMotion(ushort Action, short ActionArg, short Gait, short Animation, uint Phase, short Back, short[] Later, int IdleBit)
+    {
+        public static SavedMotion Of(Creature c) => new(c.Action, c.ActionArg, c.Gait, c.ActionAnimation, c.PhaseClock, c.AnimSeqBack, [.. c.LaterSequences],
+            c.AiFlags & CreatureFlags.IdleWhenFreed);
+
+        public void Restore(Creature c)
+        {
+            (c.Action, c.ActionArg, c.Gait, c.ActionAnimation, c.PhaseClock, c.AnimSeqBack) = (Action, ActionArg, Gait, Animation, Phase, Back);
+            Later.CopyTo(c.LaterSequences, 0);
+            c.AiFlags = (c.AiFlags & ~CreatureFlags.IdleWhenFreed) | IdleBit;
         }
     }
 
@@ -299,7 +318,7 @@ public sealed class WalkNpcTalk
         var record = c.Species < start.NpcRecords.Count ? start.NpcRecords[c.Species] : default;
         c.Mind = new NpcMind
         {
-            Number = c.Species, Script = c.Species < start.NpcScripts.Count ? start.NpcScripts[c.Species] : new DialogueScript([], ScriptStrings.Empty, ScriptStrings.Empty), Purse = record.Gold, StockRecord = record.StockRecord, ReservedRecord = record.ReservedRecord,
+            Number = c.Species, Script = c.Species < start.NpcScripts.Count ? NpcScriptFixes.For(c.Species, start.NpcScripts[c.Species], start.GameRules) : new DialogueScript([], ScriptStrings.Empty, ScriptStrings.Empty), Purse = record.Gold, StockRecord = record.StockRecord, ReservedRecord = record.ReservedRecord,
             SellPercent = record.SellPercent, BuyPercent = record.BuyPercent,
         };
         // orig: LoadNPC_ (npc.c); its loop: the words at +0x130 to +0x136, before LoadNPCInventory_

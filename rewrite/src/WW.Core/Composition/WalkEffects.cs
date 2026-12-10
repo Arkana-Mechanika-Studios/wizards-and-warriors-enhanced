@@ -17,8 +17,9 @@ public sealed class WalkEffects
 {
     /// <summary>Builds them over the world, its random stream, the second stream (the emitters') and the seams; the seams are told of them.</summary>
     public WalkEffects(CreatureTable table, ObjectWorld world, GameRandom random, GameRandom forked, IReadOnlyList<SpellFacts> spells, WalkEffectSeams seams,
-        ISpellAccumulationSeams accumulation, WalkEffectPoolSeams pool, IReadOnlyList<BurstType> burstTypes)
+        ISpellAccumulationSeams accumulation, WalkEffectPoolSeams pool, IReadOnlyList<BurstType> burstTypes, RuleSets.GameRules? rules = null)
     {
+        rules ??= RuleSets.GameRules.Classic;
         // the particles the rules see: the emitters draw the second stream, the bursts the C
         // run time's and land spells
         Creatures = table;
@@ -31,12 +32,12 @@ public sealed class WalkEffects
         Plasmas = new PlasmaEffects(Table, pool);
         Bubbles = new BubbleEffects(Table, pool);
         Chain = new ChainLightning(table, world, seams);
-        var steering = new EffectSteering(table, world, Table, seams);
+        var steering = new EffectSteering(table, world, Table, seams) { GameRules = rules };
         var animator = new EffectAnimator(Table, new FramedEffects(Table, table, seams), new MovingEffects(Table, table, steering, random, seams),
             new BeamEffects(Table, table, steering, seams), new ModelEffects(Table, table, seams), new FieldEffects(Table, table, world, steering, random, TrigTables.Game, seams),
             Plasmas, Bubbles, seams);
         Frame = new EffectFrame(Table, animator, seams);
-        Making = new EffectMaking(Table, Frame, table, world, seams);
+        Making = new EffectMaking(Table, Frame, table, world, seams) { GameRules = rules };
         // the storm records (storms, breaths, clouds, bombs, balls, rings): EFX_Init_'s other kinds, run by the frame after the effects
         var aiming = new StormAiming(table, seams);
         StormMaking = new StormMaking(Table, aiming, random, TrigTables.Game, seams);
@@ -85,6 +86,7 @@ public sealed class WalkEffects
     public int Made { get; private set; }
 
     private readonly Effect?[] _seen = new Effect?[EffectTable.Slots];
+    private int _pacedMs;                              // the short frames' time not yet stepped (Run)
 
     /// <summary>The effects' frame step and slot table.</summary>
     public EffectFrame Frame { get; }
@@ -107,10 +109,27 @@ public sealed class WalkEffects
     /// <summary>The world's and presentation's answers, with what each effect shows.</summary>
     public WalkEffectSeams Seams { get; }
 
-    /// <summary>The frame's step of the effects: its length set, then every live effect animated, landed and ended. Single play runs the rules.</summary>
+    /// <summary>
+    /// The frame's step of the effects: its length set, then every live effect animated, landed and ended. Single play runs the rules. On a frame shorter than
+    /// the design frame the step waits until a design frame's time has passed and is then made once with that time (<see cref="Events.EventWorld.ShortFrame"/>).
+    /// </summary>
     // orig: HandleSpellEFX_ (efx.c); g_frameMS and g_sysframetime are the frame's
+    // BUG 1.1.21d, 1.1.22 (fixed in both modes, RuleSwitches.Notes): the effects count per frame (the timers' 0.0625, the skull's swell, the sets' frames),
+    // so at 144 Hz a magic shield lasts a sixth of its time; the step is made once per design frame of time. Frames of 45 ms or more (the original's
+    // recordings) and of 0 ms step as the original
     public void Run(int frameMs, float frameSeconds)
     {
+        if (frameMs is > 0 and < Events.EventWorld.DesignFrameMs)
+        {
+            _pacedMs += frameMs;
+            if (_pacedMs < Events.EventWorld.DesignFrameMs)
+            {
+                return;
+            }
+            frameMs = _pacedMs;
+            frameSeconds = (float)(frameMs / 1000.0);
+        }
+        _pacedMs = 0;
         Table.FrameMs = frameMs;
         Table.FrameSeconds = frameSeconds;
         Seams.ClearLights();

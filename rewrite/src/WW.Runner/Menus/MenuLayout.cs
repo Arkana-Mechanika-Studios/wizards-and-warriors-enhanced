@@ -108,25 +108,27 @@ public sealed class MenuScreens(MenuLayout layout)
         var tab = Layout.FirstTab with { Right = Math.Min(Layout.FirstTab.Right, Layout.FirstTab.Right - Layout.TabStep + tabStep) };
         for (var page = 0; page < pages; page++)
         {
-            elements.Add(new ScreenElement((int)MenuCommand.Tab, page, tab.At(page, tabStep, 0), ScreenElementKind.Button, SettingRows.Pages[page], page == menu.Page));
+            elements.Add(new ScreenElement((int)MenuCommand.Tab, page, tab.At(page, tabStep, 0), ScreenElementKind.Button,
+                menu.Texts[$"settings.page.{SettingRows.Pages[page].ToLowerInvariant()}"], page == menu.Page));
         }
-        var rows = menu.Rows;
+        var (rows, t) = (menu.Rows, menu.Texts);
         var (columns, perColumn, step) = Columns(rows.Count);
         for (var r = 0; r < rows.Count; r++)
         {
             var row = rows[r];
-            var value = menu.Binding == row.KeyAction && row.KeyAction is not null ? "press a key..." : row.Value(menu.Draft);
+            var value = menu.Binding == row.KeyAction && row.KeyAction is not null ? t["settings.value.pressAKey"] : row.Shows(menu.Draft, t);
             var selected = r == menu.Selected;
             var (label, valueBox, decrease, increase) = RowBoxes(r / perColumn, columns, r % perColumn, step);
-            elements.Add(new ScreenElement((int)MenuCommand.Row, r, label, ScreenElementKind.NameBar, row.Label + (row.Restart ? " *" : ""), selected));
+            elements.Add(new ScreenElement((int)MenuCommand.Row, r, label, ScreenElementKind.NameBar, row.NameIn(t) + (row.Restart ? " *" : ""), selected));
             elements.Add(new ScreenElement((int)MenuCommand.Increase, r, valueBox, ScreenElementKind.Button, value, selected));
-            elements.Add(new ScreenElement((int)MenuCommand.Decrease, r, decrease, ScreenElementKind.Button, row.KeyAction is null ? "<" : "def"));
-            elements.Add(new ScreenElement((int)MenuCommand.Increase, r, increase, ScreenElementKind.Button, row.KeyAction is null ? ">" : "set"));
+            elements.Add(new ScreenElement((int)MenuCommand.Decrease, r, decrease, ScreenElementKind.Button, t[row.KeyAction is null ? "settings.button.decrease" : "settings.button.keyDefault"]));
+            elements.Add(new ScreenElement((int)MenuCommand.Increase, r, increase, ScreenElementKind.Button, t[row.KeyAction is null ? "settings.button.increase" : "settings.button.keySet"]));
         }
         for (var b = 0; b < SettingsMenu.Buttons.Count; b++)
         {
             var command = SettingsMenu.Buttons[b];
-            elements.Add(new ScreenElement((int)command, 0, Layout.FirstButton.At(b, Layout.ButtonStep, 0), ScreenElementKind.Button, command.ToString(), menu.Selected == rows.Count + b));
+            elements.Add(new ScreenElement((int)command, 0, Layout.FirstButton.At(b, Layout.ButtonStep, 0), ScreenElementKind.Button,
+                t[$"settings.button.{command.ToString().ToLowerInvariant()}"], menu.Selected == rows.Count + b));
         }
         elements.Add(Text(Layout.Notice.At(0, 0, 0), menu.Line));
         return new ScreenLayout(elements);
@@ -208,7 +210,7 @@ public sealed class MenuFrames(MenuScreens screens)
 public static class SettingsToWalk
 {
     /// <summary>The original's options these settings choose, set on the game (and on every world it builds after).</summary>
-    public static void ApplyTo(this GameSettings settings, Walk.WalkGame game) => game.Options = settings.Rules();
+    public static void ApplyTo(this GameSettings settings, Walk.WalkGame game) => game.Options = settings.RuleInputs();
 
     /// <summary>
     /// The settings as the options book shows them when it opens over a walk: the view distance's slider and the mouse's up-down axis as the game's keys

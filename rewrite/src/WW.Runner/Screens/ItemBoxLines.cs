@@ -46,7 +46,7 @@ internal sealed class ItemBoxLines(StringTable s, IReadOnlyList<SpellFacts> spel
     {
         var b = new Buffers();
         Wield(b, k, k.Category == ItemKind.Gold ? Text(ItemTypes + k.Category) : KindLine(k, k.ArmorClass), k.Damage, k.ArmorClass);
-        b.Protections = Protections(k.Resistances);
+        b.Protections = Protections(k.Resistances, k);
         b.Enchants = Joined(Signed(Enchant, k.Heft), Signed(Hit, k.HitBonus));
         b.Bonuses = Joined(k.Toughness != 0 ? F(Tough, k.Toughness, '%') : "", Signed(Regen, k.Regeneration));
         if (k.Category != ItemKind.Gold)
@@ -75,7 +75,7 @@ internal sealed class ItemBoxLines(StringTable s, IReadOnlyList<SpellFacts> spel
         {
             Counts(b, k, item.Spell, item.Charges);
         }
-        b.Protections = Protections(item.Resistances);
+        b.Protections = Protections(item.Resistances, k);
         b.Wear = WearLine(item, k);
         b.Enchants = Joined(Signed(Enchant, item.Heft), Signed(Hit, item.HitBonus), Signed(DamageBonus, item.Damage.Bonus - k.Damage.Bonus));
         b.Bonuses = Joined(item.Toughness != 0 ? F(Tough, item.Toughness, '%') : "", Signed(ArmourBonus, item.ArmorClass - k.ArmorClass),
@@ -174,20 +174,38 @@ internal sealed class ItemBoxLines(StringTable s, IReadOnlyList<SpellFacts> spel
         return names.Count == 0 ? "" : string.Join(' ', [Text(Special), .. names]);
     }
 
-    // "Protect Fire:25%" for each listed kind of harm with a protection
-    private List<string> Protections(byte[] r)
+    // "Protect Fire:25%" for each listed kind of harm with a protection; and, when wearing the item gives less than the whole (8.13, both modes), what it
+    // gives worn: "Protect Fire:20% (worn 3%)"
+    private List<string> Protections(byte[] r, ItemKind k)
     {
+        var share = WornShare(k);
         var lines = new List<string>();
         foreach (var i in Listed)
         {
             var value = i == 10 ? (r[10] + r[5] + r[8] + r[7]) / 4 : r[i];
             if (value > 0)
             {
-                lines.Add($"{Text(Protect)} {CFormat.Sprintf("%s:%d%c", Text(Resists + i), value, '%')}");
+                var worn = share < Whole ? CFormat.Sprintf(WornNote, value * share / Whole, '%') : "";
+                lines.Add($"{Text(Protect)} {CFormat.Sprintf("%s:%d%c", Text(Resists + i), value, '%')}{worn}");
             }
         }
         return lines;
     }
+
+    /// <summary>The note of the share a protection gives worn (8.13): the rewrite's own text, after the game's protection line.</summary>
+    internal const string WornNote = " (worn %d%c)";
+
+    private const int Whole = 100;
+
+    // the share of an item's protections that wearing it gives, percent: armour by its body part's share, jewellery whole, any other item none
+    // orig: ReEquip_ (pccreate.c); armour's resistances summed by _ACBodyPart and divided by 100, jewellery's added whole, a weapon's,
+    // a shield's and clothing's not read (C# Equipment.Wear)
+    private static int WornShare(ItemKind k) => k.Category switch
+    {
+        ItemKind.Armor => ArmourShare(k),
+        ItemKind.Jewelry => Whole,
+        _ => 0,
+    };
 
     // "Repair Damage n%": the share of the full condition (the durability dice's most) the item has lost, when it has lost any
     private string WearLine(InventoryItem item, ItemKind k)
@@ -203,9 +221,15 @@ internal sealed class ItemBoxLines(StringTable s, IReadOnlyList<SpellFacts> spel
     // "AC Rating a.b": the place's share times the armour class, in hundredths
     private string Armour(ItemKind k, int armour)
     {
-        var place = k.WeaponKind == 5 ? 2 : k.WeaponKind;
-        var v = place is >= 0 and < 6 ? ArmourShares[place] * armour : 0;
+        var v = ArmourShare(k) * armour;
         return F(ArmourRating, v / 100, v % 100);
+    }
+
+    // an armour's body part's share, percent (the sixth part counted as the third; no share outside the table)
+    private static int ArmourShare(ItemKind k)
+    {
+        var place = k.WeaponKind == 5 ? 2 : k.WeaponKind;
+        return place is >= 0 and < 6 ? ArmourShares[place] : 0;
     }
 
     // a bonus's piece ("Hit+1"), empty when it is zero

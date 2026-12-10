@@ -19,7 +19,7 @@ internal static class LauncherPictures
         var context = new LauncherContext(
             settings,
             new Dictionary<string, string>(),
-            "0.9.0",
+            ProductVersion.Text,
             reason,
             null,
             named => GameFolders.GameFolderIn(named, probes),

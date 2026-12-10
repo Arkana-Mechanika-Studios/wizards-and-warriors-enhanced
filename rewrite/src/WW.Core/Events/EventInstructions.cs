@@ -17,7 +17,7 @@ namespace WW.Core.Events;
 // tests: WW.FunctionTests Scripts2AdaptersE (function tests)
 // C: an operand is the trigger data word the next code word names. Operands are read before the handler's tests, so a handler that does nothing still
 // steps over them. D6Err_ is fatal in the game: here an InvalidOperationException with its text
-public sealed class EventInstructions
+public sealed partial class EventInstructions
 {
     private const float ItemLift = 256f;                     // 0x43800000, PutItemInTheWorld_'s lift
     private const int ScatterRadius = 0x40, FlatDrop = 3, PlacedDrop = 1;
@@ -750,7 +750,7 @@ public sealed class EventInstructions
         {
             return;
         }
-        c.Position = _effects.Spell(effect, sound, spell, Lifted(ObjectOrFault(slot), lift), s.Who, c.Position, false);
+        EffectAtCreature(effect, sound, spell, Lifted(ObjectOrFault(slot), lift), s.Who);
     }
 
     // orig: ExecuteEventCode_ (events.c); EFX2 effect, sound, spell, x1, y1, z1, x2, y2, z2, bsp: between two places of a BSP; the

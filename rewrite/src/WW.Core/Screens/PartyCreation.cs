@@ -61,6 +61,9 @@ public sealed class PartyCreation
     private short[] _skillsBefore = [];
     private int _picks, _left;
 
+    /// <summary>The rules of the game the member is made for (<see cref="RuleSets.GameRules.Classic"/> unless set): its skill picks play them (LM-4).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     /// <summary>Creation of the member for roster slot <paramref name="slot"/>, in town <paramref name="town"/>: the rolls are drawn, the race is asked.</summary>
     public PartyCreation(NewMember rules, ICreationLayout layout, IRequestLayout requests, CreationTexts texts, SpellIndex index, IReadOnlyList<SpellPlace> spells,
         Func<int, string> spellName, int slot, int town, SoundCues? sounds = null)
@@ -370,7 +373,7 @@ public sealed class PartyCreation
             Finish();
             return;
         }
-        Make(new SkillChoice(Member, _left <= 1, _rules.Tables, _layout, _sounds));
+        Make(new SkillChoice(Member, _left <= 1, _rules.Tables, _layout, _sounds, GameRules));
     }
 
     private void SkillDone(int result)

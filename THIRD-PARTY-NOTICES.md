@@ -14,7 +14,7 @@ compatible when code under it may be combined with GPL-3 code and the whole dist
 | NLayer (MPEG audio decoder) | 3.0.1 | `rewrite/src/WW.Host.Sdl` (the music) | yes, `NLayer.dll` | MIT | yes (permissive; notice kept below) |
 | ppy.SDL3-CS (C# bindings of SDL3) | 2026.1002.1 | `rewrite/src/WW.Host.Sdl` (window, input, sound, GPU) | yes, `SDL3-CS.dll` | MIT | yes (permissive) |
 | SDL3 (native library, brought by ppy.SDL3-CS) | as packaged in ppy.SDL3-CS 2026.1002.1 | `rewrite/src/WW.Host.Sdl` | yes, `SDL3.dll` | zlib | yes (permissive) |
-| SDL3 for Linux x64 (native library, built by `rewrite/packaging/build_sdl3.sh`) | 3.5.0, libsdl-org/SDL commit ea7a2dabfd1ab6b0a5720568ffd207f5825e47f1 (the source of the Windows `SDL3.dll` above) | `rewrite/src/WW.Host.Sdl` on Linux | yes, `libSDL3.so.0` in the Linux release (experimental) | zlib | yes (permissive) |
+| SDL3 for Linux x64 (native library, built by `rewrite/packaging/build_sdl3.sh`) | 3.5.0, libsdl-org/SDL commit ea7a2dabfd1ab6b0a5720568ffd207f5825e47f1 (the source of the Windows `SDL3.dll` above) | `rewrite/src/WW.Host.Sdl` on Linux | yes, `libSDL3.so.0` in the Linux release | zlib | yes (permissive) |
 | .NET 10 runtime (self-contained package only) | the SDK's runtime, `global.json` | the program | yes, the runtime's files | MIT (.NET Foundation; its own `THIRD-PARTY-NOTICES.TXT` lists the parts it carries) | yes (permissive) |
 | OpenDeep6SDK (format knowledge, reader layouts) | 2026 | `rewrite/src/WW.Content` readers | adapted logic only | MIT | yes (notice kept below) |
 | StbTrueTypeSharp (C# port of stb_truetype) | 1.26.12 | `rewrite/src/WW.Launcher` (the launcher's TrueType text) | yes, `StbTrueTypeSharp.dll` | public domain or MIT, as stb_truetype (see below) | yes (permissive) |
@@ -230,7 +230,7 @@ enlarges by the whole part of the scale first); no notice is required.
 Used for the window, input, sound and the GPU renderer. The release zip carries both `SDL3-CS.dll` and `SDL3.dll`; their licences follow, the full texts as
 the authors publish them in their repositories (until 2026-12-03 this section carried texts rebuilt from the package's copyright lines).
 
-**The Linux build of SDL3.** The Linux x64 release (experimental, not yet tested) does not ship ppy.SDL3-CS's own Linux library: it carries
+**The Linux build of SDL3.** The Linux x64 release does not ship ppy.SDL3-CS's own Linux library: it carries
 `libSDL3.so.0`, SDL 3.5.0 built by `rewrite/packaging/build_sdl3.sh` in an `ubuntu:22.04` container from SDL's source at commit
 ea7a2dabfd1ab6b0a5720568ffd207f5825e47f1 of https://github.com/libsdl-org/SDL (GitHub's archive of the commit, SHA-256
 fbda1736121eee66a27a2efa959fe9fd98ddda704a125326b9a64fd610d2a131). That commit is the `External/SDL` submodule of ppy.SDL3-CS at its commit

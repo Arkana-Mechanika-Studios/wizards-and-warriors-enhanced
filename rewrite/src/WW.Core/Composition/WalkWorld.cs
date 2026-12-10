@@ -93,8 +93,8 @@ public sealed partial class WalkWorld : ISimulationChains
             party[member.Slot] = member.Record;
         }
         var collider = Collider = new ObjectCollider(World.Grid, () => level.Tiles);
-        var moveSeams = new WalkMoveSeams(_level, World, _clip, collider, party, level, _registry, turning, () => Simulation!.WavePhase) { SeatRiders = SeatRiders };
-        _mover = new WorldMover(moveSeams);
+        var moveSeams = new WalkMoveSeams(_level, World, _clip, collider, party, level, _registry, turning, () => Simulation!.WavePhase) { SeatRiders = SeatRiders, GameRules = start.GameRules };
+        _mover = new WorldMover(moveSeams) { GameRules = start.GameRules };
         _partySeams = new WalkPartySeams(_level, moveSeams, _mover, animations) { Ships = new ShipTurning(_roster, World, new WalkShipSeams(World, moveSeams.TurningMover, _mover.PushList, () => Items?.ObjectExtensions)) };
         _steering = new PartySteering(World, party, Motion, Body, _partySeams);
         _marching = new MarchingOrder(World, Motion, _partySeams);
@@ -119,7 +119,7 @@ public sealed partial class WalkWorld : ISimulationChains
         var nav = start.Nav is { } files ? WalkNavigation.Build(files, level, _mover) : new NavTables();
         var leaves = start.Nav is { } source ? source.Interiors.ToDictionary(i => i.Key, i => i.Value.LeafToPoint) : new Dictionary<int, IReadOnlyList<short>>();
         var creatureTurning = new CreatureTurning(_roster, World) { Ships = _partySeams.Ships };
-        _creatureSeams = new WalkCreatureSeams(_roster, World, _level, level, moveSeams, _mover, _clip, creatureTurning, turning, leaves, animations, _random, sounds);
+        _creatureSeams = new WalkCreatureSeams(_roster, World, _level, level, moveSeams, _mover, _clip, creatureTurning, turning, leaves, animations, _random, sounds) { GameRules = start.GameRules };
         // the steered member turns to its locked target as the creatures turn (MonsterRotate_)
         _partySeams.Rotate = moveSeams.Rotate = (slot, heading) => creatureTurning.Rotate(slot, heading, _frameMs, (int)Simulation.UpdateFrequency, Steered);
         var targetFacts = new TargetFacts();
@@ -137,7 +137,7 @@ public sealed partial class WalkWorld : ISimulationChains
         var memberSeams = new WalkMemberSeams(_creatureSeams, Motion, m => _marching.March(m, _partyFrame), () => Clicks, m => Events?.MemberMoved(m), animations, () => _upkeep ??= UpkeepOf(start, party), Simulation);
         var turnSeams = TurnSeams = new FightTurnSeams(memberSeams, () => Fight!, () => Deeds!);
         _decisions = new CreatureDecisions(_roster, World, _random, turnSeams);
-        _creatureTurn = new CreatureTurn(_roster, World, Motion, _decisions, creatureTurning, _random, turnSeams);
+        _creatureTurn = new CreatureTurn(_roster, World, Motion, _decisions, creatureTurning, _random, turnSeams) { GameRules = start.GameRules };
         _memberTurn = new PartyMemberTurn(_roster, World, Motion, _decisions, _creatureTurn, _random, turnSeams);
         var items = start.ItemKinds.Count > 0 ? start.ItemKinds : [.. Enumerable.Range(0, ItemSlots).Select(_ => new ItemKind())];
         // the messages: the fight's, the deeds' and the spells' reports become the game's lines in the dialog window; none where the game's texts are missing
@@ -180,7 +180,7 @@ public sealed partial class WalkWorld : ISimulationChains
         // the summons' grid (slotPos, slotIdx) is the random encounters' too
         var conjured = Conjured = new ConjureState(Fight.Flags.Conjured);
         var summons = new SummonParts(() => level.Tiles, conjured, TrigTables.Game, RulesHere: true,
-            new WalkSummonSeams(_level, World, _roster, _creatureSeams, _mover, MakeCreature) { Holds = () => Events?.World.Holds });
+            new WalkSummonSeams(_level, World, _roster, _creatureSeams, _mover, MakeCreature) { Holds = () => Events?.World.Holds, GameRules = start.GameRules });
         var deedSeams = new WalkDeedSeams(_roster, World, () => _creatureTurn, () => _creatureSeams.Frame, animations, _creatureSeams, reports, ItemObjects.Attachments, sounds, start.Spells, RiderLanding());
         _riders = new RiderSwap(_roster, deedSeams);
         Deeds = new FightDeeds(Fight, _roster, World, party, items, start.Spells, states, start.FightSounds, _decisions, Motion, spellWorld, _random, new PortedFightSeams(FightSeams, () => Deeds!),
@@ -207,7 +207,7 @@ public sealed partial class WalkWorld : ISimulationChains
         Items = new WalkItemsInWorld(start, state, sounds, Fight, Deeds, FightSeams, ItemObjects, Inventory, Events?.World.Ids ?? new ObjectIds(new int[SpokeCount], []),
             Events?.World.Switches ?? [new EventSwitch()], (member, tag, slot, power) => Events?.HitTheSwitch(member, tag, slot, power), Controls);
         Requests = new ItemRequests(Controls, Motion, _roster, Items);
-        (deedSeams.Items, spellSeams.Items, deedSeams.Allies, FightSeams.Regrow) = (Items, Items, new AllySpellTargets(_roster, World, targets), Items.Regrow);
+        (deedSeams.Items, spellSeams.Items, deedSeams.Allies, FightSeams.Regrow) = (Items, Items, Allies = new AllySpellTargets(_roster, World, targets) { GameRules = start.GameRules }, Items.Regrow);
         WireProps(start, deedSeams);
         Inventory.Dropping = (kind, member, lifted, item) => Requests.DropItem(kind, DropPlace(member, lifted), item);
         // the spells' effects, made by a cast or a spell landing, run by the frame; their sweep is ModelSweep over the object sweep, as the missiles'
@@ -216,7 +216,7 @@ public sealed partial class WalkWorld : ISimulationChains
             Deeds.SpellHitsAt, start.EffectSetFrames,
             start.EffectModelFrames, _level, World) { Surfaces = _creatureSeams.Surfaces, Sounds = sounds, Clip = _clip, ClipOptionsNow = () => _mover.ClipOptionsNow, SetPictures = start.EffectSetPictures, MasterPicture = start.TwistedMasterSize };
         Effects = new WalkEffects(_roster, World, _random, sounds.Forked, start.Spells, effectSeams, new WalkAccumulationSeams(World, Fight, () => Deeds, _decisions, () => Effects!, sounds, Messages, _roster),
-            EffectPool = new WalkEffectPoolSeams(_level, level) { Surfaces = _creatureSeams.Surfaces }, start.BurstTypes); // the plasma, bubbles, chain lightning; bursts
+            EffectPool = new WalkEffectPoolSeams(_level, level) { Surfaces = _creatureSeams.Surfaces }, start.BurstTypes, start.GameRules); // the plasma, bubbles, chain lightning; bursts
         StartWeather(start);
         WireEffects(spellSeams, missileSeams, deedSeams);
         // the props' fires (the Mystic and Black Fire props), started as the level's objects are loaded; an event's twiddle switches a Mystic Fire
@@ -233,7 +233,7 @@ public sealed partial class WalkWorld : ISimulationChains
         WireItemTexts(start.Texts);
         // the NPCs' talk: the NPC machine over the level's NPCs, its seams answered by the walk (WalkNpcSeams); the world states are the fight's and events'
         var npcSeams = new WalkNpcSeams(party, Inventory.Inventory, Deeds.Sheet, Fight, Deeds.Spells, _decisions, Messages is null ? null : Messages.StandIn,
-            slot => Messages?.Text.MyName(slot) ?? $"creature {slot}", animations, Levels, () => ItemUse) { Sounds = sounds };
+            slot => Messages?.Text.MyName(slot) ?? $"creature {slot}", animations, Levels, () => ItemUse) { Sounds = sounds, DroppedItemsTaken = ItemObjects.RemoveMade };
         // an NPC's GOTO finds its nav point (the load's scripts send NPCs on their way: creature 17's goal at frame 1)
         WireLateSeams(frameSeams, npcSeams, targets, nav);
         Npcs = new WalkNpcTalk(start, state, states, npcSeams, targets, () => Steered, Fight.Book, Inventory, Deeds.Spells, slot => Messages?.Text.MyName(slot) ?? $"creature {slot}");
@@ -252,7 +252,7 @@ public sealed partial class WalkWorld : ISimulationChains
         var encounterSeams = new WalkEncounterSeams(_level, level.Interiors, World, _roster, _creatureSeams, _mover, MakeCreature,
             m => Events?.FindATarget(m) ?? m, paths) { MemberTalk = MemberTalk };
         Encounters = new RandomEncounters(_roster, World, () => level.Tiles, party, Deeds.Sheet, start.EncounterTables, EncounterState, conjured, TrigTables.Game, Fight.Damage, _random,
-            encounterSeams);
+            encounterSeams) { GameRules = start.GameRules };
         var objectMoves = WireTheRulesParts(lineSeams, party);
         Loose = new LooseObjects(World, () => (ItemObjects.Objects.First, ItemObjects.Objects.End), _mover.PushList, objectMoves);
         // the segment's slots and lists; the fauna's spawn, over the encounters' seams, grid and ring spot
@@ -547,7 +547,7 @@ public sealed partial class WalkWorld : ISimulationChains
         var seconds = (float)(frameMs / MsPerSecond);
         var clock = new FrameClock(frameMs, frameMs / ThrottleBase, seconds);
         Simulation.Clock.PumpTick(frameMs, RunningStatusFlag, _net);
-        _partySeams.Physics = new PhysicsFrame(seconds, Gravity, SwimSink, JumpVelocity);
+        _partySeams.Physics = new PhysicsFrame(seconds, Gravity, SwimSink, JumpVelocity, DesignPace: true);
         _creatureSeams.Physics = _partySeams.Physics;
         _partyFrame = new PartyFrame(clock, Simulation.Ramping, EncounterState.Distance, _start.Spoke, Time.PhaseMultiplier, keys.Run, _start.OwnCamera, Steered);
         _viewFrame = new ViewFrame(seconds, keys.Run, _start.OwnCamera, SmartCamera: true);

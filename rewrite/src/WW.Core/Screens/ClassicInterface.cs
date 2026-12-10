@@ -15,6 +15,8 @@ public static class ClassicInterface
     /// <summary>The 3D view's place on the main screen: a click outside it is not a click into the world.</summary>
     public const int ViewLeft = 100, ViewRight = 540, ViewBottom = 374;
 
+    private const int ScreenBottom = 479;
+
     private const int NameLeft = 543, NameWidth = 94, NameTop = 2, NameBottom = 16, PanelStep = 80;
     private const int PortraitLeft = 540, PortraitWidth = 100;
     private const int OptionLeft = 3, OptionStep = 32, OptionTop = 443, OptionBottom = 472;
@@ -77,6 +79,10 @@ public static class ClassicInterface
     /// <summary>An answer line of the dialog window, as wide as its text in pixels (the original adds 2), cut where the text does not fit 76 pixels.</summary>
     // orig: SetReplyButts_ (npc.c); SetMField_(11, 348 + 9 * line, 11 + width + 2, 348 + 9 * line + 8); the text is cut by Font_StrMax_(font 8, 76)
     public static ScreenArea Answer(int line, int textWidth) => new(AnswerLeft, AnswerTop + AnswerStep * line, AnswerLeft + textWidth + 2, AnswerTop + AnswerStep * line + AnswerHeight);
+
+    /// <summary>The dialog window at its small size: below the view, between the left column and the party panel, to the screen's foot.</summary>
+    // orig: SetDialogWindow_ (dialog.c); gDialogY = gDialogStartY[0] + 374, the window as wide as the view
+    public static ScreenArea DialogWindow => new(ViewLeft, ViewBottom, ViewRight - 1, ScreenBottom);
 
     /// <summary>The widest an answer's text is shown, in pixels.</summary>
     public static int AnswerWidth => AnswerWidest;

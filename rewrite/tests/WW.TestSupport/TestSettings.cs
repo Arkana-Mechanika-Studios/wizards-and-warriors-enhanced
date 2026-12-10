@@ -78,6 +78,18 @@ public static class TestSettings
         return File.Exists(beside) ? beside : null;
     }
 
+    /// <summary>
+    /// Ludmeister's mod v1.1's files (the developer's copy, never committed): WW_LUDMEISTER_DIR, else the project's study files beside the game copy
+    /// (<c>&lt;game&gt;/../../rewrite/cdmod/mod</c>); null when the folder has no deep6.exe. Tests that need it print "NOT RUN" without it, even with
+    /// WW_REQUIRE_GAME=1: the mod is not part of the game.
+    /// </summary>
+    public static string? LudmeisterModFolder(string? game)
+    {
+        var folder = Environment.GetEnvironmentVariable("WW_LUDMEISTER_DIR") is { Length: > 0 } named ? named
+            : game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "..", "rewrite", "cdmod", "mod"));
+        return folder is not null && File.Exists(Path.Combine(folder, "deep6.exe")) ? folder : null;
+    }
+
     /// <summary>The fixture save beside the game copy found by <see cref="GameFolder"/>; see <see cref="SaveFile(string?)"/>.</summary>
     public static string? SaveFile() => SaveFile(GameFolder());
 

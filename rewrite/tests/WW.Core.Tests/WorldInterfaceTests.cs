@@ -219,4 +219,24 @@ public sealed class ModeBallsTests
         Assert.Equal([11, -1, 10, -1, -1], balls.SpellMemory[0]);
         Assert.Equal((11, 11), (controls.Data[0], balls.KeptSpell[0]));
     }
+
+    /// <summary>
+    /// 1.2.5, on in both modes: a memory whose first entry is empty, with spells behind it and no mana for any, made the original's
+    /// step loop turn for ever; the step now stops after one round of the memory. Before the fix this call never returned.
+    /// </summary>
+    [Fact]
+    public async Task TheSpellMemoryStepEndsWhenNoSpellHasManaAndTheFirstEntryIsEmpty()
+    {
+        foreach (var rules in new[] { RuleSets.GameRules.Classic, RuleSets.GameRules.Fixed })
+        {
+            var controls = new PartyControls();
+            var balls = new ModeBalls(controls, new bool[6], new Facts(), new Seams()) { GameRules = rules };
+            int[] memory = [-1, 10, 11, -1, -1];
+            memory.CopyTo(balls.SpellMemory[0], 0);
+            var step1 = Task.Run(() => balls.AdvanceSpellMemory(0, 1));
+            Assert.True(step1 == await Task.WhenAny(step1, Task.Delay(TimeSpan.FromSeconds(10))), $"the step hangs ({rules})");
+            var stepBack1 = Task.Run(() => balls.AdvanceSpellMemory(0, -1));
+            Assert.True(stepBack1 == await Task.WhenAny(stepBack1, Task.Delay(TimeSpan.FromSeconds(10))), $"the step back hangs ({rules})");
+        }
+    }
 }

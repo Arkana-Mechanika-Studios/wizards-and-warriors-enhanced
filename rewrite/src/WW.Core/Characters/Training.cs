@@ -286,7 +286,7 @@ public sealed class Training(IReadOnlyList<PartyMember?> records, CharacterTable
         {
             return false;
         }
-        m.TrainingsTaken |= 1u << bit;
+        MarkTrained(m, bit);
         m.Abilities[ability]++;
         seams.Answer(member, ability + AbilityButton);
         return true;
@@ -305,7 +305,7 @@ public sealed class Training(IReadOnlyList<PartyMember?> records, CharacterTable
         {
             return false;
         }
-        m.TrainingsTaken |= 1u << bit;
+        MarkTrained(m, bit);
         m.SkillPoints[skill] = (short)Levels.PointsForLevel(m.BaseSkillLevel(skill) + 1);
         seams.Answer(member, TrainedButton);
         return true;
@@ -320,14 +320,30 @@ public sealed class Training(IReadOnlyList<PartyMember?> records, CharacterTable
         {
             return false;
         }
-        m.TrainingsTaken |= 1u << bit;
+        MarkTrained(m, bit);
         m.TraitWords[(uint)trait >> 5] |= 1u << (trait & 31);
         seams.Answer(member, TrainedButton);
         return true;
     }
 
-    // the offer's bit (the shift's count is its low 5 bits)
-    private bool AlreadyTrained(int member, int bit) => (records[member]!.TrainingsTaken & (1u << bit)) != 0;
+    /// <summary>Whether the guild of bit <paramref name="bit"/> has trained the member this level (in Fixed, in every round the member has: 8.10).</summary>
+    // orig: GUILDTrain_, GUILDTrainText_ (towntmpl.c); the test of the guild's bit in pc +0x27BC (the shift's count is its low 5 bits)
+    public bool AlreadyTrained(int member, int bit)
+    {
+        var m = records[member]!;
+        return Rounds?.Trained(m, bit) ?? (m.TrainingsTaken & (1u << bit)) != 0;
+    }
+
+    // the guild's bit set: in the word (the original), or in Fixed in the first round with it free
+    private void MarkTrained(PartyMember m, int bit)
+    {
+        if (Rounds is { } rounds)
+        {
+            rounds.Take(m, bit);
+            return;
+        }
+        m.TrainingsTaken |= 1u << bit;
+    }
 
     // the price is taken from the gold carried when it is enough (TakePCGold_, no member number), else the guild master says it is too dear
     private bool Pay(int member, int price)
@@ -347,6 +363,9 @@ public sealed class Training(IReadOnlyList<PartyMember?> records, CharacterTable
     // orig: DojoGuildEligible_ (towndojo.c), PawnGuildEligible_ (townpawn.c)
     // as the original behaves
     // C: the roles are the signed bytes at +0x27AB (RoleMarks), tested for not 0
+    // BUG: with switch R10 on (Fixed) only a role the member has risen to (mark above 0) opens its guild: a role quest begun sets the mark to -1, which the
+    // original's test takes as a role, so a member joined another class's guild by beginning that role's quest, then cancelled it and kept the membership
+    // (the manual, "Guild Benefits": a character joins other guilds as it ascends to the elite roles)
     public bool MayJoin(int member, int guild)
     {
         var m = records[member]!;
@@ -356,13 +375,19 @@ public sealed class Training(IReadOnlyList<PartyMember?> records, CharacterTable
         }
         foreach (var r in MarkRoles(guild))
         {
-            if (m.RoleMarks[r] != 0)
+            if (m.RoleMarks[r] != 0 && (m.RoleMarks[r] > 0 || !GameRules.IsOn(RuleSets.RuleSwitches.RisenRolesOnly)))
             {
                 return true;
             }
         }
         return AdmitsClass(guild, m.ClassCode);
     }
+
+    /// <summary>The rules the game plays with (Classic when none is given): the guilds' joining asks switch R10.</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    /// <summary>The member's spare rounds of training (switch 8.10, Fixed); null: the original's one round a level.</summary>
+    public TrainingRounds? Rounds { get; init; }
 
     // per guild: the classes it admits (tested before the marks in the original; the order does not change the answer)
     private static bool AdmitsClass(int guild, short cls) => guild switch

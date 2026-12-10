@@ -80,6 +80,7 @@ internal sealed class WalkSave(ISaveFolder? folder, SaveLoadTexts texts, Func<st
     {
         Description = description,
         DateText = date,
+        GameRules = world.GameRules,
         Steered = steered,
         BannerLeaders = [.. world.Motion.BannerLeader],
         NextOrder = [.. world.TurnOrder.Next],
@@ -109,7 +110,9 @@ internal sealed class WalkSave(ISaveFolder? folder, SaveLoadTexts texts, Func<st
     public static IReadOnlyList<byte[]> PartyRecords(WalkWorld world, SaveGame loaded) =>
         [.. world.World.Party.Select(slot => loaded.Members.First(m => m.Slot == slot)).Select(m => Member(world, m).Record.ToArray())];
 
-    // a member's block: its record with the walk's fields laid over, its creature's moving state and man record
+    // a member's block: its record with the walk's fields laid over, its creature's moving state and man record; the character and the fight sheet read again
+    // from that record, as a load reads them, so a save carried in memory (a segment change, LoadSegment) holds what the walk holds now (a member who died
+    // keeps its life state, pc +0x19C, register 8.N2; the stale sheet of the last load made a dead member alive at 0 hit points after the change)
     private static SavedMember Member(WalkWorld world, SavedMember m)
     {
         var c = world.Creatures[m.Slot];
@@ -129,6 +132,7 @@ internal sealed class WalkSave(ISaveFolder? folder, SaveLoadTexts texts, Func<st
             ImpulseDirection = c.ImpulseDirection, ImpulseSpeed = c.ImpulseSpeed, Man = LevelArchive.Man(c, body), ThrownWord = c.ThrownWord, Damagers = c.Damagers,
             WalkDistance = c.WalkDistance, LockedTarget = c.LockedTarget, TargetFlag = c.TargetFlag, CurrentSpell = c.CurrentSpell, CurrentItem = c.CurrentItem,
             Mana = world.Inventory.Members[m.Slot] is { } p ? [.. Enumerable.Range(0, p.Mana.Length).Select(s => p.Mana[s])] : m.Mana,
+            Character = record.Length > 0 ? SaveGameReader.CharacterOf(record) : m.Character, Sheet = record.Length > 0 ? FightSheetReader.Parse(record) : m.Sheet,
             Record = record, Mount = c.Mount, MountRecord = LevelArchive.MountRecord(world, c.Mount), AttachedItems = LevelArchive.Hanging(body),
             SpellMemory = [.. world.Controls.SpellMemory[m.Slot]], VampireBoon = world.VampireBoon(m.Slot), SpecialOperation = world.Controls.SpecialOperations[m.Slot],
         };

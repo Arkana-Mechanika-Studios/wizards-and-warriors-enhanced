@@ -22,6 +22,22 @@ public sealed class NewGame
 {
     private const int Village = 0;
 
+    private const string ExeName = "deep6.exe";
+
+    /// <summary>
+    /// Why the game's <c>deep6.exe</c> cannot serve a new game (<see cref="ExeImage.Refusal"/>: it is neither the GOG build nor a copy of it edited only
+    /// in its text and data), or null when it can or is missing (the game folder's check names missing files).
+    /// </summary>
+    // new: the launcher's check of the game folder, so a refused file is said before the game starts, not when a new game begins
+    public static string? ExeRefusal(IGameFiles files) => files.Exists(ExeName) ? ExeImage.Refusal(files.Read(ExeName)) : null;
+
+    /// <summary>The mod the game folder holds (its <c>deep6.exe</c> is the mod's program: <see cref="LudmeisterBridge"/>), which a new game plays; null: none.</summary>
+    // new: 1.0 bridge, removed in 1.1 by the mod format (planned.md "Mods")
+    public static Core.RuleSets.GameMod? FolderMod(IGameFiles files) => files.Exists(ExeName) ? LudmeisterBridge.ModOf(files.Read(ExeName)) : null;
+
+    /// <summary>The name of the mod the game folder holds ("Ludmeister mod v1.1", <see cref="FolderMod"/>), for the launcher; null: none.</summary>
+    public static string? FolderModName(IGameFiles files) => FolderMod(files)?.Name;
+
     private readonly SoundFrameBuffer _sounds = new();
 
     /// <summary>The sound requests the screens made since the last call (the host plays them with the turn; valid until the next call).</summary>
@@ -83,7 +99,7 @@ public sealed class NewGame
     public bool Entered => World is not null;
 
     /// <summary>The walk of the world the party entered (<see cref="World"/>), made when it is first asked; null while the party is in the town.</summary>
-    public WalkGame? Walk => World is { } world ? _walk ??= new WalkGame(world.Start with { Game = world.Start.Game with { Difficulty = Difficulty() } }, world.Entry, Town) : null;
+    public WalkGame? Walk => World is { } world ? _walk ??= new WalkGame(world.Start with { Game = world.Start.Game with { Difficulty = Difficulty(), GameRules = Rules() } }, world.Entry, Town) : null;
 
     /// <summary>
     /// The seed the level's load draws from as the party goes through the gate, where an earlier recording of the same steps gives the original's (the town's
@@ -93,6 +109,9 @@ public sealed class NewGame
 
     /// <summary>The game options' difficulty (<c>gMonsterDifficulty</c>) the first level's creatures are made with; the host sets it from its settings.</summary>
     public Func<int> Difficulty { get; set; } = () => 1;
+
+    /// <summary>The rules the new game plays with (the settings' rules of new games); Classic unless the host says otherwise, as the original's recordings play.</summary>
+    public Func<Core.RuleSets.GameRules> Rules { get => Town.Rules; set => Town.Rules = value; }
 
     private WalkGame? _walk;
 

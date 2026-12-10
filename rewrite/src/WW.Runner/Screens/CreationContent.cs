@@ -130,9 +130,12 @@ public sealed record CreationContent(CharacterTables Characters, CreationTables 
         public int HighestSpellLevel(PartyMember member, int school) => levels.SpellLevel(member, school);
     }
 
-    /// <summary>A creation for roster slot <paramref name="slot"/> in town <paramref name="town"/>, its rolls drawn from <paramref name="random"/>.</summary>
-    public PartyCreation Begin(GameRandom random, IRequestLayout requests, int slot, int town, SoundCues? sounds = null) =>
-        new(Rules(random), Layout, requests, Texts, Index, Spells, SpellName, slot, town, sounds);
+    /// <summary>
+    /// A creation for roster slot <paramref name="slot"/> in town <paramref name="town"/>, its rolls drawn from <paramref name="random"/>, for a game of
+    /// <paramref name="gameRules"/> (none: Classic).
+    /// </summary>
+    public PartyCreation Begin(GameRandom random, IRequestLayout requests, int slot, int town, SoundCues? sounds = null, Core.RuleSets.GameRules? gameRules = null) =>
+        new(Rules(random), Layout, requests, Texts, Index, Spells, SpellName, slot, town, sounds) { GameRules = gameRules ?? Core.RuleSets.GameRules.Classic };
 
     // the seams of rules a member outside the world never reaches: a member's number is none, nothing is in a world
     // new: the rules' seams outside the world, no original counterpart

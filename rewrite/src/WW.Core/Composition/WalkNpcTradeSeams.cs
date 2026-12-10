@@ -20,7 +20,8 @@ public sealed class WalkNpcTradeSeams(WalkNpcTalk talk, WalkInventory inventory,
     /// <inheritdoc/>
     // orig: GetSaleItemPrice_ (townsmit.c) with ecx 1 (a sale); C# ShopPrices
     public int SalePrice(int member, int kind, int slot) =>
-        (uint)member < (uint)inventory.Members.Count && inventory.Members[member] is { } pc ? new ShopPrices(inventory.Kinds).Price(pc, kind, slot, PriceFor.Sale) : 0;
+        (uint)member < (uint)inventory.Members.Count && inventory.Members[member] is { } pc
+            ? new ShopPrices(inventory.Kinds) { GameRules = inventory.Inventory.GameRules }.Price(pc, kind, slot, PriceFor.Sale) : 0;
 
     /// <inheritdoc/>
     /// <remarks>None until the walk gives the character sheet.</remarks>
@@ -35,12 +36,14 @@ public sealed class WalkNpcTradeSeams(WalkNpcTalk talk, WalkInventory inventory,
     public void Gold(int member, int amount) => inventory.Inventory.ChangeGold(member, amount);
 
     /// <inheritdoc/>
-    // orig: NetMsg_GIVEITEMTOPC_ (network.c); single play: GiveItemToPC_'s C# (Inventory.Give, made whole)
+    // orig: NetMsg_GIVEITEMTOPC_ (network.c); single play: GiveItemToPC_'s C# (Inventory.Give, as found)
+    // orig: ProcMsgGIVEITEMTOPC_ (network.c); as the original behaves: with no instance (ecx 0) it passes mode 0 (its ecx) to GiveItemToPC_
+    // ebx (3, or 1 from the buy) is the message's reason, not the mode: the item's condition and charges are rolled and it is identified only when its kind is known at once
     public void GiveItem(int member, int kind)
     {
         if (party[member] is { } m)
         {
-            inventory.Inventory.Give(m, member, kind, ItemSource.Whole, null, out _);
+            inventory.Inventory.Give(m, member, kind, ItemSource.Found, null, out _);
         }
     }
 

@@ -41,6 +41,10 @@ public sealed class QueuedEvent
 
     /// <summary>+0x1A: whom the routine runs for: a creature slot, or -1 the world.</summary>
     public short Who;
+
+    /// <summary>A MOVEENTITY's time of short frames not yet counted as a frame (<see cref="EventWorld.ShortFrame"/>); not saved (a load starts it at 0).</summary>
+    // new: the design frame's pace of the distance count (D-Q14, G13: fixed in both modes)
+    public int PacedMs;
 }
 
 /// <summary>The queue of instructions that take time, in the order they were queued, as a doubly linked list over a fixed table.</summary>

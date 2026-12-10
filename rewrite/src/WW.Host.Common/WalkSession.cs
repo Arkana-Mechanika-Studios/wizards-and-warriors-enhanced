@@ -185,7 +185,7 @@ internal sealed partial class WalkSession : IDisposable
             PickSource = _pickSource, Typed = TypedKeys.Of(typed), MouseMoveX = moveX, MouseMoveY = moveY, HotKey = window.TakeHotKey(), SafeModeOverride = window.SafeModeOverrideHeld(), Commands = window.TakeCommands(_camera.TakesWalkKeys),
             WideColumns = (short)(Drawing.Skin?.WideRoom ?? 0) };                 // the columns the town's hub may widen by in this window
         var output = Advance(input);
-        (InScreen, LastScreen, Talking, _screenTakesEscape) = (output.Screen.Kind != ScreenKind.None, output.Screen, _game.Talking, _game.ScreenTakesEscape);
+        KeepFrame(output, scripted);
         _sound?.Play(output.Sounds, output.Music);
         _played++;
         times?.Mark(FrameTimes.Phase.Simulate);
@@ -218,6 +218,14 @@ internal sealed partial class WalkSession : IDisposable
         Measured(input.ElapsedMilliseconds, output);
         CollectAfterLoad(output.Scene.Spoke);
         return true;
+    }
+
+    // what the host keeps of the frame's output; the look's hold of the cursor: the system's pointer is held with it, so its motion has no edge
+    // (8.17, fixed in both modes)
+    private void KeepFrame(FrameOutput output, bool scripted)
+    {
+        (InScreen, LastScreen, Talking, _screenTakesEscape) = (output.Screen.Kind != ScreenKind.None, output.Screen, _game.Talking, _game.ScreenTakesEscape);
+        _window.HoldPointer(!scripted && !output.Ended && !InScreen && _game.LookHoldsCursor);
     }
 
     // the game's frame for an input: the input is noted for the recording before the game is given it (a frame that fails is in the tape), the output's hash after
@@ -367,6 +375,7 @@ internal sealed partial class WalkSession : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _window.HoldPointer(false);                 // the menus get a free pointer back
         _runner.Dispose();
         Drawing.Dispose();
     }

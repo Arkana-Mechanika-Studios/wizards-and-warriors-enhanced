@@ -45,6 +45,8 @@ public enum LauncherReason
 /// <param name="Notice">A line to show first (where the settings were read from, or why they are not beside the program), or null.</param>
 /// <param name="ReportProblem">Makes a problem report from the last run's log and the settings (a zip beside the program), shows its folder, and returns the line to show the player; null: the launcher offers none.</param>
 /// <param name="GogListedGone">The folder GOG's registration lists the game at when nothing holds the game there any more, or null (see <see cref="GameFolders.GogListedGone"/>).</param>
+/// <param name="ExeRefusal">A game folder → why its deep6.exe is not supported (not the GOG build, nor a copy of it edited only in its text and data), or null.</param>
+/// <param name="ModName">A game folder → the name of the mod it holds ("Ludmeister mod v1.1"), shown on the folder's line, or null: none.</param>
 public sealed record LauncherContext(
     GameSettings Settings,
     IReadOnlyDictionary<string, string> FixedKeys,
@@ -58,7 +60,9 @@ public sealed record LauncherContext(
     Func<string, string?>? GameSaves = null,
     string? Notice = null,
     Func<string?>? GogListedGone = null,
-    Func<string>? ReportProblem = null);
+    Func<string>? ReportProblem = null,
+    Func<string, string?>? ExeRefusal = null,
+    Func<string, string?>? ModName = null);
 
 // new: after Darklands Restoration's LauncherChoice
 /// <summary>What the player chose.</summary>

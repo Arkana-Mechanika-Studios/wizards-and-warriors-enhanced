@@ -76,6 +76,14 @@ public sealed class ProblemReportTests
         Assert.Contains("you asked for it in the game (Ctrl-F12)", report);
         Assert.Contains("CRASH: System.Exception: boom", report);
         Assert.Contains("recording: since the program started: 5 frames", report);
+        Assert.Contains("rules: the newest save Classic; new games Fixed", report);    // the game's rules (a save that is no save: Classic), the settings' for new games
+        var other = Path.Combine(Temp(), "settings.json");                              // another home: no report of the same second beside the first
+        File.WriteAllText(other, "{}");
+        var played = ReportPacker.Pack(new ReportInput(other, "in a game", [], [], "none", Rules: "Classic, with 1.1.18c on"));
+        using (var second = ZipFile.OpenRead(played))
+        {
+            Assert.Contains("rules: this game Classic, with 1.1.18c on; new games Fixed", new StreamReader(second.GetEntry("report.txt")!.Open()).ReadToEnd());
+        }
         foreach (var name in names.Where(n => n.EndsWith(".log", StringComparison.Ordinal) || n is "report.txt" or "settings/settings.json"))
         {
             Assert.DoesNotContain(Environment.UserName, Text(name), StringComparison.OrdinalIgnoreCase);
