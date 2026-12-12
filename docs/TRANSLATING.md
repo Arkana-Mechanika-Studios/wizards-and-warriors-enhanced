@@ -16,6 +16,8 @@ both make the same pack, and you can switch between them at any time.
 
 ## The W&W Workshop
 
+The Workshop's page, with pictures of what it does, is WORKSHOP.md, in the [docs folder of the project's page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/tree/main/docs).
+
 The Workshop is a download of its own, beside the game's: `WizardsAndWarriorsEnhanced-Workshop-<version>-win-x64.zip`
 (or `-linux-x64.tar.gz`). Unzip it into Enhanced's folder, so that the `Workshop` folder lies beside
 `WizardsAndWarriorsEnhanced.exe`, and start `Workshop\WizardsAndWarriorsWorkshop`. It needs Enhanced 1.1 or later.

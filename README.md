@@ -165,10 +165,7 @@ New in 1.1:
   joins from parts, the journal, the names, and every word of ours. Accented Latin letters the game's fonts lack are built in the game's own
   pixel look from your font files, or drawn in HD; Greek and Cyrillic are always drawn in HD. The game plays the same and saves stay the same. No translation
   ships with the game: [docs/LOCALISATION.md](docs/LOCALISATION.md) and [docs/TRANSLATING.md](docs/TRANSLATING.md).
-- **The W&W Workshop (beta)**, a separate download (`WizardsAndWarriorsEnhanced-Workshop-1.1.0-win-x64.zip`, unpacked into the
-  program's folder): an editor for translators with a live preview in the game's fonts, export and import (JSON, CSV, XLIFF, an AI's answer),
-  the pack check and Play in game. The game program converts an old keyboard-coded translation into a pack
-  (`--convert-keyboard-translation`).
+- **The W&W Workshop (beta)**, a translators' editor with a live preview, as a separate download: [see below](#the-ww-workshop).
 - **Mods** in `packs/mods/`, chosen on the launcher's Mods page: their own data, rules, shops, pictures and models.
 - **Pouches hold items** (Fixed rules), and more of the original's bugs are fixed: [docs/FIXED.md](docs/FIXED.md).
 - **Fights start in time-phase** in every level, as the original's single play does; *Fights start in* in the settings keeps real time.
@@ -198,6 +195,22 @@ half-size view, the original's speed aid for slow computers, is not provided.
 Everything that knowingly differs from the original is listed with its reason in [docs/KNOWN-DIFFERENCES.md](docs/KNOWN-DIFFERENCES.md);
 what the Fixed rules change is in [docs/FIXED.md](docs/FIXED.md), and every bug players have reported, with what this program does about it, in
 the bug register [docs/BUGS.md](docs/BUGS.md). If anything else differs, or does not work on your machine, please report it.
+
+## The W&W Workshop
+
+<p align="center">
+<img src="docs/screenshots/workshop/editor-preview.png" width="80%" alt="The W&W Workshop's editor: the game's English, a translator's French beneath it, and the preview in the game's own lettering" />
+</p>
+
+The **W&W Workshop** (beta) is an editor for translators, a download of its own: it shows the game's English beside your words, draws
+them as the game draws them (in your game's fonts, with the width each text needs), groups the people's lines by person, checks the
+pack with the game's own check, imports and exports texts (JSON, CSV, XLIFF, an AI's answer) and starts the game with your pack. It
+makes the same language packs you could write by hand. Download `WizardsAndWarriorsEnhanced-Workshop-1.1.0-win-x64.zip` or
+`WizardsAndWarriorsEnhanced-Workshop-1.1.0-linux-x64.tar.gz` from the
+[releases page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/releases) and unpack it into Enhanced's folder
+(it needs Enhanced 1.1 or later): [docs/WORKSHOP.md](docs/WORKSHOP.md) shows it with pictures,
+[docs/TRANSLATING.md](docs/TRANSLATING.md) is the step-by-step guide. A translation made for the original game that coded its letters
+as the game's fonts drew them becomes a pack with the game program's `--convert-keyboard-translation`.
 
 ## Reporting a problem
 
