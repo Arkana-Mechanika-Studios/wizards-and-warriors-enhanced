@@ -58,6 +58,9 @@ public enum SheetCommand
     /// <summary>A scroll arrow of the skill page's longer lists (argument: 0 the skills up, 1 down, 2 the traits up, 3 down).</summary>
     // new: the original's page does not scroll (original-register 8.8)
     ListScroll,
+    /// <summary>A cell of an open pouch's grid (argument: the cell, 0 to 15), over two rows of the pack.</summary>
+    // new: the pouch's own grid (switch 2.2.4, Fixed); the original's open pack has no page of its own
+    PouchCell,
 }
 
 /// <summary>What the pointer is on in a sheet's layout.</summary>

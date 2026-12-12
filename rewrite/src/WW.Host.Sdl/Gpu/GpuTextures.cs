@@ -45,7 +45,8 @@ internal sealed unsafe class GpuTextures : IDisposable
     {
         if (!_textures.TryGetValue(image, out var texture))
         {
-            texture = (nint)Make(image.Width, image.Height, TextureDilation.Of(image), mipmaps: true);
+            var sampled = image.Sampled;        // a mod's finer picture, when it brings one (texture coordinates count repeats, so any size fits)
+            texture = (nint)Make(sampled.Width, sampled.Height, TextureDilation.Of(sampled), mipmaps: true);
             _textures[image] = texture;
         }
         return (SDL_GPUTexture*)texture;
@@ -56,7 +57,8 @@ internal sealed unsafe class GpuTextures : IDisposable
     {
         if (!_flat.TryGetValue(image, out var copy))
         {
-            copy = new FlatCopy((nint)Make(image.Width, image.Height, TextureDilation.Of(image), mipmaps: false), (long)image.Width * image.Height * 4);
+            var sampled = image.Sampled;        // the canvas's texture coordinates are fractions of the picture, so a finer one fits
+            copy = new FlatCopy((nint)Make(sampled.Width, sampled.Height, TextureDilation.Of(sampled), mipmaps: false), (long)sampled.Width * sampled.Height * 4);
             _flat.Add(image, copy);
             _flatMade.Add((new WeakReference<TextureImage>(image), copy));
         }

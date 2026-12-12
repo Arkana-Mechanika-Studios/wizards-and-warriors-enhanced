@@ -5,6 +5,7 @@ using WW.Core;
 using WW.Core.Screens;
 using WW.HostApi;
 using WW.Runner.Assets;
+using WW.Runner.Menus;
 using WW.Runner.Walk;
 
 namespace WW.Runner.Screens;
@@ -26,17 +27,11 @@ public sealed class NewGame
 
     /// <summary>
     /// Why the game's <c>deep6.exe</c> cannot serve a new game (<see cref="ExeImage.Refusal"/>: it is neither the GOG build nor a copy of it edited only
-    /// in its text and data), or null when it can or is missing (the game folder's check names missing files).
+    /// in its text and data) in the given words, or null when it can or is missing (the game folder's check names missing files).
     /// </summary>
     // new: the launcher's check of the game folder, so a refused file is said before the game starts, not when a new game begins
-    public static string? ExeRefusal(IGameFiles files) => files.Exists(ExeName) ? ExeImage.Refusal(files.Read(ExeName)) : null;
-
-    /// <summary>The mod the game folder holds (its <c>deep6.exe</c> is the mod's program: <see cref="LudmeisterBridge"/>), which a new game plays; null: none.</summary>
-    // new: 1.0 bridge, removed in 1.1 by the mod format (planned.md "Mods")
-    public static Core.RuleSets.GameMod? FolderMod(IGameFiles files) => files.Exists(ExeName) ? LudmeisterBridge.ModOf(files.Read(ExeName)) : null;
-
-    /// <summary>The name of the mod the game folder holds ("Ludmeister mod v1.1", <see cref="FolderMod"/>), for the launcher; null: none.</summary>
-    public static string? FolderModName(IGameFiles files) => FolderMod(files)?.Name;
+    public static Func<MenuTexts, string>? ExeRefusal(IGameFiles files) =>
+        files.Exists(ExeName) && ExeImage.Refusal(files.Read(ExeName)) is { } refusal ? texts => texts.Say(refusal) : null;
 
     private readonly SoundFrameBuffer _sounds = new();
 

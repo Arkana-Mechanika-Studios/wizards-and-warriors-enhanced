@@ -22,6 +22,7 @@ using WW.Core.Automap;
 using WW.Core.Screens;
 using WW.Core.Text;
 using WW.Runner.Assets;
+using WW.Runner.Mods;
 using WW.HostApi;
 using MoveFlags = WW.Core.Physics.MoveFlags;
 using ObjectKind = WW.Content.Objects.ObjectKind;
@@ -142,6 +143,12 @@ public sealed record WalkStart(StartingGame Game, WalkLevelData Level, IReadOnly
 
     /// <summary>Loads a start from another save over the same game files (the level read back after a town); null where none.</summary>
     public Func<SaveGame, WalkStart>? Reload { get; init; }
+
+    /// <summary>The game's files the start was made over, as its mods change them; null where a test made the start without files.</summary>
+    public IGameFiles? Files { get; init; }
+
+    /// <summary>The shops' stock files the load drops from the save's: the shops of a mod that joins the game at this load start from its lists.</summary>
+    public IReadOnlyList<string> Restock { get; init; } = [];
 }
 
 /// <summary>Builds a <see cref="WalkStart"/> from a save and the player's files: an outdoor level or a dungeon. The runner does no I/O of its own: the host hands it the files.</summary>
@@ -168,14 +175,14 @@ public static partial class LevelLoader
     /// <summary>The start with the game options' difficulty, which the level's creatures are made with (the world is built before the options are set on it).</summary>
     public static WalkStart WithDifficulty(WalkStart start, int difficulty) => start with { Game = start.Game with { Difficulty = difficulty } };
 
-    /// <summary>The walk of a save over the game's files.</summary>
-    /// <exception cref="ContentFormatException">A file is malformed, or the save's level has neither a map nor a dungeon placement.</exception>
-    public static WalkStart Load(SaveGame save, IGameFiles files)
+    /// <summary>The walk of a save over the game's files, as the mods the save plays change them (<see cref="ModsAtLoad"/>).</summary>
+    /// <exception cref="ContentFormatException">A file is malformed, the save's level has neither a map nor a dungeon placement, or the save's mods clash.</exception>
+    public static WalkStart Load(SaveGame save, IGameFiles folder)
     {
+        (save, var files, var restock) = ModsAtLoad.Settle(save, folder);
         var exe = files.Read(ExeName);
         var image = ExeImage.Open(exe);
         var tables = GameExeTables.Read(exe);
-        save = SavedMods.Settle(save, LudmeisterBridge.ModOf(exe));   // the mod the game plays against the folder's (1.0 bridge: the mod's program)
         var (map, interiors) = Terrain(save.Spoke, files, tables);
         // a dungeon's placeholder entry (Terrain_BSPNull_) has no BSP: an empty one, which no box or tile rectangle reaches
         var bsps = interiors.Interiors.Select(p => p.Name == PlacedInterior.NullName ? null : BspLevel.Parse(files.Read(p.Name + ".bsp"))).ToArray();
@@ -186,7 +193,7 @@ public static partial class LevelLoader
         var level = new WalkLevelData(TerrainCollisionBuilder.Tiles(map), TerrainCollisionBuilder.Water(map, WaterTableReader.Read(image), TrigTables.Game), interiors, areas);
         var fresh = Fresh(ref save, files, interiors, tables.MineGroups);
         var contents = LevelContents.Load(save, files, image, tables, areas, interiors, fresh);
-        var itemKinds = files.Exists(ItemFile) ? ItemRulesReader.Read(files.Read(ItemFile)) : [];
+        var itemKinds = WithPouchModel(files.Exists(ItemFile) ? ItemRulesReader.Read(files.Read(ItemFile)) : [], save.GameRules);
         var members = Members(save, files, tables, itemKinds, out var modelFiles);
         var game = new StartingGame(save.Spoke, save.PartySlots, save.BannerLeaders, save.Steered, save.CameraMan, save.CameraRotation, save.OwnCamera, save.WorldClockSeconds, members)
         {
@@ -248,7 +255,7 @@ public static partial class LevelLoader
             CreatureModelOf = kind => contents.Summoned(kind)?.ModelName ?? "",
             // the town's hub, where the game has its files (a cut-down test folder may not)
             Town = game.Texts is { } texts && files.Exists(Screens.TownContent.FirstFile) ? Screens.TownContent.Load(files, image, texts.Strings) : null,
-            Save = save,
+            Save = save, Files = files, Restock = restock,
             Reload = again => Load(again, files), FirstSegment = spoke => files.Exists(NewGameWorld.SegmentFile(spoke)) ? SegmentReader.Parse(files.Read(NewGameWorld.SegmentFile(spoke))) : null,
         }.WithBooks(save.Spoke, files, image, [.. areas.Select(a => a.Offset)]);
     }
@@ -473,6 +480,24 @@ public static partial class LevelLoader
     // an item model's attach points (its drawing origin, where it sticks), its group table's length and its animated textures' frame counts (its extensions of
     // kind 1), read when first asked
     // new: the start's three questions about an item model, answered from the model's file and the EXE's model tables
+    // the game's unused leather pack (models/item/backpack.mdl, item model 51): no kind of the game's data uses it, and it is a small item's size
+    // (about 300 across, a long sword 540); the unused leatherbag.mdl (188) is the pouch's look but about 1000 across
+    private const short PouchModel = 51;
+
+    // BUG: with switch 2.2.4 on (Fixed) a pouch without a model lies on the ground as the leather pack, so it is picked up again with what it holds: the
+    // game's Pouch (kind 95) has model 0, and PutItemInTheWorld_ makes no object for it, so the original's dropped pouch is lost (DroppedInstanceTests)
+    private static T WithPouchModel<T>(T kinds, Core.RuleSets.GameRules rules) where T : IReadOnlyList<ItemKind>
+    {
+        foreach (var k in kinds)
+        {
+            if (rules.IsOn(Core.RuleSets.RuleSwitches.PouchesHoldItems) && Core.Items.PouchRules.IsPouch(k) && k.Model <= 0)
+            {
+                k.Model = PouchModel;
+            }
+        }
+        return kinds;
+    }
+
     private static StartingGame WithItemModels(StartingGame game, string[] itemModels, GameExeTables tables, IGameFiles files)
     {
         var itemPoints = new Dictionary<int, WW.Core.Physics.ModelAttachments?>();

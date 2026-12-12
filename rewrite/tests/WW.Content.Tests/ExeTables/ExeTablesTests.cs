@@ -130,8 +130,8 @@ public sealed class ExeTablesTests
     {
         var wrong = Assert.Throws<ContentFormatException>(() => GameExeTables.Read(new byte[1000]));
         Assert.Contains(ExeImage.SupportedSha256, wrong.Message);
-        Assert.StartsWith("deep6.exe: its size (1000 bytes, the GOG build's 2304147) differs", wrong.Message);
-        Assert.Contains("Only the GOG build, or a copy of it with only its text and data edited, is supported", wrong.Message);
+        Assert.StartsWith("notice.exe.refused(deep6.exe, notice.exe.size(1000, 2304147), ", wrong.Message);     // the player's words: ContentReasonTests
+        Assert.Equal("notice.exe.refused", wrong.Reason!.Key);
     }
 
     /// <summary>
@@ -156,13 +156,13 @@ public sealed class ExeTablesTests
         Assert.Null(ExeImage.Refusal(edited));
         Assert.Equal("Kmufh"u8.ToArray(), ExeImage.Open(edited).Bytes(FirstGuildmasterName, 5).ToArray());
         _ = GameExeTables.Read(edited);
-        foreach (var (offset, part) in new[] { (0x1000, "the code (BEGTEXT)"), (0x1D9E10, "the relocations (.reloc)"), (original.Length - 1, "the debug information") })
+        foreach (var (offset, part) in new[] { (0x1000, "code"), (0x1D9E10, "relocations"), (original.Length - 1, "debug") })
         {
             var broken = (byte[])edited.Clone();
             broken[offset] ^= 1;
             var refused = Assert.Throws<ContentFormatException>(() => ExeImage.Open(broken));
-            Assert.StartsWith("deep6.exe: " + part, refused.Message);
-            Assert.Contains("is supported", refused.Message);
+            Assert.StartsWith($"notice.exe.refused(deep6.exe, notice.exe.part.{part}, ", refused.Message);
+            Assert.Equal("notice.exe.refused", refused.Reason!.Key);
         }
     }
 }

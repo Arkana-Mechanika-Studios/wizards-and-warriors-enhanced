@@ -19,11 +19,17 @@
  (a zip made on Windows has none) and checks the tarball statically: the files there, the program and the scripts executable, the ELF files x86-64.
  It cannot be started here. libSDL3.so.0 is built once into <build root>\sdl3-linux-x64\ by packaging\build_sdl3.sh in an Ubuntu 22.04 container
  (Docker needed the first time; delete the folder to build it again). -NoLinux builds the Windows zip only.
+ The W&W Workshop (the translators' editor) is its own download, as Darklands Restoration's: for each system an archive whose one
+ top folder is Workshop\ (the Workshop as one self-contained single-file program, WizardsAndWarriorsWorkshop, with the translator's guides and the sample
+ shelf), unzipped into the game's folder: WizardsAndWarriorsEnhanced-Workshop-<version>-win-x64.zip and -linux-x64.tar.gz, each with its .sha256.
+ The game's own zip and the -Send copy do not change. -NoWorkshop leaves it out.
 #>
-param([switch]$NoCheck, [switch]$Send, [switch]$Shots, [switch]$NoLinux)
+param([switch]$NoCheck, [switch]$Send, [switch]$Shots, [switch]$NoLinux, [switch]$NoWorkshop)
 $ErrorActionPreference = 'Stop'
 $rewrite = $PSScriptRoot
 $project = Join-Path $rewrite 'src\WW.Host.Sdl\WW.Host.Sdl.csproj'
+# new: no anonymous build statistics from Avalonia's build step (the Workshop)
+$env:AVALONIA_TELEMETRY_OPTOUT = '1'
 $buildRoot = if ($env:WW_BUILD_DIR) { $env:WW_BUILD_DIR } else { Join-Path (Split-Path $rewrite -Parent) 'build' }
 $version = (dotnet msbuild $project -nologo -getProperty:Version).Trim
 if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+') { throw "cannot read the version from Directory.Build.props: '$version'" }
@@ -57,7 +63,7 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish of the launcher failed ($LASTEX
 Copy-Item -LiteralPath (Join-Path $launcherOut 'Wizards & Warriors Enhanced Launcher.exe') $stage
 # the player's documents, the same in both packages: each beside this script, or at the repository's top (where the public repository keeps the licence,
 # the notices and the changelog); the changelog is the player's RELEASE_NOTES.md
-$documents = @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'RELEASE_NOTES.md', 'README.txt', 'docs\SETTINGS.md', 'docs\REPORTING.md', 'docs\KNOWN-DIFFERENCES.md', 'docs\FIXED.md')
+$documents = @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'RELEASE_NOTES.md', 'README.txt', 'docs\SETTINGS.md', 'docs\REPORTING.md', 'docs\KNOWN-DIFFERENCES.md', 'docs\FIXED.md', 'docs\BUGS.md', 'docs\LOCALISATION.md', 'docs\TRANSLATING.md', 'packs\languages\README.txt')
 function Add-Documents([string]$into) {
     foreach ($file in @(@('LICENSE', 'LICENSE'), @('THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md'), @('CHANGELOG.md', 'RELEASE_NOTES.md'), @('packaging\README.txt', 'README.txt'))) {
         $source = @((Join-Path $rewrite $file[0]), (Join-Path (Split-Path $rewrite -Parent) $file[0])) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
@@ -65,6 +71,7 @@ function Add-Documents([string]$into) {
         Copy-Item -LiteralPath $source (Join-Path $into $file[1])
     }
     Copy-Item -LiteralPath (Join-Path $rewrite 'packaging\docs') (Join-Path $into 'docs') -Recurse
+    Copy-Item -LiteralPath (Join-Path $rewrite 'packaging\packs') (Join-Path $into 'packs') -Recurse    # packs\languages\README.txt: where the packs go
 }
 # nothing a player does not need: no documentation files, symbols or debugger and dump tools (only a stage's own files are removed)
 function Remove-Unneeded([string]$from) {
@@ -125,6 +132,53 @@ if (-not $NoLinux) {
     $linuxHash = (Get-FileHash -LiteralPath $tarball -Algorithm SHA256).Hash.ToLowerInvariant
     Set-Content -LiteralPath "$tarball.sha256" -Value "$linuxHash  $linuxName.tar.gz" -Encoding ascii
     Write-Host ("{0}: {1:N1} MB ({2} files; Linux: not started here)" -f $tarball, ((Get-Item -LiteralPath $tarball).Length / 1MB), (Get-ChildItem -LiteralPath $linuxStage -Recurse -File).Count)
+}
+# the W&W Workshop, its own download (as Darklands Restoration's): Workshop\ as the archive's one top folder, unzipped into the game's folder; the
+# Workshop finds the game's program in the folder above its own, and the game's packs\languages there
+$workshopNeeds = @('LICENSE', 'THIRD-PARTY-NOTICES.md', 'docs\TRANSLATING.md', 'docs\LOCALISATION.md', 'examples\sample-languages\sample-de\pack.json',
+    'examples\sample-languages\sample-fr\pack.json', 'examples\sample-languages\sample-ru\pack.json',
+    # the licences of the fonts the Workshop draws with (Inter, the launcher's Cinzel), which its build copies beside it
+    'OFL-Inter.txt', 'OFL-Cinzel.txt')
+if (-not $NoWorkshop) {
+    $workshopProject = Join-Path $rewrite 'src\WW.Workshop\WW.Workshop.csproj'
+    foreach ($rid in @('win-x64') + $(if ($NoLinux) { @ } else { @('linux-x64') })) {
+        $windows = $rid -eq 'win-x64'
+        $workshopName = "WizardsAndWarriorsEnhanced-Workshop-$version-$rid"
+        $workshopRoot = Join-Path $packageRoot $workshopName
+        $workshopStage = Join-Path $workshopRoot 'Workshop'
+        $archive = Join-Path $packageRoot ($workshopName + $(if ($windows) { '.zip' } else { '.tar.gz' }))
+        foreach ($old in $workshopRoot, $archive, "$archive.sha256") {
+            if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old -Recurse -Force }
+        }
+        dotnet publish $workshopProject -nologo -v q -nodeReuse:false -m:2 "-p:PublishProfile=$rid" -o $workshopStage
+        if ($LASTEXITCODE -ne 0) { throw "dotnet publish of the Workshop for $rid failed ($LASTEXITCODE)" }
+        # the program under the product's name, as the game's (the app host finds WW.Workshop.dll by the name written into it)
+        $program = if ($windows) { 'WizardsAndWarriorsWorkshop.exe' } else { 'WizardsAndWarriorsWorkshop' }
+        Rename-Item -LiteralPath (Join-Path $workshopStage $(if ($windows) { 'WW.Workshop.exe' } else { 'WW.Workshop' })) $program
+        foreach ($file in 'LICENSE', 'THIRD-PARTY-NOTICES.md') {
+            $source = @((Join-Path $rewrite $file), (Join-Path (Split-Path $rewrite -Parent) $file)) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+            if (-not $source) { throw "$file is neither in $rewrite nor above it" }
+            Copy-Item -LiteralPath $source (Join-Path $workshopStage $file)
+        }
+        Remove-Unneeded $workshopStage
+        foreach ($needed in @($program) + $workshopNeeds) {
+            if (-not (Test-Path -LiteralPath (Join-Path $workshopStage $needed))) { throw "the Workshop's package lacks $needed" }
+        }
+        # the Workshop writes its settings.json beside itself at its first run: a package must not carry one (a copy would inherit another's packs)
+        if (Test-Path -LiteralPath (Join-Path $workshopStage 'settings.json')) { throw "the Workshop's package holds a settings.json" }
+        Assert-SingleFile $workshopStage @('WW.Workshop.dll', 'WW.Workshop.Text.dll', 'WW.Host.Common.dll', 'Avalonia.dll', 'AvaloniaEdit.dll', 'System.Private.CoreLib.dll')
+        if ($windows) {
+            Compress-Archive -LiteralPath $workshopStage -DestinationPath $archive
+        } else {
+            $packArguments = @('--exec', $program)
+            foreach ($needed in $workshopNeeds) { $packArguments += @('--need', $needed.Replace('\', '/')) }
+            dotnet run (Join-Path $rewrite 'packaging\PackTar.cs') -- $workshopStage $archive @packArguments
+            if ($LASTEXITCODE -ne 0) { throw "packing or checking $archive failed ($LASTEXITCODE)" }
+        }
+        $workshopHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant
+        Set-Content -LiteralPath "$archive.sha256" -Value "$workshopHash  $(Split-Path $archive -Leaf)" -Encoding ascii
+        Write-Host ("{0}: {1:N1} MB (the Workshop)" -f $archive, ((Get-Item -LiteralPath $archive).Length / 1MB))
+    }
 }
 # the play tester's copy: the zip is over the 30 MB a file may have when sent from a session; 7-Zip's LZMA2 makes the same files about 27 MB
 if ($Send) {

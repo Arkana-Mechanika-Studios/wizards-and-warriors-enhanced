@@ -5,6 +5,8 @@
 // item box at (205, 99)). The building's dialog lines come broken from the frame (DialogFormatMsg_). Colours are measured from the captures.
 // The skill page's scroll arrows of a list longer than its page (ListScroll, creation's Scroll; ours, original-register 8.8) are the journal index's
 // arrows. A guild's answers in a building (Answer) are written as the world's (ClassicInterface.Answer, the panel font, font 10 pointed).
+// The journal's role rows 3 to 11 are ours (original-register 8.9, Fixed): a fourth class above the experience, and the rows of the experience page's
+// further pages (JournalClasses), 12 apart as the original's three.
 {
  "name": "classic",
  "pictures": {
@@ -1928,6 +1930,118 @@
      }
     },
     {
+     "value": "journal.role.4",
+     "x": 131,
+     "y": 236,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.5",
+     "x": 131,
+     "y": 248,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.6",
+     "x": 131,
+     "y": 260,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.7",
+     "x": 131,
+     "y": 272,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.8",
+     "x": 131,
+     "y": 284,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.9",
+     "x": 131,
+     "y": 296,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.10",
+     "x": 131,
+     "y": 308,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
+     "value": "journal.role.11",
+     "x": 131,
+     "y": 320,
+     "width": 200,
+     "height": 12,
+     "text": {
+      "font": "panel",
+      "colour": "FFFFFF",
+      "align": "Centre",
+      "x": 0,
+      "y": 0
+     }
+    },
+    {
      "value": "journal.exp.label",
      "x": 141,
      "y": 236,
@@ -2625,6 +2739,23 @@
     },
     {
      "command": "PackCell",
+     "empty": true,
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
+     "command": "PouchCell",
+     "edge": "A08040",
      "empty": true,
      "icon": {
       "value": "",

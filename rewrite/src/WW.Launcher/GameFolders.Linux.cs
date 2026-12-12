@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WW.Runner.Menus;
 
 namespace WW.Launcher;
 
@@ -43,7 +44,7 @@ public static partial class GameFolders
         {
             if (readText(installed) is { } text && HeroicInstallPath(text, GogId) is { } path)
             {
-                yield return (path, "Heroic's installed games");
+                yield return (path, LauncherTexts.Source("heroic"));
             }
         }
         foreach (var usual in new[]
@@ -54,7 +55,7 @@ public static partial class GameFolders
             Path.Combine(home, "Games", "GOG", FolderName),
         })
         {
-            yield return (usual, "a GOG / Heroic / Lutris folder");
+            yield return (usual, LauncherTexts.Source("linuxUsual"));
         }
 
         // Wine prefixes: the named one, the default one, then the managers' folders (each child holding a drive_c is a prefix)
@@ -86,20 +87,20 @@ public static partial class GameFolders
             var driveC = Path.Combine(prefix, "drive_c");
             foreach (var inside in WineInstallFolders)
             {
-                yield return (Path.Combine(driveC, inside.Replace('/', Path.DirectorySeparatorChar)), "a Wine prefix (" + prefix + ")");
+                yield return (Path.Combine(driveC, inside.Replace('/', Path.DirectorySeparatorChar)), LauncherTexts.Source("winePrefix", prefix));
             }
         }
 
         // the usual folders of a copy kept by hand, and of external disks
         foreach (var usual in new[] { Path.Combine(home, FolderName), Path.Combine(home, "games", FolderName), "/opt/" + FolderName })
         {
-            yield return (usual, "a usual folder");
+            yield return (usual, LauncherTexts.Source("usual"));
         }
         foreach (var volume in volumes)
         {
             foreach (var inside in new[] { FolderName, "Games/" + FolderName, "GOG Games/" + FolderName })
             {
-                yield return (Path.Combine(volume, inside.Replace('/', Path.DirectorySeparatorChar)), "a usual folder");
+                yield return (Path.Combine(volume, inside.Replace('/', Path.DirectorySeparatorChar)), LauncherTexts.Source("usual"));
             }
         }
     }

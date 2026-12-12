@@ -88,7 +88,10 @@ public sealed class TownSheet : ISheetParty, ISheetSeams, IItemBoxSeams
             SheetBook.Skills => new SkillBook(m, this, _panel, layout, OriginalLimits),
             // in a town no level's map is loaded: the map's page shows its buttons over an empty window (jhpMap_InitDedrickSupport_'s empty record)
             SheetBook.Map => new MapBook(m, this, _panel, layout, null, null, sounds),
-            SheetBook.Journal when journal is not null => new JournalBook(m, this, _panel, layout, journal.Source(m), journal.Fonts, sounds) { TopNames = journal.TopNames },
+            SheetBook.Journal when journal is not null => new JournalBook(m, this, _panel, layout, journal.Source(m), journal.Fonts, sounds)
+            {
+                TopNames = journal.TopNames, ExperiencePages = () => journal.ExperiencePages(m), Words = journal.Words,
+            },
             // the statistics page has no fields of its own
             _ => new PanelBook(b, m, this, _panel, layout),
         }, sounds) { Left = RecordLeft };
@@ -203,6 +206,10 @@ public sealed class TownSheet : ISheetParty, ISheetSeams, IItemBoxSeams
                 return;
             }
             var gold = Inventory.GoldIn(record);
+            foreach (var pouch in record.Items)
+            {
+                _inventory.Empty(pouch);                            // new: what its pouches hold leaves with it (switch 2.2.4)
+            }
             StrikeOff(_roster, record.RosterSlot);
             var steered = _party.Steered;
             _party.Remove(member);
@@ -250,7 +257,15 @@ public sealed class TownSheet : ISheetParty, ISheetSeams, IItemBoxSeams
 
     /// <inheritdoc/>
     // orig: PCItemBox_ (pcinvent.c); in the town its drop gives the item to the armory (PutItemInSmitInventory_, townsmit.c)
-    public void Drop(int member, InventoryItem item) => _seams.Dropped(item);
+    // new: with switch 2.2.4 on (Fixed) what a pouch holds goes with it, into the armory's list as the pouch does (the list keeps kinds only)
+    public void Drop(int member, InventoryItem item)
+    {
+        foreach (var held in _inventory.Empty(item))
+        {
+            _seams.Dropped(held.Item);
+        }
+        _seams.Dropped(item);
+    }
 
     /// <summary>The numbered messages (TEXTPAK.000) and font 8's widths, which an item's text page reads; null where not read.</summary>
     public TextPak? Messages { get; init; }

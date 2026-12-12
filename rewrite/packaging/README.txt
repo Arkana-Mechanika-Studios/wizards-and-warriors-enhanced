@@ -26,6 +26,7 @@ saved games in the original game's own save folder, shared with the original gam
 there. More: docs\SETTINGS.md. Reporting a problem: docs\REPORTING.md.
 What differs from the original game, and what is not finished: docs\KNOWN-DIFFERENCES.md.
 The Fixed rules (the default for new games) and the Classic rules (the original's, bugs included): docs\FIXED.md.
+Every bug players have reported, and what this program does about it: docs\BUGS.md.
 
   WizardsAndWarriorsEnhanced.exe --version   prints the version
   WizardsAndWarriorsEnhanced.exe --game DIR  starts with that game folder

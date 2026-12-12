@@ -91,6 +91,15 @@ This list is made from the program's own table of the rules; each entry gives it
 - **A drop in the town while a shop is open brings back what was bought** (G26a)
   - The original: an item dropped from a sheet in the town reads the armory's file into the open shop's list, so what was bought in this visit is for sale again.
   - Now: the open shop's list is written first and read back after the drop, so it stays as it is.
+- **Call of Home is one way** (76)
+  - The original: Call of Home takes the party to town and no further: the spell keeps the place it left, but nothing reads it (an unfinished return).
+  - Now: Call of Home cast in town from a member's spell book takes the party back to where the last Call of Home called it from, once, at the spell's mana (the place is kept, in the saved game too, until that trip uses it up or the next Call of Home replaces it).
+- **A pouch holds nothing** (2.2.4)
+  - The original: a pouch is an unfinished feature: it holds no items, opening it shows the member's own pack (the original stops the game there), and a dropped pouch is lost, since the Pouch has no model.
+  - Now: a pouch holds 16 cells (two rows of the pack's grid) of small things: no weapon but a wand or rod, no armour, jewellery, light, gold or other pouch; what it holds weighs in full and goes with it when it is dropped, given or stolen; a dropped pouch lies on the ground as the game's unused leather pack model and is picked up with what it holds; an NPC does not buy a pouch that holds something.
+- **Coming back from the isle's shrine by its lever lands the party in a flooded room** (Q6)
+  - The original: the level keeps the party's place inside the shrine, which on the next level is the flooded lever room: the party arrives under water and drowns (so the shrine cannot be visited twice, Q7).
+  - Now: the party arrives in the dry room below the flooded lever room, at the foot of the way up into it.
 - **A vampire's bite is out of reach without a thrown weapon** (G40)
   - The original: the frame's re-quiver clears the bite's hand of a member with no thrown weapon, so the bite lands with no weapon and stops "out of reach".
   - Now: a bite under way keeps its hand until the blow lands.
@@ -144,7 +153,7 @@ This list is made from the program's own table of the rules; each entry gives it
   - Now: each model's own height.
 - **The journal lists three classes at most** (8.9)
   - The original: a fourth class is missing from the journal.
-  - Now: four classes are listed: the current one and the three highest others.
+  - Now: every class is listed: the current one and the three highest others, the rest on the experience page's further pages (its page arrows).
 - **The Warlock's class text promises all the schools** (8.14)
   - The original: the text says "all the different varieties"; the Warlock trains the Moon and Fiend schools (the design, as the manual says).
   - Now: the class text names the Moon and Fiend schools.
@@ -210,6 +219,9 @@ These protect your saved games or keep the game running; Classic has them too.
 - **A blow from an empty hand slot stopped the program** (G40-hand): a member's blow from a hand with no slot (the bite's, cleared before it lands) reads the word before the items, as the original does: "out of reach", no fault.
 - **The view stops turning left and right while it still looks up and down** (8.17, G22): while the look holds the cursor the system's pointer is held too, so the mouse's sideways motion has no screen edge; let go, the pointer is back where it was.
 - **The fight and steal parchments named an unidentified item by its real name** (P-ready): the parchment names the item in hand (or in use, or just stolen) as the fight lines do, as the original's DrawReadyData_ does: a found weapon not yet identified shows its unknown name ("?Sword?").
+- **Bugs the original's own patch (v1.0) fixed** (H-2, H-3, H-4, H-6, H-7, H-10, H-12, H-14): items lost in the inn's trading and the inn's gold copied, clicks during a guild's quest check, the Vampire's Ring's crash, the Eye of the Serpent purged, Scabban met outside his laboratory, Toad Village's credit and its tunnels, the rewards of Jathil and Grue Morde, the Shrine of Anephas altar lift, the vampire's bite out of range and the Spirit Shield with robes: fixed as the patch fixed them.
+- **Gareth's dream scene is missing; the opening scene plays only once** (8.6, Q2, G7): the original plays the guide's scene in the first new game only; every new game plays it.
+- **The master volume does not change the music** (5.17): the master volume sets the music's volume too.
 
 ## The design, kept in both modes
 
@@ -230,23 +242,39 @@ Reported as bugs, these are how the game is made, and stay.
 - **Arrows doubled by a Ranger's Fletchery** (G26b): the trait adds one arrow a minute to the ready stack out of a fight, as the manual says (up to 50); no item is doubled.
 - **The Stout Mines' guard keeps the writ** (S2): a run refuted it (repro 2): the guard gives the writ back and opens the shaft; the re-entry fault is D-S2.
 - **A deleted member takes the only Signet of the Mavin** (G6): the original refuses to delete a member who carries a quest item (CheckDelPCInventory_: "bound" kinds, the Signet among them), so none is lost; both modes keep that refusal.
+- **The Isle of Sands quest can be done only by climbing a tree or by killing Oakenmir** (Q9): Oakenmir's own script sends an evil party away ("Begone").
+- **The Monkey Key is lost when the Inquisitor is crushed** (G9): the key is the Inquisitor's death drop and always falls where he dies.
+- **Kol leaves without giving the Heretic's Key** (G34): Kol stands in two places on purpose, and the key is not needed to finish the game.
+- **"Sanctus Kerah" is missing from the keyword list** (G39): keywords can be typed, as the game means them to be; the list learns only the words an NPC says.
+- **King Freyedies' guards say odd lines** (G46): story text, as written.
+- **The Serpin coins, the fourth monkey idol, the empty flask and the Serpent's Wand** (N1-N4): each has enough sources in the game: the idol falls when its keeper dies, Harespia drops the wand, and the guild master pays anyway.
+- **An NPC attacked in a fight never talks again** (G5-mermaid): any attack on the mermaid ends her talk, as her script says.
+- **The Serpent Temple's kitchen lift goes back on a second press** (G11): the temple's lifts go up and down while they are switched on; each has one button.
+- **The crypt's fire-pit gate closes before the party gets through** (G14): a puzzle: the floor tiles switch the gate, with no timer.
+- **Stuck in the crypt's water tombs** (G16): the way out is the gold key and its switch.
+- **The Serpent's Wand is restricted after it is identified** (G33): the reporter took the report back; nothing blocks the wand.
+- **Cancelling a role's training keeps the fee** (G43): the manual says the training fee is not refunded.
+- **A Pixie's Dodge hampers friendly spells** (G41): Dodge works against blows and missiles only, as the manual describes it.
+- **Only some skills rise by use** (G44): the skills used in blows and theft rise by use; the others rise at a level-up.
+- **A monk cannot use the Book of Cure Poison** (G35): a book needs its school's skill, and Vinecraft is not a school a monk trains.
+- **The Evil Eye needs Ctrl held on a member** (G36): Ctrl is the key that forces a target, as the manual says.
+- **A monster's loot can be stolen before it dies** (G26h): Pickpocket is "the ability to steal from monsters" (the manual).
+- **Mantraps follow the party to Ishad N'ha** (G42): creatures pursue the party; that is their rule.
+- **Swinging doors knock the party about; a chest propping a door is pushed away** (G12): a moving door pushes whatever stands in its way.
+- **Nights are dark and time cannot be skipped** (T12): the original has no rest or time skip; a wish, not a fault.
+- **Creation lets an ability reach 18** (G26e, G48): the manual: an attribute ranges from 1 to 18.
+- **Some traits, flight and alignment never come into play** (GD5): content the game's makers cut before its release; nothing in play refers to it.
+- **Xydusa lured into a lift, crates stacked under a portcullis, Reset Adventures as a new game plus** (G3, A4, 192): the player's own tactics, as the game allows them; Reset Adventures is offered for playing again.
+- **A lift sticks half the time** (154): a ride takes about 26 seconds, and a pull during the ride does nothing, as in the original.
 
-## Ludmeister's mod
+## Mod guards
 
-When the game folder holds Ludmeister's mod v1.1 (its deep6.exe, D6ITEM.dat, D6MONS.DAT and D6TRLIST.DAT, as the mod's readme says), new games
-play the mod: its items, monsters, treasure, experience and skill tables come from its files, and the formulas its program changes are
-these rules, with Classic or Fixed alike. A saved game keeps whether it was started with the mod ([SETTINGS.md](SETTINGS.md)).
+A mod (such as Ludmeister's mod v1.1, converted from your copy: [SETTINGS.md](SETTINGS.md)) may choose formulas from a fixed list. Classic plays
+a mod's formula exactly as the mod has it, slips included; Fixed guards these slips. They change nothing in a game without such a mod.
 
-- **Spell levels outside the class's schools** (LM-1)
-  - Without the mod: a school outside the class's schools teaches spells up to half its skill level.
-  - With the mod: up to its skill level less 2 (Ludmeister's mod: SpellLevelGain_'s five halvings made two decrements).
-- **Skill picks per level** (LM-2)
-  - Without the mod: the level less 1 or a quarter of Intelligence, whichever is less, at least 1; 1 while the level is below the highest class level.
-  - With the mod: a quarter of Intelligence plus half the level, halved while the level is below the highest class level, at least 2 (Ludmeister's mod: its code; its readme says at least 1).
-- **Random encounters one step more often** (LM-3)
-  - Without the mod: the random monsters' settings few, normal and many roll every 20, 10 and 6 seconds (and every 12288, 6144 and 4096 units walked), with a calm of 6, 4 and 3 minutes after an encounter.
-  - With the mod: few plays the original's normal, normal its many, and many rolls every 4 seconds (2048 units walked) with a calm of 2 minutes 24 (Ludmeister's mod: RollForRandomEncounter_'s timer constants).
-- **The Quick Learner's extra skill points** (LM-4)
-  - Without the mod: a Quick Learner's skill pick adds 25 points more (125).
-  - With the mod: 15 more (115) (Ludmeister's mod: ChooseSkill_).
-- **Ludmeister's mod: a spell level below 0** (LM-1b): with the mod, a skill of 1 in a school outside the class's schools gives spell level -1; the program then counts the spells to learn below that level, none, and makes the level 0, so the school offers nothing, as at 0: no guard is needed, in Classic or Fixed.
+- **A mod's spell level below 0** (LM-1b)
+  - Classic: with a mod's spell level "skill less 2" (Ludmeister's mod), a skill of 1 in a school outside the class's schools gives spell level -1; the program then counts the spells to learn below that level, none, and makes the level 0.
+  - Fixed: the level is 0 at once; the school offers nothing either way.
+- **A mod's skill picks at least 2** (LM-2b)
+  - Classic: with a mod's skill picks "a quarter of Intelligence plus half the level" (Ludmeister's mod), a level gives at least 2 picks, as the mod's program has it.
+  - Fixed: at least 1, as the mod's readme says.

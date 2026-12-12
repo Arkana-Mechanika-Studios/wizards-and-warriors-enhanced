@@ -3,6 +3,159 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.1.0 (2026-12-12)
+
+- **Time-phase by default (both modes):** each level starts in time-phase, as the original's single play does (a fight waits for each
+  member's order); T still switches to real time. A new setting, *Fights start in* (`gameplay.startInTimePhase`), keeps real time for
+  players who prefer it.
+- **Packs:** one loader for language packs (`pack.json`) and mods (`mod.json`), each a folder or a zip of one in `packs/languages/` or
+  `packs/mods/` beside the program. A manifest names its format and the capabilities it uses; a pack whose format or capability this
+  version does not know is refused with a sentence, never misread. `--check-pack FOLDER-OR-ZIP` prints every problem of a pack (exit code
+  0, 1 warnings, 2 refused) and `--list-packs` lists the packs found; the settings file's `packs` section chooses the language and the mods
+  of new games (SETTINGS.md, "Packs"). No language or mod content yet.
+- **Language packs:** a pack in `packs/languages/` draws the game's texts in another language. This covers the string
+  table, the narration, the members' lines, the people's and the guildmasters' scripts and keywords, the names, and our
+  tooltips. The game plays the same: rules, timing, keyword matching, saves and replays keep the English. Darklands
+  Restoration's `pack.json` and Fluent files are accepted. Keywords are typed in the pack's language (any alphabet,
+  through the system's input method), and a pack may list more words for a keyword. A pack whose letters the game's
+  fonts lack is drawn in HD text. A pack may bring its own HD fonts, with a fallback face for a title face without its
+  letters. `packs.language` or `--language-pack` chooses the pack. For translators there is a template of your own game's
+  English, each text with its key, box and arguments (`--translator-template`), a pseudo-language
+  (`--pseudo-language-pack`) and a checker (`--check-language-pack`, also run by `--check-pack`). See LOCALISATION.md
+  and TRANSLATING.md. No translation of the game ships with Enhanced.
+- **Saves:** the program's own record in a save moves to format 4 (sections, so later fields are added without moving the others): it
+  keeps the game's mods by id and version (a mod this version does not know is kept for a version that does) and room for what pouches
+  hold. Saves of 1.0 still load as before. A record that cannot be read now plays Classic without mods, and the game says so.
+- **Console output in any alphabet:** the program's messages (the converter's letter table, the pack checker) show Cyrillic, Greek and
+  every other letter in a Windows terminal whatever its code page, and are written as UTF-8 when redirected to a file or pipe.
+- **The journal (Fixed):** the experience page lists every class of a member: the current one and the three highest on its first page, the
+  rest on further pages turned by the page arrows. Classic keeps the original's three.
+- **Call of Home's return trip (Fixed):** Call of Home readied in town from a member's spell book takes the party back to where the last
+  Call of Home called it from, once, at the spell's mana. Classic keeps the one-way spell.
+- **Pouches that hold items (Fixed):** a pouch holds 16 cells of small things (nothing worn or wielded: no weapon but a wand or rod, no armour,
+  jewellery, light, gold or other pouch). A click on the pouch opens its grid over two rows of the pack; items move in and out by click, and an item dropped on a
+  closed pouch goes in. What it holds weighs in full and shows on the info bar; dropped, given or picked up, the pouch keeps it. A dropped
+  pouch now lies on the ground (as the game's unused leather pack) and can be picked up again; an NPC does not buy a pouch that holds
+  something. Like items stack in a pouch as in the pack, and a right click on an item in the pouch opens its box (use, read, divide,
+  gather, identify, repair, drop). Saves keep the contents in the program's own record (format 4), and drop them once the pouch is gone for
+  good. Classic keeps 1.0's pouch.
+- **The isle's shrine (Fixed):** coming back from the shrine by its lever no longer lands the party in the flooded lever room, where it drowned:
+  it arrives in the dry room below it, at the foot of the way up (Q6, Q7). Classic keeps the original.
+- **Documents:** the bug register `BUGS.md` (in the release's `docs` folder and the repository's) lists every bug players have reported,
+  each checked against the original, with its verdict: fixed by the Fixed rules, fixed in both, the game's design, not reproduced, or the
+  original program's and not the game's. KNOWN-DIFFERENCES and the README link it.
+- **Mods' data and rules:** a mod changes items, monsters, treasure lists and spells by record and field (`data/*.json`), and sets rule
+  parameters from a fixed list (`rules.json`: the experience and class skill tables, the spell level and skill picks formulas, a Quick
+  Learner's bonus, the random monsters' timers); no code. Two mods that change the same field to different values clash: `--check-pack` warns of it, and the
+  game does not start with the clashing mods chosen, naming the mods and the fields. The mods are laid into the game's files as they are
+  read; nothing in the game folder changes.
+- **Ludmeister's mod:** `--convert-ludmeister MOD-FOLDER` makes a mod pack from your copy of Ludmeister's mod v1.1 (SETTINGS.md). The 1.0
+  way (the mod's files copied over the game's, its deep6.exe recognised) is gone: such a deep6.exe is refused, and the message names the
+  converter. A save marked with the mod plays the converted pack, or says the mod is missing and keeps its mark. The mod plays with Classic
+  or Fixed; Fixed guards two slips of its formulas (FIXED.md, "Mod guards"). A game records the mods it plays; `packs.mods` chooses those of
+  new games on the launcher's Mods page.
+- **Mods' shops and the launcher's Mods page:** a mod may set the shops' starting stock; it stocks a new game's shops, and once the shops of a
+  saved game the mod joins, after which they keep their stock. Two mods that set a field to the same value combine (the checker notes it);
+  only different values clash. The launcher's new Mods page lists the mods installed to tick for new games and shows a clash; Play waits
+  until one of two clashing mods is unticked.
+- **Our own words in language packs:** a language pack also translates Enhanced's own words as `ww:` keys: the menus, the settings, the
+  launcher, the notices of a game loaded (a save's record that cannot be read, a mod missing), why a `deep6.exe` is refused, the question
+  about glitch marks not yet reported, and every key's name (letters, digits, F-keys, signs; issue #1). Their English is the repository's
+  `ww.ftl`, which the translator's template writes too; the checker and the pseudo-language cover them. With `translation.json` as well,
+  the pack's words win and the file gives the keys the pack leaves out; `translation.json` translates the launcher now too. The settings'
+  and the launcher's Display page have a *Language* row (English or an installed pack). A run with a pack writes
+  `logs/ww-DATE-TIME.untranslated.txt` with what still showed English. See LOCALISATION.md, "Our own texts".
+- **The options book's key names in language packs:** the key list of the original's options book names keys by keys of their own too
+  (`ww:book.key.keypad-8`, English `NUMPAD8`), so a pack translates them; without a pack they are the original's names, as before.
+- **Language packs reach more of the game's texts:** a shop's and a guild's lower-cased names, a speaker's name drawn alone in
+  the dialog, and a word a member says with the game's "..." after it. The Warlock's class text the Fixed rules give is a key of
+  ours (`ww:rules.warlockClassText`). The log of what still showed English no longer lists a guildmaster's lines a pack did
+  translate, nor our own words joined in one line. LOCALISATION.md lists what a pack still cannot reach.
+- **Language packs reach the lines the game joins and the journal:** a line the game joins from parts (the sheet's race, sex and
+  alignment and its height, weight and age, a trap's difficulty, the fight's blows and parries, a failed cast, an item's tags and
+  quantity, a guild's shortfalls) is a key of ours, `ww:join.NAME` in the template's `joins.ftl`, whose arguments are the parts in the
+  pack's words, so a pack writes the whole line in its own word order. A journal entry's paragraphs are translated whole and broken into
+  the page's lines again. What a player writes (a member's name, a map marker, a save's description, a typed word) is shown as typed,
+  even when it matches a text the pack translates. The pseudo-language puts its texts between guillemets, not square brackets (the game's
+  `]` ends a page). Without a pack nothing changes. See LOCALISATION.md, "Lines the game joins" and "The player's own words".
+- **The journal's pages follow a language pack's words:** with a pack, a journal entry's pages are laid out from its translated
+  paragraphs (the journal's own rows, width and page-full rule), so a translation longer than the English gets more pages instead
+  of being cut at the end of a page; the page arrows and the page number follow. Without a pack the pages are the original's.
+- **The W&W Workshop (beta):** a translators' editor, as Darklands Restoration has, in its own download
+  (`WizardsAndWarriorsEnhanced-Workshop-<version>-win-x64.zip`, `-linux-x64.tar.gz`): unzip it into Enhanced's folder. It opens a
+  language pack over your own game's English, grouped by part (the game's texts, each NPC and guildmaster, the names, our own
+  words, the screens), shows the English beside your words with the arguments and breaks to insert, draws a live preview in
+  your game's own fonts, keeps a glossary, variables and review marks, runs the game's check, and plays the pack in the game
+  with saves of its own. It exports and imports JSON, CSV and XLIFF 2.0, and copies a request for an AI chat and reads its
+  answer back. A sample shelf holds Enhanced's own words in German, French and Russian (none of the game's texts). The font
+  builder comes later. TRANSLATING.md, "The W&W Workshop". The game is unchanged by it.
+- **Fonts in the game's own look:** a language pack's accented Latin letters are built in the look of each of
+  the game's 14 fonts from the player's own game files (`--make-font-pack FOLDER`, or the Workshop's **Font pack…** and *Build a
+  matching font*), into the pack's `pixel-fonts/` (a new capability, format 1). The game draws them as its own letters, so a
+  French or Polish pack keeps the original lettering; a line holding a letter they lack is drawn in HD. The pack check reads them
+  too. Greek and Cyrillic are always drawn in HD (their pixel letters read badly): the builder refuses them with a sentence, as it
+  does Chinese, Japanese and Korean, and a pack built before with Greek or Cyrillic pixel letters has its pixel fonts ignored, so it draws wholly in HD (the check says so). Romanian ș ț Ș Ț (comma below) and ĸ ŉ ſ are built too, so every
+  Latin-script European language draws fully in the original look. A shared pack may include its built `pixel-fonts/`. Without such a pack the game's fonts are unchanged.
+  LOCALISATION.md, "Fonts in the game's own look".
+- **Mods' pictures and models:** a mod replaces the game's pictures and textures by name with PNG files of any size (an HD texture pack:
+  the world, the models and the interface sample the whole picture), and its models with `.mdl` files in the original's format, each with
+  its own animations, action frames and attachment points. A model that lacks an animation, an attachment point, the eyes or the
+  costume overlays of the game's model it replaces is refused with a sentence that says which. Two mods bringing the same picture or model
+  clash unless the files are the same. `--check-pack` reads every picture and model of a mod, and checks them against the game folder
+  (`--game DIR` or the settings'). Classic and Fixed both play them.
+- **The pouch's lines in language packs:** the two lines of a pouch that holds items (a trader's "empty it first" and the info bar's
+  "holds N") are keys of ours too (`ww:pouch.notEmpty`, `ww:pouch.holds`), in `ww.ftl` and `translation.example.json`.
+- **Converting an old keyboard-coded translation:** `--convert-keyboard-translation FOLDER --letters TABLE --out PACK` turns a
+  translation that wrote its letters as the game's Latin codes and redrew the game's fonts (the Russian one of GitHub issue #1) into a
+  language pack in real letters: its data files and its `translation.json` read through the letter table (the translator's, or guessed
+  from its fonts), the texts it left in English left out, its keywords typed in its letters, drawn in HD (no pixel fonts).
+  The pack's `CONVERTED.txt` names by key what the table could not map. TRANSLATING.md, "Converting an old keyboard-coded translation".
+- **The converter's letter guess:** without `--letters`, the letters read from a translation's fonts are paired with its codes all at once
+  for the closest likeness in all, and a letter far rarer than its code is in the translation's texts is not taken for it. On the Russian
+  translation the guess now matches the translator's table on every letter (it swapped "е" and "о" and read "б" as "Ё"). With
+  `--letters`, a code the table leaves out is weighed by its share of all the letter codes, the table's too: the Russian
+  translation's `}` is now Ъ, as without the table (it came out as ё).
+- **A language pack's text wider than its box is narrowed to fit:** the pack check warned such texts as "shrunk to fit", but a
+  left-aligned one ran on past its panel (the sheet's race, sex and alignment line in Russian) and a centred one was cut. Now a
+  pack's text wider than its box is drawn narrowed across to the box, whole and at its own height, in every lettering (the game's
+  fonts, the pack's pixel fonts, HD), at the window's pixels when the interface is scaled; the launcher fits its words in a pack's
+  language the same way, and the Workshop's preview shows such a text narrowed as the game draws it, naming its full width. Without
+  a pack nothing changes.
+- **The Workshop: texts with nothing to translate are done.** A text of only arguments, breaks, digits or signs (`{ $arg0 }{ $arg1 }`, a
+  key's name such as `#`) counts as done without a translation, in the groups' progress and the filters; the pack check counts it as
+  done ("N of M done (T translated, K with nothing to translate)"), and a run's untranslated log leaves it out. The editor opens on the
+  first text the filter shows, its words in the right-hand panel, instead of an empty panel.
+- **The Workshop: notices and foldable sections.** Started outside the game's program folder (its own download unzipped elsewhere),
+  the start page says so at the top, where the Workshop is and that it belongs in the game's folder as `Workshop`, and offers
+  *Choose the game's program folder…* (remembered); New pack and Start from it ask for that folder first, or for a folder of the
+  translator's own, and never make a pack in the Workshop's own folder, where the game never looks. Without a game folder, a notice
+  at the top of the start page and the editor offers *Choose the game folder…*, which reads the open pack again with the game's
+  texts. The left column's section headings fold and unfold with their done/total count; a pack opens with only the current text's
+  section unfolded, so the NPCs, Guildmasters, Names, Our words and Screens headings all show; a search counts what each section
+  holds; Ctrl+Up/Down go on into the next group, unfolding its section.
+- **The Workshop keeps its settings beside itself, and tells its packs apart.** Its `settings.json` is in the Workshop's own folder, as the
+  game keeps its own (the application data folder only when that folder cannot be written, with a notice), so copies of the game no longer
+  share the packs they remember. Each row of the start page shows the part of its folder that tells it from the others (the game's own
+  packs from the program folder, a remembered pack by its copy's folder name), with the whole folder in its tip; a pack remembered from
+  outside the game's packs carries an "opened from elsewhere" note, and a right-click offers *Remove from list* (nothing is deleted).
+- **The Workshop's new look.** The Workshop takes Darklands Restoration's Workshop's look and finish: a banner from the launcher's
+  painting with the Cinzel title, the Beta badge and the versions; the Inter font, a dark palette with gold accents, rounded cards and
+  line icons. The start page lists the packs as a table (language badge, pack and folder, a progress bar with "N of M", when it was
+  changed or last opened), with *Filter packs*, *Open folder…* and *New pack* at the top, the samples as rows (*Play*, *Start from this
+  sample*) and keyboard hints at the foot. In the editor the codes of a text (`{ $arg0 }`, `<br>`, `{ -hero }`) are coloured chips in
+  both boxes: one piece the cursor steps over and typing or a deletion never breaks, the pack's text kept exactly. A slim top bar holds
+  the pack's name and language, Save, Check (with the count of problems), Glossary, Export, Import, Copy for AI, Paste result and *Play
+  in game*; each group shows its progress; the window's title says when the pack is not saved. Keys: Ctrl+S save, Ctrl+N new pack,
+  Ctrl+O open a folder, Ctrl+E export, Ctrl+I import, Enter on the start page opens the last pack. An import now ends on its own
+  summary window: how many texts were set (each marked for review), set with codes to fix, kept because reviewed, refused; *Open*
+  goes to a text, *Use* takes the file's words for a kept text, *Undo import* puts everything back. The Workshop's download carries
+  the fonts' licences (`OFL-Inter.txt`, `OFL-Cinzel.txt`).
+- **Fix: language packs reach creation's help and the item box's lines:** the help shown when the pointer rests on a race or a sex in
+  creation ("Elf~Intelligence+2 Agility+1~...") was joined from the game's texts with no key, so a pack could not translate it. It is a
+  join now (`ww:join.raceHelp`, `ww:join.sexHelp`), as are the item box's kind line ("Hand Weapon"), its special attacks, its
+  protections (our "(worn 3%)" note is `ww:item.wornShare`), its bonuses and tags, the notice after an item taught something, and a
+  save's slot (its date; the description stays as typed). The pack check and the template list them in `joins.ftl`.
+
 ## 1.0.2 (2026-12-10)
 
 - **Fixed in both modes:** the inn's and the shipyard's pictures (and a translated location picture larger than its frame) ran past the

@@ -70,17 +70,20 @@ public sealed class ItemBox
     private readonly SheetPanel _panel;
     private readonly ISheetLayout _layout;
     private readonly IItemBoxSeams _seams;
+    private readonly PouchBoxItem? _inPouch;
     private readonly int[] _press = new int[Operations];
     private int _waiting = NoWait;
     private int _waitingMs;
 
-    /// <summary>The box of a member's item, as the inventory opens it.</summary>
-    public ItemBox(int member, PartyMember record, int slot, SheetItems items, ItemUse? use, ItemSkills skills, SheetPanel panel, ISheetLayout layout, IItemBoxSeams seams)
+    /// <summary>The box of a member's item, as the inventory opens it; or of an item in an open pouch (<paramref name="inPouch"/>, the slot the pouch's).</summary>
+    public ItemBox(int member, PartyMember record, int slot, SheetItems items, ItemUse? use, ItemSkills skills, SheetPanel panel, ISheetLayout layout, IItemBoxSeams seams,
+        PouchBoxItem? inPouch = null)
     {
         _member = member;
         _record = record;
         _slot = slot;
-        _kind = record.Items[slot].Id;
+        _inPouch = inPouch;
+        _kind = Item.Id;
         _items = items;
         _use = use;
         _skills = skills;
@@ -101,12 +104,15 @@ public sealed class ItemBox
     /// <summary>The stack division open over the box, if any.</summary>
     public StackDivision? Division { get; private set; }
 
-    /// <summary>The item's slot in the member's record.</summary>
+    /// <summary>The item's slot in the member's record (an item in a pouch: the pouch's).</summary>
     public int Slot => _slot;
+
+    /// <summary>The item's record: the slot's, or the pouch's item (switch 2.2.4).</summary>
+    public InventoryItem Item => _inPouch?.Item ?? _record.Items[_slot];
 
     /// <summary>Whether the member may use the item at all (the box's restricted line).</summary>
     // orig: IsItemUsableByPC_ (townsmit.c); ItemBoxText_ asks it
-    public bool Usable => _items.Equipment.MayUse(_record, _record.Items[_slot].Id);
+    public bool Usable => _items.Equipment.MayUse(_record, Item.Id);
 
     /// <summary>The box was closed.</summary>
     public bool Closed { get; private set; }
@@ -124,7 +130,7 @@ public sealed class ItemBox
     // orig: ItemBoxOpList_ (pcinvent.c); as the original behaves: single play, in the world; one operation a call, as the original asks
     public bool Offers(ItemOperation operation)
     {
-        var item = _record.Items[_slot];
+        var item = Item;
         var kind = _items.Kinds[item.Id];
         if (operation == ItemOperation.Close)
         {
@@ -170,6 +176,7 @@ public sealed class ItemBox
             if (division.Turn(pointer, LastPick.Field == 0 ? -1 : LastPick.Argument, elapsedMs, _panel.Sounds))
             {
                 Division = null;
+                _inPouch?.Tidy();
                 _record.Carried = (short)_items.Inventory.Load(_record);
             }
             return;
@@ -236,9 +243,10 @@ public sealed class ItemBox
 
     // the operation after its press
     // orig: PCItemBox_ (pcinvent.c); its gJumpModule switch (table)
+    // new: an item in a pouch (switch 2.2.4) is divided into a place of the pouch, gathers the pouch's stacks, and lends the pouch's slot to the slot rules
     private void Carry(ItemOperation operation)
     {
-        var item = _record.Items[_slot];
+        var item = Item;
         switch (operation)
         {
             case ItemOperation.Close:
@@ -256,6 +264,7 @@ public sealed class ItemBox
                     {
                         item.Id = 0;
                     }
+                    _inPouch?.Tidy();
                     _record.Gold = Inventory.GoldIn(_record);
                     _record.Carried = (short)_items.Inventory.Load(_record);
                 }
@@ -265,37 +274,54 @@ public sealed class ItemBox
                 ReadText(_items.Kinds[item.Id].TextId);
                 break;
             case ItemOperation.Divide:
-                var free = _items.Inventory.FreeSlot(_record, item.Id);
-                if (free == Inventory.None)
+                var free = _inPouch is { } pouch ? pouch.NewPlace() : _items.Inventory.FreeSlot(_record, item.Id) is var s and not Inventory.None ? _record.Items[s] : null;
+                if (free is null)
                 {
                     _seams.PackFull();
                 }
                 else
                 {
-                    Division = new StackDivision(item, _record.Items[free]);
+                    Division = new StackDivision(item, free);
                 }
+                break;
+            case ItemOperation.GatherAll when _inPouch is { } gathering:
+                gathering.Gather();
                 break;
             case ItemOperation.GatherAll:
                 _items.Inventory.GroupStacks(_record, _slot);
                 break;
             case ItemOperation.Use:
                 // orig: InvokeTheItem_ (pcinvent.c) with the status screen's flag; both sheets have the use rules (C# ItemUse)
-                _use?.Invoke(_record, _slot, statusScreen: true);
+                OnSlot(slot => _use?.Invoke(_record, slot, statusScreen: true));
                 break;
             case ItemOperation.Identify:
-                _skills.Identify(_record, _slot);
+                OnSlot(slot => _skills.Identify(_record, slot));
                 break;
             case ItemOperation.Repair:
-                _skills.Repair(_record, _slot);
+                OnSlot(slot => _skills.Repair(_record, slot));
                 break;
         }
         _waiting = NoWait;
         _waitingMs = 0;
-        if (_record.Items[_slot].Id == 0)
+        _inPouch?.Tidy();
+        if (Item.Id == 0)
         {
             _waiting = (int)ItemOperation.Close;
             _waitingMs = GoneWait;
         }
         _record.Carried = (short)_items.Inventory.Load(_record);
+    }
+
+    // a rule on the item's slot: the slot's own, or the pouch's slot lent to the pouch's item
+    private void OnSlot(Action<int> rule)
+    {
+        if (_inPouch is { } pouch)
+        {
+            pouch.Lend(rule);
+        }
+        else
+        {
+            rule(_slot);
+        }
     }
 }

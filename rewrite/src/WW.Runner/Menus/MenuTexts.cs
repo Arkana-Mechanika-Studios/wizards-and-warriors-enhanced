@@ -3,15 +3,18 @@ using System.Globalization;
 namespace WW.Runner.Menus;
 
 /// <summary>
-/// This program's own words in the game's window (the settings menu, the main and in-game menus, the page of ours in the original's options book, their
-/// notices) by key, with a player's translation laid over the English. A key the translation leaves out keeps its English. The words are only drawn: the
-/// rows, the settings file, saves and replays keep reading the English names and the file's values.
+/// This program's own words (the settings menu, the main and in-game menus, the page of ours in the original's options book, the launcher, every key's
+/// name, the notices of a game loaded) by key, with a translation laid over the English: a language pack's (its <c>ww:</c> keys, <see cref="PackKey"/>) over
+/// a player's <c>translation.json</c>. A key neither gives keeps its English. The words are only drawn: the rows, the settings file, saves and replays keep
+/// reading the English names and the file's values.
 /// </summary>
 /// <remarks>
 /// The keys are dotted ids that do not change with the English (<c>settings.row.windowSize.name</c>, <c>settings.value.townView.edges</c>,
-/// <c>keys.Forward.name</c>, <c>keys.key.Left Shift</c>, <c>menus.main.continue</c>, <c>book.row.windowSize</c>), so a language pack can take them as they
-/// are. In a translation file the first part is the section (<c>"settings": { "row.windowSize.name": ... }</c>). A text is drawn exactly as written:
-/// with the game's own letters each character is the game font's glyph of that code, so a translation with its own modded game fonts can use their encoding.
+/// <c>keys.Forward.name</c>, <c>keys.key.Left Shift</c>, <c>menus.main.continue</c>, <c>book.row.windowSize</c>, <c>launcher.button.play</c>,
+/// <c>notice.modVersion</c>). In a translation file the first part is the section (<c>"settings": { "row.windowSize.name": ... }</c>); in a language pack
+/// each is <c>ww:</c> and the key (a key name's by its id: <c>ww:keys.key.left-shift</c>), its Fluent id <c>ww-settings-row-windowsize-name</c>; the English
+/// of every one is <c>rewrite/src/WW.Host.Common/Languages/ww.ftl</c>. A text is drawn exactly as written: with the game's own letters each character is the
+/// game font's glyph of that code, so a translation with its own modded game fonts can use their encoding.
 /// </remarks>
 // new: a translation of our own texts
 public sealed class MenuTexts
@@ -19,6 +22,9 @@ public sealed class MenuTexts
     private readonly IReadOnlyDictionary<string, string> _translated;
 
     private MenuTexts(IReadOnlyDictionary<string, string> translated) => _translated = translated;
+
+    /// <summary>The prefix of our texts' keys in a language pack (<c>ww:settings.row.windowSize.name</c>).</summary>
+    public const string PackPrefix = "ww:";
 
     /// <summary>The English: no translation.</summary>
     public static MenuTexts English { get; } = new(new Dictionary<string, string>());
@@ -31,8 +37,28 @@ public sealed class MenuTexts
     /// <summary>The keys the translation gives (none: English).</summary>
     public IReadOnlyCollection<string> Given => [.. _translated.Keys];
 
+    /// <summary>
+    /// Called with each text the translation gives (not the English) as it is asked for: the host marks it as a translated text, so its log of the texts
+    /// no key reached leaves it out. Null: nobody asks.
+    /// </summary>
+    public Action<string>? Said { get; init; }
+
     /// <summary>A key's text: the translation's, else the English; a key of neither is shown as itself (a test keeps every key used in the table).</summary>
-    public string this[string key] => _translated.TryGetValue(key, out var text) ? text : EnglishTable.TryGetValue(key, out var english) ? english : key;
+    public string this[string key]
+    {
+        get
+        {
+            if (_translated.TryGetValue(key, out var text))
+            {
+                Said?.Invoke(text);
+                return text;
+            }
+            return EnglishTable.TryGetValue(key, out var english) ? english : key;
+        }
+    }
+
+    /// <summary>Whether the table has the key (a text of ours, in English at least).</summary>
+    public bool Has(string key) => EnglishTable.ContainsKey(key);
 
     /// <summary>A key's text with <c>{0}</c>, <c>{1}</c> ... replaced by the arguments (a translation may move them; a missing one is left as written).</summary>
     public string Of(string key, params string[] args)
@@ -42,8 +68,100 @@ public sealed class MenuTexts
         {
             text = text.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", args[i], StringComparison.Ordinal);
         }
+        if (_translated.ContainsKey(key))
+        {
+            Said?.Invoke(text);
+        }
         return text;
     }
+
+    /// <summary>
+    /// A reason the content layer names (<see cref="WW.Content.TextReason"/>: a key and its arguments) in these words: each argument that is a reason of its own
+    /// in words too, each other as written.
+    /// </summary>
+    public string Say(WW.Content.TextReason reason) =>
+        Of(reason.Key, [.. reason.Args.Select(a => a is WW.Content.TextReason part ? Say(part) : Convert.ToString(a, CultureInfo.InvariantCulture) ?? "")]);
+
+    /// <summary>Why <paramref name="e"/> stopped something, for the player: a game file's reason in these words (<see cref="WW.Content.ContentFormatException.Reason"/>), else its message.</summary>
+    public string Why(Exception e) => e is WW.Content.ContentFormatException { Reason: { } reason } ? Say(reason) : e.Message;
+
+    /// <summary>
+    /// The words of a text written in English from the table's <paramref name="section"/> (a game folder's source, "GOG's registration", "a Wine prefix
+    /// (/home/me/.wine)", a problem the launcher shows): the translation of the key whose English it is, the arguments of a text with <c>{0}</c> ... kept as
+    /// written; a text of no key there is shown as it is.
+    /// </summary>
+    public string Shown(string english, string section)
+    {
+        foreach (var (key, text) in EnglishTable.Where(p => p.Key.StartsWith(section, StringComparison.Ordinal)))
+        {
+            if (text == english)
+            {
+                return this[key];
+            }
+            if (ArgumentsIn(text, english) is { } arguments)
+            {
+                return Of(key, arguments);
+            }
+        }
+        return english;
+    }
+
+    // the arguments of english written from text (its {0}, {1} ... in order), each the shortest that fits; null when english is not text's
+    private static string[]? ArgumentsIn(string text, string english)
+    {
+        var parts = new List<string>();
+        var rest = text;
+        for (var i = 0; rest.IndexOf($"{{{i}}}", StringComparison.Ordinal) is var at && at >= 0; i++)
+        {
+            parts.Add(rest[..at]);
+            rest = rest[(at + 3)..];
+        }
+        parts.Add(rest);
+        if (parts.Count == 1 || english.Length < parts[0].Length + parts[^1].Length
+            || !english.StartsWith(parts[0], StringComparison.Ordinal) || !english.EndsWith(parts[^1], StringComparison.Ordinal))
+        {
+            return null;
+        }
+        var (from, end) = (parts[0].Length, english.Length - parts[^1].Length);
+        var arguments = new List<string>();
+        foreach (var between in parts.Skip(1).SkipLast(1))
+        {
+            var at = english.IndexOf(between, from, end - from, StringComparison.Ordinal);
+            if (at < 0)
+            {
+                return null;
+            }
+            arguments.Add(english[from..at]);
+            from = at + between.Length;
+        }
+        arguments.Add(english[from..end]);
+        return [.. arguments];
+    }
+
+    /// <summary>
+    /// These texts with <paramref name="over"/> laid over them (a language pack's words by our keys, <see cref="PackKey"/>): a key both give shows
+    /// <paramref name="over"/>'s; a key neither gives keeps its English.
+    /// </summary>
+    public MenuTexts Over(IReadOnlyDictionary<string, string> over, Action<string>? said = null)
+    {
+        var merged = new Dictionary<string, string>(_translated, StringComparer.Ordinal);
+        foreach (var (key, text) in over.Where(p => EnglishTable.ContainsKey(p.Key)))
+        {
+            merged[key] = text;
+        }
+        return new MenuTexts(merged) { Said = said ?? Said };
+    }
+
+    /// <summary>
+    /// A text's key in a language pack: <see cref="PackPrefix"/> and the key (<c>ww:menus.main.continue</c>), a key name's by its id
+    /// (<c>keys.key.Left Shift</c>: <c>ww:keys.key.left-shift</c>; the options book's <c>book.key.Keypad 8</c>: <c>ww:book.key.keypad-8</c>;
+    /// <see cref="KeyNames.Id"/>).
+    /// </summary>
+    public static string PackKey(string key) =>
+        PackPrefix + (KeyNamePrefixes.FirstOrDefault(p => key.StartsWith(p, StringComparison.Ordinal)) is { } prefix ? prefix + KeyNames.Id(key[prefix.Length..]) : key);
+
+    /// <summary>The prefixes of the key names' keys: the Keys page's (<c>keys.key.</c>) and the options book's key boxes' (<c>book.key.</c>).</summary>
+    public static IReadOnlyList<string> KeyNamePrefixes { get; } = ["keys.key.", OptionsScreen.KeyNamePrefix];
 
     /// <summary>
     /// A translation of the keys in <paramref name="texts"/> (full keys, <c>settings.row.windowSize.name</c>); a key the table does not have is named in
@@ -66,11 +184,14 @@ public sealed class MenuTexts
         return new MenuTexts(translated);
     }
 
-    // the table: the settings' rows, keys and values (SettingRows), the options book's page of ours (OptionsScreen), and the words that live nowhere else
+    // the table: the settings' rows, keys and values (SettingRows), the options book's page of ours and its key names (OptionsScreen), the key names
+    // (KeyNames), the launcher's words (LauncherTexts), the notices of a game loaded (ModsAtLoad), the pouch's lines (PouchLines), the texts the Fixed
+    // rules put in place of the game's (CreationHelp), the item box's note of ours (ItemBoxLines), and the words that live nowhere else
     private static IReadOnlyDictionary<string, string> Table()
     {
         var table = new Dictionary<string, string>(Words, StringComparer.Ordinal);
-        foreach (var (key, english) in SettingRows.Texts().Concat(OptionsScreen.Texts()))
+        foreach (var (key, english) in SettingRows.Texts().Concat(OptionsScreen.Texts()).Concat(KeyNames.Texts()).Concat(LauncherTexts.Texts()).Concat(Mods.ModsAtLoad.Texts())
+            .Concat(Core.Items.PouchLines.Texts()).Concat(Screens.CreationHelp.Texts()).Concat(Screens.ItemBoxLines.Texts()))
         {
             table.Add(key, english);
         }

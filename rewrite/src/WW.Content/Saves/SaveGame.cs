@@ -137,14 +137,19 @@ public sealed record SaveGame(
     // new: not in the original
     public Core.RuleSets.GameExtras? Extras { get; init; }
 
-    /// <summary>What the player is told of the save's rules record when it is loaded (an unreadable record, a mod the folder lacks: <see cref="SavedMods"/>), or null.</summary>
-    public string? RulesNotice { get; init; }
+    /// <summary>What the player is told of the save's records when it is loaded (an unreadable record, a mod not installed: <see cref="SavedMods"/>), each a sentence.</summary>
+    public IReadOnlyList<TextReason> RulesNotices { get; init; } = [];
 
-    /// <summary>The save's gap holds a record of the program's own (rules or extras): its rules and its mod (or none) are the game's (<see cref="SavedMods"/>).</summary>
+    /// <summary>The save's gap holds a record of the program's own (rules or extras): its rules and its mods (or none) are the game's (<see cref="SavedMods"/>).</summary>
     // new: not in the original
     public bool KeepsOwnRecord { get; init; }
 
-    /// <summary>The mods the save's extras record names (<see cref="ExtrasRecord.Mods"/>), known to this version or not.</summary>
+    /// <summary>The save was read from a file (<see cref="SaveGameReader.Parse"/>), not made in memory (a new game's entry, a level change): a file with no
+    /// record of the program's own plays no mod, while a save made in memory plays the mods of the game it was made in.</summary>
+    // new: not in the original
+    public bool FromFile { get; init; }
+
+    /// <summary>The mods the save's extras record names (<see cref="ExtrasRecord.Mods"/>), installed or not.</summary>
     // new: not in the original
     public IReadOnlyList<ModMark> ModMarks { get; init; } = [];
 

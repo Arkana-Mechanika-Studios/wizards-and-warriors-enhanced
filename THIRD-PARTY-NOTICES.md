@@ -22,6 +22,17 @@ compatible when code under it may be combined with GPL-3 code and the whole dist
 | EB Garamond Bold, SemiBold, Medium (fonts) | upstream statics, commit 106a4a6d of 2026-03-27 | the game's HD interface text (`display.text` `"hd"`; `rewrite/src/WW.Host.Common/Ui/Text/hd-fonts.json`), drawn through StbTrueTypeSharp | embedded in the launcher's assembly, read by the game | SIL Open Font License 1.1 (below) | yes (as above) |
 | Cinzel Bold (font) | 2.000 | the launcher's title and tabs | embedded in the launcher | SIL Open Font License 1.1 (below) | yes (as above) |
 | AMD FidelityFX Super Resolution 1 (`ffx_fsr1.h`) | v1.20210629 | `rewrite/src/WW.Host.Sdl/Shaders/fsr.hlsl` (the interface's "fsr" scaling) | yes, compiled into `WW.Host.Sdl.dll` | MIT | yes (permissive; notice kept below) |
+| Linguini.Bundle, Linguini.Syntax, Linguini.Shared (Project Fluent) | 0.11.0, 0.10.2, 0.10.1 | `rewrite/src/WW.Localization` (the language packs' `.ftl` files) | yes, packed into the program | MIT OR Apache-2.0, used under MIT (below) | yes (permissive) |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent (and what they bring: Avalonia.Skia, Avalonia.Win32, Avalonia.X11, Avalonia.Native, Avalonia.FreeDesktop, Avalonia.Remote.Protocol) | 11.3.23 | `rewrite/src/WW.Workshop` (the W&W Workshop's window) | in the Workshop's own download only, packed into its program | MIT (below) | yes (permissive) |
+| SkiaSharp, HarfBuzzSharp (with their native libraries) | 2.88.9, 8.3.1.1 | the Workshop, through Avalonia (drawing, text shaping) | in the Workshop's download only | MIT | yes (permissive) |
+| MicroCom.Runtime, Tmds.DBus.Protocol | 0.11.0, 0.21.3 | the Workshop, through Avalonia (Windows' COM, Linux's desktop bus) | in the Workshop's download only | MIT | yes (permissive) |
+| Avalonia.Angle.Windows.Natives (ANGLE) | 2.1.25547.20250602 | the Workshop on Windows, through Avalonia (OpenGL over Direct3D) | in the Workshop's Windows download only | BSD-3-Clause (below) | yes (permissive) |
+| Avalonia.BuildServices | 11.3.2 | a build step Avalonia brings | no | MIT | yes |
+| Avalonia.Headless | 11.3.23 | tests only (the Workshop's window without a screen) | no | MIT | yes |
+| Avalonia.AvaloniaEdit (AvaloniaEdit, a port of AvalonEdit) | 11.3.0 | the Workshop's translation box (its coloured codes, which typing never breaks) | in the Workshop's download only, packed into its program | MIT (below) | yes (permissive) |
+| Inter Regular, Medium, SemiBold, Bold (fonts) | 4.1 | the Workshop's words (`rewrite/src/WW.Workshop/Assets/Fonts`) | embedded in the Workshop; its licence `OFL-Inter.txt` beside it | SIL Open Font License 1.1 (below) | yes (a font's licence does not reach the program that draws with it) |
+| Cinzel Bold (font), the launcher's file | 2.000 | the Workshop's start-page title too | embedded in the Workshop; its licence `OFL-Cinzel.txt` beside it | SIL Open Font License 1.1 (below) | yes (as above) |
+| Lucide (icon outlines) | as in Darklands Restoration's Workshop | the Workshop's line icons (`rewrite/src/WW.Workshop/WorkshopIcons.cs`) | drawn by the Workshop's code | ISC (below) | yes (permissive) |
 | xunit, xunit.assert | 2.9.3 | tests only | no | Apache-2.0 | yes (Apache-2.0 is compatible with GPL-3, not with GPL-2) |
 | xunit.runner.visualstudio | 3.1.4 | tests only | no | Apache-2.0 | yes |
 | Microsoft.NET.Test.Sdk | 17.14.1 | tests only | no | MIT | yes |
@@ -38,10 +49,125 @@ GPL-3.0-or-later, like the rest of the repository. `rewrite/packaging/MakeIcons.
 
 ## Code reused from the Darklands Restoration project
 
-The launcher (`rewrite/src/WW.Launcher`, including its drawing code, and its SDL host files) and two test files are adapted from the Darklands Restoration project, which is the same author's own work (Arkana Mechanika Studios) and
+The launcher (`rewrite/src/WW.Launcher`, including its drawing code, and its SDL host files), the W&W Workshop (`rewrite/src/WW.Workshop` and
+`rewrite/src/WW.Workshop.Text`, from Darklands Restoration's `Darklands.Workshop` and `Darklands.Workshop.Text`) and two test files are adapted from the Darklands Restoration project, which is the same author's own work (Arkana Mechanika Studios) and
 licensed GPL-3.0-or-later there, the same licence as here: `rewrite/tests/WW.Architecture.Tests/Dependencies.cs` (the IL scanner of member and
 type uses) and `rewrite/tests/WW.Architecture.Tests/ArchitectureRulesTests.cs` (the "known exceptions only shrink" check, the I/O and clock rule) among the tests.
 `PROVENANCE.md` lists each copied file and what was changed.
+
+## Avalonia (the W&W Workshop)
+
+The W&W Workshop (`rewrite/src/WW.Workshop`, a download of its own beside the game, not the game) is built on Avalonia 11.3 (`Avalonia`,
+`Avalonia.Desktop`, `Avalonia.Themes.Fluent`), as Darklands Restoration's Workshop is, under the MIT License: Copyright (c) AvaloniaUI OÜ and
+the Avalonia contributors, https://github.com/AvaloniaUI/Avalonia. Avalonia brings SkiaSharp (Copyright (c) 2015-2016 Xamarin, Inc., Copyright
+(c) 2017-2018 Microsoft Corporation, https://github.com/mono/SkiaSharp) and HarfBuzzSharp (the same project), MicroCom.Runtime
+(https://github.com/kekekeks/MicroCom) and Tmds.DBus.Protocol (https://github.com/tmds/Tmds.DBus), all under the MIT License, whose text
+follows. No source of them is in the repository; the packages are restored by `dotnet build`. The game itself never loads any of them.
+
+```text
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+On Windows the Workshop carries ANGLE (`Avalonia.Angle.Windows.Natives`, its `libEGL` and `libGLESv2`), under this licence (the package's
+`LICENSE`, verbatim):
+
+```text
+Copyright 2018 The ANGLE Project Authors.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+    Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+    Redistributions in binary form must reproduce the above
+    copyright notice, this list of conditions and the following
+    disclaimer in the documentation and/or other materials provided
+    with the distribution.
+
+    Neither the name of TransGaming Inc., Google Inc., 3DLabs Inc.
+    Ltd., nor the names of their contributors may be used to endorse
+    or promote products derived from this software without specific
+    prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
+ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+```
+
+## AvaloniaEdit, Inter and Lucide (the W&W Workshop)
+
+The Workshop's translation box is built on AvaloniaEdit 11.3 (`Avalonia.AvaloniaEdit`, a port of AvalonEdit), as Darklands Restoration's is, under
+the MIT License (its text is above, under Avalonia): Copyright (c) The AvaloniaUI Project; AvalonEdit Copyright (c) AlphaSierraPapa for the SharpDevelop
+Team. https://github.com/AvaloniaUI/AvaloniaEdit. No source of it is in the repository; the package is restored by `dotnet build`. The game never loads it.
+
+The Workshop draws its words with Inter 4.1 by Rasmus Andersson (https://rsms.me/inter, https://github.com/rsms/inter), unmodified: the static fonts
+`rewrite/src/WW.Workshop/Assets/Fonts/Inter-Regular.ttf`, `Inter-Medium.ttf`, `Inter-SemiBold.ttf` and `Inter-Bold.ttf` of the release (`extras/ttf/`),
+copied from Darklands Restoration's Workshop. Copyright (c) 2016 The Inter Project Authors. Licensed under the SIL Open Font License, Version 1.1 (its text
+is below, under the launcher's fonts): they may be used, embedded and redistributed with any software, and may not be sold by themselves. The licence text
+as Inter publishes it is `rewrite/src/WW.Workshop/Assets/Fonts/OFL-Inter.txt`, copied next to the Workshop (`OFL-Inter.txt`) in its build and download.
+Its start page's title is drawn with the launcher's Cinzel Bold (below), whose licence `OFL-Cinzel.txt` goes beside the Workshop too; its banner is the
+launcher's own painting (`rewrite/src/WW.Launcher/Resources/art/background.png`, the project's art, not Darklands').
+
+The Workshop's line icons (`rewrite/src/WW.Workshop/WorkshopIcons.cs`, after Darklands Restoration's) are drawn after the Lucide icon set
+(https://lucide.dev), under the ISC License: Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT); all other
+copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+```text
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted,
+provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR
+CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+## Linguini (MIT)
+
+The language packs' texts are Project Fluent (`.ftl`) files, read with Linguini (https://github.com/Ygg01/Linguini, NuGet packages
+`Linguini.Bundle`, `Linguini.Syntax` and `Linguini.Shared`), used under the MIT License (the packages are dual-licensed MIT OR
+Apache-2.0), as in the Darklands Restoration project; no Linguini source code is included in this repository. Only `rewrite/src/WW.Localization`
+refers to it.
+
+```text
+Copyright 2021 Daniel Fath
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
 
 ## StbTrueTypeSharp (public domain or MIT)
 

@@ -62,7 +62,7 @@ public sealed partial class TownGame
             return false;
         }
         _hub = null;
-        var (equipment, inventory) = _content.Items(Random);
+        var (equipment, inventory) = GameItems();
         _building = new TownBuilding(Party, inventory, GuildmasterTalk(gm, equipment, inventory), rules, new ClassicBuildingLayout(_content.PanelFont ?? WW.Core.Text.FontMetrics.None), this, Sounds);
         return true;
     }

@@ -40,6 +40,9 @@ public interface ISheetLayout
     /// <summary>The inventory's pack cells and worn slots, with what they hold.</summary>
     void Inventory(List<ScreenElement> e, IReadOnlyList<string> packNames, IReadOnlyList<string> wornNames);
 
+    /// <summary>An open pouch's 16 cells over two rows of the pack from <paramref name="firstRow"/>, with what they hold.</summary>
+    void Pouch(List<ScreenElement> e, int firstRow, IReadOnlyList<string> names);
+
     /// <summary>An item box's balls: one for each operation offered, with its press.</summary>
     void ItemBox(List<ScreenElement> e, IReadOnlyList<ItemOperation> offered, int[] press);
 
@@ -172,6 +175,18 @@ public sealed class ClassicSheetLayout(IndexedPicture? spellMask, Text.FontMetri
         {
             var (x, y, w, h) = Worn[slot];
             e.Add(new((int)SheetCommand.WornSlot, slot, new ScreenArea(x, y, x + w, y + h), ScreenElementKind.Button, wornNames[slot]));
+        }
+    }
+
+    /// <summary>An open pouch's cells (their value the pouch's cell, 0 to 15), on the pack's grid from a row: the original's pictures, our layout.</summary>
+    // new: the pouch's own grid (switch 2.2.4, Fixed); the pack cells under it are left out by the inventory's book
+    public void Pouch(List<ScreenElement> e, int firstRow, IReadOnlyList<string> names)
+    {
+        for (var cell = 0; cell < Items.PouchContents.Cells; cell++)
+        {
+            var x = CellLeft + Cell * (cell % Items.PouchRules.Columns);
+            var y = CellTop + Cell * (firstRow + cell / Items.PouchRules.Columns);
+            e.Add(new((int)SheetCommand.PouchCell, cell, new ScreenArea(x, y, x + Cell, y + Cell), ScreenElementKind.Button, names[cell]));
         }
     }
 

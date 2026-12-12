@@ -220,6 +220,11 @@ internal sealed partial class LauncherScreen
                 canvas.Fill(new Rect(cx - (r / 3) + head - stroke, cy - r, stroke, r * 3 / 2), ink);
                 canvas.Fill(new Rect(cx - (r / 3) + head - stroke, cy - r, r * 2 / 3, stroke * 2), ink);
                 break;
+            case "icon-mods":
+                // a gem: a diamond with a bar across its girdle
+                Diamond(canvas, cx, cy, r, ink);
+                canvas.Fill(new Rect(area.X - stroke, cy - (stroke / 2), area.Width + (stroke * 2), stroke), ink);
+                break;
             case "icon-interface":
                 // a window with its title bar
                 canvas.Frame(new Rect(area.X, area.Y + (area.Height / 8), area.Width, area.Height * 3 / 4), stroke, ink);

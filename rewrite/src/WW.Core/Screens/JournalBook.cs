@@ -35,7 +35,14 @@ public sealed record JournalFonts(FontMetrics Text, FontMetrics Heading);
 /// <param name="Fonts">Fonts 8 and 10, null where not read (no page is drawn).</param>
 /// <param name="TopNames">Experience, Quests, Characters, "..".</param>
 // new: the journal's inputs handed to a sheet
-public sealed record JournalSetup(Func<int, IJournalSource?> Source, JournalFonts? Fonts, IReadOnlyList<string> TopNames);
+public sealed record JournalSetup(Func<int, IJournalSource?> Source, JournalFonts? Fonts, IReadOnlyList<string> TopNames)
+{
+    /// <summary>A member's count of experience pages (<see cref="JournalClasses.Pages"/>): one each where not given.</summary>
+    public Func<int, int> ExperiencePages { get; init; } = _ => 1;
+
+    /// <summary>A language pack's words the entries' pages are laid out in (<see cref="JournalBook.Words"/>); null: the English, as the original.</summary>
+    public Func<string, bool, int, IReadOnlyList<string>>? Words { get; init; }
+}
 
 /// <summary>
 /// The journal book of the member's sheet: its index (the experience, quests and characters at the top; the guild masters' or the NPCs' list, eight rows a
@@ -54,11 +61,16 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
     public const int Rows = 8;
 
     private const int Buttons = 4, PressMs = 200, PageLeft = 0, PageRight = 1, IndexUp = 2, IndexDown = 3, LastPage = 62, Paragraphs = 256;
+    // a language pack's pages: as many as a long translation needs (the original keeps 64 pages' starts)
+    private const int LastWordsPage = 999;
     private const int NpcKeys = 160, Keys = 192, TopRows = 3;
-    private const int TextTop = 194, LineStep = 12, ParagraphGap = 6, PageEnd = 322, LastLineTop = 310, LineWidth = 200;
+    /// <summary>An entry's page as <see cref="Wrap"/> lays it: its first row, the rows between lines, the more between paragraphs, the row it ends before,
+    /// the row from which a line that leaves text over ends the page, a line's width in pixels.</summary>
+    public const int TextTop = 194, LineStep = 12, ParagraphGap = 6, PageEnd = 322, LastLineTop = 310, LineWidth = 200;
     // orig: InitJournalBook_ (journal.c); the host's own four page and index buttons
     private readonly int[] _press = new int[Buttons];
-    private readonly int[] _pageLines = new int[LastPage + 2];
+    // where each page of the entry starts (the original's jnpcPageLine): a paragraph, -1 none, and its line (always 0 in the English)
+    private readonly (int Paragraph, int Line)[] _pageLines = new (int, int)[LastWordsPage + 2];
     private List<int> _list = [];
     private IReadOnlyList<string> _paragraphs = [];
 
@@ -106,6 +118,20 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
 
     /// <summary>The index's top rows' names (Experience, Quests, Characters) and "..": D6STRING 7500 to 7503, given by the caller.</summary>
     public IReadOnlyList<string> TopNames { get; init; } = ["", "", "", ""];
+
+    /// <summary>How many pages the experience page has (<see cref="JournalClasses.Pages"/>): one in the original, more in Fixed for a member of many classes.</summary>
+    public Func<int> ExperiencePages { get; init; } = () => 1;
+
+    /// <summary>
+    /// A language pack's words the entry's pages are laid out in (<see cref="WrapWords"/>: the page count follows the translation); null: the English. Given a
+    /// paragraph as the journal reads it (without its '~', its leading spaces and a heading's '|'), whether it is a heading and the page's width in pixels: the
+    /// paragraph in the pack's words (its English where the pack has none) broken into lines of that width as the drawing measures them, the first in the
+    /// heading's font for a heading. (A delegate: the host, which fills it, sees no type of the game's core.)
+    /// </summary>
+    public Func<string, bool, int, IReadOnlyList<string>>? Words { get; init; }
+
+    /// <summary>The experience page is shown: the top index, no entry open.</summary>
+    public bool ShowsExperience => IndexType == 0 && Entry == -1;
 
     /// <inheritdoc/>
     // orig: PCJournal_ (journal.c); one pass of its loop
@@ -156,7 +182,7 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
         }
         Entry = -1;
         Page = 0;
-        _pageLines[0] = 0;
+        _pageLines[0] = (0, 0);
         var value = LastPick.Argument;
         if ((value & EntryMark) != 0)
         {
@@ -177,6 +203,7 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
 
     // the arrows: the entry's page back and on (on only where the last drawn page left more), the index's page up and down
     // orig: Journal_DoMouseFieldInput_ (journal.c); the down limit is the list's count plus 3 (one empty page may open, as the original's)
+    // Fixed (8.9): an experience page of more than one page turns on to its last
     private void Press(int button)
     {
         ButtonDown[button] = true;
@@ -186,8 +213,11 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
             case PageLeft when Page > 0:
                 Page--;
                 break;
-            case PageRight when _pageLines[Page + 1] != -1:
-                Page = Page < LastPage ? Page + 1 : LastPage;
+            case PageRight when ShowsExperience && ExperiencePages() > 1:
+                Page = Page + 1 < ExperiencePages() ? Page + 1 : Page;
+                break;
+            case PageRight when _pageLines[Page + 1].Paragraph != -1:
+                Page = Page < LastPageOf() ? Page + 1 : LastPageOf();
                 break;
             case IndexUp when IndexPage > 0:
                 IndexPage--;
@@ -197,6 +227,9 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
                 break;
         }
     }
+
+    // the last page the arrow turns to: the original's 63rd; a language pack's as many as its translation needs
+    private int LastPageOf() => Words is null ? LastPage : LastWordsPage;
 
     // orig: UpdateJROpButtons_ (journal.c); JROpPress counted down by g_frameMS
     private void CountDownButtons(int elapsedMs)
@@ -237,6 +270,7 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
     // the entry's page drawn from the paragraph its page starts at; where the next page starts kept for the arrow
     // orig: Journal_Draw_ (journal.c); jnpcPageLine[jnpcPage + 1] = Journal_WrapNPCText_(jnpcPageLine[jnpcPage])
     // orig: DrawJournalText_, CenterJournalText_ (journal.c); our renderer's own journal text rows and alignment
+    // new: with a language pack's words the page is laid out in them (WrapWords), so its pages follow the translation
     private void Draw()
     {
         if (Entry == -1 || fonts is null)
@@ -244,9 +278,13 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
             Lines = [];
             return;
         }
-        var (lines, next) = Wrap(_paragraphs, _pageLines[Page], fonts);
-        Lines = lines;
-        _pageLines[Page + 1] = next;
+        if (Words is null)
+        {
+            var (lines, next) = Wrap(_paragraphs, _pageLines[Page].Paragraph, fonts);
+            (Lines, _pageLines[Page + 1]) = (lines, (next, 0));
+            return;
+        }
+        (Lines, _pageLines[Page + 1]) = WrapWords(_paragraphs, _pageLines[Page], Words);
     }
 
     /// <summary>
@@ -315,5 +353,43 @@ public sealed class JournalBook(int member, ISheetParty party, SheetPanel panel,
             }
         }
         return (lines, index >= count ? -1 : index);
+    }
+
+    /// <summary>
+    /// One page of an entry in a language pack's <paramref name="words"/> from <paramref name="first"/> (a paragraph and its line), by <see cref="Wrap"/>'s
+    /// rows and page-full rule: each paragraph read as the journal reads it (without its '~', its leading spaces; a '|' first a heading, its first line in
+    /// font 10) and broken by the pack's words at 200 pixels; 12 rows apart from row 194, 6 more between paragraphs; the page ends at row 322, or before a
+    /// line at row 310 or below that leaves lines over: that paragraph starts the next page again, as the original's, but one that started this page (it is
+    /// longer than a page) goes on from that line, so nothing is cut. The next page's start, paragraph -1 none.
+    /// </summary>
+    // new: Journal_WrapNPCText_'s layout (journal.c) over a language pack's lines; the original breaks its English only
+    public static (List<JournalLine> Lines, (int Paragraph, int Line) Next) WrapWords(IReadOnlyList<string> paragraphs, (int Paragraph, int Line) first,
+        Func<string, bool, int, IReadOnlyList<string>> words)
+    {
+        var lines = new List<JournalLine>();
+        var y = TextTop;
+        var count = paragraphs.Count < Paragraphs ? paragraphs.Count : Paragraphs;
+        for (var index = first.Paragraph; index >= 0 && index < count; index++)
+        {
+            var core = paragraphs[index].Replace("~", "", StringComparison.Ordinal).TrimStart(' ');
+            var heading = core.StartsWith('|');
+            core = heading ? core[1..] : core;
+            var broken = core.Length == 0 ? [] : words(core, heading, LineWidth);
+            for (var line = index == first.Paragraph ? first.Line : 0; line < broken.Count; line++)
+            {
+                if (line + 1 < broken.Count && y >= LastLineTop)
+                {
+                    return (lines, (index, index == first.Paragraph ? line : 0));
+                }
+                lines.Add(new JournalLine(broken[line], y, heading && line == 0));
+                y += LineStep;
+            }
+            y += ParagraphGap;
+            if (y >= PageEnd)
+            {
+                return (lines, (index + 1 < count ? index + 1 : -1, 0));
+            }
+        }
+        return (lines, (-1, 0));
     }
 }

@@ -130,10 +130,10 @@ public sealed class FolderEntryTests
             + "is supported";
         const string Refusal = Sentence + " (SHA-256 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef; the GOG build's "
             + "bff2964ab38c21f333486fdb6dc0319573d0a0f7756777c15df424ba124ecf6c).";
-        var context = Machines.Context(Machines.WithGame(), reason: LauncherReason.GameNotFound, found: [Ampersand]) with { ExeRefusal = _ => Refusal };
+        var context = Machines.Context(Machines.WithGame(), reason: LauncherReason.GameNotFound, found: [Ampersand]) with { ExeRefusal = _ => _ => Refusal };
         var model = new LauncherModel(context);
         Assert.Equal(Machines.Game, model.GameFolderChecked);
-        Assert.Equal(Refusal, model.ExeRefusal);
+        Assert.Equal(Refusal, model.ExeRefusal!(MenuTexts.English));
         Assert.False(model.CanPlay);
         var surface = new ScriptedSurface();
         var screen = new LauncherScreen(model, context, surface);
@@ -144,23 +144,6 @@ public sealed class FolderEntryTests
         Assert.False(model.CanPlay);
         Assert.Equal(Refusal, screen.Message);
         Assert.Contains("not supported", ExeRefusedHint);
-    }
-
-    [Fact]
-    public void AFolderHoldingLudmeistersModNamesItOnItsLine()
-    {
-        var plain = Machines.Context(Machines.WithGame(), reason: LauncherReason.GameNotFound, found: [Ampersand]);
-        var context = plain with { ModName = _ => "Ludmeister mod v1.1" };
-        var model = new LauncherModel(context);
-        Assert.True(model.CanPlay);
-        Assert.Equal("Ludmeister mod v1.1", model.ModName);
-        var status = new LauncherScreen(model, context, new ScriptedSurface()).GameFolderStatus();
-        Assert.EndsWith(", with Ludmeister mod v1.1.", status);
-        var without = new LauncherModel(plain);
-        Assert.Null(without.ModName);
-        Assert.DoesNotContain("Ludmeister", new LauncherScreen(without, plain, new ScriptedSurface()).GameFolderStatus());
-        // a refused exe names no mod
-        Assert.Null(new LauncherModel(context with { ExeRefusal = _ => "refused" }).ModName);
     }
 
     [Fact]

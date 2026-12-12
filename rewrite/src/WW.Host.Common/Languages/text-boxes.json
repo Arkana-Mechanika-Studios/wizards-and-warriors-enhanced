@@ -1,0 +1,5324 @@
+{
+  "base": "1.1",
+  "boxes": [
+    {
+      "key": "gm:21/0",
+      "english": 78,
+      "room": 200,
+      "windowed": false,
+      "font": "font10",
+      "args": null,
+      "screens": [
+        "sheet-journal-entry"
+      ]
+    },
+    {
+      "key": "gm:21/2",
+      "english": 78,
+      "room": 200,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-journal-entry"
+      ]
+    },
+    {
+      "key": "item:15.name",
+      "english": 47,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item"
+      ]
+    },
+    {
+      "key": "item:21.unid",
+      "english": 42,
+      "room": 78,
+      "windowed": false,
+      "font": "font10",
+      "args": null,
+      "screens": [
+        "world-npc-trade",
+        "world-npc-trade-scroll"
+      ]
+    },
+    {
+      "key": "item:213.name",
+      "english": 118,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "brimloch-shipyard-buy-item"
+      ]
+    },
+    {
+      "key": "item:244.name",
+      "english": 116,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "sheet-itembox-scroll",
+        "sheet-text-page"
+      ]
+    },
+    {
+      "key": "item:49.name",
+      "english": 87,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "item:50.name",
+      "english": 90,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "sheet-itembox"
+      ]
+    },
+    {
+      "key": "item:780.name",
+      "english": 103,
+      "room": 301,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "brimloch-pawnshop-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "lex:0",
+      "english": 21,
+      "room": 24,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-talk",
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "lex:1",
+      "english": 40,
+      "room": 43,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-talk",
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "lex:2",
+      "english": 31,
+      "room": 34,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-talk",
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "lex:37",
+      "english": 49,
+      "room": 127,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests"
+      ]
+    },
+    {
+      "key": "lex:515",
+      "english": 41,
+      "room": 44,
+      "windowed": false,
+      "font": "font11",
+      "args": null,
+      "screens": [
+        "world-npc-talk",
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "lex:53",
+      "english": 35,
+      "room": 97,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "npc:21/28",
+      "english": 124,
+      "room": 200,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-journal-entry"
+      ]
+    },
+    {
+      "key": "prop:6.name",
+      "english": 77,
+      "room": 78,
+      "windowed": false,
+      "font": "font11",
+      "args": null,
+      "screens": [
+        "world-trap",
+        "world-trap-disarming"
+      ]
+    },
+    {
+      "key": "str:1100",
+      "english": 63,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1101",
+      "english": 63,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1102",
+      "english": 87,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1103",
+      "english": 70,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1104",
+      "english": 53,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1105",
+      "english": 69,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1106",
+      "english": 35,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1107",
+      "english": 67,
+      "room": 110,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1300",
+      "english": 58,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human",
+        "creation-sex",
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:1301",
+      "english": 22,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1302",
+      "english": 46,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1303",
+      "english": 51,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1304",
+      "english": 41,
+      "room": 95,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human",
+        "menu-load"
+      ]
+    },
+    {
+      "key": "str:1305",
+      "english": 66,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1306",
+      "english": 64,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1307",
+      "english": 45,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1308",
+      "english": 55,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1309",
+      "english": 56,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:1400",
+      "english": 61,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-role",
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:1401",
+      "english": 54,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-role",
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:1402",
+      "english": 47,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-role",
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:1403",
+      "english": 45,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-role",
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:1500",
+      "english": 39,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-sex",
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:1501",
+      "english": 54,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-sex",
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:1801",
+      "english": 48,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "str:1802",
+      "english": 30,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "str:1803",
+      "english": 40,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "str:1804",
+      "english": 82,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:1805",
+      "english": 51,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:1806",
+      "english": 34,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:1807",
+      "english": 72,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:1808",
+      "english": 94,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:1809",
+      "english": 47,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "sheet-skills-many",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:1810",
+      "english": 63,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1811",
+      "english": 57,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1812",
+      "english": 79,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1813",
+      "english": 62,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1814",
+      "english": 78,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1815",
+      "english": 70,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1816",
+      "english": 77,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1817",
+      "english": 76,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1818",
+      "english": 80,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1819",
+      "english": 68,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1820",
+      "english": 41,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1821",
+      "english": 97,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1822",
+      "english": 82,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1823",
+      "english": 53,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1824",
+      "english": 43,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:1825",
+      "english": 67,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-skills-scrolled",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2100",
+      "english": 12,
+      "room": 50,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "menu-load"
+      ]
+    },
+    {
+      "key": "str:2400",
+      "english": 66,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2401",
+      "english": 96,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2402",
+      "english": 73,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2403",
+      "english": 34,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2404",
+      "english": 67,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2405",
+      "english": 114,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2406",
+      "english": 45,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many"
+      ]
+    },
+    {
+      "key": "str:2407",
+      "english": 104,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2408",
+      "english": 64,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-many",
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2409",
+      "english": 122,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2410",
+      "english": 94,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2411",
+      "english": 59,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2412",
+      "english": 100,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2413",
+      "english": 85,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2414",
+      "english": 85,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2464",
+      "english": 112,
+      "room": 124,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-skills-scrolled",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "str:2500",
+      "english": 159,
+      "room": 409,
+      "windowed": true,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:2600",
+      "english": 205,
+      "room": 409,
+      "windowed": true,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:2700",
+      "english": 70,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-pawnshop-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:2702",
+      "english": 56,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:2703",
+      "english": 71,
+      "room": 200,
+      "windowed": false,
+      "font": "list",
+      "args": null,
+      "screens": [
+        "brimloch-shipyard-buy-item"
+      ]
+    },
+    {
+      "key": "str:2704",
+      "english": 46,
+      "room": 200,
+      "windowed": false,
+      "font": "list",
+      "args": null,
+      "screens": [
+        "sheet-itembox"
+      ]
+    },
+    {
+      "key": "str:2705",
+      "english": 54,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-pawnshop-buy-item",
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:2706",
+      "english": 36,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-shipyard-buy-item",
+        "sheet-itembox-scroll",
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:2712",
+      "english": 216,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-will",
+        "levelup-abilities"
+      ]
+    },
+    {
+      "key": "str:2713",
+      "english": 313,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-abilities-will"
+      ]
+    },
+    {
+      "key": "str:2715",
+      "english": 255,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-spells-page"
+      ]
+    },
+    {
+      "key": "str:2717",
+      "english": 169,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled"
+      ]
+    },
+    {
+      "key": "str:2720",
+      "english": 167,
+      "room": 305,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "town-sheet-rename"
+      ]
+    },
+    {
+      "key": "str:2730",
+      "english": 219,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-spells-school",
+        "levelup-spells-school"
+      ]
+    },
+    {
+      "key": "str:2731",
+      "english": 188,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-spells-page"
+      ]
+    },
+    {
+      "key": "str:2733",
+      "english": 190,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-skills-first"
+      ]
+    },
+    {
+      "key": "str:2736",
+      "english": 145,
+      "room": 200,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-done",
+        "levelup-level",
+        "levelup-points",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "levelup-spells",
+        "levelup-spells-school"
+      ]
+    },
+    {
+      "key": "str:2741",
+      "english": 163,
+      "room": 250,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "creation-spells",
+        "creation-spells-page",
+        "creation-spells-school",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-ball",
+        "levelup-done",
+        "levelup-level",
+        "levelup-points",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "levelup-spells",
+        "levelup-spells-school",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests",
+        "sheet-map-marker",
+        "sheet-map-typing",
+        "sheet-map-zoom",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-spells-school",
+        "sheet-tab1",
+        "sheet-tab2",
+        "sheet-tab3",
+        "sheet-tab4",
+        "sheet-tab5",
+        "sheet-text-page",
+        "town-sheet",
+        "town-sheet-rename"
+      ]
+    },
+    {
+      "key": "str:2742",
+      "english": 156,
+      "room": 440,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "levelup-points"
+      ]
+    },
+    {
+      "key": "str:2744",
+      "english": 145,
+      "room": 440,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "levelup-level",
+        "levelup-points"
+      ]
+    },
+    {
+      "key": "str:2746",
+      "english": 192,
+      "room": 440,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "levelup-points"
+      ]
+    },
+    {
+      "key": "str:2749",
+      "english": 180,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-skills",
+        "creation-skills-first"
+      ]
+    },
+    {
+      "key": "str:2755",
+      "english": 176,
+      "room": 305,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-name",
+        "creation-name-typed"
+      ]
+    },
+    {
+      "key": "str:2762",
+      "english": 280,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:2763",
+      "english": 269,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:2764",
+      "english": 277,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:2765",
+      "english": 287,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-likeness-first"
+      ]
+    },
+    {
+      "key": "str:2766",
+      "english": 198,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-role",
+        "creation-role-warrior"
+      ]
+    },
+    {
+      "key": "str:2767",
+      "english": 198,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-race",
+        "creation-race-back",
+        "creation-race-human"
+      ]
+    },
+    {
+      "key": "str:2768",
+      "english": 216,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-sex",
+        "creation-sex-male"
+      ]
+    },
+    {
+      "key": "str:2769",
+      "english": 225,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-likeness",
+        "creation-likeness-first"
+      ]
+    },
+    {
+      "key": "str:2771",
+      "english": 209,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-race-back"
+      ]
+    },
+    {
+      "key": "str:2772",
+      "english": 167,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-abilities-spent"
+      ]
+    },
+    {
+      "key": "str:2773",
+      "english": 185,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-spells",
+        "levelup-spells"
+      ]
+    },
+    {
+      "key": "str:2774",
+      "english": 282,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-abilities-spent",
+        "levelup-abilities-spent",
+        "levelup-skill-picked"
+      ]
+    },
+    {
+      "key": "str:2795",
+      "english": 77,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:2796",
+      "english": 97,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:2797",
+      "english": 40,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-pawnshop-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:2801",
+      "english": 27,
+      "room": 200,
+      "windowed": false,
+      "font": "list",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item"
+      ]
+    },
+    {
+      "key": "str:2802",
+      "english": 50,
+      "room": 200,
+      "windowed": false,
+      "font": "list",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item"
+      ]
+    },
+    {
+      "key": "str:2807",
+      "english": 60,
+      "room": 100,
+      "windowed": false,
+      "font": "font9",
+      "args": null,
+      "screens": [
+        "creation-spells-page",
+        "levelup-spells-school",
+        "sheet-spells-school"
+      ]
+    },
+    {
+      "key": "str:2808",
+      "english": 27,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "creation-spells-page",
+        "levelup-spells-school",
+        "sheet-spells-school"
+      ]
+    },
+    {
+      "key": "str:2809",
+      "english": 57,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-shipyard-buy-item",
+        "town-magicshop-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:2810",
+      "english": 49,
+      "room": 200,
+      "windowed": false,
+      "font": "font2",
+      "args": null,
+      "screens": [
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:2816",
+      "english": 24,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:2817",
+      "english": 42,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:2818",
+      "english": 49,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:2820",
+      "english": 37,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:2821",
+      "english": 57,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:2822",
+      "english": 44,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:3000",
+      "english": 55,
+      "room": 46,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-game",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:3471",
+      "english": 133,
+      "room": 409,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "world-fight-target"
+      ]
+    },
+    {
+      "key": "str:3485",
+      "english": 256,
+      "room": 409,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "world-fight-attacking",
+        "world-fight-target"
+      ]
+    },
+    {
+      "key": "str:4001",
+      "english": 18,
+      "room": 31,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-graphics",
+        "options-graphics-list"
+      ]
+    },
+    {
+      "key": "str:4002",
+      "english": 22,
+      "room": 31,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-graphics",
+        "options-graphics-list"
+      ]
+    },
+    {
+      "key": "str:4004",
+      "english": 36,
+      "room": 45,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-graphics",
+        "options-graphics-list"
+      ]
+    },
+    {
+      "key": "str:4006",
+      "english": 88,
+      "room": 97,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-graphics",
+        "options-graphics-list"
+      ]
+    },
+    {
+      "key": "str:4008",
+      "english": 24,
+      "room": 27,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-game",
+        "options-ours",
+        "options-reset-warning",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4009",
+      "english": 21,
+      "room": 27,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-game",
+        "options-graphics",
+        "options-graphics-list",
+        "options-ours",
+        "options-reset-warning",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4026",
+      "english": 62,
+      "room": 51,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-game",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4033",
+      "english": 59,
+      "room": 71,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-game",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4039",
+      "english": 24,
+      "room": 33,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4300",
+      "english": 78,
+      "room": 77,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4301",
+      "english": 78,
+      "room": 77,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4302",
+      "english": 46,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4303",
+      "english": 28,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4304",
+      "english": 74,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4305",
+      "english": 70,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4306",
+      "english": 62,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4307",
+      "english": 58,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4308",
+      "english": 46,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4309",
+      "english": 58,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4310",
+      "english": 68,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4311",
+      "english": 22,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4312",
+      "english": 99,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4318",
+      "english": 96,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4319",
+      "english": 102,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4320",
+      "english": 89,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4321",
+      "english": 79,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4322",
+      "english": 34,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4323",
+      "english": 108,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4324",
+      "english": 97,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4325",
+      "english": 106,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "str:4326",
+      "english": 58,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "str:4327",
+      "english": 69,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4328",
+      "english": 74,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4329",
+      "english": 74,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4330",
+      "english": 75,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4331",
+      "english": 91,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4332",
+      "english": 76,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4333",
+      "english": 90,
+      "room": 111,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "str:4600",
+      "english": 46,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-ball",
+        "levelup-done",
+        "levelup-level",
+        "levelup-points",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "levelup-spells",
+        "levelup-spells-school",
+        "request-description",
+        "request-description-typed",
+        "save",
+        "save-exit-question",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests",
+        "sheet-map-marker",
+        "sheet-map-typing",
+        "sheet-map-zoom",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-spells-school",
+        "sheet-tab1",
+        "sheet-tab2",
+        "sheet-tab3",
+        "sheet-tab4",
+        "sheet-tab5",
+        "sheet-text-page",
+        "world",
+        "world-dialog-scroll",
+        "world-fight-attacking",
+        "world-fight-splatter",
+        "world-fight-target",
+        "world-loading",
+        "world-npc-greeted",
+        "world-party-drag",
+        "world-party-wipe",
+        "world-pointer-on-spell-ball"
+      ]
+    },
+    {
+      "key": "str:4601",
+      "english": 30,
+      "room": 30,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "world-pointer-on-spell-ball"
+      ]
+    },
+    {
+      "key": "str:4604",
+      "english": 40,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-talk",
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "str:4607",
+      "english": 48,
+      "room": 48,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "world-map-mode"
+      ]
+    },
+    {
+      "key": "str:5004",
+      "english": 38,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "brimloch-dojo",
+        "brimloch-dojo-buy",
+        "brimloch-dojo-buy-item",
+        "brimloch-dojo-guild",
+        "brimloch-dojo-sell",
+        "brimloch-dojo-sell-item",
+        "brimloch-hub",
+        "brimloch-pawnshop",
+        "brimloch-pawnshop-buy",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-pawnshop-sell",
+        "brimloch-shipyard",
+        "brimloch-shipyard-buy",
+        "brimloch-shipyard-buy-item",
+        "brimloch-shipyard-ship",
+        "town-armory",
+        "town-armory-repair",
+        "town-dojo",
+        "town-dojo-buy",
+        "town-guide",
+        "town-hub",
+        "town-hub-inn",
+        "town-hub-quit-question",
+        "town-inn",
+        "town-mageguild",
+        "town-mageguild-roles",
+        "town-mageguild-training",
+        "town-magicshop",
+        "town-magicshop-ball",
+        "town-magicshop-buy-item",
+        "town-magicshop-enchant",
+        "town-magicshop-portrait",
+        "town-magicshop-sell-item",
+        "town-pawnshop",
+        "town-pawnshop-buy",
+        "town-pawnshop-buy-item",
+        "town-pawnshop-sell",
+        "town-sheet",
+        "town-sheet-rename",
+        "town-shipyard",
+        "town-shipyard-buy",
+        "town-tavern",
+        "town-tavern-ale",
+        "town-temple",
+        "town-temple-bless",
+        "town-temple-rites",
+        "town-townhall",
+        "town-townhall-bank",
+        "town-townhall-deposit",
+        "town-townhall-withdraw"
+      ]
+    },
+    {
+      "key": "str:5039",
+      "english": 139,
+      "room": 207,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "front-menu",
+        "front-menu-pressed",
+        "front-menu-start"
+      ]
+    },
+    {
+      "key": "str:5043",
+      "english": 106,
+      "room": 207,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "front-menu",
+        "front-menu-pressed",
+        "front-menu-start"
+      ]
+    },
+    {
+      "key": "str:5044",
+      "english": 76,
+      "room": 207,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "front-menu",
+        "front-menu-pressed",
+        "front-menu-start"
+      ]
+    },
+    {
+      "key": "str:5064",
+      "english": 60,
+      "room": 101,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "levelup-ball",
+        "levelup-done",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "town-sheet",
+        "town-sheet-rename"
+      ]
+    },
+    {
+      "key": "str:5076",
+      "english": 152,
+      "room": 246,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "menu-load"
+      ]
+    },
+    {
+      "key": "str:5079",
+      "english": 169,
+      "room": 305,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "request-description",
+        "request-description-typed"
+      ]
+    },
+    {
+      "key": "str:5107",
+      "english": 106,
+      "room": 200,
+      "windowed": false,
+      "font": "trapTitle",
+      "args": null,
+      "screens": [
+        "world-trap",
+        "world-trap-disarming"
+      ]
+    },
+    {
+      "key": "str:5108",
+      "english": 58,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-trap",
+        "world-trap-disarming"
+      ]
+    },
+    {
+      "key": "str:5121",
+      "english": 31,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-map-mode"
+      ]
+    },
+    {
+      "key": "str:5122",
+      "english": 21,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "str:5126",
+      "english": 50,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-trade",
+        "world-npc-trade-scroll"
+      ]
+    },
+    {
+      "key": "str:5127",
+      "english": 21,
+      "room": 40,
+      "windowed": false,
+      "font": "font11",
+      "args": null,
+      "screens": [
+        "world-npc-trade",
+        "world-npc-trade-scroll"
+      ]
+    },
+    {
+      "key": "str:5128",
+      "english": 20,
+      "room": 40,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "world-npc-trade",
+        "world-npc-trade-scroll"
+      ]
+    },
+    {
+      "key": "str:5147",
+      "english": 153,
+      "room": 207,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "front-menu",
+        "front-menu-pressed",
+        "front-menu-start"
+      ]
+    },
+    {
+      "key": "str:5701",
+      "english": 211,
+      "room": 409,
+      "windowed": true,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "creation-skills-first"
+      ]
+    },
+    {
+      "key": "str:6301",
+      "english": 28,
+      "room": 31,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "levelup-spells-school"
+      ]
+    },
+    {
+      "key": "str:7500",
+      "english": 81,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:7501",
+      "english": 50,
+      "room": 127,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:7502",
+      "english": 78,
+      "room": 127,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:7503",
+      "english": 12,
+      "room": 127,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests"
+      ]
+    },
+    {
+      "key": "str:7600",
+      "english": 35,
+      "room": 200,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-journal-entry",
+        "sheet-journal-entry-next"
+      ]
+    },
+    {
+      "key": "str:7603",
+      "english": 139,
+      "room": 200,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "creation-spells",
+        "creation-spells-page",
+        "creation-spells-school",
+        "levelup-ball",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests",
+        "sheet-map-marker",
+        "sheet-map-typing",
+        "sheet-map-zoom",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-spells-school",
+        "sheet-tab1",
+        "sheet-tab2",
+        "sheet-tab3",
+        "sheet-tab4",
+        "sheet-tab5",
+        "sheet-text-page",
+        "town-sheet",
+        "town-sheet-rename"
+      ]
+    },
+    {
+      "key": "str:7605",
+      "english": 55,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:7607",
+      "english": 61,
+      "room": 100,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:8000",
+      "english": 42,
+      "room": 42,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "creation-race-back"
+      ]
+    },
+    {
+      "key": "str:8024",
+      "english": 18,
+      "room": 18,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-magicshop-ball"
+      ]
+    },
+    {
+      "key": "str:8163",
+      "english": 54,
+      "room": 54,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-tavern-ale"
+      ]
+    },
+    {
+      "key": "str:8174",
+      "english": 48,
+      "room": 48,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "creation-abilities-spent"
+      ]
+    },
+    {
+      "key": "str:8194",
+      "english": 54,
+      "room": 54,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "sheet-tab1"
+      ]
+    },
+    {
+      "key": "str:8195",
+      "english": 30,
+      "room": 30,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:8196",
+      "english": 36,
+      "room": 36,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "sheet-skills-many",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "str:8197",
+      "english": 42,
+      "room": 42,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "sheet-tab4"
+      ]
+    },
+    {
+      "key": "str:8198",
+      "english": 42,
+      "room": 42,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "sheet-tab5"
+      ]
+    },
+    {
+      "key": "str:8506",
+      "english": 270,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-townhall-deposit"
+      ]
+    },
+    {
+      "key": "str:8507",
+      "english": 196,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-townhall-withdraw"
+      ]
+    },
+    {
+      "key": "str:8513",
+      "english": 127,
+      "room": 353,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-hub-inn"
+      ]
+    },
+    {
+      "key": "str:8514",
+      "english": 105,
+      "room": 305,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-hub-quit-question"
+      ]
+    },
+    {
+      "key": "str:8518",
+      "english": 184,
+      "room": 348,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "options-game",
+        "options-graphics",
+        "options-graphics-list",
+        "options-keyboard",
+        "options-keyboard-2",
+        "options-keyboard-3",
+        "options-keyboard-dialog",
+        "options-ours",
+        "options-reset-warning",
+        "options-sound"
+      ]
+    },
+    {
+      "key": "str:8554",
+      "english": 251,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy",
+        "brimloch-dojo-buy-item",
+        "brimloch-pawnshop-buy",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-shipyard-buy",
+        "brimloch-shipyard-buy-item",
+        "town-dojo-buy",
+        "town-magicshop-buy-item",
+        "town-pawnshop-buy",
+        "town-pawnshop-buy-item",
+        "town-shipyard-buy"
+      ]
+    },
+    {
+      "key": "str:8555",
+      "english": 173,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-sell",
+        "brimloch-dojo-sell-item",
+        "brimloch-pawnshop-sell",
+        "town-pawnshop-sell"
+      ]
+    },
+    {
+      "key": "str:8556",
+      "english": 247,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:8557",
+      "english": 224,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-armory-repair"
+      ]
+    },
+    {
+      "key": "str:8561",
+      "english": 276,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-enchant"
+      ]
+    },
+    {
+      "key": "str:8580",
+      "english": 241,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-mageguild-training"
+      ]
+    },
+    {
+      "key": "str:8599",
+      "english": 261,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-temple-bless"
+      ]
+    },
+    {
+      "key": "str:8603",
+      "english": 161,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-tavern-ale"
+      ]
+    },
+    {
+      "key": "str:8610",
+      "english": 197,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "levelup-ball",
+        "sheet-inventory",
+        "town-magicshop-portrait"
+      ]
+    },
+    {
+      "key": "str:8614",
+      "english": 122,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-guild",
+        "brimloch-shipyard-ship",
+        "town-mageguild",
+        "town-magicshop-ball",
+        "town-magicshop-portrait",
+        "town-tavern-ale",
+        "town-townhall-bank"
+      ]
+    },
+    {
+      "key": "str:8616",
+      "english": 128,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-ball"
+      ]
+    },
+    {
+      "key": "str:8629",
+      "english": 244,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "brimloch-shipyard-buy-item"
+      ]
+    },
+    {
+      "key": "str:8630",
+      "english": 215,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:8631",
+      "english": 234,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "brimloch-pawnshop-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "str:8635",
+      "english": 213,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "str:8649",
+      "english": 235,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-mageguild-training"
+      ]
+    },
+    {
+      "key": "str:8650",
+      "english": 253,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-mageguild-roles"
+      ]
+    },
+    {
+      "key": "str:8653",
+      "english": 210,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-temple-rites"
+      ]
+    },
+    {
+      "key": "str:8750",
+      "english": 148,
+      "room": 425,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "town-hub",
+        "town-hub-inn",
+        "town-hub-quit-question"
+      ]
+    },
+    {
+      "key": "str:8752",
+      "english": 203,
+      "room": 425,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "brimloch-hub"
+      ]
+    },
+    {
+      "key": "str:8857",
+      "english": 104,
+      "room": 409,
+      "windowed": true,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "creation-inn-one-made",
+        "town-hub-inn",
+        "town-inn"
+      ]
+    },
+    {
+      "key": "str:9002",
+      "english": 37,
+      "room": 40,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "levelup-spells-school"
+      ]
+    },
+    {
+      "key": "str:9019",
+      "english": 26,
+      "room": 29,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "creation-spells-page"
+      ]
+    },
+    {
+      "key": "str:9020",
+      "english": 50,
+      "room": 53,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "creation-spells-page"
+      ]
+    },
+    {
+      "key": "str:9052",
+      "english": 58,
+      "room": 61,
+      "windowed": false,
+      "font": "panel",
+      "args": null,
+      "screens": [
+        "sheet-spells-school"
+      ]
+    },
+    {
+      "key": "str:9406",
+      "english": 36,
+      "room": 200,
+      "windowed": false,
+      "font": "list",
+      "args": null,
+      "screens": [
+        "sheet-itembox-scroll"
+      ]
+    },
+    {
+      "key": "str:9801",
+      "english": 64,
+      "room": 140,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "world-trap",
+        "world-trap-disarming"
+      ]
+    },
+    {
+      "key": "str:9907",
+      "english": 53,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9950",
+      "english": 46,
+      "room": 100,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "settings-2-keys",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9951",
+      "english": 32,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9952",
+      "english": 40,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9953",
+      "english": 71,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9954",
+      "english": 42,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9956",
+      "english": 34,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "str:9960",
+      "english": 68,
+      "room": 100,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "ww:book.key.0",
+      "english": 10,
+      "room": 25,
+      "windowed": false,
+      "font": "slider",
+      "args": null,
+      "screens": [
+        "brimloch-dojo",
+        "brimloch-dojo-buy",
+        "brimloch-dojo-buy-item",
+        "brimloch-dojo-guild",
+        "brimloch-dojo-sell",
+        "brimloch-dojo-sell-item",
+        "brimloch-hub",
+        "brimloch-pawnshop",
+        "brimloch-pawnshop-buy",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-pawnshop-sell",
+        "brimloch-shipyard",
+        "brimloch-shipyard-buy",
+        "brimloch-shipyard-buy-item",
+        "brimloch-shipyard-ship",
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "creation-spells",
+        "creation-spells-page",
+        "creation-spells-school",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-ball",
+        "levelup-done",
+        "levelup-level",
+        "levelup-points",
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "levelup-spells",
+        "levelup-spells-school",
+        "options-game",
+        "request-description",
+        "request-description-typed",
+        "save",
+        "save-exit-question",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests",
+        "sheet-map-marker",
+        "sheet-map-typing",
+        "sheet-map-zoom",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-spells-school",
+        "sheet-tab1",
+        "sheet-tab2",
+        "sheet-tab3",
+        "sheet-tab4",
+        "sheet-tab5",
+        "sheet-text-page",
+        "town-armory",
+        "town-armory-repair",
+        "town-dojo",
+        "town-dojo-buy",
+        "town-guide",
+        "town-hub",
+        "town-hub-inn",
+        "town-hub-quit-question",
+        "town-inn",
+        "town-mageguild",
+        "town-mageguild-roles",
+        "town-mageguild-training",
+        "town-magicshop",
+        "town-magicshop-ball",
+        "town-magicshop-buy-item",
+        "town-magicshop-enchant",
+        "town-magicshop-portrait",
+        "town-magicshop-sell-item",
+        "town-pawnshop",
+        "town-pawnshop-buy",
+        "town-pawnshop-buy-item",
+        "town-pawnshop-sell",
+        "town-sheet",
+        "town-sheet-rename",
+        "town-shipyard",
+        "town-shipyard-buy",
+        "town-tavern",
+        "town-tavern-ale",
+        "town-temple",
+        "town-temple-bless",
+        "town-temple-rites",
+        "town-townhall",
+        "town-townhall-bank",
+        "town-townhall-deposit",
+        "town-townhall-withdraw",
+        "world",
+        "world-dialog-scroll",
+        "world-fight-attacking",
+        "world-fight-splatter",
+        "world-fight-target",
+        "world-loading",
+        "world-map-mode",
+        "world-npc-greeted",
+        "world-npc-talk",
+        "world-npc-talk-hover",
+        "world-npc-trade",
+        "world-npc-trade-scroll",
+        "world-party-drag",
+        "world-party-wipe",
+        "world-pointer-on-spell-ball",
+        "world-trap",
+        "world-trap-disarming"
+      ]
+    },
+    {
+      "key": "ww:book.key.1",
+      "english": 6,
+      "room": 25,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "levelup-skill-picked",
+        "levelup-skills",
+        "levelup-skills-many",
+        "levelup-skills-scrolled",
+        "options-ours",
+        "options-reset-warning",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-tab3"
+      ]
+    },
+    {
+      "key": "ww:book.key.4",
+      "english": 10,
+      "room": 256,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will"
+      ]
+    },
+    {
+      "key": "ww:book.key.6",
+      "english": 10,
+      "room": 40,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "world-fight-splatter",
+        "world-party-wipe"
+      ]
+    },
+    {
+      "key": "ww:book.key.7",
+      "english": 9,
+      "room": 101,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-will",
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "ww:book.key.8",
+      "english": 10,
+      "room": 101,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "levelup-abilities",
+        "levelup-abilities-spent",
+        "levelup-level",
+        "levelup-points",
+        "sheet-tab2"
+      ]
+    },
+    {
+      "key": "ww:book.key.9",
+      "english": 10,
+      "room": 256,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will"
+      ]
+    },
+    {
+      "key": "ww:book.key.f1",
+      "english": 17,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.f2",
+      "english": 20,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.f3",
+      "english": 21,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.f4",
+      "english": 21,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.f5",
+      "english": 21,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.f6",
+      "english": 21,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-3",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-0",
+      "english": 42,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-4",
+      "english": 42,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-5",
+      "english": 42,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-6",
+      "english": 42,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard",
+        "options-keyboard-dialog"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-minus",
+      "english": 48,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "ww:book.key.keypad-plus",
+      "english": 18,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "ww:book.key.less",
+      "english": 6,
+      "room": 34,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:book.key.p",
+      "english": 12,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-2",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.r",
+      "english": 6,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "ww:book.key.return",
+      "english": 36,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-3"
+      ]
+    },
+    {
+      "key": "ww:book.key.space",
+      "english": 30,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "ww:book.key.t",
+      "english": 12,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-2",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.tab",
+      "english": 18,
+      "room": 141,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-keyboard-2"
+      ]
+    },
+    {
+      "key": "ww:book.key.w",
+      "english": 17,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-keyboard-2",
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.key.x",
+      "english": 12,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:book.row.brightness",
+      "english": 60,
+      "room": 73,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:book.row.cardDriver",
+      "english": 64,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.fullScreen",
+      "english": 74,
+      "room": 73,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:book.row.helpDelay",
+      "english": 58,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.helpTexts",
+      "english": 59,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.interface",
+      "english": 54,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.mouseLook",
+      "english": 59,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.mouseSpeed",
+      "english": 66,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.renderer",
+      "english": 48,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.sideBands",
+      "english": 70,
+      "room": 73,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:book.row.smoothing",
+      "english": 54,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.townView",
+      "english": 73,
+      "room": 73,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:book.row.verticalSync",
+      "english": 75,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.row.windowSize",
+      "english": 83,
+      "room": 73,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:book.title",
+      "english": 48,
+      "room": 105,
+      "windowed": false,
+      "font": "dialog",
+      "args": null,
+      "screens": [
+        "options-game",
+        "options-graphics",
+        "options-graphics-list",
+        "options-keyboard",
+        "options-keyboard-2",
+        "options-keyboard-3",
+        "options-keyboard-dialog",
+        "options-ours",
+        "options-reset-warning",
+        "options-sound"
+      ]
+    },
+    {
+      "key": "ww:book.value.cardDriver.automatic",
+      "english": 54,
+      "room": 73,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.value.interface.sharp",
+      "english": 30,
+      "room": 74,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.value.mouseLook.0",
+      "english": 72,
+      "room": 81,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.value.renderer.gpu",
+      "english": 76,
+      "room": 85,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.value.sideBands.blurred",
+      "english": 41,
+      "room": 50,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:book.value.townView.edges",
+      "english": 89,
+      "room": 98,
+      "windowed": false,
+      "font": "note",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:keys.AutomapHotkey.name",
+      "english": 52,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.CarryHotkey.name",
+      "english": 32,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.CenterView.name",
+      "english": 79,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.DialogWindow.name",
+      "english": 98,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Disarm.name",
+      "english": 40,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.FightClock.name",
+      "english": 62,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Forward.help",
+      "english": 121,
+      "room": 600,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Forward.name",
+      "english": 48,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.InterfaceLook.name",
+      "english": 79,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Jump.name",
+      "english": 30,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.LookDown.name",
+      "english": 75,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.LookUp.name",
+      "english": 58,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Menu.name",
+      "english": 32,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Pass.name",
+      "english": 24,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Pause.name",
+      "english": 32,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Run.name",
+      "english": 23,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.SafemodeOverride.name",
+      "english": 49,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.Settings.name",
+      "english": 87,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.StepLeft.name",
+      "english": 61,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.StepRight.name",
+      "english": 67,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.ViewDistanceIn.name",
+      "english": 74,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.ViewDistanceOut.name",
+      "english": 82,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.YAxisToggle.name",
+      "english": 89,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.escape",
+      "english": 50,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-0",
+      "english": 70,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-4",
+      "english": 70,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-5",
+      "english": 70,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-6",
+      "english": 70,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-minus",
+      "english": 67,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.keypad-plus",
+      "english": 68,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.return",
+      "english": 50,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.space",
+      "english": 43,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:keys.key.tab",
+      "english": 28,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:menus.main.continue",
+      "english": 66,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "main"
+      ]
+    },
+    {
+      "key": "ww:menus.main.load",
+      "english": 35,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "in-game",
+        "main"
+      ]
+    },
+    {
+      "key": "ww:menus.main.newGame",
+      "english": 78,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "main"
+      ]
+    },
+    {
+      "key": "ww:menus.main.settings",
+      "english": 62,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "in-game",
+        "main"
+      ]
+    },
+    {
+      "key": "ww:menus.main.title",
+      "english": 148,
+      "room": 400,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "main"
+      ]
+    },
+    {
+      "key": "ww:menus.paused.mainMenu",
+      "english": 175,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "in-game"
+      ]
+    },
+    {
+      "key": "ww:menus.paused.resume",
+      "english": 57,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "in-game"
+      ]
+    },
+    {
+      "key": "ww:menus.paused.save",
+      "english": 37,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "in-game"
+      ]
+    },
+    {
+      "key": "ww:menus.paused.title",
+      "english": 98,
+      "room": 400,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "in-game"
+      ]
+    },
+    {
+      "key": "ww:settings.button.apply",
+      "english": 45,
+      "room": 120,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.button.defaults",
+      "english": 62,
+      "room": 120,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.button.increase",
+      "english": 6,
+      "room": 34,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.button.keyDefault",
+      "english": 22,
+      "room": 24,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:settings.button.keySet",
+      "english": 22,
+      "room": 24,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:settings.page.display",
+      "english": 57,
+      "room": 97,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.page.gameplay",
+      "english": 72,
+      "room": 97,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.page.mouse",
+      "english": 50,
+      "room": 97,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.page.sound",
+      "english": 45,
+      "room": 97,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.ambientVolume.name",
+      "english": 105,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.effectsVolume.name",
+      "english": 99,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.fightsStart.name",
+      "english": 101,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.gameSpeed.name",
+      "english": 77,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.interfaceLook.help",
+      "english": 556,
+      "room": 600,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.row.interfaceLook.name",
+      "english": 92,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.row.interfaceScaling.name",
+      "english": 106,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.row.interfaceText.name",
+      "english": 89,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.row.invertUpDown.name",
+      "english": 99,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.lookButton.help",
+      "english": 563,
+      "room": 600,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.lookButton.name",
+      "english": 82,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.lookMoveCursors.name",
+      "english": 119,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.masterVolume.help",
+      "english": 392,
+      "room": 600,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.masterVolume.name",
+      "english": 95,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.monsterDifficulty.name",
+      "english": 118,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.movementArrows.name",
+      "english": 112,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.musicVolume.name",
+      "english": 90,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.randomMonsters.help",
+      "english": 598,
+      "room": 600,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.randomMonsters.name",
+      "english": 110,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.rulesForNewGames.name",
+      "english": 149,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.safeguardMode.name",
+      "english": 101,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.sensitivity.name",
+      "english": 61,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.sidewaysMotion.name",
+      "english": 106,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.speechVolume.name",
+      "english": 95,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:settings.row.tooltipDelay.name",
+      "english": 88,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.tooltips.name",
+      "english": 48,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.row.upDownMotion.name",
+      "english": 107,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.row.viewDistance.name",
+      "english": 90,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.value.fightsStart.timePhase",
+      "english": 81,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.value.gameSpeed.realTime",
+      "english": 98,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.value.interfaceLook.enhanced",
+      "english": 67,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.interfaceScaling.sharp",
+      "english": 181,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.interfaceText.hd",
+      "english": 146,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.lookButton.0",
+      "english": 239,
+      "room": 244,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.value.milliseconds",
+      "english": 59,
+      "room": 53,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "options-ours",
+        "options-reset-warning",
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.value.off",
+      "english": 21,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.value.on",
+      "english": 18,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.rules.fixed",
+      "english": 42,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:settings.value.sideBands.blurred",
+      "english": 52,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.sidewaysMotion.turns",
+      "english": 38,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.value.townView.edges",
+      "english": 148,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
+      "key": "ww:settings.value.upDownMotion.tilts",
+      "english": 32,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-1-mouse"
+      ]
+    },
+    {
+      "key": "ww:settings.value.viewDistance.far",
+      "english": 65,
+      "room": 244,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "ww:tooltip/Building/Item",
+      "english": 122,
+      "room": 122,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "brimloch-dojo-buy-item",
+        "brimloch-pawnshop-buy-item",
+        "brimloch-shipyard-buy-item",
+        "town-pawnshop-buy-item"
+      ]
+    },
+    {
+      "key": "ww:tooltip/Building/Member",
+      "english": 215,
+      "room": 215,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-magicshop-portrait"
+      ]
+    },
+    {
+      "key": "ww:tooltip/Building:25/Item",
+      "english": 81,
+      "room": 81,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-mageguild-roles"
+      ]
+    },
+    {
+      "key": "ww:tooltip/Building:26/Item",
+      "english": 56,
+      "room": 56,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-mageguild-training"
+      ]
+    },
+    {
+      "key": "ww:tooltip/Building:29/Item",
+      "english": 52,
+      "room": 52,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "town-magicshop-buy-item",
+        "town-magicshop-sell-item"
+      ]
+    },
+    {
+      "key": "ww:tooltip/SaveLoad/Exit",
+      "english": 36,
+      "room": 117,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-0-display",
+        "settings-1-mouse",
+        "settings-2-keys",
+        "settings-3-gameplay",
+        "settings-4-sound"
+      ]
+    },
+    {
+      "key": "ww:tooltip/SaveLoad/Slot",
+      "english": 74,
+      "room": 74,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "menu-load"
+      ]
+    },
+    {
+      "key": "ww:tooltip/TownHub/Scroll:0",
+      "english": 63,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:tooltip/TownHub/Scroll:1",
+      "english": 69,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:tooltip/World/Keyword",
+      "english": 76,
+      "room": 76,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "world-npc-talk-hover"
+      ]
+    },
+    {
+      "key": "ww:tooltip/World/Mode:0",
+      "english": 31,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:tooltip/World/Mode:2",
+      "english": 29,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:tooltip/World/Mode:4",
+      "english": 26,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
+      "key": "ww:tooltip/World/Option:20",
+      "english": 32,
+      "room": 240,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "main"
+      ]
+    },
+    {
+      "key": "ww:tooltip/all/DialogSkull",
+      "english": 173,
+      "room": 173,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "world-dialog-scroll"
+      ]
+    }
+  ]
+}

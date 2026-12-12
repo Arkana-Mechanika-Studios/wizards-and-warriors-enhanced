@@ -14,8 +14,11 @@ internal sealed class LauncherModel
     /// <summary>The page of the folders.</summary>
     public const string FilesPage = "Files";
 
-    /// <summary>The pages in order: the folders, then the pages of <see cref="SettingRows"/> the launcher offers.</summary>
-    public static IReadOnlyList<string> Pages { get; } = [FilesPage, "Display", "Sound"];
+    /// <summary>The page of the mods new games play.</summary>
+    public const string ModsPage = "Mods";
+
+    /// <summary>The pages in order: the folders, then the pages of <see cref="SettingRows"/> the launcher offers, then the mods.</summary>
+    public static IReadOnlyList<string> Pages { get; } = [FilesPage, "Display", "Sound", ModsPage];
 
     /// <summary>The Files page's rows before its settings row: the game folder, the saves folder, the saves kept, the settings file.</summary>
     public const int FileRows = 4;
@@ -33,6 +36,8 @@ internal sealed class LauncherModel
     {
         _context = context;
         Settings = context.Settings;
+        ModRows = MakeModRows(context.Mods ?? [], context.Settings.Packs.Mods);
+        _language = context.Languages is { } languages ? SettingRows.LanguageRow(languages) : null;
         Found = context.FoundGameFolders();
         // the saves folder is read first, so SetGameFolder's check drops one that lies inside the game folder
         SaveFolder = context.Settings.Paths.SaveFolder.Length > 0 ? context.Settings.Paths.SaveFolder : null;
@@ -81,17 +86,104 @@ internal sealed class LauncherModel
         SaveFolder = null;
     }
 
-    /// <summary>Why the game folder's deep6.exe is not supported, or null (no game folder, or its deep6.exe is supported).</summary>
-    public string? ExeRefusal { get; private set; }
-
-    /// <summary>The name of the mod the game folder holds ("Ludmeister mod v1.1"), or null: none.</summary>
-    public string? ModName { get; private set; }
+    /// <summary>Why the game folder's deep6.exe is not supported, in the given words, or null (no game folder, or its deep6.exe is supported).</summary>
+    public Func<MenuTexts, string>? ExeRefusal { get; private set; }
 
     /// <summary>The game can start: the game folder holds the game and its deep6.exe is supported.</summary>
     public bool CanPlay => GameFolderChecked is not null && ExeRefusal is null;
 
     /// <summary>The rows of a page of <see cref="SettingRows"/>: the shown ones, then the advanced ones (none for the Files page).</summary>
     public static IReadOnlyList<SettingRow> RowsOf(string page) => SettingRows.OnLauncher(page);
+
+    /// <summary>
+    /// The rows a page shows: the Mods page's one per mod, another page's of <see cref="SettingRows"/> (the Display page's with the Language row after the
+    /// interface text, where the host lists the language packs).
+    /// </summary>
+    public IReadOnlyList<SettingRow> RowsOn(string page) => page == ModsPage ? ModRows : SettingRows.WithLanguage(RowsOf(page), _language);
+
+    private readonly SettingRow? _language;
+    private (string Language, MenuTexts Texts)? _texts;
+
+    /// <summary>The launcher's words in the language the settings choose now (<see cref="LauncherContext.TextsIn"/>; English without it).</summary>
+    public MenuTexts Texts
+    {
+        get
+        {
+            var language = Settings.Packs.Language;
+            if (_texts is not { } kept || kept.Language != language)
+            {
+                _texts = kept = (language, _context.TextsIn?.Invoke(language) ?? MenuTexts.English);
+            }
+            return kept.Texts;
+        }
+    }
+
+    /// <summary>A row's line in <paramref name="texts"/>: a mod's from its own words, another row's from the table (<see cref="SettingRow.HelpIn"/>).</summary>
+    public string HelpOf(SettingRow row, MenuTexts texts) => _modHelp.TryGetValue(row.Id, out var help) ? help(texts) : row.HelpIn(texts);
+
+    private readonly Dictionary<string, Func<MenuTexts, string>> _modHelp = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The Mods page's rows: each mod installed, ticked or not for new games (a step ticks or unticks it: <c>packs.mods</c>), a refused one with why, then each
+    /// mod the settings choose that is not installed (a step drops it).
+    /// </summary>
+    public IReadOnlyList<SettingRow> ModRows { get; }
+
+    /// <summary>The mods chosen for new games that cannot be played together: each pair with its sentence (the game does not start with them).</summary>
+    public IReadOnlyList<LauncherModClash> ModClashes => _context.ModClashes?.Invoke(Settings.Packs.Mods) ?? [];
+
+    /// <summary>A mod's row's value in English: ticked for new games, not, ticked and clashing with another ticked mod, refused, or chosen but not installed.</summary>
+    internal static string ModOn => MenuTexts.English[ModOnKey];
+
+    /// <inheritdoc cref="ModOn"/>
+    internal static string ModOff => MenuTexts.English[ModOffKey];
+
+    /// <inheritdoc cref="ModOn"/>
+    internal static string ModClashing => MenuTexts.English[ModClashingKey];
+
+    /// <inheritdoc cref="ModOn"/>
+    internal static string ModRefused => MenuTexts.English[ModRefusedKey];
+
+    /// <inheritdoc cref="ModOn"/>
+    internal static string ModMissing => MenuTexts.English[ModMissingKey];
+
+    private const string ModOnKey = "launcher.value.modOn", ModOffKey = "launcher.value.modOff", ModClashingKey = "launcher.value.modClashing",
+        ModRefusedKey = "launcher.value.modRefused", ModMissingKey = "launcher.value.modMissing";
+
+    // one row per mod: its value from the settings' packs.mods (and the clashes of the chosen), a step that ticks or unticks it
+    private List<SettingRow> MakeModRows(IReadOnlyList<LauncherMod> mods, IReadOnlyList<string> chosen)
+    {
+        var rows = new List<SettingRow>();
+        foreach (var mod in mods)
+        {
+            var id = mod.Id;
+            SettingRow row = new(ModsPage, $"{mod.Name} {mod.Version}",
+                (s, t) => t[mod.Refused is not null ? ModRefusedKey : !s.Packs.Mods.Contains(id) ? ModOffKey
+                    : (_context.ModClashes?.Invoke(s.Packs.Mods) ?? []).Any(c => c.First == id || c.Second == id) ? ModClashingKey : ModOnKey],
+                (s, _) => mod.Refused is not null ? s : Ticked(s, id))
+            {
+                Id = "mod." + id,
+            };
+            _modHelp[row.Id] = t => mod.Refused is { } why ? t.Of("launcher.help.modRefused", why) : t.Of("launcher.help.mod", mod.Name, id);
+            rows.Add(row with { Help = _modHelp[row.Id](MenuTexts.English) });
+        }
+        foreach (var id in chosen.Where(c => mods.All(m => m.Id != c)))
+        {
+            SettingRow missing = new(ModsPage, id, (s, t) => t[s.Packs.Mods.Contains(id) ? ModMissingKey : ModOffKey], (s, _) => Ticked(s, id))
+            {
+                Id = "mod." + id,
+            };
+            _modHelp[missing.Id] = t => t.Of("launcher.help.modMissing", id);
+            rows.Add(missing with { Help = _modHelp[missing.Id](MenuTexts.English) });
+        }
+        return rows;
+    }
+
+    // the settings with a mod ticked for new games, or unticked when it was
+    private static GameSettings Ticked(GameSettings settings, string id) => settings with
+    {
+        Packs = settings.Packs with { Mods = settings.Packs.Mods.Contains(id) ? [.. settings.Packs.Mods.Where(m => m != id)] : [.. settings.Packs.Mods, id] },
+    };
 
     /// <summary>What fixes a row (its flag), or null when the row is free.</summary>
     public string? FixedBy(string label) => _context.FixedKeys.TryGetValue(label, out var by) ? by : null;
@@ -113,7 +205,6 @@ internal sealed class LauncherModel
         GameFolder = folder is null ? null : FullPath(folder);
         GameFolderChecked = GameFolder is null ? null : _context.CheckGameFolder(GameFolder);
         ExeRefusal = GameFolderChecked is { } checkedGame ? _context.ExeRefusal?.Invoke(checkedGame) : null;
-        ModName = GameFolderChecked is { } modGame && ExeRefusal is null ? _context.ModName?.Invoke(modGame) : null;
         GameFolderSource = GameFolderChecked is null ? null : source;
         if (SaveFolder is { } saves && GameFolderChecked is { } game && GameFolders.IsRefused(saves, game))
         {

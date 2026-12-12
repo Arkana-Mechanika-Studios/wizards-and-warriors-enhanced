@@ -169,6 +169,12 @@ public sealed partial class WalkGame
         {
             LeaveHome(home, gate.Spoke, TownGates.Place(gate.Spoke, gate.Entry, default));
         }
+        else if (home.ReturnTrip is { } trip)
+        {
+            // Fixed (76): Call of Home cast in town takes the party back to where the last one called it from; the calls home are used up
+            LeaveHome(home, trip.Spoke, trip.Place);
+            _world.UseUpCallsHome();
+        }
         else if (home.LoadAsked)
         {
             // the hub's load option: the load screen, then the game loaded (the party then in the world) or the hub again

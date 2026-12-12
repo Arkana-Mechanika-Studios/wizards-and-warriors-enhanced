@@ -1,19 +1,32 @@
 using System.Buffers.Binary;
+using System.Globalization;
 using WW.Core.RuleSets;
 
 namespace WW.Content.Saves;
 
 /// <summary>What a save's rules record says (<see cref="RulesRecord.Read"/>).</summary>
 /// <param name="Rules">The rules the game plays with: the record's preset, or Classic where there is none or it cannot be read.</param>
-/// <param name="Problem">Why a record was there and could not be read (a damaged byte, a format or preset this program does not know), else null: the game plays Classic and the player is told.</param>
+/// <param name="Problem">
+/// Why the rules record was there and could not be read (a damaged byte, a format or preset this program does not know: a <c>notice.record.</c> reason), else
+/// null: the game plays Classic and the player is told.
+/// </param>
 // new: not in the original; the save's rules record
-public sealed record SavedRules(GameRules Rules, string? Problem)
+public sealed record SavedRules(GameRules Rules, TextReason? Problem)
 {
     /// <summary>No record: the original's save, 0.9.0's, a Classic game's, or a slot the original saved over. Classic, quietly.</summary>
     public static SavedRules None { get; } = new(GameRules.Classic, null);
 
-    /// <summary>What the player is told when the game is loaded, or null when there is nothing to tell.</summary>
-    public string? Notice => Problem is null ? null : $"The rules record of this save could not be read ({Problem}): the game plays Classic.";
+    /// <summary>Why the save's game record (<see cref="ExtrasRecord"/>) could not be read, else null: the game plays Classic without mods, and what it kept is lost.</summary>
+    public TextReason? GameRecordProblem { get; init; }
+
+    /// <summary>What the player is told when the game is loaded (which record could not be read, and why), or null when there is nothing to tell.</summary>
+    public TextReason? Notice => (Problem, GameRecordProblem) switch
+    {
+        (null, null) => null,
+        ({ } rules, null) => new("notice.rulesUnread", rules),
+        (null, { } game) => new("notice.gameRecordUnread", game),
+        ({ } rules, { } game) => new("notice.bothRecordsUnread", rules, game),
+    };
 }
 
 /// <summary>
@@ -75,23 +88,23 @@ public static class RulesRecord
         }
         if (gap.Length < Length || !gap[..Marker.Length].SequenceEqual(Marker))
         {
-            return Unreadable("no record's marker");
+            return Unreadable(new("notice.record.noMarker"));
         }
         if (BinaryPrimitives.ReadUInt16LittleEndian(gap[FormatAt..]) != Format)
         {
-            return Unreadable($"format {BinaryPrimitives.ReadUInt16LittleEndian(gap[FormatAt..])}, this version reads {Format}");
+            return Unreadable(new("notice.record.format", BinaryPrimitives.ReadUInt16LittleEndian(gap[FormatAt..]).ToString(CultureInfo.InvariantCulture), Format.ToString(CultureInfo.InvariantCulture)));
         }
         if (PresetAt + BinaryPrimitives.ReadUInt16LittleEndian(gap[LengthAt..]) != Length)
         {
-            return Unreadable("its length is not a record's");
+            return Unreadable(new("notice.record.length"));
         }
         if (Crc32(gap[..(Length - CheckBytes)]) != BinaryPrimitives.ReadUInt32LittleEndian(gap[(Length - CheckBytes)..]))
         {
-            return Unreadable("its check does not match: the file is damaged");
+            return Unreadable(new("notice.record.check"));
         }
         if (gap[PresetAt] > (byte)RulePreset.Fixed)
         {
-            return Unreadable($"preset {gap[PresetAt]}, which this version does not know");
+            return Unreadable(new("notice.record.preset", gap[PresetAt].ToString(CultureInfo.InvariantCulture)));
         }
         return new SavedRules(GameRules.Of((RulePreset)gap[PresetAt]), null);
     }
@@ -103,7 +116,7 @@ public static class RulesRecord
         return Read(SaveGap.Rules(file.Slice(at, length)));
     }
 
-    private static SavedRules Unreadable(string problem) => new(GameRules.Classic, problem);
+    private static SavedRules Unreadable(TextReason problem) => new(GameRules.Classic, problem);
 
     /// <summary>The CRC-32 of the program's records (the reflected polynomial 0xEDB88320, as zip and PNG), bit by bit: a record is a few dozen bytes.</summary>
     public static uint Crc32(ReadOnlySpan<byte> data)

@@ -1,5 +1,6 @@
 using WW.Content.Bsp;
 using WW.Content.Models;
+using WW.Content.Mods;
 using WW.Content.Terrain;
 using WW.Content.Textures;
 using WW.HostApi;
@@ -72,7 +73,8 @@ public sealed class SceneAssets(IGameFiles files)
         if (!_models.TryGetValue(name, out var mesh))
         {
             var (file, overlays) = ModelCostume.Split(name);
-            mesh = files.Exists(file) ? new ModelMesh(ModelReader.Parse(files.Read(file)), overlays, _props.IsTree(file), _props.Floats(file), _props.YLocks(file)) : null;
+            mesh = files.Exists(file) ? new ModelMesh(ModelReader.Parse(files.Read(file)), overlays, _props.IsTree(file), _props.Floats(file), _props.YLocks(file),
+                (part, texture, image) => ModPictures.Over(files, ModAssets.ModelTextureName(file, part, texture), image)) : null;
             mesh?.Animate(_animations.Of(file));
             _models[name] = mesh;
         }
@@ -158,7 +160,7 @@ public sealed class SceneAssets(IGameFiles files)
         {
             rgba[(i * 4) + 3] = picture.Pixels[i] == 0 ? (byte)0 : (byte)255;
         }
-        return new TextureImage(picture.Width, picture.Height, rgba);
+        return ModPictures.OfFile(files, path, new TextureImage(picture.Width, picture.Height, rgba));
     }
 
     /// <summary>The outdoor sky's panorama band (<c>skydrop.m2k</c>: the whole turn around the horizon, top row first), or null if the game folder has none.</summary>
@@ -179,7 +181,7 @@ public sealed class SceneAssets(IGameFiles files)
                 Rgb565.Write(sky.Color(x, y), 255, rgba, ((y * sky.Width) + x) * 4);
             }
         }
-        return new TextureImage(sky.Width, sky.Height, rgba);
+        return ModPictures.OfFile(files, path, new TextureImage(sky.Width, sky.Height, rgba));
     }
 
     /// <summary>
@@ -209,7 +211,8 @@ public sealed class SceneAssets(IGameFiles files)
         {
             moon.Rgba[i + 3] = moon.Rgba[i] == 0 && moon.Rgba[i + 1] == 0 && moon.Rgba[i + 2] == 0 ? (byte)0 : moon.Rgba[i + 3];
         }
-        return (new TextureImage(sun.Width, sun.Height, sun.Rgba), new TextureImage(moon.Width, moon.Height, moon.Rgba));
+        return (ModPictures.OfFile(files, "sunmap.bmp", new TextureImage(sun.Width, sun.Height, sun.Rgba)),
+            ModPictures.OfFile(files, "moonmap.bmp", new TextureImage(moon.Width, moon.Height, moon.Rgba)));
     }
 
     /// <summary>
@@ -245,7 +248,7 @@ public sealed class SceneAssets(IGameFiles files)
                 Rgb565.Write((inTop ? topColours : dropColours).Color(ShadeTable.Rows - 1, index), inTop && index == 0 ? (byte)0 : (byte)255, rgba, ((y * width) + x) * 4);
             }
         }
-        return new TreeDropPicture(new TextureImage(width, height, rgba), topBitmap.Height);
+        return new TreeDropPicture(ModPictures.Over(files, drop, new TextureImage(width, height, rgba)), topBitmap.Height);   // a mod's: the top over the drop
     }
 
     /// <summary>The rows of a spoke's tree drop and its top, as the 374-row view draws them; 0 without them.</summary>
@@ -290,6 +293,7 @@ public sealed class SceneAssets(IGameFiles files)
         }
         return new BspMesh(
             BspLevel.Parse(files.Read(name + ".bsp")),
-            TextureWadReader.Parse(files.Read(name + ".twd")));
+            TextureWadReader.Parse(files.Read(name + ".twd")),
+            (texture, image) => ModPictures.Over(files, ModAssets.WadName(texture.Name), image));
     }
 }

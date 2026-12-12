@@ -21,6 +21,15 @@ public static class SettingNames
     /// <summary>The settings file's line (not a row that edits: the file's place is the environment's or the command line's).</summary>
     public const string SettingsFile = "Settings file";
 
+    /// <summary>The key of a Files page row's name in <see cref="MenuTexts"/> (the names above are the rows' English, which the fixed rows are kept by).</summary>
+    public static string TextKey(string row) => row switch
+    {
+        GameFolder => "launcher.row.gameFolder",
+        SaveFolder => "launcher.row.saveFolder",
+        SavesKept => "launcher.row.savesKept",
+        _ => "launcher.row.settingsFile",
+    };
+
     // flag → the row it fixes (the labels are the rows' of WW.Runner's SettingRows; a hidden row's too, so its flag never reaches the file either)
     private static readonly IReadOnlyList<(string Flag, string Row)> Flags =
     [

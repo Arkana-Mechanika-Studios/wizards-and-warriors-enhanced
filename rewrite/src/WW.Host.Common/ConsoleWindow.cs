@@ -27,7 +27,10 @@ internal static class ConsoleWindow
         }
         if (HasHandle(StdOutputHandle) || HasHandle(StdErrorHandle))
         {
-            // a file or pipe given by the parent (tools, a redirect in a terminal): .NET's console writes there already
+            // a file or pipe given by the parent (tools, a redirect in a terminal): written there as UTF-8, so every letter of a
+            // language pack survives (the console's code page would turn Cyrillic or Greek into question marks)
+            Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), new UTF8Encoding(false)) { AutoFlush = true });
+            Console.SetError(new StreamWriter(Console.OpenStandardError(), new UTF8Encoding(false)) { AutoFlush = true });
             return "redirected";
         }
         if (AttachConsole(AttachParentProcess))
@@ -37,7 +40,7 @@ internal static class ConsoleWindow
         }
         if (ownWindow && AllocConsole())
         {
-            SetConsoleOutputCP(65001); // the new window shows the messages as UTF-8, as they are written
+            SetConsoleOutputCP(65001); // the new window uses UTF-8 too, for anything that writes to it without the wide writer
             Reopen();
             return "window";
         }
@@ -50,24 +53,50 @@ internal static class ConsoleWindow
         return handle != IntPtr.Zero && handle != new IntPtr(-1);
     }
 
-    // the console's own output, written through at once (the terminal's or the new window's)
+    // the console's own output, written through at once (the terminal's or the new window's) as wide letters, which the console shows
+    // whatever its code page (a terminal on code page 437 or 850 shows Cyrillic too, and is left on its own code page)
     private static void Reopen()
     {
-        try
-        {
-            var stream = new FileStream("CONOUT$", FileMode.Open, FileAccess.Write, FileShare.ReadWrite);
-            var writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true };
-            Console.SetOut(writer);
-            Console.SetError(writer);
-        }
-        catch (IOException)
+        var handle = CreateFileW("CONOUT$", GenericWrite, FileShareRead | FileShareWrite, IntPtr.Zero, OpenExisting, 0, IntPtr.Zero);
+        if (handle == IntPtr.Zero || handle == new IntPtr(-1))
         {
             // no usable console after all: the messages go to the session log only
+            return;
         }
-        catch (UnauthorizedAccessException)
+        var writer = TextWriter.Synchronized(new WideConsoleWriter(handle));
+        Console.SetOut(writer);
+        Console.SetError(writer);
+    }
+
+    /// <summary>Writes each piece of text to the console at once with WriteConsoleW.</summary>
+    // new: not in the original; the original wrote no console text
+    private sealed class WideConsoleWriter(IntPtr handle) : TextWriter
+    {
+        public override Encoding Encoding => Encoding.Unicode;
+
+        public override void Write(char value) => Write(value.ToString());
+
+        public override void Write(char[] buffer, int index, int count) => Write(new string(buffer, index, count));
+
+        public override void Write(string? value)
         {
+            if (!string.IsNullOrEmpty(value))
+            {
+                WriteConsoleW(handle, value, value.Length, out _, IntPtr.Zero);
+            }
         }
     }
+
+    private const uint GenericWrite = 0x40000000;
+    private const uint FileShareRead = 1;
+    private const uint FileShareWrite = 2;
+    private const uint OpenExisting = 3;
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern bool WriteConsoleW(IntPtr console, string text, int length, out int written, IntPtr reserved);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AttachConsole(int processId);

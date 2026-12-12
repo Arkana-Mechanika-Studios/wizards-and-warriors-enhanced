@@ -84,7 +84,8 @@ public static partial class ScreenValues
     // the member's whole record as the save has it (the height, weight, age and alignment the walk's record does not read), read once a save; null without one
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Content.Saves.SaveGame, Dictionary<int, PartyMember>> SavedRecords = [];
 
-    private static PartyMember? Saved(WalkGame game, int member)
+    /// <summary>A member's whole record in the walk: the one a level-up made whole, else the start save's (read once); null with neither.</summary>
+    internal static PartyMember? Saved(WalkGame game, int member)
     {
         // a record made whole by a level-up is its own saved record
         if (game.World.Inventory.Members[member] is { Level: > 0 } whole)

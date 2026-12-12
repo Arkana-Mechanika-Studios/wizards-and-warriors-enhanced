@@ -79,7 +79,7 @@ internal sealed partial class MenuHost
         _window.TakeKeyName();                                // the chord's name is not a key for the screen (a movie leaves on any key)
         if (_mode == Mode.Options)
         {
-            Say(_translation.Texts["menus.notice.optionsBookOpen"]);
+            Say(_texts["menus.notice.optionsBookOpen"]);
             return;
         }
         if (look)
@@ -101,7 +101,12 @@ internal sealed partial class MenuHost
     {
         _settings = _settings.AsPlayed(_session?.Game);      // the view distance and the y-axis as the keys left them
         // the game's own rules row while a walk is played (and not over a new game's town, which has no save yet)
-        _settingsMenu = new SettingsMenu(_settings, _session?.Game, _translation.Texts) { Applied = Apply, RulesSwitched = preset => _recorder.Note("rules:" + preset) };
+        _settingsMenu = new SettingsMenu(_settings, _session?.Game, _texts)
+        {
+            Applied = Apply,
+            RulesSwitched = preset => _recorder.Note("rules:" + preset),
+            LanguageRow = _languages is { } languages ? SettingRows.LanguageRow(languages) : null,
+        };
         _settingsPointer = null;
         _settingsFrom = _mode;
         if (_mode is not (Mode.GameMenu or Mode.MainMenu))
@@ -143,7 +148,7 @@ internal sealed partial class MenuHost
         var toggled = _settings.AsPlayed(_session?.Game).LookToggled();
         ApplyLook(toggled);
         _settingsMenu?.LookChanged(toggled);
-        Say(_translation.Texts.Of("menus.notice.lookSwitched", toggled.LookName(_translation.Texts)));
+        Say(_texts.Of("menus.notice.lookSwitched", toggled.LookName(_texts)));
     }
 
     // a look applied: the settings written and the interface's drawing changed at once; nothing the rules read changes, so the walk is not told

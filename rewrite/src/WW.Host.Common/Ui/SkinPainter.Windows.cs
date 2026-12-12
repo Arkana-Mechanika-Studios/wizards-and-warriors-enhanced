@@ -23,7 +23,7 @@ internal sealed partial class SkinPainter
         // the window's rows: the lines' own, and free rows above the first where the broken lines need them (each a line's height up)
         var rows = skin.Rule(lines[0].Command, lines[0].Argument, lines[0].Kind, _world ? -1 : _set)!.WrapRows;
         var step = lines[0].Bottom - lines[0].Top;
-        var broken = lines.Where(e => e.Text.Length > 0).Select(e => e.Text).SelectMany(t => _writer.Broken(style, t, width))
+        var broken = lines.Where(e => e.Text.Length > 0).Select(e => e.Text).SelectMany(t => _writer.ShownBroken(style, t, width))
             .TakeLast(Math.Max(rows, lines.Count)).ToList();
         var above = Enumerable.Range(1, Math.Max(0, broken.Count - lines.Count)).Reverse()
             .Select(k => lines[0] with { Top = lines[0].Top - (k * step), Bottom = lines[0].Bottom - (k * step) });
@@ -38,7 +38,7 @@ internal sealed partial class SkinPainter
     // orig: DialogFormatMsg_ (dialog.c)
     private IReadOnlyCollection<Element> Rewrapped(ScreenSkin skin, IReadOnlyCollection<Element> elements, PanelValues values)
     {
-        if (_writer.Mode != TextMode.Hd || values.Text(DialogMessages.Window) is not { Length: > 0 } command)
+        if (!_writer.Rebreaks || values.Text(DialogMessages.Window) is not { Length: > 0 } command)
         {
             return elements;
         }
@@ -48,7 +48,7 @@ internal sealed partial class SkinPainter
         {
             return elements;
         }
-        var broken = messages.SelectMany(m => _writer.Broken(style, m, SkinWriter.WindowWidth)).TakeLast(lines.Count).ToList();
+        var broken = messages.SelectMany(m => _writer.ShownBroken(style, m, SkinWriter.WindowWidth)).TakeLast(lines.Count).ToList();
         // the lines in their rows from the bottom up; a row the fewer HD lines leave free above them is not drawn (an empty row, not a gap)
         var free = lines.Count - broken.Count;
         var rewrapped = new List<Element>();

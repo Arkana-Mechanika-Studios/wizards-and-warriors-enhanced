@@ -13,6 +13,7 @@ namespace WW.Host.Common.Tests;
 /// parts draw, and no picture the values name is missing. The info bar's, text window's and item box's values of the screens that show them are checked too.
 /// </summary>
 // new: no original counterpart; a check of the drawing over the game's files
+[Collection("tours")]
 public sealed class ScreenTourTests
 {
     /// <summary>Every screen of the tour paints every element with what its rule says it must show.</summary>

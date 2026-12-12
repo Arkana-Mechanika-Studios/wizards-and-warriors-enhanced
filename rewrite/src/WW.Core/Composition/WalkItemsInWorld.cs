@@ -72,6 +72,7 @@ public sealed class WalkItemsInWorld : ITrapSeams, IItemDeedSeams, IExperienceSe
         Traps = [.. start.Traps];
         World = new WorldItems(start.ItemKinds, objects.Objects, table, party, world, TrigTables.Game, random, objects) { Spoke = start.Spoke, GameRules = start.GameRules };
         objects.LeftTheWorld = World.RemoveFromList;
+        objects.KeptLeft = kept => inventory.Inventory.Release(kept, objects.Objects.Slots.Values.Select(o => o.KeptInstance));
         Experience = new Experience(table, party, fight.Book, this);
         var treasure = new TreasureRules(start.TreasureLists, inventory.Maker, random);
         Boxes = new BoxTreasure(start.ItemKinds, objects.Objects, party, deeds.Sheet, treasure, inventory.Maker, World, Experience, random, this);

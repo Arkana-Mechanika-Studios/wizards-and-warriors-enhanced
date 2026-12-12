@@ -45,8 +45,14 @@ public enum LauncherReason
 /// <param name="Notice">A line to show first (where the settings were read from, or why they are not beside the program), or null.</param>
 /// <param name="ReportProblem">Makes a problem report from the last run's log and the settings (a zip beside the program), shows its folder, and returns the line to show the player; null: the launcher offers none.</param>
 /// <param name="GogListedGone">The folder GOG's registration lists the game at when nothing holds the game there any more, or null (see <see cref="GameFolders.GogListedGone"/>).</param>
-/// <param name="ExeRefusal">A game folder → why its deep6.exe is not supported (not the GOG build, nor a copy of it edited only in its text and data), or null.</param>
-/// <param name="ModName">A game folder → the name of the mod it holds ("Ludmeister mod v1.1"), shown on the folder's line, or null: none.</param>
+/// <param name="ExeRefusal">A game folder → why its deep6.exe is not supported (not the GOG build, nor a copy of it edited only in its text and data), in the given words; or null.</param>
+/// <param name="Mods">The mods installed beside the program (packs/mods), which the Mods page offers to tick for new games; null: none.</param>
+/// <param name="ModClashes">The ids of mods chosen together → each pair of them that cannot be played together (two fields set to different values), with the
+/// sentence that names them; null: none clash.</param>
+/// <param name="Languages">The language packs installed beside the program (packs/languages), each its id and name, which the Display page's Language row offers
+/// after English (<c>packs.language</c>); null: the row is not shown.</param>
+/// <param name="TextsIn">A language pack's id (empty: English) → the launcher's words in it (the pack's <c>ww:</c> texts over the player's
+/// <c>translation.json</c>), as the Language row changes; null: English.</param>
 public sealed record LauncherContext(
     GameSettings Settings,
     IReadOnlyDictionary<string, string> FixedKeys,
@@ -61,8 +67,23 @@ public sealed record LauncherContext(
     string? Notice = null,
     Func<string?>? GogListedGone = null,
     Func<string>? ReportProblem = null,
-    Func<string, string?>? ExeRefusal = null,
-    Func<string, string?>? ModName = null);
+    Func<string, Func<MenuTexts, string>?>? ExeRefusal = null,
+    IReadOnlyList<LauncherMod>? Mods = null,
+    Func<IReadOnlyList<string>, IReadOnlyList<LauncherModClash>>? ModClashes = null,
+    IReadOnlyList<(string Id, string Name)>? Languages = null,
+    Func<string, MenuTexts>? TextsIn = null);
+
+/// <summary>A mod installed beside the program, as the Mods page lists it.</summary>
+/// <param name="Id">Its id, as <c>packs.mods</c> in the settings names it.</param>
+/// <param name="Name">Its name.</param>
+/// <param name="Version">Its version.</param>
+/// <param name="Refused">Why the program does not use it (its pack is refused), or null: it can be chosen.</param>
+// new: not in the original
+public sealed record LauncherMod(string Id, string Name, string Version, string? Refused = null);
+
+/// <summary>Two chosen mods that cannot be played together, and the sentence that says why ("A and B both change items 164 name").</summary>
+// new: not in the original
+public sealed record LauncherModClash(string First, string Second, string Text);
 
 // new: after Darklands Restoration's LauncherChoice
 /// <summary>What the player chose.</summary>

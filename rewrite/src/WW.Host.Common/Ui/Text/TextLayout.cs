@@ -34,6 +34,12 @@ internal readonly record struct LineFit(float X, int Top, string Align, float Ro
     /// <summary>The room is the box's alone, not bounded by the bitmap line's width (a line broken at the HD widths, a box sized to its HD line).</summary>
     public bool Free { get; init; }
 
+    /// <summary>
+    /// A language pack's words: too wide for the room, the line is only narrowed across to it (its size kept, no least squeeze), never cut, so the whole
+    /// translation stays in its box (LanguageCheck's width warning).
+    /// </summary>
+    public bool Whole { get; init; }
+
     /// <summary>A factor on the role's size (the skin's <c>hdSize</c>).</summary>
     public float Size { get; init; } = 1;
 }
@@ -42,7 +48,7 @@ internal readonly record struct LineFit(float X, int Top, string Align, float Ro
 /// <param name="Runs">The runs, in the line's order.</param>
 /// <param name="Plate">The plate's canvas rectangle (both corners included) and colour, or null.</param>
 /// <param name="Shrink">The size the fit chose, a factor of the role's (at least 0.85).</param>
-/// <param name="Squeeze">The horizontal squeeze it chose (at least 0.9).</param>
+/// <param name="Squeeze">The horizontal squeeze it chose (at least 0.9, unless the line is a language pack's: <see cref="LineFit.Whole"/>).</param>
 /// <param name="Shown">The characters drawn (fewer than the line's when the fit cut it).</param>
 /// <param name="Width">The line's width in canvas pixels.</param>
 /// <param name="Room">The room it was fitted to, canvas pixels.</param>
@@ -61,7 +67,8 @@ internal sealed record LaidLine(IReadOnlyList<TextRun> Runs, (int X0, int Y0, in
 /// The HD text's layout, host-neutral: a line of the original's (already broken as the original breaks it)
 /// in a role's face, sized so its capitals are the original font's capital height (times the role's factor), its baseline on the original's, placed by the
 /// style's alignment, fitted to its room (the box's, but no wider than the original line's own width times the role's room factor): too wide, the size
-/// shrinks down to 85 %, then the line is squeezed down to 90 %, then (Centre and Right) cut a letter at a time as the original cuts; painted with the
+/// shrinks down to 85 %, then the line is squeezed down to 90 %, then (Centre and Right) cut a letter at a time as the original cuts (a language pack's
+/// line is only squeezed, as far as its room needs: <see cref="LineFit.Whole"/>); painted with the
 /// original font's measured fill, outline and drop shadow (<see cref="FontLook"/>). A canvas draws the runs; no host lays out anything.
 /// </summary>
 // new: no original counterpart; the original lays its bitmap glyphs out in Font_DrawString_ (font.c), which SkinWriter's Original mode keeps
@@ -77,7 +84,7 @@ internal static class TextLayout
     public static LaidLine? Line(FontSet set, string fontKey, FontImage font, IReadOnlyList<(string Text, (byte R, byte G, byte B) Colour)> parts, LineFit fit,
         UiPlacement place, bool outlineLayer)
     {
-        if (set.Of(fontKey) is not { } role)
+        if (set.Of(fontKey)?.For(string.Concat(parts.Select(p => p.Text))) is not { } role)
         {
             return null;
         }
@@ -93,22 +100,24 @@ internal static class TextLayout
         var (shrink, squeeze) = (1f, 1f);
         if (pens[main] * scale > room)
         {
-            shrink = MathF.Max(LeastShrink, room / (pens[main] * scale));
+            shrink = fit.Whole ? 1f : MathF.Max(LeastShrink, room / (pens[main] * scale));
             if (pens[main] * scale * shrink > room)
             {
-                squeeze = MathF.Max(LeastSqueeze, room / (pens[main] * scale * shrink));
+                squeeze = fit.Whole ? room / (pens[main] * scale) : MathF.Max(LeastSqueeze, room / (pens[main] * scale * shrink));
             }
         }
         scale *= shrink;
         var shown = main;
-        while (shown > 1 && pens[shown] * scale * squeeze > room + 0.5f && !fit.Align.Equals("Left", StringComparison.OrdinalIgnoreCase))
+        while (!fit.Whole && shown > 1 && pens[shown] * scale * squeeze > room + 0.5f && !fit.Align.Equals("Left", StringComparison.OrdinalIgnoreCase))
         {
             shown--;                                   // still too wide: cut a letter at a time, as the original cuts (PlotScrollName_)
         }
         var width = (shown < main ? pens[shown] - TrailingKern(role.Face, glyphs, shown) : pens[main]) * scale * squeeze;
         var drawn = shown < main ? shown : glyphs.Length;      // the tail (a cursor) after a whole line
         var (anchor, _) = At(place, fit, fit.X, fit.Top);
-        var left = fit.Align.Equals("Centre", StringComparison.OrdinalIgnoreCase) ? anchor - (width / 2)
+        // a pack's line narrowed to its room fills it: centred in the box (the room is the box less the same margin each side), whatever the alignment
+        var left = fit.Whole && squeeze < 1 ? At(place, fit, (fit.Box.Left + fit.Box.Right + 1) / 2f, fit.Top).X - (width / 2)
+            : fit.Align.Equals("Centre", StringComparison.OrdinalIgnoreCase) ? anchor - (width / 2)
             : fit.Align.Equals("Right", StringComparison.OrdinalIgnoreCase) ? anchor - width : anchor;
         var baseline = fit.Centred
             ? At(place, fit, fit.X, (fit.Box.Top + fit.Box.Bottom + 1) / 2f).Y + (role.Face.CapUnits * scale / 2)
@@ -135,7 +144,7 @@ internal static class TextLayout
     /// </summary>
     public static float? Width(FontSet set, string fontKey, FontImage font, string text, float size = 1)
     {
-        if (set.Of(fontKey) is not { } role)
+        if (set.Of(fontKey)?.For(text) is not { } role)
         {
             return null;
         }
@@ -198,7 +207,7 @@ internal static class TextLayout
             {
                 // the original's glyph at its own size, in the middle of the room the line gives it, its rows on the line's as the bitmap's
                 var slot = (pens[i + 1] - pens[i]) * at.Across;
-                marks.Add((text[i], at.Baseline.X + (pens[i] * at.Across) + ((slot - (font.Widths[text[i]] * s)) / 2),
+                marks.Add((text[i], at.Baseline.X + (pens[i] * at.Across) + ((slot - (font.Widths[font.Glyph(text[i])] * s)) / 2),
                     at.Baseline.Y - ((look.CapBottom + 1) * s), colour));
             }
             start += part.Length;
@@ -228,8 +237,8 @@ internal static class TextLayout
             text = text.ToUpperInvariant();
         }
         var face = role.Face;
-        // a character neither the face nor the original font has is the original's '?' (as the bitmap path draws it)
-        text = string.Concat(text.Select(c => c >= font.Widths.Count && !face.Has(c) ? '?' : c));
+        // a character neither the face nor the original font (or a pack's letters built in its look) has is the original's '?' (as the bitmap path draws it)
+        text = string.Concat(text.Select(c => !font.Has(c) && !face.Has(c) ? '?' : c));
         var scale = look.CapRows * s * role.Size * size / face.CapUnits;
         var symbols = text.Select(c => c < ' ' || c == '\u007f' || !face.Has(c)).ToArray();
         var glyphs = face.Glyphs(text, look.SmallCaps);
@@ -239,7 +248,7 @@ internal static class TextLayout
         {
             var c = text[i];
             pens[i + 1] = pens[i] + (symbols[i]
-                ? (c < font.Widths.Count ? font.Widths[c] + font.Spacing : 0) * s / scale
+                ? (font.Has(c) ? font.Widths[c] + font.Spacing : 0) * s / scale
                 : letters[i + 1] - letters[i] - (i + 1 < glyphs.Length && symbols[i + 1] ? face.Kern(glyphs[i], glyphs[i + 1]) : 0));
         }
         return (text, glyphs, pens, symbols, scale);

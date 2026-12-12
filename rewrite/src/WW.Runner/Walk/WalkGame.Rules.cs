@@ -1,4 +1,5 @@
 using WW.Content.Saves;
+using WW.Runner.Mods;
 using WW.Core.RuleSets;
 using WW.Runner.Flow;
 using WW.Runner.Menus;
@@ -13,13 +14,17 @@ public sealed partial class WalkGame : IGameRules
     /// <summary>The folder in the player's folder where a game is copied before its rules are switched.</summary>
     public const string RulesCopies = "rules-copies";
 
-    private string? _rulesNotice;
+    private IReadOnlyList<Content.TextReason> _rulesNotices = [];
 
     /// <inheritdoc/>
     public GameRules Rules => _world.GameRules;
 
-    // the world's switches keep the sockets' key marks in the game's own record, the working files' (X6)
-    private void ShareTheExtras() => _world.Events?.ShareExtras(Folder.Extras);
+    // the world's switches keep the sockets' key marks in the game's own record, the working files' (X6); the pack's rules what the pouches hold (2.2.4)
+    private void ShareTheExtras()
+    {
+        _world.Events?.ShareExtras(Folder.Extras);
+        _world.Inventory.Inventory.Pouches = Folder.Extras.Pouches;
+    }
 
     // the town's shops and temple play the game's rules too, as they are when asked (a switch of "Rules for this game" reaches them)
     private void ShareTheRules(TownGame? home)
@@ -33,21 +38,24 @@ public sealed partial class WalkGame : IGameRules
     /// <summary>The game's rules as a line ("Fixed", "Classic, with 1.1.18c on"), for a problem report.</summary>
     public string RulesLine => Rules.ToString();
 
-    /// <summary>A save's rules as a line ("Fixed", "Classic, with 1.1.18c on", "Fixed + Ludmeister mod v1.1"): its records', Classic without one.</summary>
-    public static string RulesOfSave(byte[] save) => SavedMods.RulesOf(save).ToString();
+    /// <summary>A save's rules as a line ("Fixed", "Classic, with 1.1.18c on", "Fixed + ludmeister 1.1"): its records', Classic without one.</summary>
+    public static string RulesOfSave(byte[] save) => SavedMods.RulesLine(save);
 
-    /// <summary>What the player is told of the loaded save's rules record (an unreadable record), once; null when there is nothing (left) to tell.</summary>
-    public string? TakeRulesNotice()
+    /// <summary>
+    /// What the player is told of the loaded save's records (an unreadable record, a mod missing), once, in <paramref name="texts"/>' words (English when null),
+    /// each sentence a line (<see cref="ModsAtLoad.NoticeBreak"/>); null when there is nothing (left) to tell.
+    /// </summary>
+    public string? TakeRulesNotice(MenuTexts? texts = null)
     {
-        var notice = _rulesNotice;
-        _rulesNotice = null;
-        return notice;
+        var notices = _rulesNotices;
+        _rulesNotices = [];
+        return notices.Count == 0 ? null : string.Join(ModsAtLoad.NoticeBreak, notices.Select((texts ?? MenuTexts.English).Say));
     }
 
     // a start made from a save: what its rules record and its mod say to the player is kept for the host to show
     private WalkStart Noticed(WalkStart start)
     {
-        _rulesNotice = start.Save?.RulesNotice;
+        _rulesNotices = start.Save?.RulesNotices ?? [];
         return start;
     }
 

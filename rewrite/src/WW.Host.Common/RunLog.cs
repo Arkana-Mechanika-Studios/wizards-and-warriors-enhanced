@@ -30,6 +30,12 @@ internal sealed class RunLog : IDisposable
     /// <summary>The run's log file.</summary>
     public string Path { get; }
 
+    /// <summary>The end of the name of a log's side file: what still showed English with a language pack (beside <c>ww-DATE-TIME.log</c>).</summary>
+    public const string UntranslatedSuffix = ".untranslated.txt";
+
+    /// <summary>This run's side file of what still showed English with a language pack.</summary>
+    public string UntranslatedPath => System.IO.Path.ChangeExtension(Path, null) + UntranslatedSuffix;
+
     /// <summary>The folder of the logs beside a settings file.</summary>
     public static string FolderBeside(string settingsPath) => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(settingsPath)) ?? ".", "logs");
 
@@ -85,6 +91,7 @@ internal sealed class RunLog : IDisposable
             try
             {
                 File.Delete(old);
+                File.Delete(System.IO.Path.ChangeExtension(old, null) + UntranslatedSuffix);     // its side file goes with it (none: nothing happens)
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

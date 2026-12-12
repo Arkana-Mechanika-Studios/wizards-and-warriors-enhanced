@@ -36,10 +36,13 @@ public sealed class BspMesh
     // the texinfo's flag of a face drawn as terrain (the byte at +0x2E, bit 1)
     private const int TerrainFaceFlag = 0x20000;
 
-    /// <summary>Builds the faces from the parsed files of one building.</summary>
-    public BspMesh(BspLevel level, TextureWad wad)
+    /// <summary>
+    /// Builds the faces from the parsed files of one building; <paramref name="picture"/> gives a texture's picture in place of the one made from the wad (a
+    /// mod's, <see cref="ModPictures"/>), or none.
+    /// </summary>
+    public BspMesh(BspLevel level, TextureWad wad, Func<WadTexture, TextureImage, TextureImage>? picture = null)
     {
-        var textures = wad.Textures.Select(t => ToImage(wad, t)).ToArray();
+        var textures = wad.Textures.Select(t => picture is null ? ToImage(wad, t) : picture(t, ToImage(wad, t))).ToArray();
         var batches = new List<MeshBatch>();
         var byModel = level.Models.Select(_ => new List<MeshBatch>()).ToArray();
         var modelOfFace = new int[level.Faces.Count];

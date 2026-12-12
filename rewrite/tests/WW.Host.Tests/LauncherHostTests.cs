@@ -139,11 +139,33 @@ public sealed class LauncherHostTests
     public void ARefusedExeIsNamedForTheLauncher()
     {
         var game = FakeGameFolder("refused-exe");
-        Assert.StartsWith("deep6.exe: its size (0 bytes", LauncherHost.ExeRefusal(game));
+        Assert.StartsWith("deep6.exe: its size (0 bytes", LauncherHost.ExeRefusal(game)!(MenuTexts.English));
         Assert.Null(LauncherHost.ExeRefusal(Path.GetDirectoryName(game)!));
-        // a deep6.exe that is not Ludmeister's mod's names no mod, nor does a folder without one
-        Assert.Null(LauncherHost.ModName(game));
-        Assert.Null(LauncherHost.ModName(Path.GetDirectoryName(game)!));
+    }
+
+    /// <summary>
+    /// The launcher's Mods page gets the installed mods (the usable ones, then the refused ones with why) and the clashes of mods chosen together: two that set
+    /// one field to different values clash, two that set it to the same value combine.
+    /// </summary>
+    [Fact]
+    public void TheLauncherListsTheInstalledModsAndTheirClashes()
+    {
+        var problems = new List<string>();
+        WW.Runner.Mods.InstalledMod Mod(string id, string name) =>
+            WW.Runner.Mods.ModShelf.Read(id, "1.0", id + " mod", [("data/items.json", "items/164/name", name)], problems)!;
+        var shelf = new WW.Runner.Mods.ModShelf([Mod("gems", "Topaz Gem"), Mod("yellow", "Yellow Gem"), Mod("same", "Topaz Gem")],
+            new Dictionary<string, string> { ["broken"] = "mod.json is not JSON" });
+        Assert.Empty(problems);
+        var (mods, clashes) = LauncherHost.ModsFor(shelf);
+        Assert.Equal(["gems", "yellow", "same", "broken"], mods.Select(m => m.Id));
+        Assert.Equal(("gems mod", "1.0", (string?)null, "mod.json is not JSON"), (mods[0].Name, mods[0].Version, mods[0].Refused, mods[3].Refused));
+        // yellow sets the name differently from both gems and same (which agree): two clashes, gems and yellow first
+        var found = clashes(["gems", "yellow", "same", "missing"]);
+        Assert.Equal(2, found.Count);
+        var clash = found[0];
+        Assert.Equal(("gems", "yellow", "gems mod and yellow mod both change items 164 name"), (clash.First, clash.Second, clash.Text));
+        Assert.Equal(2, clashes(["yellow", "gems", "same"]).Count);
+        Assert.Empty(clashes(["gems", "same"]));
     }
 
     [Fact]

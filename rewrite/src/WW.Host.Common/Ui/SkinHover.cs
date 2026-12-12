@@ -46,10 +46,11 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
     {
         const int ViewLeft = 108, ViewRight = 532, ViewBottom = 370, Below = 20, BarDown = 12, BarHeight = 5, FillHeight = 3, StateDown = 18, Top = 4;
         Roster(canvas, place, skin, values, at);
-        if (skin.Target is not { } target || at.X < 0 || values.Text("target.name") is not { Length: > 0 } name)
+        if (skin.Target is not { } target || at.X < 0 || values.Text("target.name") is not { Length: > 0 } english)
         {
             return;
         }
+        var name = writer.Shown(english);          // measured and drawn in the language pack's words
         var font = pictures.Font(target.Text.Font);
         var width = writer.Measure(font, name);
         var height = font?.Height ?? PixelFont.Height;
@@ -217,6 +218,7 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
         {
             return;
         }
+        name = writer.Shown(name);                 // a tag's game text (an item's name) in the language pack's words, the box sized to them
         var font = pictures.Font(style.Font);
         // the original's box: the name's width and the padding on its left, one column on its right
         var width = font is null ? (int)(name.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale)) + style.PadX + 1 : font.Width(name) + style.PadX + 1;

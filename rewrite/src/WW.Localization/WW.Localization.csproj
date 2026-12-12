@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The language packs' text (LOCALISATION.md): Project Fluent through Linguini, the keys of the game's texts, the
+       draw side's overlay, the pseudo-language, the translator's template and the pack's check. Copied from the Darklands Restoration's Darklands.Localization
+       (the same author's, GPL-3.0; PROVENANCE.md) and fitted to this game. No product assembly of the game's logic references it: a pack changes only what is drawn. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Host.Common.Tests" />
+  </ItemGroup>
+  <!-- the Fluent library is referenced by this project only; nothing else sees it (MIT OR Apache-2.0, THIRD-PARTY-NOTICES.md) -->
+  <ItemGroup>
+    <PackageReference Include="Linguini.Bundle" Version="0.11.0" />
+  </ItemGroup>
+</Project>

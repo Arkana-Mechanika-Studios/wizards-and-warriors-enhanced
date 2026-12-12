@@ -61,7 +61,7 @@ public sealed class PartyCreation
     private short[] _skillsBefore = [];
     private int _picks, _left;
 
-    /// <summary>The rules of the game the member is made for (<see cref="RuleSets.GameRules.Classic"/> unless set): its skill picks play them (LM-4).</summary>
+    /// <summary>The rules of the game the member is made for (<see cref="RuleSets.GameRules.Classic"/> unless set): its skill picks play them (a mod's Quick Learner bonus).</summary>
     public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
 
     /// <summary>Creation of the member for roster slot <paramref name="slot"/>, in town <paramref name="town"/>: the rolls are drawn, the race is asked.</summary>

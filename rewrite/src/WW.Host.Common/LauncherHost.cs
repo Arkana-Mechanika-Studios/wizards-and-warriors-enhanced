@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using WW.Launcher;
 using WW.Runner.Menus;
+using WW.Runner.Mods;
 
 namespace WW.Host.Common;
 
@@ -111,10 +112,10 @@ internal static class LauncherHost
         CaseInsensitivePaths.Disk.FindFolder(GameFolders.OriginalSaves(gameFolder)) ?? GameFolders.OriginalSaves(gameFolder);
 
     /// <summary>
-    /// Why the game folder's deep6.exe is not supported (<see cref="WW.Runner.Screens.NewGame.ExeRefusal"/>), or null: supported, missing (the folder check says so) or
-    /// unreadable (the game's own reading says why).
+    /// Why the game folder's deep6.exe is not supported (<see cref="WW.Runner.Screens.NewGame.ExeRefusal"/>) in the given words, or null: supported, missing (the
+    /// folder check says so) or unreadable (the game's own reading says why).
     /// </summary>
-    public static string? ExeRefusal(string gameFolder)
+    public static Func<MenuTexts, string>? ExeRefusal(string gameFolder)
     {
         try
         {
@@ -126,21 +127,25 @@ internal static class LauncherHost
         }
     }
 
-    /// <summary>The name of the mod the game folder holds (<see cref="WW.Runner.Screens.NewGame.FolderModName"/>), or null: none, or the folder cannot be read.</summary>
-    public static string? ModName(string gameFolder)
+    /// <summary>
+    /// The mods installed beside the program as the launcher's Mods page lists them (each usable one, then each refused one with why), and the clashes of
+    /// mods chosen together, each pair with its sentence.
+    /// </summary>
+    public static (IReadOnlyList<LauncherMod> Mods, Func<IReadOnlyList<string>, IReadOnlyList<LauncherModClash>> Clashes) ModsFor(ModShelf shelf)
     {
-        try
+        List<LauncherMod> mods = [.. shelf.Mods.Select(m => new LauncherMod(m.Id, m.Name, m.Version)), .. shelf.Refused.Select(r => new LauncherMod(r.Key, r.Key, "", r.Value))];
+        return (mods, chosen =>
         {
-            return WW.Runner.Screens.NewGame.FolderModName(new DirectoryGameFiles(gameFolder));
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
+            var played = chosen.Select(shelf.Find).OfType<InstalledMod>().ToList();
+            return [.. played.SelectMany((a, i) => played.Skip(i + 1).SelectMany(b => ModShelf.Clashes([a, b]).Select(text => new LauncherModClash(a.Id, b.Id, text))))];
+        });
     }
 
     private static LauncherResult Show(LauncherReason reason, string? problem, GameSettings shown, IReadOnlyDictionary<string, string> fixedRows, string settingsPath, string? notice, Func<ILauncherSurface> openSurface)
     {
+        var catalog = Packs.PackCatalog.Find(Packs.PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text);
+        var game = Directory.Exists(shown.Paths.GameFolder) ? new DirectoryGameFiles(shown.Paths.GameFolder) : null;
+        var mods = ModsFor(Packs.ModPacks.Shelf(catalog).Checked(game));      // the models against the game's, as at start
         var context = new LauncherContext(
             shown,
             fixedRows,
@@ -156,10 +161,32 @@ internal static class LauncherHost
             () => GameFolders.GogListedGone(Probes),
             () => ReportMaker.MakeFromLauncher(settingsPath),
             ExeRefusal,
-            ModName);
+            mods.Mods,
+            mods.Clashes,
+            Languages.LanguageChoice.Installed(catalog),
+            TextsIn(catalog, settingsPath));
         var surface = openSurface();
         using var disposable = surface as IDisposable;
         return new Launcher.Launcher().Run(context, surface);
+    }
+
+    /// <summary>
+    /// The launcher's words in a language pack (by its id; empty: English): the pack's <c>ww:</c> texts over the player's <c>translation.json</c> beside the
+    /// settings (the pack wins, as in the game), read once a language.
+    /// </summary>
+    public static Func<string, MenuTexts> TextsIn(Packs.PackCatalog catalog, string settingsPath)
+    {
+        var translation = Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(settingsPath)) ?? "", Translation.FileName), Console.WriteLine).Texts;
+        var read = new Dictionary<string, MenuTexts>(StringComparer.Ordinal);
+        return id =>
+        {
+            if (!read.TryGetValue(id, out var texts))
+            {
+                var pack = catalog.Language(id, out _) is { } found ? Languages.OwnTexts.Read(found, Console.WriteLine) : null;
+                read[id] = texts = pack is null ? translation : translation.Over(Languages.OwnTexts.Translated(pack.Localizer));
+            }
+            return texts;
+        };
     }
 
     // the settings file gets the launcher's changes (never a flag's value); a first start writes it even unchanged, so the launcher does not show again

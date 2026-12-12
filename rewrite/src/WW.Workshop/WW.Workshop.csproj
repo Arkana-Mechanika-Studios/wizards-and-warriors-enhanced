@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The W&W Workshop, after Darklands Restoration's Darklands.Workshop (the same author's, GPL-3.0; PROVENANCE.md): the
+       translators' text editor over a language pack, in Avalonia, built in code. New code, outside the game: nothing references it (the architecture
+       rules), and the game never loads Avalonia. Shipped as its own download, a Workshop folder unzipped into the game's folder. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>WW.Workshop</RootNamespace>
+    <ApplicationIcon>../../packaging/icon/WizardsAndWarriorsEnhanced.ico</ApplicationIcon>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <!-- the translation box: a text editor whose codes are chips the translator moves but cannot break (TranslationBox) -->
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.3.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.Workshop.Text\WW.Workshop.Text.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Workshop.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the window's icon: the program's own (the user's art, rewrite/packaging/icon) -->
+    <EmbeddedResource Include="../../packaging/icon/WizardsAndWarriorsEnhanced.ico" LogicalName="icon.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the look: Inter, the UI font (SIL OFL 1.1, as Darklands Restoration's Workshop bundles it), and the launcher's own painting and title face linked
+         from the launcher's resources (one copy in the repository): the start page's banner strip and its Cinzel title. The fonts' licences beside the program -->
+    <AvaloniaResource Include="Assets\Fonts\Inter-*.ttf" />
+    <AvaloniaResource Include="..\WW.Launcher\Resources\Cinzel-Bold.ttf" Link="Assets\Fonts\Cinzel-Bold.ttf" />
+    <AvaloniaResource Include="..\WW.Launcher\Resources\art\background.png" Link="Assets\banner.png" />
+    <None Include="Assets\Fonts\OFL-Inter.txt;..\WW.Launcher\Resources\OFL-Cinzel.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the translator's guide beside the Workshop (in a release: Workshop/docs) -->
+    <None Include="..\..\packaging\docs\TRANSLATING.md;..\..\packaging\docs\LOCALISATION.md" Link="docs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- the sample shelf (in a release: Workshop/examples/sample-languages): a few of the program's own words in three languages, never the game's -->
+    <None Include="examples\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -106,19 +106,31 @@ public sealed partial class WalkWorld
     public WW.Core.Fight.PortalState Portals => WW.Core.Fight.PortalState.Of(_spellWorld);
 
     /// <summary>
-    /// Call of Home asked the level change home (<c>gGameState</c> 14): the town it goes to (<c>gTownNumber</c>), the ask taken; null when none was made. The
-    /// spell keeps the two globals apart from the events' ENTERTOWN, which sets the same pair: the walk routes both into one level change.
+    /// Call of Home asked the level change home (<c>gGameState</c> 14): the town (<c>gTownNumber</c>) and where the party was called from (the level, the
+    /// called member's <c>gPortalHome</c> and facing), the ask taken; null when none was made. The spell keeps the two globals apart from the events' ENTERTOWN,
+    /// which sets the same pair: the walk routes both into one level change.
     /// </summary>
     // orig: PlayDeep6_ (deep6.c): the world's loop ends on gGameState 14 and ReturnToTown_ (d6spoke.c) takes the party to gTownNumber
-    public int? TakeCallOfHome()
+    public (int Town, RuleSets.HomeReturn From)? TakeCallOfHome()
     {
-        const int GoHome = 14;
+        const int GoHome = 14, AngleMask = 0x3FF;
         if (_spellWorld.GameState != GoHome)
         {
             return null;
         }
         _spellWorld.GameState = 0;
-        return _spellWorld.TownNumber;
+        var member = _spellWorld.CalledHome is >= 0 and < CreatureTable.PartySlots ? _spellWorld.CalledHome : World.Party[0];
+        var at = _spellWorld.PortalHome[member];
+        var place = new Screens.EntryPlace((int)at.X, (int)at.Y, (int)at.Z, (int)_roster[member].Angles.Y & AngleMask);
+        return (_spellWorld.TownNumber, new RuleSets.HomeReturn(_spellWorld.Spoke, place));
+    }
+
+    /// <summary>The calls home are used up (Fixed 76: the return trip was made): no member may return (<c>gPortalHRet</c> 0).</summary>
+    // new: not in the original, whose gPortalHRet nothing reads
+    public void UseUpCallsHome()
+    {
+        Array.Clear(_spellWorld.PortalHomeReturn);
+        _spellWorld.CalledHome = -1;
     }
 
     /// <summary>An item changing kind where it lies (an event's item conversion).</summary>

@@ -20,7 +20,7 @@ internal sealed partial class MenuHost
             return false;
         }
         _settings = _settings.AsPlayed(_session?.Game);          // the book shows the view distance and the y-axis as the keys left them
-        _options = new OptionsScreen(_settings, GameFiles, _optionsPlace.Page, _optionsPlace.KeyScreen, canReset: _mode == Mode.NewGame, _translation.Texts);
+        _options = new OptionsScreen(_settings, GameFiles, _optionsPlace.Page, _optionsPlace.KeyScreen, canReset: _mode == Mode.NewGame, _texts);
         _optionsFrom = _mode;
         Console.WriteLine("options: the book opens");
         Enter(Mode.Options);

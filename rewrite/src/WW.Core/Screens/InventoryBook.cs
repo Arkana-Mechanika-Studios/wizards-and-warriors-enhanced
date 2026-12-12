@@ -25,7 +25,7 @@ public sealed record SheetItems(IReadOnlyList<ItemKind> Kinds, IReadOnlyList<Ico
 // (the grid and the load, CarryLoad_ into pc +0xFC; the branches by group with an item held and without); the drawing, the member's model, the tags and the
 // info bar's lines are presentation; as the original behaves
 // tests: SessionReplayTests (the session's inventory turns), MemberSheetTests
-public sealed class InventoryBook : ISheetBook, IItemDragSeams
+public sealed partial class InventoryBook : ISheetBook, IItemDragSeams
 {
     private const int FirstWorn = 60;
     private readonly ISheetParty _party;
@@ -140,6 +140,7 @@ public sealed class InventoryBook : ISheetBook, IItemDragSeams
         _layout.PartyFields(e, _party, Member);
         _layout.BookFields(e, _party, Member, _panel, Book);
         _layout.Inventory(e, [.. Enumerable.Range(0, PackGrid.Cells).Select(CellName)], [.. Enumerable.Range(0, ClassicSheetLayout.WornSlots).Select(s => Name(FirstWorn + s))]);
+        PouchFields(e);
         Layout = _page = new ScreenLayout(e);
         var pick = _layout.Pick(Layout, pointer);
         LastPick = pick;
@@ -158,6 +159,10 @@ public sealed class InventoryBook : ISheetBook, IItemDragSeams
     private SheetTurn Holding(SheetPick pick, ScreenPointer pointer)
     {
         var click = pointer.Clicked || pointer.RightClicked;
+        if (click && PouchTakes(pick, pointer))
+        {
+            return SheetTurn.Stay;
+        }
         switch (pick.Command)
         {
             case SheetCommand.Member when pointer.Clicked:
@@ -201,6 +206,16 @@ public sealed class InventoryBook : ISheetBook, IItemDragSeams
                 slot = FirstWorn + pick.Argument;
                 covered = _record.Items[slot].Id != 0;
                 break;
+            case SheetCommand.PouchCell:
+                if (pointer.Clicked)
+                {
+                    TakeFromPouch(pick.Argument);
+                }
+                else if (pointer.RightClicked)
+                {
+                    BoxInPouch(pick.Argument);
+                }
+                return SheetTurn.Stay;
             default:
                 return SheetTurn.Stay;
         }
@@ -277,9 +292,13 @@ public sealed class InventoryBook : ISheetBook, IItemDragSeams
 
     /// <inheritdoc/>
     /// <remarks>STAND-IN(MakeInventory_): the open pack's own page (MakeInventory_ with gINVType): the state is kept, the page shows the member's
-    /// pack; the original's page reads an uninitialised local there and stops the game (C# ClassicSheetLayout.Inventory). Pouches that hold items
-    /// are planned for later (the user, 2026-11-27): the project's design notes.</remarks>
-    public void TogglePack(int slot) => OpenPack = OpenPack.Open ? (false, -1) : (true, slot);
+    /// pack; the original's page reads an uninitialised local there and stops the game (C# ClassicSheetLayout.Inventory). With switch 2.2.4 on (Fixed)
+    /// the open pouch shows its own grid over two rows of the pack (InventoryBook.Pouch.cs).</remarks>
+    public void TogglePack(int slot)
+    {
+        OpenPack = OpenPack.Open ? (false, -1) : (true, slot);
+        _pouchRow = -1;
+    }
 
     /// <inheritdoc/>
     public void GiveLine(GiveResult result, int receiver) => _party.Gave(result, receiver, Held);

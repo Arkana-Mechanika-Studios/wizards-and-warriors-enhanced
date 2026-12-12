@@ -28,7 +28,7 @@ internal sealed record TextPaint((byte R, byte G, byte B)? Fill, (byte R, byte G
 /// <param name="Pens">Each glyph's pen from <see cref="Baseline"/>'s X, canvas pixels (the squeeze applied).</param>
 /// <param name="Paint">The paint.</param>
 /// <param name="Clip">Nothing is drawn outside this rectangle (canvas pixels, right and bottom excluded).</param>
-/// <param name="Squeeze">The horizontal scale the fit chose (1: none; at least 0.9).</param>
+/// <param name="Squeeze">The horizontal scale the fit chose (1: none; at least 0.9, a language pack's line as its room needs).</param>
 // new: no original counterpart; the project's design notes (TextRun), its coordinates canvas pixels (Phase 2)
 internal sealed record TextRun(string Text, TextFace Face, float Size, (float X, float Y) Baseline, IReadOnlyList<int> Glyphs, IReadOnlyList<float> Pens,
     TextPaint Paint, (float Left, float Top, float Right, float Bottom) Clip, float Squeeze = 1);

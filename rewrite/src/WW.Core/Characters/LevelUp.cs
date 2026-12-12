@@ -261,15 +261,15 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
 
     /// <summary>
     /// The skill picks of the member's new level: the level less 1 or a quarter of the second ability, whichever is less; at least 1, and 1 below the class level
-    /// (<paramref name="classLevel"/>, the highest). Ludmeister's mod (switch LM-2): a quarter of the second ability plus half the level, halved below the class
-    /// level, at least 2.
+    /// (<paramref name="classLevel"/>, the highest). A mod's formula <see cref="RuleSets.SkillPicksRule.IntelligenceAndLevel"/> (Ludmeister's): a quarter of
+    /// the second ability plus half the level, halved below the class level, at least 2 (in Fixed at least 1: LM-2b).
     /// </summary>
     // orig: PCLevelUp_ (pccreate.c); its skill picks before the skill dialogs
     public static int SkillPicks(PartyMember member, int classLevel, RuleSets.GameRules rules)
     {
-        if (rules.IsOn(RuleSets.RuleSwitches.ModSkillPicksByIntelligence))
+        if (rules.ModRules.SkillPicks == RuleSets.SkillPicksRule.IntelligenceAndLevel)
         {
-            return ModSkillPicks(member, classLevel);
+            return ModSkillPicks(member, classLevel, rules.IsOn(RuleSets.RuleSwitches.ModSkillPicksAtLeastOne) ? 1 : 2);
         }
         var picks = member.Level - 1 < member.Abilities[1] / 4 ? member.Level - 1 : member.Abilities[1] / 4;
         return picks < 1 || member.Level < classLevel ? 1 : picks;
@@ -288,16 +288,16 @@ public sealed class LevelUp(Levels levels, Equipment equipment, GameRandom rando
         return LevelUpPause.Skills;
     }
 
-    // new: Ludmeister's mod v1.1 (switch LM-2), its PCLevelUp_+0x437 (42 bytes, read from its deep6.exe): a quarter of the second ability plus
-    // half the level, halved below the class level, at least 2
-    private static int ModSkillPicks(PartyMember member, int classLevel)
+    // new: Ludmeister's mod v1.1's formula, its PCLevelUp_+0x437 (42 bytes, read from its deep6.exe): a quarter of the second ability plus half the level,
+    // halved below the class level, at least 2 (the mod's code; Fixed's guard gives the readme's 1: least)
+    private static int ModSkillPicks(PartyMember member, int classLevel, int least)
     {
         var picks = member.Abilities[1] / 4 + member.Level / 2;
         if (member.Level < classLevel)
         {
             picks /= 2;
         }
-        return picks < 2 ? 2 : picks;
+        return picks < least ? least : picks;
     }
 
     // the spells' dialog, when a school gains a level (the focus skill raised first)

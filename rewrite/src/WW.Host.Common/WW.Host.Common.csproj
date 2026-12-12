@@ -13,6 +13,8 @@
     <ProjectReference Include="..\WW.Recording\WW.Recording.csproj" />
     <ProjectReference Include="..\WW.Launcher\WW.Launcher.csproj" />
     <ProjectReference Include="..\WW.PixelFont\WW.PixelFont.csproj" />
+    <!-- the language packs' texts (Fluent, the draw side's overlay): only the hosts see them, never the game's logic -->
+    <ProjectReference Include="..\WW.Localization\WW.Localization.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- the music's MP3 decoder (managed, MIT; approved by the user 2026-11-17): THIRD-PARTY-NOTICES.md -->
@@ -33,6 +35,10 @@
     <!-- The classic skin, data only (the game's files are named, never copied): the project's design notes -->
     <EmbeddedResource Include="Ui/classic-skin.json" LogicalName="skins/classic-skin.json" />
     <EmbeddedResource Include="Ui/classic-names.json" LogicalName="skins/classic-names.json" />
+    <!-- the texts' boxes measured on the screen tour (keys and pixels, no words: LanguageTourTests writes them with WW_WRITE_TEXT_BOXES=1) -->
+    <EmbeddedResource Include="Languages/text-boxes.json" LogicalName="WW.Host.Common.Languages.text-boxes.json" Condition="Exists('Languages/text-boxes.json')" />
+    <!-- the font builder's own pixel drawings of the letters the game's faces have no look-alike for (ours, forked from Darklands Restoration's) -->
+    <EmbeddedResource Include="Languages/PixelFonts/pixel-glyphs.txt" LogicalName="WW.Host.Common.Languages.PixelFonts.pixel-glyphs.txt" />
     <EmbeddedResource Include="Ui/classic-skin-ui2.json" LogicalName="skins/classic-skin-ui2.json" />
     <EmbeddedResource Include="Ui/classic-skin-town.json" LogicalName="skins/classic-skin-town.json" />
     <EmbeddedResource Include="Ui/classic-skin-ui3.json" LogicalName="skins/classic-skin-ui3.json" />

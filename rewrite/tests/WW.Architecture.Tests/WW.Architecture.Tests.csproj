@@ -24,5 +24,8 @@
     <ProjectReference Include="..\..\src\WW.Host.Common\WW.Host.Common.csproj" />
     <ProjectReference Include="..\..\src\WW.Host.Sdl\WW.Host.Sdl.csproj" />
     <ProjectReference Include="..\..\src\WW.Launcher\WW.Launcher.csproj" />
+    <ProjectReference Include="..\..\src\WW.Localization\WW.Localization.csproj" />
+    <ProjectReference Include="..\..\src\WW.Workshop.Text\WW.Workshop.Text.csproj" />
+    <ProjectReference Include="..\..\src\WW.Workshop\WW.Workshop.csproj" />
   </ItemGroup>
 </Project>

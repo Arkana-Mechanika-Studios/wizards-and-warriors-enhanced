@@ -10,11 +10,11 @@
     <Deterministic>true</Deterministic>
     <!-- the release: one version for every project and the program players start (each assembly's AssemblyInformationalVersion; the SDL host's
          ProductVersion reads it and prints it on the version flag); CHANGELOG.md lists each version -->
-    <Version>1.0.2</Version>
+    <Version>1.1.0</Version>
     <Product>Wizards &amp; Warriors Enhanced</Product>
     <Copyright>Copyright (C) 2026 Arkana Mechanika Studios, GPL-3.0-or-later</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
-    <!-- the version reads "1.0.2", not "1.0.2+<commit>" -->
+    <!-- the version reads "1.1.0", not "1.1.0+<commit>" -->
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <!-- build output stays out of the tree: code/build/ is ignored by git and regenerable; WW_BUILD_DIR moves it, so parallel workers in one checkout build apart -->
     <WWBuildRoot Condition="'$(WW_BUILD_DIR)' != ''">$(WW_BUILD_DIR)\</WWBuildRoot>

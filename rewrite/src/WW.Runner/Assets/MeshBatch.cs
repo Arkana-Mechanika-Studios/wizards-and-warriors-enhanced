@@ -5,7 +5,17 @@ namespace WW.Runner.Assets;
 /// <param name="Height">Height in pixels.</param>
 /// <param name="Rgba">Width x Height x 4 bytes.</param>
 // new: no original counterpart; the original keeps 8-bit pictures with shade tables and converts them in its draw routines
-public sealed record TextureImage(int Width, int Height, byte[] Rgba);
+public sealed record TextureImage(int Width, int Height, byte[] Rgba)
+{
+    /// <summary>
+    /// A finer picture of the same thing (a mod's picture larger than the original's: <see cref="ModPictures"/>), which a host that samples by texture
+    /// coordinates draws in its place; <see cref="Rgba"/> is then that picture at this size, for everything that reads pixels. Null: none.
+    /// </summary>
+    public TextureImage? Detail { get; init; }
+
+    /// <summary>The picture a host uploads to sample: the finer one when there is one, else this.</summary>
+    public TextureImage Sampled => Detail ?? this;
+}
 
 /// <summary>How a mesh batch is drawn.</summary>
 // orig: Part_Draw_ (model.c) polygon flag tests (masked 0x40, translucent 0x20, two-sided 0x80)

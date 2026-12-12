@@ -65,7 +65,7 @@ public static class SaveGameWriter
         Text(save.Description, 0, now.Description, DescriptionBytes);
         Text(save.Date, 0, now.DateText, DateBytes);
         // the program's rules record (none for Classic: the original's layout) and its own game record (none when it keeps nothing)
-        save.Gap = SaveGap.Join(RulesRecord.Write(now.GameRules.Preset), ExtrasRecord.Write(now.Extras, now.GameRules.Mod));
+        save.Gap = SaveGap.Join(RulesRecord.Write(now.GameRules.Preset), ExtrasRecord.Write(now.Extras, SavedMods.MarksOf(now)));
         if (save.Archive is { } archive)
         {
             save.Archive = Archive(GameArchive.Parse(archive), now).Bytes();

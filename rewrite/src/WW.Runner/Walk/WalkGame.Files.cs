@@ -21,13 +21,25 @@ public sealed partial class WalkGame
     /// </summary>
     public WorkingFiles Folder => _home?.Folder ?? (_ownFolder ??= _walkStart.SaveBytes.Length > 0 ? WorkingFiles.FromSave(_walkStart.SaveBytes.ToArray()) : WorkingFiles.Empty);
 
-    // a save's game becomes the town's: the town's party to the roster, then the roster and the levels' segments from the save's archive
+    /// <summary>
+    /// The game's files as this game plays them (its mods' changes, pictures and models laid in): the town's, else the start's; null when a test made the walk
+    /// without files. A load that plays other mods changes them; the drawing follows (a host draws the game's pictures and models from these).
+    /// </summary>
+    public Assets.IGameFiles? Files => _home?.Files ?? _walkStart.Files;
+
+    // a save's game becomes the town's: its mods' files (the loaded game's mods may not be the one's before), the town's party to the roster, then the
+    // roster and the levels' segments from the save's archive, less the stock files of the shops a mod joining at this load restocks
     // orig: RestoreCurrentGame_, RestoreArchive_ (segwrite.c); PartyToInn_, and the save's archive restored (ROSTER.DAT, D6SEGnn.GAM ...)
-    private void RestoreHome(TownGame home, byte[] save)
+    private static void RestoreHome(TownGame home, byte[] save, WalkStart start)
     {
+        home.Play(start.Files ?? home.Files);
         home.Folder = WorkingFiles.FromSave(save);
         home.Restore(GameArchive.OfSave(save));
         home.RestoreGuild();
+        foreach (var file in start.Restock)
+        {
+            home.Folder.Files.Set(file, null);
+        }
     }
 
     private WalkWorld? _mapped;
@@ -111,9 +123,17 @@ public sealed partial class WalkGame
         Journals().FlushAll(LocalMembers());
     }
 
-    // the journal's set-up: a member's journal, the fonts, the index's top names (jindexDEFSTR: D6STRING 7500 to 7503)
+    // the journal's set-up: a member's journal, the fonts, the index's top names (jindexDEFSTR: D6STRING 7500 to 7503), the experience page's pages by the
+    // member's whole record (Fixed 8.9: every class)
     private JournalSetup JournalSetupOf() =>
-        new(JournalOf, _walkStart.JournalFonts, [.. Enumerable.Range(7500, 4).Select(n => _start.Texts?.Strings.Text(n) ?? "")]);
+        new(JournalOf, _walkStart.JournalFonts, [.. Enumerable.Range(7500, 4).Select(n => _start.Texts?.Strings.Text(n) ?? "")])
+        {
+            ExperiencePages = member => Screens.ScreenValues.Saved(this, member) is { } saved ? Core.Screens.JournalClasses.Pages(saved, Rules) : 1,
+            Words = JournalWords,
+        };
+
+    /// <summary>A language pack's words the journal's entries are laid out in (the host's, with a pack); null: the English, as the original.</summary>
+    public Func<string, bool, int, IReadOnlyList<string>>? JournalWords { get; set; }
 
     // a member's journal: the file of its roster slot in the working files, its journal opened and written there first
     // orig: PCJournal_ (journal.c); GetPCJournal_ with the record's +4, then FlushPCJournal_, before the page reads the file

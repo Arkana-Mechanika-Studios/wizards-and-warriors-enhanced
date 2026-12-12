@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WW.Runner.Menus;
 
 namespace WW.Launcher;
 
@@ -117,10 +118,10 @@ public static partial class GameFolders
     /// <summary>The places to look, in order.</summary>
     public static IEnumerable<(string Folder, string Source)> Candidates(string programFolder, GameFolderProbes probes)
     {
-        yield return (programFolder, "the program's folder");
+        yield return (programFolder, LauncherTexts.Source("programFolder"));
         if (Directory.GetParent(Path.TrimEndingDirectorySeparator(programFolder)) is { } parent)
         {
-            yield return (parent.FullName, "the folder above the program");
+            yield return (parent.FullName, LauncherTexts.Source("aboveProgram"));
         }
         if (probes.Linux is { } linux)
         {
@@ -132,20 +133,20 @@ public static partial class GameFolders
         }
         foreach (var path in GogRegistrations(probes))
         {
-            yield return (path, "GOG's registration");
+            yield return (path, LauncherTexts.Source("gogRegistration"));
         }
         foreach (var library in SteamLibraryFolders(probes))
         {
-            yield return (Path.Combine(library, "steamapps", "common", FolderName), "Steam's library");
+            yield return (Path.Combine(library, "steamapps", "common", FolderName), LauncherTexts.Source("steamLibrary"));
         }
-        yield return (@"C:\GOG Games\" + FolderName, "GOG's default folder");
-        yield return (@"C:\Program Files (x86)\GOG Galaxy\Games\" + FolderName, "GOG's default folder");
-        yield return (@"C:\Program Files (x86)\Steam\steamapps\common\" + FolderName, "Steam's default folder");
+        yield return (@"C:\GOG Games\" + FolderName, LauncherTexts.Source("gogDefault"));
+        yield return (@"C:\Program Files (x86)\GOG Galaxy\Games\" + FolderName, LauncherTexts.Source("gogDefault"));
+        yield return (@"C:\Program Files (x86)\Steam\steamapps\common\" + FolderName, LauncherTexts.Source("steamDefault"));
         foreach (var drive in probes.FixedDrives)
         {
-            yield return (Path.Combine(drive, FolderName), "a usual folder");
-            yield return (Path.Combine(drive, "Games", FolderName), "a usual folder");
-            yield return (Path.Combine(drive, "GOG Games", FolderName), "a usual folder");
+            yield return (Path.Combine(drive, FolderName), LauncherTexts.Source("usual"));
+            yield return (Path.Combine(drive, "Games", FolderName), LauncherTexts.Source("usual"));
+            yield return (Path.Combine(drive, "GOG Games", FolderName), LauncherTexts.Source("usual"));
         }
     }
 

@@ -12,17 +12,106 @@ namespace WW.Host.Common.Ui;
 /// lines are drawn smoothed (<see cref="HdOriginalLines"/>); in <see cref="TextMode.Original"/> glyph by glyph as the original.
 /// </summary>
 // new: no original counterpart; replaces Text_FGSTR_, DisplayDialogText_, DisplayDialogAlign3_ with a drawing from the skin's fonts
-internal sealed class SkinWriter(SkinPictures pictures)
+internal sealed partial class SkinWriter(SkinPictures pictures)
 {
     private readonly HdOriginalLines _hdOriginal = new();
 
-    /// <summary>How the text is drawn (the setting <c>display.text</c>); the original's bitmap glyphs unless set.</summary>
-    public TextMode Mode { get; set; } = TextMode.Original;
+    private TextMode _mode = TextMode.Original;
+
+    /// <summary>
+    /// How the text is drawn (the setting <c>display.text</c>); the original's bitmap glyphs unless set; HD whatever it is set to while a language pack
+    /// uses letters the game's fonts lack (<see cref="Languages.LanguageOverlay.NeedsHd"/>).
+    /// </summary>
+    public TextMode Mode { get => Language is { NeedsHd: true } ? TextMode.Hd : _mode; set => _mode = value; }
 
     private FontSet? _fonts;
 
     /// <summary>The faces of the HD text (the shipped set unless set; read when HD text is first drawn).</summary>
     public FontSet Fonts { get => _fonts ??= FontSet.Default; set => _fonts = value; }
+
+    private Languages.LanguageOverlay? _language;
+
+    /// <summary>
+    /// The language pack the texts are drawn in (null: the English as given): each text is turned into the pack's words here, where it is drawn, and
+    /// nowhere else; its own HD fonts draw it where it brings them.
+    /// </summary>
+    public Languages.LanguageOverlay? Language
+    {
+        get => _language;
+        set
+        {
+            _language = value;
+            _fonts = value?.Fonts;
+        }
+    }
+
+    /// <summary>
+    /// Whether a line is drawn in HD: in HD lettering; else, with a language pack, a line holding a letter its font lacks (a letter the pack's own pixel fonts
+    /// do not draw: the HD text is the fallback for it).
+    /// </summary>
+    private bool InHd(FontImage? font, string text) =>
+        Mode == TextMode.Hd || ((Language is not null || HdFallback) && font is not null && text.Any(c => c > '~' && !font.Has(c)));
+
+    /// <summary>Whether a line holding a letter its font lacks is drawn in HD without a language pack set (the translators' preview of a pack's texts).</summary>
+    public bool HdFallback { get; init; }
+
+    /// <summary>A text as it is drawn: the language pack's words for it, or the text itself (no pack, or none of its words for it).</summary>
+    public string Shown(string text) => Language?.Overlay.Translate(text) ?? text;
+
+    /// <summary>
+    /// Whether the message windows show their messages broken afresh (HD, or any language pack: a translated message is broken at the window's width in
+    /// the font that draws it), not the game's own broken lines.
+    /// </summary>
+    public bool Rebreaks => Mode == TextMode.Hd || Language is not null;
+
+    /// <summary>
+    /// A text broken at <paramref name="width"/> as <see cref="Broken(TextStyle, string, int)"/> breaks it, in the language pack's words: the pieces of a
+    /// translated text are marked as the pack's (drawn as they are, never looked up again).
+    /// </summary>
+    public IEnumerable<string> ShownBroken(TextStyle style, string text, int width)
+    {
+        var shown = Shown(text);
+        foreach (var piece in Broken(style, shown, width))
+        {
+            if (!ReferenceEquals(shown, text))
+            {
+                Language?.Overlay.Drawn(piece);
+            }
+            yield return piece;
+        }
+    }
+
+    // a message's colour parts in the pack's words: each part's own when every part with letters is translated; else a speaker's "NAME:" part its own
+    // and the line after it whole in its last part's colour (a line with a keyword in its own colour); else the whole in its last part's colour; else the
+    // parts the pack translates
+    private IReadOnlyList<(byte Colour, string Text)> ShownParts(IReadOnlyList<(byte Colour, string Text)> parts)
+    {
+        // the parts looked up without counting a part no key gives (the line or the whole may be one); counted when drawn as they are
+        var shown = parts.Select(p => (p.Colour, Text: Language?.Overlay.Try(p.Text) ?? p.Text)).ToList();
+        var changed = shown.Select((p, i) => !ReferenceEquals(p.Text, parts[i].Text)).ToList();
+        if (changed.Contains(true) && parts.Select((p, i) => changed[i] || !p.Text.Any(char.IsLetter)).All(c => c))
+        {
+            return shown;
+        }
+        if (parts.Count >= 2)
+        {
+            var line = string.Concat(parts.Skip(1).Select(p => p.Text));
+            if (parts[0].Text.TrimEnd(' ').EndsWith(':') && Language?.Overlay.Try(line) is { } said)
+            {
+                return [shown[0], (parts[^1].Colour, said)];
+            }
+            var whole = string.Concat(parts.Select(p => p.Text));
+            if (Language?.Overlay.Try(whole) is { } words)
+            {
+                return [(parts[^1].Colour, words)];
+            }
+        }
+        foreach (var (_, text) in parts)
+        {
+            Shown(text);                       // drawn as they are: counted where no key gives them
+        }
+        return changed.Contains(true) ? shown : parts;
+    }
 
     /// <summary>When set, every line written is added to it (the HD text's checks).</summary>
     public List<WrittenLine>? Written { get; set; }
@@ -40,12 +129,24 @@ internal sealed class SkinWriter(SkinPictures pictures)
         {
             parts = [.. lines.Select(l => (IReadOnlyList<(byte Colour, string Text)>)[(DefaultColour, l)])];
         }
-        if (Mode == TextMode.Hd && messages is { Count: > 0 })
+        var translated = new HashSet<int>();
+        if (Rebreaks && messages is { Count: > 0 })
         {
-            parts = messages;
+            parts = Language is null ? messages : [.. messages.Select(ShownParts)];
+            translated = [.. Enumerable.Range(0, messages.Count).Where(i => !ReferenceEquals(parts[i], messages[i]))];
         }
-        var width = dialog.Width > 0 ? dialog.Width : Mode == TextMode.Hd ? WindowWidth : 0;
-        var coloured = parts.SelectMany(p => width > 0 ? Broken(style, p, width) : [p]).ToList();
+        var width = dialog.Width > 0 ? dialog.Width : Rebreaks ? WindowWidth : 0;
+        var coloured = new List<IReadOnlyList<(byte Colour, string Text)>>();
+        for (var m = 0; m < parts.Count; m++)
+        {
+            var pieces = width > 0 ? Broken(style, parts[m], width).ToList() : [parts[m]];
+            // a translated message's lines are the pack's words: drawn as they are, never looked up again
+            foreach (var text in translated.Contains(m) ? pieces.SelectMany(p => p.Select(r => r.Text).Append(string.Concat(p.Select(r => r.Text)))) : [])
+            {
+                Language?.Overlay.Drawn(text);
+            }
+            coloured.AddRange(pieces);
+        }
         var shown = Math.Min(dialog.Lines, coloured.Count);
         var font = pictures.Font(style.Font);
         for (var i = 0; i < shown; i++)
@@ -73,7 +174,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
                 x += font is null ? text.Length * PixelFont.Advance : font.Width(text);
             }
             var whole = string.Concat(runs.Select(r => r.Text));
-            Record("dialog", whole, whole, box, place, (dialog.X, y, x, y + (font?.Height ?? PixelFont.Height)), false, null, false);
+            Record("dialog", whole, whole, box, place, (dialog.X, y, x, y + (font?.Height ?? PixelFont.Height)), false, null, false, font);
         }
     }
 
@@ -137,6 +238,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
     // orig: DisplayDialogAlign3_, FixFormatDialogWindow_, ReformDialogStrings_ (dialog.c)
     public void TextWindow(ICanvas canvas, UiPlacement place, TextWindowSkin window, string text)
     {
+        text = Shown(text);
         var font = pictures.Font(window.Font);
         var lines = text.Split('~').ToList();
         for (var i = 0; i < window.Rows.Count && i < lines.Count; i++)
@@ -170,17 +272,22 @@ internal sealed class SkinWriter(SkinPictures pictures)
             {
                 Write(canvas, place, font, line, window.Centre - (width / 2), window.Rows[i], colour);
                 var left = window.Centre - (width / 2);
-                Record("window", line, line, box, place, (left, window.Rows[i], left + width, window.Rows[i] + (font?.Height ?? PixelFont.Height)), false, null, false);
+                Record("window", line, line, box, place, (left, window.Rows[i], left + width, window.Rows[i] + (font?.Height ?? PixelFont.Height)), false, null, false, font);
             }
         }
     }
 
-    /// <summary>A text in a box: its lines ('~' parts them, as the requests' and the save slots' texts) in the style's font, placed in the box.</summary>
+    /// <summary>A text in a box: its lines ('~' parts them, as the requests' and the save slots' texts) in the style's font, placed in the box; as typed when asTyped (a name, a map note).</summary>
     // orig: Font_RevStrMax_, Text_XY_ (font.c); our renderer's own glyph widths, truncation and pen coordinates
     // orig: Text_GetXY_ (font.c); our renderer's own glyph widths, truncation and pen coordinates
     // orig: PlotScrollName_, PlotDoubleName_ (d6spoke.c); our renderer's own glyph widths, truncation and pen coordinates
-    public void Text(ICanvas canvas, UiPlacement place, TextStyle style, string text, (int Left, int Top, int Right, int Bottom) e, bool shadowLayer = false)
+    public void Text(ICanvas canvas, UiPlacement place, TextStyle style, string text, (int Left, int Top, int Right, int Bottom) e, bool shadowLayer = false,
+        bool asTyped = false)
     {
+        var words = asTyped ? text : Shown(text);
+        // the pack's words (translated here, or already the pack's: a broken message's line, our own words): fitted to the box whole (no longer the original's line)
+        var translated = !asTyped && (!ReferenceEquals(words, text) || Language?.IsPacks(text) == true);
+        text = words;
         var font = pictures.Font(style.Font);
         var lines = text.Split('~');
         var step = style.Step > 0 ? style.Step : (font?.Height ?? PixelFont.Height) + 2;
@@ -199,41 +306,46 @@ internal sealed class SkinWriter(SkinPictures pictures)
             var fit = new LineFit(Anchor(style, e), top + (i * step), style.Align, room, e)
             {
                 Tail = i == lines.Length - 1 ? style.Cursor.Length : 0, Size = style.HdSize > 0 ? style.HdSize : 1, Centred = style.Fit == "box" && lines.Length == 1,
-                Free = style.Fit == "box",
+                Free = style.Fit == "box" || translated, Whole = translated,
             };
             if (Hd(canvas, place, font, HdParts(style, line, i == lines.Length - 1), fit, shadowLayer, "text", cuts, line))
             {
                 continue;                                 // HD: the whole line (a name the original cuts fits whole where it can), fitted to the room
             }
             var given = line;
-            while (lineFont is not null && line.Length > 1 && lineFont.Width(line) > room && style.Align != "Left")
+            // the pack's words wider than the room: narrowed to it, never cut (LanguageCheck's warning); the game's English is cut as the original cuts
+            var narrow = translated && lineFont is not null && room > 0 && lineFont.Width(line) > room ? room / (float)lineFont.Width(line) : 1f;
+            while (narrow == 1f && lineFont is not null && line.Length > 1 && lineFont.Width(line) > room && style.Align != "Left")
             {
                 line = line[..^1];
             }
             var shown = line;
-            var width = lineFont?.Width(line) ?? (int)(line.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale));
-            var left = style.Align.Equals("Centre", StringComparison.OrdinalIgnoreCase) ? ((e.Left + e.Right + 1) / 2) - (width / 2)
+            var width = narrow < 1f ? room : lineFont?.Width(line) ?? (int)(line.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale));
+            // a narrowed line fills the room: it starts at the room's left whatever the alignment
+            var left = narrow < 1f ? e.Left + Math.Max(0, style.X)
+                : style.Align.Equals("Centre", StringComparison.OrdinalIgnoreCase) ? ((e.Left + e.Right + 1) / 2) - (width / 2)
                 : style.Align.Equals("Right", StringComparison.OrdinalIgnoreCase) ? e.Right - style.X - width : e.Left + style.X;
             var lineTop = top + (i * step) + (lineFont is not null && font is not null ? (font.Height - lineFont.Height) / 2 : 0);
             var start = left;
+            float pen = left;
             if (style.Align.Equals("Left", StringComparison.OrdinalIgnoreCase) && Speaker(line) is { } spoken)
             {
                 // the speaker's name in its colour, the rest in the line's
                 var name = line[..spoken.Length];
-                Write(canvas, place, lineFont, name, left, lineTop, spoken.Colour);
+                Write(canvas, place, lineFont, name, pen, lineTop, spoken.Colour, narrow: narrow);
                 // the rest at the cursor the name's glyphs left (Font_DrawString_: each glyph's width and the spacing), as the dialog window's runs
-                left += lineFont?.Width(name) ?? (int)(name.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale));
+                pen += (lineFont?.Width(name) ?? (int)(name.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale))) * narrow;
                 line = line[spoken.Length..];
             }
-            Write(canvas, place, lineFont, line, left, lineTop, style.Rgb, shadowLayer);
+            Write(canvas, place, lineFont, line, pen, lineTop, style.Rgb, shadowLayer, narrow);
             if (i == lines.Length - 1 && style.Cursor.Length > 0)
             {
                 // the cursor at the pen's place after the line (Text_CHXY_ at the text's x plus Font_StrWidth_)
                 // orig: MsgReqInputStrVerify_, MsgReqSpokeInputStrVerify_ (msgreq.c)
-                Write(canvas, place, lineFont, style.Cursor, left + width, lineTop, style.Rgb, shadowLayer);
+                Write(canvas, place, lineFont, style.Cursor, pen + width, lineTop, style.Rgb, shadowLayer);
             }
             Record("text", given, shown, e, place,
-                (start, lineTop, start + width, lineTop + (lineFont?.Height ?? PixelFont.Height)), shadowLayer, null, cuts);
+                (start, lineTop, start + width, lineTop + (lineFont?.Height ?? PixelFont.Height)), shadowLayer, null, cuts, lineFont);
         }
     }
 
@@ -295,7 +407,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
     private List<(string Text, (byte R, byte G, byte B) Colour)> HdParts(TextStyle style, string line, bool last)
     {
         var parts = new List<(string Text, (byte R, byte G, byte B) Colour)>();
-        if (Mode != TextMode.Hd)
+        if (!InHd(pictures.Font(style.Font), line))
         {
             return parts;
         }
@@ -312,33 +424,12 @@ internal sealed class SkinWriter(SkinPictures pictures)
         return parts;
     }
 
-    // the speakers' colours of the values shown (DialogSpeakers: "speaker:NAME", "speaker:*" for any other name)
-    private Dictionary<string, (byte R, byte G, byte B)> _speakers = [];
-
-    // orig: SetDialogFontColor_ (font.c); our renderer's own per-speaker text colours
-    public void Speakers(PanelValues values) =>
-        _speakers = values.Texts.Where(t => t.Key.StartsWith(DialogSpeakers.Prefix, StringComparison.Ordinal))
-            .ToDictionary(t => t.Key[DialogSpeakers.Prefix.Length..], t => Colours.Of(t.Value));
-
-    // a line said by someone ("NAME: ..."): its "NAME: " part's length and the speaker's colour, or null
-    private (int Length, (byte R, byte G, byte B) Colour)? Speaker(string line)
-    {
-        const int LongestName = 32;
-        var colon = line.IndexOf(": ", StringComparison.Ordinal);
-        if (_speakers.Count == 0 || colon <= 0 || colon > LongestName)
-        {
-            return null;
-        }
-        var name = line[..colon];
-        return _speakers.TryGetValue(name, out var colour) ? (colon + 2, colour) : null;
-    }
-
     // a line in HD (Hd mode, a font of the skin the font set draws): its runs drawn, or its outline plane's plate; false: drawn the original's way.
     // given: the line as the checks name it (without the cursor the parts may end with)
     private bool Hd(ICanvas canvas, UiPlacement place, FontImage? font, IReadOnlyList<(string Text, (byte R, byte G, byte B) Colour)> parts, LineFit fit,
         bool outlineLayer, string kind, bool originalCuts, string given)
     {
-        if (Mode != TextMode.Hd || font is null || parts.Count == 0 || pictures.KeyOf(font) is not { } key)
+        if (font is null || parts.Count == 0 || !InHd(font, string.Concat(parts.Select(p => p.Text))) || pictures.KeyOf(font) is not { } key)
         {
             return false;
         }
@@ -366,38 +457,46 @@ internal sealed class SkinWriter(SkinPictures pictures)
                 _hdOriginal.DrawAt(canvas, place, font, strip, c.ToString(), x, y, colour);
             }
         }
-        Record(kind, given, laid.Shown, fit.Box, place, default, outlineLayer, laid, originalCuts);
+        Record(kind, given, laid.Shown, fit.Box, place, default, outlineLayer, laid, originalCuts, font);
         return true;
     }
 
     // a line drawn, for the checks (only when Written is set): a bitmap line's rectangle on the 640 x 480 screen, an HD line's fit and runs
     private void Record(string kind, string text, string shown, (int, int, int, int) box, UiPlacement place, (int X0, int Y0, int X1, int Y1) rect, bool outline,
-        LaidLine? laid, bool originalCuts)
+        LaidLine? laid, bool originalCuts, FontImage? font)
     {
         if (Written is null)
         {
             return;
         }
         var (x0, y0, x1, y1) = laid is null ? place.ToCanvas(rect.X0, rect.Y0, rect.X1, rect.Y1) : default;
-        Written.Add(new WrittenLine(kind, text, shown, box, (x0, y0, x1, y1), laid?.Shrink ?? 1, laid?.Squeeze ?? 1, laid?.Runs ?? [], outline, originalCuts));
+        Written.Add(new WrittenLine(kind, text, shown, box, (x0, y0, x1, y1), laid?.Shrink ?? 1, laid?.Squeeze ?? 1, laid?.Runs ?? [], outline, originalCuts)
+        {
+            Font = font is null ? "" : pictures.KeyOf(font) ?? "",
+        });
     }
 
     /// <summary>
     /// A line in a game font at a place of the 640 x 480 screen: in HD mode an HD line from there (its room the line's own width: the boxes drawn round
-    /// it are the bitmap's), else glyph by glyph (smoothed in HD original mode); without the font, the host's plain letters at the same place.
+    /// it are the bitmap's), else glyph by glyph (smoothed in HD original mode); without the font, the host's plain letters at the same place. With a
+    /// <paramref name="room"/> (above 0), a line wider than it is narrowed to fit it whole, as <see cref="Text"/> draws a pack's words in their box.
     /// </summary>
     // orig: Font_DrawString_, Text_FGSTR_ (font.c); our renderer's own tinted glyph strips and shadow pass
     // orig: Text_FGSGSTR_, Text_DSTR_ (font.c); our renderer's own tinted glyph strips and shadow pass
     // orig: Text_CHXY_, Text_STRXY_ (font.c); our renderer's own tinted glyph strips and shadow pass
     // orig: Font_FgBgSg_ (font.c); our renderer's own tinted glyph strips and shadow pass
-    public void Line(ICanvas canvas, UiPlacement place, FontImage? font, string line, int x, int y, (byte R, byte G, byte B) tint)
+    public void Line(ICanvas canvas, UiPlacement place, FontImage? font, string line, int x, int y, (byte R, byte G, byte B) tint, int room = 0)
     {
-        var width = Measure(font, line);
-        var box = (x, y, x + width - 1, y + (font?.Height ?? PixelFont.Height) - 1);
-        if (!Hd(canvas, place, font, [(line, tint)], new LineFit(x, y, "Left", width, box) { Free = true }, false, "line", false, line))
+        var measured = Measure(font, line);
+        var fits = room > 0 && measured > room;
+        var box = (x, y, x + (fits ? room : measured) - 1, y + (font?.Height ?? PixelFont.Height) - 1);
+        if (!Hd(canvas, place, font, [(line, tint)], new LineFit(x, y, "Left", fits ? room : measured, box) { Free = true, Whole = fits }, false, "line", false, line))
         {
-            Write(canvas, place, font, line, x, y, tint);
-            Record("line", line, line, box, place, (x, y, x + width, y + (font?.Height ?? PixelFont.Height)), false, null, false);
+            // the bitmap line narrowed by its glyphs' own width, as Text narrows it
+            var narrow = room > 0 && font is not null && font.Width(line) > room ? room / (float)font.Width(line) : 1f;
+            var width = narrow < 1f ? room : measured;
+            Write(canvas, place, font, line, x, y, tint, narrow: narrow);
+            Record("line", line, line, box, place, (x, y, x + width, y + (font?.Height ?? PixelFont.Height)), false, null, false, font);
         }
     }
 
@@ -407,7 +506,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
     /// </summary>
     public int Measure(FontImage? font, string text, float size = 0)
     {
-        if (Mode == TextMode.Hd && font is not null && pictures.KeyOf(font) is { } key && TextLayout.Width(Fonts, key, font, text, size > 0 ? size : 1) is { } hd)
+        if (InHd(font, text) && font is not null && pictures.KeyOf(font) is { } key && TextLayout.Width(Fonts, key, font, text, size > 0 ? size : 1) is { } hd)
         {
             return (int)MathF.Ceiling(hd);
         }
@@ -428,6 +527,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
     public void Label(ICanvas canvas, UiPlacement place, FontImage? font, string text, (int Left, int Top, int Right, int Bottom) box, (int X, int Y) pad,
         (byte R, byte G, byte B) tint, float size = 1)
     {
+        text = Shown(text);
         var fit = new LineFit((box.Left + box.Right + 1) / 2f, box.Top + pad.Y, "Centre", box.Right - box.Left + 1, box) { Centred = true, Free = true, Size = size };
         if (!Hd(canvas, place, font, [(text, tint)], fit, false, "label", false, text))
         {
@@ -435,8 +535,10 @@ internal sealed class SkinWriter(SkinPictures pictures)
         }
     }
 
-    // a bitmap line glyph by glyph (or smoothed whole: HD original), or the host's plain letters where there is no font
-    private void Write(ICanvas canvas, UiPlacement place, FontImage? font, string line, int x, int y, (byte R, byte G, byte B) tint, bool shadowLayer = false)
+    // a bitmap line glyph by glyph (or smoothed whole: HD original), or the host's plain letters where there is no font; narrow (below 1: a language
+    // pack's line wider than its box) scales each glyph and its advance across, placed at the window's pixels, its height kept
+    private void Write(ICanvas canvas, UiPlacement place, FontImage? font, string line, float x, int y, (byte R, byte G, byte B) tint, bool shadowLayer = false,
+        float narrow = 1f)
     {
         var strip = shadowLayer ? font?.Shadow : font?.Picture;
         if (shadowLayer && strip is null)
@@ -451,7 +553,7 @@ internal sealed class SkinWriter(SkinPictures pictures)
         }
         if (Mode == TextMode.HdOriginal)
         {
-            _hdOriginal.Draw(canvas, place, font, strip, line, x, y, tint);
+            _hdOriginal.Draw(canvas, place, font, strip, line, x, y, tint, narrow);
             return;
         }
         foreach (var c in line)
@@ -460,10 +562,10 @@ internal sealed class SkinWriter(SkinPictures pictures)
             var width = font.Widths[glyph];
             if (width > 0)
             {
-                var (x0, y0, x1, y1) = place.ToCanvas(x, y, x + width, y + font.Height);
+                var (x0, y0, x1, y1) = place.ToCanvas(x, y, x + (width * narrow), y + font.Height);
                 canvas.Image(strip, font.Left[glyph], 0, width, font.Height, x0, y0, x1, y1, tint, place.Sampling);
             }
-            x += width + font.Spacing;
+            x += (width + font.Spacing) * narrow;
         }
     }
 }
@@ -481,4 +583,8 @@ internal sealed class SkinWriter(SkinPictures pictures)
 /// <param name="OriginalCuts">The original cuts this line (too wide for its room, centred or right-aligned).</param>
 // new: no original counterpart; a check of the drawing
 internal sealed record WrittenLine(string Kind, string Text, string Shown, (int Left, int Top, int Right, int Bottom) Box, (float X0, float Y0, float X1, float Y1) Rect,
-    float Shrink, float Squeeze, IReadOnlyList<TextRun> Runs, bool Outline, bool OriginalCuts);
+    float Shrink, float Squeeze, IReadOnlyList<TextRun> Runs, bool Outline, bool OriginalCuts)
+{
+    /// <summary>The skin's key of the font the line is drawn in ("" without one).</summary>
+    public string Font { get; init; } = "";
+}

@@ -67,7 +67,7 @@ internal sealed partial class WalkSession : IDisposable
         _sound = sound;
         Drawing = drawing;
         _game = game;
-        (_drawnModels, _drawnBsps) = (game.ModelNames, game.BspNames);
+        (_drawnModels, _drawnBsps, _drawnFiles) = (game.ModelNames, game.BspNames, game.Files);
         _options = options;
         _runner = new GameRunner(game.Main);
         _clock = new FrameClock(FrameClock.RefreshMs(window.RefreshRate, drawing.WaitsForRefresh));
@@ -89,6 +89,7 @@ internal sealed partial class WalkSession : IDisposable
     public Func<IReadOnlyList<string>, IReadOnlyList<string>, IWalkDrawing>? Redraw { get; init; }
 
     private IReadOnlyList<string> _drawnModels, _drawnBsps;
+    private Runner.Assets.IGameFiles? _drawnFiles;
 
     /// <summary>
     /// The walk's scene changed level since the drawing was made (in the last frame): a drawing for the new level's names, before the next frame (the frame of
@@ -96,11 +97,13 @@ internal sealed partial class WalkSession : IDisposable
     /// </summary>
     public void FollowTheLevel()
     {
-        if (Redraw is not { } make || (ReferenceEquals(_game.ModelNames, _drawnModels) && ReferenceEquals(_game.BspNames, _drawnBsps)))
+        // a load that plays other mods changes the game's files (their pictures and models) as well
+        if (Redraw is not { } make
+            || (ReferenceEquals(_game.ModelNames, _drawnModels) && ReferenceEquals(_game.BspNames, _drawnBsps) && ReferenceEquals(_game.Files, _drawnFiles)))
         {
             return;
         }
-        (_drawnModels, _drawnBsps) = (_game.ModelNames, _game.BspNames);
+        (_drawnModels, _drawnBsps, _drawnFiles) = (_game.ModelNames, _game.BspNames, _game.Files);
         Drawing.Dispose();
         Drawing = make(_drawnModels, _drawnBsps);
     }
@@ -174,9 +177,7 @@ internal sealed partial class WalkSession : IDisposable
         }
         times?.Mark(FrameTimes.Phase.Input);
         var elapsed = _clock.Next();
-        // Escape is the menu's key in the world; a 2D screen of the game gets it as a typed key (its requests' cancel), and so does the talk (its way out)
-        var typed = window.TakeTyped();
-        typed = TakesEscape ? typed : typed.Replace(((char)Escape).ToString(), "", StringComparison.Ordinal);
+        var typed = Typed(window, scripted);
         // the pointer goes to the game in its 640 x 480 through the interface's placement (anchored panels, a scaled screen), as the rules' input always was
         var (screenX, screenY) = Drawing.ToScreen(window.MousePixel.X, window.MousePixel.Y, window.Pixels);
         // the mouse's relative motion of the frame goes to the look
@@ -218,6 +219,15 @@ internal sealed partial class WalkSession : IDisposable
         Measured(input.ElapsedMilliseconds, output);
         CollectAfterLoad(output.Scene.Spoke);
         return true;
+    }
+
+    // the keys typed this frame: Escape is the menu's key in the world; a 2D screen of the game gets it as a typed key (its requests' cancel), and so does
+    // the talk (its way out); a language pack's keyword is typed in its words, the game given the keyword's English (never in a scripted run: no pack there)
+    private string Typed(IHostWindow window, bool scripted)
+    {
+        var typed = window.TakeTyped();
+        typed = TakesEscape ? typed : typed.Replace(((char)Escape).ToString(), "", StringComparison.Ordinal);
+        return Drawing.Skin?.Language is { } language && !scripted ? language.Talk.Keys(window, typed, Talking && !InScreen) : typed;
     }
 
     // what the host keeps of the frame's output; the look's hold of the cursor: the system's pointer is held with it, so its motion has no edge

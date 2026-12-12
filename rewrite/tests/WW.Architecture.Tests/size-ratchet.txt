@@ -5,9 +5,9 @@ file WW.Core/Creatures/CreatureTurn.cs 653
 file WW.Core/Events/EventInstructions.cs 987
 file WW.Core/Fight/AttackQueue.cs 769
 file WW.Core/Fight/BlowLanding.cs 1095
-file WW.Core/Fight/SpellCollide.cs 1131
+file WW.Core/Fight/SpellCollide.cs 1099
 file WW.Core/Fight/SpellEffects.cs 694
-file WW.Core/Items/Inventory.cs 704
+file WW.Core/Items/Inventory.cs 703
 file WW.Core/Items/Traps.cs 603
 file WW.Core/Missiles/MissileFlight.cs 618
 file WW.Core/Physics/WorldMover.cs 794
@@ -19,7 +19,7 @@ file WW.Core/Walking/CreatureWalker.cs 656
 file WW.Core/Walking/PathFinder.cs 1020
 file WW.Host.Sdl/Gpu/GpuRenderer.cs 734
 file WW.Runner/Replay/SessionReplay.cs 646
-file WW.Runner/Screens/TownGame.cs 651
+file WW.Runner/Screens/TownGame.cs 646
 file WW.Runner/Walk/WalkGame.cs 856
 method WW.Content/Records/ItemDatabase.cs ItemDatabase.Decode 108
 method WW.Content/Records/MonsterDatabase.cs MonsterDatabase.Decode 131
@@ -71,6 +71,6 @@ method WW.Core/Text/FightText.cs FightText.Effect 94
 method WW.Core/Walking/CreatureWalker.cs CreatureWalker.OrderedStep 90
 method WW.Core/Walking/PathFinder.cs PathFinder.Inside 142
 method WW.Host.Common/WalkLoop.cs WalkLoop.Run 90
-method WW.Host.Common/WalkSession.cs WalkSession.Step 84
+method WW.Host.Common/WalkSession.cs WalkSession.Step 82
 method WW.Runner/Replay/SessionReplay.cs SessionReplay.Run 84
 method WW.Runner/Walk/LevelLoader.cs LevelLoader.Load 82

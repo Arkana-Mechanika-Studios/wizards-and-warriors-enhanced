@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using WW.HostApi;
+using WW.Runner.Menus;
 using WW.Runner.Assets;
 using WW.Recording.Marks;
 
@@ -172,7 +173,7 @@ internal sealed partial class MenuHost
             box?.Invoke(canvas);
             if (notice is not null)
             {
-                InterfaceFacts.Box(canvas, drawing.Skin, [notice], (8, 440));
+                InterfaceFacts.Box(canvas, drawing.Skin, notice.Split(WW.Runner.Mods.ModsAtLoad.NoticeBreak), (8, 440));
             }
         };
     }
@@ -322,10 +323,9 @@ internal sealed partial class MenuHost
         {
             return;
         }
-        var text = $"You made {count} glitch mark(s) that are not in a problem report yet. They are kept in {PendingMarks.FolderBeside(_settingsPath)} and go in your next report. "
-            + "Make the report now?";
-        Console.WriteLine("report: " + text);
-        if (_backend.Ask(_window, "Glitch marks not reported", text))
+        var (number, folder) = (count.ToString(CultureInfo.InvariantCulture), PendingMarks.FolderBeside(_settingsPath));
+        Console.WriteLine("report: " + MenuTexts.English.Of("notice.marksUnreported.text", number, folder));
+        if (_backend.Ask(_window, _texts["notice.marksUnreported.title"], _texts.Of("notice.marksUnreported.text", number, folder)))
         {
             MakeReport();
         }

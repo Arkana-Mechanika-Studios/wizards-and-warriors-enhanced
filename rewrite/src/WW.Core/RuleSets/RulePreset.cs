@@ -24,7 +24,7 @@ public enum RuleKind
     /// <summary>A fix of what is shown or said (a picture, a text): on in Fixed only.</summary>
     Text,
 
-    /// <summary>A rule of a mod (<see cref="GameMod"/>): on while the game plays that mod, in Classic and Fixed alike; never on otherwise.</summary>
+    /// <summary>A guard against a slip of a mod's own formula (<see cref="ModRules"/>): on in Fixed only, as a gameplay fix; it changes nothing without the mod's formula.</summary>
     Mod,
 }
 

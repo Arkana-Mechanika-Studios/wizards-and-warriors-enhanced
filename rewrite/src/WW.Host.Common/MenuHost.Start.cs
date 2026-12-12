@@ -33,9 +33,26 @@ internal sealed partial class MenuHost
         }
     }
 
+    /// <summary>The packs installed and what the settings choose among them, in the run's log, when it is to be logged.</summary>
+    private static void LogPacks(bool logged, string settingsPath, Runner.Menus.PackSettings chosen)
+    {
+        if (!logged)
+        {
+            return;
+        }
+        var catalog = Packs.PackCatalog.Find(Packs.PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text);
+        var problems = new List<string>();
+        _ = catalog.Language(chosen.Language, out var language);
+        _ = Packs.ModPacks.Shelf(catalog).Choose(chosen.Mods, problems, problems);
+        foreach (var line in catalog.Lines().Concat(new[] { language }.OfType<string>().Concat(problems).Select(p => "packs: " + p)))
+        {
+            Console.WriteLine(line);
+        }
+    }
+
     /// <summary>What the launcher says after a crash: the error, and where to go from here (the link below it makes the problem report).</summary>
     internal static string CrashProblem(Exception e) =>
-        $"The game stopped with an error ({e.GetType().Name}: {e.Message}). The log is in the logs folder; the link below makes a problem report.";
+        MenuTexts.English.Of(LauncherTexts.ProblemSection + "crash", e.GetType().Name, e.Message);
 
     // the host's run; an exception keeps the session's recording beside the logs before the host closes (the report after a crash packs it)
     private static void RunKeepingItsRecordingOnACrash(MenuHost host)
@@ -98,23 +115,26 @@ internal sealed partial class MenuHost
                 }
                 return;
             }
+            LogPacks(attempt == 0 && log is not null, path, settings.Packs);
             MenuHost host;
             try
             {
                 host = new MenuHost(backend, settings, path, (settings.Display.Width, settings.Display.Height), endWithWalk: false, layout, option("--menu-keys"), option("--skin"),
                     plainMenus: arguments.Contains("--plain-menus"), clickScript: option("--menu-clicks"),
-                    playthrough: arguments.Contains("--playthrough") ? int.TryParse(option("--playthrough-members"), out var members) ? members : 6 : 0)
+                    playthrough: arguments.Contains("--playthrough") ? int.TryParse(option("--playthrough-members"), out var members) ? members : 6 : 0,
+                    languagePack: option("--language-pack"))
                 {
                     Times = arguments.Contains("--profile") ? new FrameTimes() : null,
                     ReportAt = option("--report-at") is { } at && uint.TryParse(at.TrimStart('t'), out var reportAt) ? (reportAt, at.StartsWith('t')) : null,
                     MarkAt = ParseMarkAt(option("--mark-at")),
                     MarkPictureFolder = option("--mark-pictures"),
                     MaxTurns = long.TryParse(option("--frames"), out var turns) ? turns : long.MaxValue,
+                    UntranslatedLog = log?.UntranslatedPath,
                 };
             }
             catch (Exception e) when (attempt < 3 && !LauncherHost.NoLauncher(option, arguments) && e is InvalidOperationException or IOException)
             {
-                problem = "The game could not start: " + e.Message;
+                problem = MenuTexts.English.Of(LauncherTexts.ProblemSection + "cannotStart", MenuTexts.English.Why(e));
                 continue;
             }
             try

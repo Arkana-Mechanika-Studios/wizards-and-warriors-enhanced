@@ -10,7 +10,15 @@ namespace WW.Host.Common.Ui;
 /// <param name="Size">The capital height as a factor of the original font's.</param>
 /// <param name="Room">The widest an HD line may be, as a factor of the original line's width (never wider than its box either).</param>
 // new: no original counterpart; a font set's role
-internal sealed record FontRole(TextFace Face, float Size, float Room);
+internal sealed record FontRole(TextFace Face, float Size, float Room)
+{
+    /// <summary>The face that draws a line whose letters <see cref="Face"/> lacks (a language pack's title face without Cyrillic), or null.</summary>
+    public TextFace? Fallback { get; init; }
+
+    /// <summary>This role for a line: with its fallback's face when its own face lacks a letter of the line (beyond ASCII) and the fallback has them all.</summary>
+    public FontRole For(string text) =>
+        Fallback is { } fallback && text.Any(c => c > '~' && !Face.Has(c)) && text.All(c => c <= '~' || fallback.Has(c)) ? this with { Face = fallback } : this;
+}
 
 /// <summary>
 /// A font set: the TrueType faces that draw the original's fonts in HD, by role (<c>display</c> for the titles, captions and name bars, <c>label</c> for the
@@ -34,6 +42,11 @@ internal sealed class FontSet
     /// <summary>Every face of the set.</summary>
     public IReadOnlyList<TextFace> Faces { get; }
 
+    private IReadOnlyDictionary<string, FontRole> _roles = new Dictionary<string, FontRole>();
+
+    /// <summary>A role by its name (<c>display</c>, <c>label</c>, <c>body</c>, <c>bodyStrong</c>), or null.</summary>
+    public FontRole? Role(string name) => _roles.GetValueOrDefault(name);
+
     /// <summary>The role a skin font key is drawn in, or null (the bitmap font draws it).</summary>
     public FontRole? Of(string fontKey) => _byFont.GetValueOrDefault(fontKey);
 
@@ -45,11 +58,11 @@ internal sealed class FontSet
         using var stream = typeof(FontSet).Assembly.GetManifestResourceStream("fonts/hd-fonts.json")
             ?? throw new InvalidOperationException("the HD font set is not embedded");
         using var reader = new StreamReader(stream);
-        return Parse(reader.ReadToEnd(), LauncherFont);
+        return Parse(reader.ReadToEnd(), ShippedFont);
     });
 
-    // a font file embedded in WW.Launcher (rewrite/src/WW.Launcher/Resources: the launcher's and the HD text's fonts, their licence beside them)
-    private static byte[] LauncherFont(string file)
+    /// <summary>A font file embedded in WW.Launcher (rewrite/src/WW.Launcher/Resources: the launcher's and the HD text's fonts, their licence beside them).</summary>
+    public static byte[] ShippedFont(string file)
     {
         using var stream = typeof(Launcher.SettingNames).Assembly.GetManifestResourceStream("WW.Launcher." + file)
             ?? throw new FileNotFoundException($"the font {file} is not embedded");
@@ -58,8 +71,11 @@ internal sealed class FontSet
         return copy.ToArray();
     }
 
-    /// <summary>A font set from its JSON, its font files read by <paramref name="file"/> (each file once, however many roles use it).</summary>
-    public static FontSet Parse(string json, Func<string, byte[]> file)
+    /// <summary>
+    /// A font set from its JSON, its font files read by <paramref name="file"/> (each file once, however many roles use it); a role's <c>fallback</c> face
+    /// names its <see cref="FontRole.Fallback"/>, else the role of <paramref name="under"/> of the same name gives its face as the fallback.
+    /// </summary>
+    public static FontSet Parse(string json, Func<string, byte[]> file, FontSet? under = null)
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
@@ -75,11 +91,16 @@ internal sealed class FontSet
                 face = new TextFace(faceFile, file(faceFile), features, smallCaps);
                 faces[faceFile] = face;
             }
-            roles[role.Name] = new FontRole(face, Number(role.Value, "size", 1), Number(role.Value, "room", 1.125f));
+            roles[role.Name] = new FontRole(face, Number(role.Value, "size", 1), Number(role.Value, "room", 1.125f))
+            {
+                Fallback = role.Value.TryGetProperty("fallback", out var fallback) && fallback.GetString() is { Length: > 0 } fallbackFile
+                    ? faces.TryGetValue(fallbackFile, out var known) ? known : faces[fallbackFile] = new TextFace(fallbackFile, file(fallbackFile), features, smallCaps)
+                    : under?.Role(role.Name)?.Face,
+            };
         }
         var byFont = root.GetProperty("fonts").EnumerateObject()
             .ToDictionary(p => p.Name, p => roles.TryGetValue(p.Value.GetString()!, out var r) ? r : throw new InvalidDataException($"font {p.Name}: no role {p.Value}"));
-        return new FontSet(root.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "", byFont, [.. faces.Values]);
+        return new FontSet(root.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "", byFont, [.. faces.Values]) { _roles = roles };
     }
 
     private static float Number(JsonElement e, string name, float fallback) => e.TryGetProperty(name, out var v) ? v.GetSingle() : fallback;

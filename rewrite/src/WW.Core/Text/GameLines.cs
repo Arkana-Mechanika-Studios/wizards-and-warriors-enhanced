@@ -134,6 +134,7 @@ public sealed class GameLines(StringTable strings, FightText names)
     {
         TradeLine.Bought => CFormat.Sprintf(strings.Combat(175), names.MyName(member), item, price.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         TradeLine.Sold => CFormat.Sprintf(strings.Combat(176), names.MyName(member), item, price.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+        TradeLine.PouchNotEmpty => Items.PouchLines.Say(Items.PouchLines.NotEmpty, names.MyName(member), item),
         _ => CFormat.Sprintf(strings.Combat(60), names.MyName(member), item),
     };
 

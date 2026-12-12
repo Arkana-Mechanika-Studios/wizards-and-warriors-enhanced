@@ -29,7 +29,7 @@ original gives it no use) change them. The `gameplay` section is the original ga
 Gameplay page by the original's names, and the original's options book sets the same values. A value out of range is replaced by its
 default and reported. `paths.gameFolder` is your game, `paths.saveFolder` an own saves folder (empty: the place above),
 `paths.savesInGameFolder` the choice described above.
-`rules` is the rules of new games, below.
+`rules` is the rules of new games, below. `packs` names the language pack and the mods of new games (below, "Packs").
 
 ## The pages
 
@@ -46,6 +46,7 @@ means the change shows at the next start.
 | | Brightness | `display.gamma` | 0.5 to 3, 1.0 (the game's own colours) by default |
 | | Interface scaling | `display.uiScaling` | below |
 | | Interface text | `display.text` | below |
+| | Language * | `packs.language` | English, or a language pack installed in `packs/languages` (Packs, below) |
 | | Town view | `display.townView` | below |
 | | Side bands | `display.sideBands` | below |
 | | GPU driver * (launcher, under *Advanced*) | `display.gpuDriver` | automatic (empty), `vulkan`, `direct3d12` (Windows only; on Linux a `direct3d12` is reported and replaced by automatic) |
@@ -60,6 +61,7 @@ means the change shows at the next start.
 | | Safeguard mode | `gameplay.safeMode` | `0` Safe, `1` Protected, `2` Guarded (default), `3` Deathmatch: how your clicks treat friendly characters; hold Ctrl (the override key) to target anyone |
 | | View distance | `gameplay.viewDistance` | `0` (near, 8 tiles) to `100` (far, 16 tiles; the default), in steps of 10 on the page |
 | | Game speed | `gameplay.fightSpeed` | `0` real time (default) to `10` slow time: the speed of real time, which the time key (T) switches to from time-phase |
+| | Fights start in | `gameplay.startInTimePhase` | `true` time-phase (default: each level starts so, as in the original), `false` real time; T switches during play |
 | | Movement arrows | `gameplay.moveArrows` | Off (default), On: arrow buttons in the world's view |
 | | Look/move cursors | `gameplay.helpCursors` | On (default), Off: the animated cursors for looking and moving |
 | | Tooltips | `interface.tooltips` | on (default), off |
@@ -92,21 +94,24 @@ You choose Fixed or Classic, never single fixes: the save keeps only that choice
 
 ### Ludmeister's mod
 
-Enhanced plays Ludmeister's mod v1.1 (2012) when the game folder is patched with it. Patch the folder as the mod's readme says: copy the
-mod's `deep6.exe`, `D6ITEM.dat`, `D6MONS.DAT` and `D6TRLIST.DAT` over the game's (keep a copy of the originals). Enhanced recognises the
-mod's own `deep6.exe`; the launcher's game folder line then ends with "with Ludmeister mod v1.1". Any other changed `deep6.exe` is still
-refused, as before.
+Enhanced plays Ludmeister's mod v1.1 (2012) as a mod pack made from your own copy of the mod. Convert it once:
 
-With the mod, new games take its items, monsters, treasure lists, experience tables and class skill lists from its files, and play the
-four formulas its program changes: spell levels outside a class's schools (skill less 2 instead of half the skill), skill picks per level
-(a quarter of Intelligence plus half the level, halved while catching up, at least 2), random encounters one step more often, and a Quick
-Learner's pick (15 points more instead of 25). They play with Fixed or Classic alike; [FIXED.md](FIXED.md) lists them under "Ludmeister's
-mod". *Rules for this game* shows "Fixed + Ludmeister mod v1.1" (or Classic).
+    WizardsAndWarriorsEnhanced --convert-ludmeister MOD-FOLDER [--game GAME-FOLDER] [--out PACK-FOLDER]
 
-A saved game keeps whether it was started with the mod, as it keeps Fixed or Classic. A game started with the mod and loaded in a folder
-without it (or the other way round) still loads and keeps its own rules; it says so when it starts, because its tables and items are then
-the folder's. A save made by the original game (or by Classic without the mod) plays as the folder is: with the mod in a patched folder.
-The mod's no-CD and graphics patches have no effect in Enhanced.
+MOD-FOLDER holds the mod's `deep6.exe`, `D6ITEM.dat`, `D6MONS.DAT` and `D6TRLIST.DAT` (unpacked from its download; do not copy them over the
+game's). The game folder is the settings' unless `--game` names another; the pack is written to `packs/mods/ludmeister` unless `--out`
+names another folder. Then tick it on the launcher's Mods page (or write `"packs": { "mods": ["ludmeister"] }` in `settings.json`). A
+game folder patched with the mod's `deep6.exe` is refused, and the message names the converter.
+
+With the mod, new games take its items, monsters, treasure lists, experience tables and class skill lists, and play the four formulas its
+program changes: spell levels outside a class's schools (skill less 2 instead of half the skill), skill picks per level (a quarter of
+Intelligence plus half the level, halved while catching up, at least 2), random encounters one step more often, and a Quick Learner's pick
+(15 points more instead of 25). They play with Fixed or Classic alike; Classic plays the mod's own slips as the mod has them, Fixed guards
+them ([FIXED.md](FIXED.md), "Mod guards"). *Rules for this game* shows "Fixed + Ludmeister mod v1.1" (or Classic).
+
+A saved game keeps its mods, as it keeps Fixed or Classic: loading it plays its mods whatever the settings say. A save from 1.0 made with
+the mod plays the converted pack. Where a save's mod is not installed, the game loads without it, says so, and still names the mod when
+saved again. A save made by the original game plays no mod. The mod's no-CD and graphics patches are not needed.
 
 ## Advanced / for testing
 
@@ -177,12 +182,14 @@ A look that is not one of these becomes `"enhanced"`, and an unknown value in `d
 ## Translating the interface
 
 This program's own words in the game's window can be translated: the tooltips' names ("Fight", "Next member"), the settings menu (its pages,
-rows, values, buttons and lines, the Keys page's actions and key names), the main and in-game menus and their notices, and the page of ours in
-the original's options book. The game's own texts (names, dialogue, the options book's other pages) come from the game's files and follow
-them; the launcher stays English.
+rows, values, buttons and lines, the Keys page's actions and key names), the main and in-game menus and their notices, and the page of ours and
+the key list's key names (`book.key.Keypad 8`, English `NUMPAD8`) in the original's options book. The game's own texts (names, dialogue, the
+options book's other pages) come from the game's files and follow them. The launcher is translated too.
 
 Copy `docs/translation.example.json`, which lists every text with its English, beside `settings.json` as `translation.json`, and change the
-texts. Its sections are `tooltips` (the names by screen), `settings`, `keys`, `menus` and `book`; a key is the section's name, a dot and the
+texts. Its sections are `tooltips` (the names by screen), `settings`, `keys`, `menus`, `book`, `launcher`, `notice` (the notices of a game
+loaded, why a `deep6.exe` is refused, the glitch-marks question), `pouch` (a pouch's two lines) and `rules` (the Warlock's class text
+the Fixed rules give); a key is the section's name, a dot and the
 key under it (`row.windowSize.name` under `settings` is `settings.row.windowSize.name`), and stays the same when the English changes. `{0}`,
 `{1}` ... stand for a value put in (a name, a number) and may move. A text you leave out stays English; a key the program does not know, a
 value that is not a text, or a file it cannot read, is named in the log (`logs`) and ignored. The file is read when the program starts (start
@@ -195,9 +202,50 @@ its texts in that code (characters above 127 as `\u00XX`). The default HD text d
 Greek and Cyrillic). Boxes keep their size: a longer text is narrowed a little in HD text and may be cut, so keep row names about as long as the
 English (the Keys page's two columns are the narrowest).
 
+A language pack can carry these words too, as its `ww:` keys (LOCALISATION.md, "Our own texts"). With both, the pack's words win, and
+`translation.json` gives the keys the pack leaves out.
+
+## Packs
+
+*Being built for 1.1: the format, the checker and mods' data and rules are here; language packs with content come next.* A language pack (its
+manifest `pack.json`) or a mod (`mod.json`) is a folder, or a zip of one, in `packs/languages/` or `packs/mods/` beside the program. Its
+manifest gives its id, name, author, version, the version of Enhanced it was made for, its format and the capabilities it uses (`text`,
+`fonts`, `data`, `rules`, `textures`, `models`); Enhanced does not use a pack whose format or capability it does not know, and says why.
+In `settings.json`, `packs.language` is the language pack's id (empty: English) and `packs.mods` the ids of the mods new games play. A saved
+game keeps its own mods, as it keeps its rules; the language is not saved. The log (`logs`) lists the packs found at each start.
+
+`WizardsAndWarriorsEnhanced --check-pack FOLDER-OR-ZIP` reads one pack as the game would and prints every problem (refused, or a warning);
+its exit code is 0 for none, 1 for warnings only, 2 when the pack is refused. `--list-packs` lists the packs installed.
+
+A language pack draws the game's texts in its words and changes nothing else: the rules, the keywords the game understands,
+the saves and the replays stay the game's English. `packs.language` (or `--language-pack ID-OR-FOLDER` for one run) chooses
+it. A pack whose letters the game's fonts lack is drawn in HD text whatever `display.text` says; the log says why. A pack
+with pixel fonts of its own (accented Latin, built from your game's fonts) keeps the setting, and only a line holding a letter they lack is
+drawn in HD; Greek and Cyrillic always are. The
+language packs, their keys and the translators' commands (`--translator-template FOLDER`, `--pseudo-language-pack FOLDER`,
+`--check-language-pack FOLDER-OR-ZIP`, `--make-font-pack FOLDER [--scripts latin]`) are described in LOCALISATION.md, and how to make one in TRANSLATING.md.
+
+A mod changes the game's items, monsters, treasure lists, spells and the shops' starting stock by record and field (`data/*.json`) and
+sets rule parameters from a fixed list (`rules.json`: the experience and class skill tables, three formula choices, the random monsters'
+timers); no code. A mod's shop lists stock the shops of a new game, and once the shops of a saved game the mod joins (a game saved while
+the mod was not installed); after that the shops keep their stock. Two mods that change the same field to different values cannot be
+played together: `--check-pack` warns of it, the launcher's Mods page shows it, and the game does not start with them; the message names
+the mods and the fields. Two that set it to the same value combine. The format is described in the source code's documentation.
+
+A mod may also replace the game's pictures (`textures/`, PNG files of any size: an HD texture pack) and models (`models/`, `.mdl` files in
+the original's format) by name. A model that lacks what the game's model of its name has (an animation, an attachment point) is refused,
+with why. Two mods that bring the same picture or model with different files cannot be played together. `--check-pack FOLDER-OR-ZIP
+--game DIR` checks a mod's pictures and models against your game folder (without `--game`, the settings' game folder).
+
+The launcher's **Mods** page lists the mods installed: tick the ones new games play (it writes `packs.mods`).
+
 ## Command line
 
 An option given on the command line wins over the file for that run and shows as fixed in the launcher:
 `--settings FILE` (or the environment variable `WW_SETTINGS`) names another settings file; `--game DIR`, `--saves DIR`, `--size WxH`,
 `--fullscreen`, `--vsync on|off`, `--msaa N`, `--gpu-driver D`, `--renderer gpu|cpu`, `--gamma G`, `--ui-scale S`, `--text hd|hdOriginal|original`,
-`--camera party|overhead|behind`, `--debug-views on|off`, `--no-sound`, `--setup` (show the launcher), `--no-launcher`, `--version`.
+`--camera party|overhead|behind`, `--debug-views on|off`, `--no-sound`, `--setup` (show the launcher), `--no-launcher`, `--version`,
+`--check-pack FOLDER-OR-ZIP`, `--list-packs` (above), `--convert-ludmeister MOD-FOLDER [--game DIR] [--out DIR]` (Ludmeister's mod,
+above), `--language-pack ID-OR-FOLDER`, `--translator-template FOLDER`, `--pseudo-language-pack FOLDER`,
+`--check-language-pack FOLDER-OR-ZIP` and `--make-font-pack FOLDER [--scripts latin]` (LOCALISATION.md),
+`--convert-keyboard-translation FOLDER [--letters FILE] [--translation-json FILE] [--language ru] --out PACK-FOLDER` (TRANSLATING.md).

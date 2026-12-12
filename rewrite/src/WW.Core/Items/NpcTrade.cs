@@ -261,6 +261,8 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
     /// goes, the NPC's script is told (act 4), and the item is in stock at 125 percent of what was paid, or at the NPC's selling percent when that is higher.
     /// </summary>
     // orig: NPCSellItem_ (npc.c); as the original behaves
+    // new: with switch 2.2.4 on (Fixed) a pouch that holds something is refused with a line to empty it first (the game's data never offers a pouch for
+    // sale: its flag 0x800 keeps it off the list; a mod's pouch may be offered)
     public bool Sell(int npcSlot, int member, int slot)
     {
         npc.StopTime = ActHoldMs;
@@ -273,6 +275,11 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
         int kind = item.Id;
         if (kind == 0)
         {
+            return false;
+        }
+        if (Pack?.Contents(item).Count > 0)
+        {
+            seams.Line(TradeLine.PouchNotEmpty, member, kind, 0);
             return false;
         }
         var entry = EntryFor(creature, mind, item);
@@ -352,6 +359,9 @@ public sealed class NpcTrade(NpcTalk npc, IReadOnlyList<ItemKind> kinds, Treasur
     /// <summary>The rules the game plays with (Classic when none is given): <see cref="Give"/> asks Torin's switch (8.2, on in both presets) and X3, the prices
     /// X1 and X1b.</summary>
     public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
+    /// <summary>The members' pack rules, whose pouches' contents a sale asks (switch 2.2.4); none: a pouch holds nothing.</summary>
+    public Inventory? Pack { get; init; }
 
     /// <summary>The quest items (the scripts' takes and hand-ins), which switch X3 keeps out of the sale list; none when not given.</summary>
     public Scripts.QuestKinds? QuestItems { get; set; }

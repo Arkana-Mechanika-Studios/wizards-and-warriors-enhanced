@@ -29,7 +29,8 @@ public sealed class OptionsScreen
         [27] = "MagicHotkey", [28] = "StealHotkey", [29] = "UseHotkey", [30] = "CarryHotkey", [31] = "AutomapHotkey",
     };
 
-    // the original's key items' names (s_keyitems) of SDL's key names; a key not among them shows its SDL name in capitals
+    // the original's key items' names (s_keyitems) of SDL's key names; a key not among them shows its SDL name in capitals (each a key of the table:
+    // BookKeyName)
     // orig: _s_keyitems (config.c)
     private static IReadOnlyDictionary<string, string> OriginalKeyNames { get; } = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
@@ -62,10 +63,23 @@ public sealed class OptionsScreen
         _book = new OptionsBook(SetsOf(settings), SetsOf(new GameSettings()), [.. rows.Select(r => r.Row(settings))], strings, font is null ? null : new Func<string, int>(font.StrWidth),
             _sounds, page, keyScreen, canReset)
         {
-            KeyName = OriginalKeyName,
+            KeyName = name => BookKeyName(name, t),
             OurTitle = t["book.title"],
         };
     }
+
+    /// <summary>The prefix of a key box's key names in the table (<c>book.key.Keypad 8</c>, English <c>NUMPAD8</c>; in a pack <c>ww:book.key.keypad-8</c>).</summary>
+    public const string KeyNamePrefix = "book.key.";
+
+    // SDL's key names (KeyNames.All) by any spelling of theirs: a settings file may write "keypad 8"
+    private static readonly IReadOnlyDictionary<string, string> KnownKeys = KeyNames.All.ToDictionary(n => n, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A key's name in a key box in a translation's words: a key SDL names (<see cref="KeyNames.All"/>) by its key <c>book.key.SDLNAME</c>, whose English is
+    /// the original's style (<c>NUMPAD8</c>, <c>LSHIFT</c>, <c>F1</c>); any other in capitals, as the original's style has it.
+    /// </summary>
+    public static string BookKeyName(string name, MenuTexts texts) =>
+        KnownKeys.TryGetValue(name, out var known) ? texts[KeyNamePrefix + known] : OriginalKeyName(name);
 
     // a key's name as the original's key items call it: NUMPAD8 for SDL's "Keypad 8", LSHIFT for "Left Shift"; others in capitals
     private static string OriginalKeyName(string name) =>
@@ -201,8 +215,11 @@ public sealed class OptionsScreen
         ("book.value.sideBands.blurred", "Blurred"), ("book.value.sideBands.black", "Black"),
     ];
 
-    /// <summary>The translation's keys of our page in the book, with their English (<see cref="MenuTexts.EnglishTable"/>).</summary>
-    internal static IEnumerable<(string Key, string English)> Texts() => Words;
+    /// <summary>
+    /// The translation's keys of the book (our page's words, and the key boxes' key names, <see cref="BookKeyName"/>), with their English
+    /// (<see cref="MenuTexts.EnglishTable"/>).
+    /// </summary>
+    internal static IEnumerable<(string Key, string English)> Texts() => Words.Concat(KeyNames.All.Select(n => (KeyNamePrefix + n, OriginalKeyName(n))));
 
     // two columns of seven: the window, the drawing, the mouse's look button, the driver (left); the brightness, the interface, the town's view, the side
     // bands, the help texts, the mouse's speed (right); the labels and the words in a translation's

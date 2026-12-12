@@ -10,6 +10,9 @@ public enum TradeLine
     Sold,
     /// <summary>The NPC does not take the item.</summary>
     NotWanted,
+    /// <summary>The NPC does not take a pouch that holds something (switch 2.2.4, Fixed).</summary>
+    // new: not in the original
+    PouchNotEmpty,
 }
 
 /// <summary>What an NPC's trade reaches outside its rules: the town's price, the member's traits, the network's sends (which alone move items and gold), the lines.</summary>

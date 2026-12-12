@@ -21,6 +21,10 @@ public sealed record RuleOptions(int SpawnFrequency, int Difficulty, int SafeMod
     // orig: _gMoveArrowFlag (d6glob.c); GameOptions_Update_ (config.c) sets it from v[4]
     public bool MoveArrows { get; init; }
 
+    /// <summary>Each level starts in time-phase (the original's single play); false: in real time. A host's setting; replays set no options.</summary>
+    // new: planned.md, "Time-phase by default" (user, 2026-12-10)
+    public bool StartInTimePhase { get; init; }
+
     /// <summary>
     /// The view distance slider's value (0 to 100) these options came from, or as the options book shows <see cref="ViewDistance"/> when it opens: a value
     /// the book left unmoved keeps the distance the keys set (the book sets the distance only when its slider moved).

@@ -3,6 +3,7 @@ using WW.Core;
 using WW.Core.Characters;
 using WW.Core.Creatures;
 using WW.Core.RuleSets;
+using WW.Core.Screens;
 using WW.Core.SpellAnimation;
 using WW.HostApi;
 using WW.Runner.Assets;
@@ -210,8 +211,28 @@ public sealed class FixedDisplayAndRulesTests
         member.RoleLevels[1] = 5;
         member.RoleLevels[2] = 4;
         member.RoleLevels[3] = 3;
-        Assert.Equal([1, 2], JournalValues.OtherRolesOf(member, GameRules.Classic));
-        Assert.Equal([1, 2, 3], JournalValues.OtherRolesOf(member, GameRules.Fixed));
+        Assert.Equal([1, 2], JournalClasses.OnPage(member, GameRules.Classic, 0));
+        Assert.Equal([1, 2, 3], JournalClasses.OnPage(member, GameRules.Fixed, 0));
+        Assert.Equal(1, JournalClasses.Pages(member, GameRules.Fixed));
+    }
+
+    [Fact]
+    public void TheJournalListsEveryClassInFixedOnFurtherPages()
+    {
+        // a member of every role but its current one (0): fourteen others, levels 14 down to 1
+        var member = new PartyMember();
+        for (var r = 1; r < PartyMember.RoleCount; r++)
+        {
+            member.RoleLevels[r] = (byte)(PartyMember.RoleCount - r);
+        }
+        Assert.Equal(1, JournalClasses.Pages(member, GameRules.Classic));
+        Assert.Equal([1, 2], JournalClasses.Others(member, GameRules.Classic));
+        Assert.Equal(2, JournalClasses.Pages(member, GameRules.Fixed));
+        Assert.Equal([1, 2, 3], JournalClasses.OnPage(member, GameRules.Fixed, 0));
+        Assert.Equal(Enumerable.Range(4, 11), JournalClasses.OnPage(member, GameRules.Fixed, 1));
+        // all fifteen roles with a level: the twelve past the first page's three fill the second page
+        member.RoleLevels[0] = 1;
+        Assert.Equal(2, JournalClasses.Pages(member, GameRules.Fixed));
     }
 
     [Fact]

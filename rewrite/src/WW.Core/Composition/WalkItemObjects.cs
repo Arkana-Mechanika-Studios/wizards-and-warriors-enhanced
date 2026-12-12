@@ -184,6 +184,7 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
     // entry of the slot in WorldItemList
     public void Remove(int slot)
     {
+        var kept = Objects[slot]?.KeptInstance;
         var existed = _world.TerrainObjects.ContainsKey(slot);
         if (existed)
         {
@@ -200,6 +201,10 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
         if (existed)
         {
             LeftTheWorld?.Invoke(slot);
+        }
+        if (kept is not null)
+        {
+            KeptLeft?.Invoke(kept);
         }
     }
 
@@ -219,6 +224,10 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
 
     /// <summary>An object that was in the world left it (<see cref="Remove"/>): the dropped items' list frees its entries.</summary>
     public Action<int>? LeftTheWorld { get; set; }
+
+    /// <summary>The record an object kept (a dropped item's) left the world with it (<see cref="Remove"/>): a pouch's contents may go too.</summary>
+    // new: switch 2.2.4 (Inventory.Release)
+    public Action<InventoryItem>? KeptLeft { get; set; }
 
     /// <summary>The object is set at a place and turn and put back in the lists.</summary>
     // orig: GraphObj_SetCenterRot_, Terrain_MoveObject_, AddOList_, GraphObj_CalcCollBase_; the walk's objects

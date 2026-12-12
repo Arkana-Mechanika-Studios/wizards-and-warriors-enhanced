@@ -204,6 +204,26 @@ public sealed class InventoryItem
     /// <summary>The bytes after the toughness (+0x4E..+0x55).</summary>
     public byte[] Tail = new byte[TailSize];
 
+    // the pouch key's place in the tail: +0x52..+0x55, which no rule of the original reads or writes (semantics/item_instance.csv, unknown_4e)
+    private const int PouchKeyInTail = 4;
+
+    /// <summary>
+    /// A pouch's key (+0x52, the tail's last four bytes, little-endian): ours, not the original's; 0 for an empty pouch and every other item. The record's
+    /// copies carry it wherever the item goes (Items.PouchContents).
+    /// </summary>
+    // new: not in the original
+    public uint PouchKey
+    {
+        get => (uint)(Tail[PouchKeyInTail] | (Tail[PouchKeyInTail + 1] << 8) | (Tail[PouchKeyInTail + 2] << 16) | (Tail[PouchKeyInTail + 3] << 24));
+        set
+        {
+            for (var i = 0; i < sizeof(uint); i++)
+            {
+                Tail[PouchKeyInTail + i] = (byte)(value >> (8 * i));
+            }
+        }
+    }
+
     /// <summary>Whether the 76 bytes from the name on equal another's (the original's compare of a unique item before it stacks).</summary>
     // orig: GiveItemToPC_ (townsmit.c); its repe cmpsb of 0x4C bytes from +0x0A
     public bool SameMake(InventoryItem other) =>

@@ -256,8 +256,13 @@ public sealed class Levels(CharacterTables tables, IReadOnlyList<SpellPlace> spe
                 var ofClass = ClassSchool(member.ClassCode, s);
                 if (!ofClass)
                 {
-                    // Ludmeister's mod (switch LM-1) makes each school's halving two decrements; below 1 the spell count is 0 and the gain 0
-                    gains[s] = GameRules.IsOn(RuleSets.RuleSwitches.ModSpellLevelSkillLessTwo) ? gains[s] - 2 : gains[s] / 2;
+                    // a mod's spell level "skill less 2" (Ludmeister's: the five halvings made two decrements); below 1 the spell count is 0 and the gain 0,
+                    // and in Fixed a level below 0 is 0 at once (LM-1b)
+                    gains[s] = GameRules.ModRules.SpellLevel == RuleSets.SpellLevelRule.SkillLessTwo ? gains[s] - 2 : gains[s] / 2;
+                    if (gains[s] < 0 && GameRules.IsOn(RuleSets.RuleSwitches.ModSpellLevelFloor))
+                    {
+                        gains[s] = 0;
+                    }
                 }
                 gains[s] = Math.Min(Math.Min(gains[s], MostSpellLevel), member.Level);
                 var points = member.SkillPoints[FirstSpellSkill + s];

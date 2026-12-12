@@ -84,7 +84,7 @@ public sealed class TranslationTests
     public void TheSettingsFileWrittenIsTheSameWithATranslation()
     {
         var all = string.Join(",", MenuTexts.EnglishTable.Keys.GroupBy(k => k[..k.IndexOf('.')]).Select(g =>
-            $"\"{g.Key}\": {{" + string.Join(",", g.Select(k => $"\"{k[(g.Key.Length + 1)..]}\": \"\\u00e9{k.Length}\"")) + "}"));
+            $"\"{g.Key}\": {{" + string.Join(",", g.Select(k => $"{System.Text.Json.JsonSerializer.Serialize(k[(g.Key.Length + 1)..])}: \"\\u00e9{k.Length}\"")) + "}"));
         var translated = WithFile("{" + all + "}", []).Texts;
         Assert.Equal("\u00e9" + "settings.value.on".Length, translated["settings.value.on"]);
         var folder = Directory.CreateTempSubdirectory("ww-translation-file-").FullName;
@@ -123,7 +123,12 @@ public sealed class TranslationTests
     {
         var rewrite = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source)!, "..", ".."));
         var reports = new List<string>();
-        var example = Translation.Read(Path.Combine(rewrite, "packaging", "docs", "translation.example.json"), reports.Add);
+        var path = Path.Combine(rewrite, "packaging", "docs", "translation.example.json");
+        if (Environment.GetEnvironmentVariable("WW_WRITE_TRANSLATION_EXAMPLE") == "1")
+        {
+            AddMissingTexts(path);
+        }
+        var example = Translation.Read(path, reports.Add);
         Assert.Empty(reports);                                                                   // every key known
         Assert.Equal(Skin.Classic.NameTable.Keys.Order(), example.Tooltips.Keys.Order());
         foreach (var (screen, keys) in Skin.Classic.NameTable)
@@ -136,6 +141,38 @@ public sealed class TranslationTests
         }
         Assert.Equal(MenuTexts.EnglishTable.Keys.Order(), example.Texts.Given.Order());       // each given, not fallen back to
     }
+
+    // WW_WRITE_TRANSLATION_EXAMPLE=1: the keys of the table the example lacks added at the end of their sections (a new section at the end), the rest kept
+    private static void AddMissingTexts(string path)
+    {
+        var lines = File.ReadAllLines(path).ToList();
+        var given = Translation.Read(path, _ => { }).Texts.Given.ToHashSet(StringComparer.Ordinal);
+        foreach (var section in MenuTexts.EnglishTable.Keys.Select(k => k[..k.IndexOf('.')]).Distinct())
+        {
+            var missing = MenuTexts.EnglishTable.Where(p => p.Key.StartsWith(section + ".", StringComparison.Ordinal) && !given.Contains(p.Key))
+                .Select(p => $"    {Json(p.Key[(section.Length + 1)..])}: {Json(p.Value)}").ToList();
+            if (missing.Count == 0)
+            {
+                continue;
+            }
+            var start = lines.IndexOf($"  \"{section}\": {{");
+            if (start < 0)
+            {
+                var last = lines.FindLastIndex(l => l.StartsWith("  }", StringComparison.Ordinal));
+                lines[last] = "  },";
+                lines.InsertRange(last + 1, [$"  \"{section}\": {{", .. missing.Select((m, i) => i < missing.Count - 1 ? m + "," : m), "  }"]);
+                continue;
+            }
+            var end = lines.FindIndex(start, l => l.StartsWith("  }", StringComparison.Ordinal));
+            lines[end - 1] += ",";
+            lines.InsertRange(end, missing.Select((m, i) => i < missing.Count - 1 ? m + "," : m));
+        }
+        File.WriteAllLines(path, lines);
+    }
+
+    // a JSON string as a person writes it (apostrophes and dashes as they are)
+    private static string Json(string text) =>
+        System.Text.Json.JsonSerializer.Serialize(text, new System.Text.Json.JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 
     // a translation read from a file of that text in a folder of its own
     private static Translation WithFile(string json, List<string> reports)

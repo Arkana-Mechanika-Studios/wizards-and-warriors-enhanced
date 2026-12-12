@@ -1,0 +1,402 @@
+# The pixel glyphs of the font builder (PixelFontBuilder, rewrite/packaging/the project's design notes): the Latin
+# letters the game's fonts lack and cannot compose, drawn in each face; and the Russian letters that have no Latin look-alike in the game's fonts,
+# drawn only for the converter's letter guess to compare a keyboard-coded translation's glyphs with (KeyboardFontLetters; never written into a pack:
+# Cyrillic and Greek are drawn in HD). Forked from Darklands Restoration's Resources/PixelGlyphs.txt (the user's own project, GPL-3.0;
+# rewrite/PROVENANCE.md), with ß added. These are drawings of ours, not the game's: every other glyph a built font holds is the player's own (or
+# made from it) and never stored in the program.
+#
+# "@ <letter> lower": 6 rows: the ascender row, the four rows of the x-height, the descender row.
+# "@ <letter> upper": 7 rows: the six rows of a capital, then the descender row.
+# '#' a pixel, '.' none; every row of a glyph has its width.
+# ---------------------------------------------------------------- Cyrillic capitals (the converter's letter guess only)
+@ Б upper
+#####
+#....
+####.
+#...#
+#...#
+####.
+.....
+@ Г upper
+####
+#...
+#...
+#...
+#...
+#...
+....
+@ Д upper
+.###.
+.#.#.
+.#.#.
+.#.#.
+.#.#.
+#####
+#...#
+@ Ж upper
+#.#.#
+#.#.#
+.###.
+.###.
+#.#.#
+#.#.#
+.....
+@ З upper
+.###.
+#...#
+..##.
+....#
+#...#
+.###.
+.....
+@ И upper
+#...#
+#..##
+#.#.#
+#.#.#
+##..#
+#...#
+.....
+@ Л upper
+..###
+.#..#
+.#..#
+.#..#
+.#..#
+#...#
+.....
+@ П upper
+#####
+#...#
+#...#
+#...#
+#...#
+#...#
+.....
+@ У upper
+#...#
+#...#
+.#..#
+..###
+....#
+.###.
+.....
+@ Ф upper
+..#..
+.###.
+#.#.#
+#.#.#
+.###.
+..#..
+.....
+@ Ц upper
+#..#.
+#..#.
+#..#.
+#..#.
+#..#.
+#####
+....#
+@ Ч upper
+#...#
+#...#
+#...#
+.####
+....#
+....#
+.....
+@ Ш upper
+#.#.#
+#.#.#
+#.#.#
+#.#.#
+#.#.#
+#####
+.....
+@ Щ upper
+#.#.#.
+#.#.#.
+#.#.#.
+#.#.#.
+#.#.#.
+######
+.....#
+@ Ъ upper
+##...
+.#...
+.###.
+.#..#
+.#..#
+.###.
+.....
+@ Ы upper
+#....#
+#....#
+###..#
+#..#.#
+#..#.#
+###..#
+......
+@ Ь upper
+#...
+#...
+###.
+#..#
+#..#
+###.
+....
+@ Э upper
+.###.
+#...#
+..###
+....#
+#...#
+.###.
+.....
+@ Ю upper
+#..##.
+#.#..#
+###..#
+#.#..#
+#.#..#
+#..##.
+......
+@ Я upper
+.####
+#...#
+#...#
+.####
+.#..#
+#...#
+.....
+# ---------------------------------------------------------------- Cyrillic lowercase (the converter's letter guess only)
+@ б lower
+.###
+#...
+###.
+#..#
+.##.
+....
+@ в lower
+....
+###.
+###.
+#..#
+###.
+....
+@ г lower
+....
+####
+#...
+#...
+#...
+....
+@ д lower
+....
+.##.
+.#.#
+.#.#
+####
+#..#
+@ ж lower
+.....
+#.#.#
+.###.
+.###.
+#.#.#
+.....
+@ з lower
+....
+###.
+.##.
+...#
+###.
+....
+@ и lower
+....
+#..#
+#.##
+##.#
+#..#
+....
+@ к lower
+....
+#..#
+###.
+#.#.
+#..#
+....
+@ л lower
+....
+.###
+.#.#
+.#.#
+##.#
+....
+@ м lower
+.....
+#...#
+##.##
+#.#.#
+#...#
+.....
+@ н lower
+....
+#..#
+####
+#..#
+#..#
+....
+@ п lower
+....
+####
+#..#
+#..#
+#..#
+....
+@ т lower
+...
+###
+.#.
+.#.
+.#.
+...
+@ ф lower
+..#..
+.###.
+#.#.#
+#.#.#
+.###.
+..#..
+@ ц lower
+....
+#.#.
+#.#.
+#.#.
+####
+...#
+@ ч lower
+....
+#..#
+#..#
+.###
+...#
+....
+@ ш lower
+.....
+#.#.#
+#.#.#
+#.#.#
+#####
+.....
+@ щ lower
+......
+#.#.#.
+#.#.#.
+#.#.#.
+######
+.....#
+@ ъ lower
+....
+##..
+.##.
+.#.#
+.##.
+....
+@ ы lower
+.....
+#...#
+###.#
+#.#.#
+###.#
+.....
+@ ь lower
+...
+#..
+##.
+#.#
+##.
+...
+@ э lower
+....
+###.
+.###
+...#
+###.
+....
+@ ю lower
+......
+#..##.
+###..#
+#.#..#
+#..##.
+......
+@ я lower
+....
+.###
+#..#
+.###
+#..#
+....
+# ---------------------------------------------------------------- Latin letters the fonts lack (no look-alike to compose)
+@ Þ upper
+#...
+###.
+#..#
+#..#
+###.
+#...
+....
+@ þ lower
+#...
+###.
+#..#
+#..#
+###.
+#...
+@ Ŋ upper
+#...#
+##..#
+#.#.#
+#..##
+#...#
+#..#.
+..#..
+@ ŋ lower
+....
+#.#.
+##.#
+#..#
+#..#
+...#
+@ º upper
+.##.
+#..#
+.##.
+####
+....
+....
+....
+@ ª upper
+.##.
+#.##
+.###
+####
+....
+....
+....
+@ ß upper
+.##.
+#..#
+#.#.
+#..#
+#..#
+#.#.
+....
+@ ſ lower
+.##
+#..
+#..
+#..
+#..
+...

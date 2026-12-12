@@ -13,11 +13,8 @@ namespace WW.Core.RuleSets;
 // new: not in the original; a row of the rules register
 public sealed record RuleSwitch(string Id, string Title, RuleKind Kind, string Classic, string Fixed, string Decided)
 {
-    /// <summary>Whether <paramref name="preset"/> turns the switch on: a data-protecting one is on in both, a mod's in neither, the others in Fixed only.</summary>
-    public bool In(RulePreset preset) => Kind == RuleKind.DataProtecting || (preset == RulePreset.Fixed && Kind != RuleKind.Mod);
-
-    /// <summary>Whether a game of <paramref name="preset"/> playing <paramref name="mod"/> (none: null) has the switch on: a mod's switch as the mod says.</summary>
-    public bool In(RulePreset preset, GameMod? mod) => Kind == RuleKind.Mod ? mod?.Switches.Contains(this) == true : In(preset);
+    /// <summary>Whether <paramref name="preset"/> turns the switch on: a data-protecting one is on in both, the others in Fixed only.</summary>
+    public bool In(RulePreset preset) => Kind == RuleKind.DataProtecting || preset == RulePreset.Fixed;
 }
 
 /// <summary>Where a register row without a switch stands.</summary>
@@ -33,11 +30,17 @@ public enum NoteGroup
     /// <summary>Not decided yet: it needs a run, a study or the user's choice first.</summary>
     Open,
 
-    /// <summary>A mod's rule without a switch (<see cref="GameMod"/>): what the program does with it, and why.</summary>
+    /// <summary>A mod's rule without a switch (<see cref="GameMod"/>, <see cref="ModRules"/>): what the program does with it, and why.</summary>
     Mod,
+
+    /// <summary>A player's report that runs of the original and of this program did not reproduce: what was tried; a save or a video is asked for.</summary>
+    NotReproduced,
+
+    /// <summary>A player's report about the original program's host (its DirectDraw or Direct3D screen, its mouse, Windows or Wine), not the game: this program has its own.</summary>
+    HostOnly,
 }
 
-/// <summary>A register row with no switch: fixed in both modes, the design, or still open.</summary>
+/// <summary>A register row with no switch: fixed in both modes, the design, still open, not reproduced or the original's host.</summary>
 /// <param name="Ids">The register's ids it covers.</param>
 /// <param name="Title">The row in a line.</param>
 /// <param name="Group">Where it stands.</param>

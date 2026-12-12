@@ -9,6 +9,7 @@ namespace WW.Host.Common.Tests;
 /// text mode: the game's letters draw what the font has, HD draws the characters.
 /// </summary>
 // new: no original counterpart
+[Collection("tours")]
 public sealed class CyrillicTooltipTests
 {
     [Fact]

@@ -120,7 +120,7 @@ public sealed class EffectSpritePictures(IGameFiles files)
         if (!_indexed.TryGetValue(picture, out var image))
         {
             image = _indexed[picture] = files.Exists(picture) && files.Exists(shadeFile)
-                ? Coloured(IndexedBitmapReader.Parse(files.Read(picture)), ShadeTableReader.Parse(files.Read(shadeFile)))
+                ? ModPictures.OfFile(files, picture, Coloured(IndexedBitmapReader.Parse(files.Read(picture)), ShadeTableReader.Parse(files.Read(shadeFile))))
                 : null;
         }
         return image;
@@ -170,7 +170,7 @@ public sealed class EffectSpritePictures(IGameFiles files)
         if (!_glows.TryGetValue(glow, out var image))
         {
             var name = GlowFiles[(int)glow];
-            image = _glows[glow] = files.Exists(name) && GlowPicture.Read(files.Read(name)) is { } picture ? GlowImage(picture) : null;
+            image = _glows[glow] = files.Exists(name) && GlowPicture.Read(files.Read(name)) is { } picture ? ModPictures.OfFile(files, name, GlowImage(picture)) : null;
         }
         return image;
     }

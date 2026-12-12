@@ -36,7 +36,12 @@ public sealed record FontImage(TextureImage Picture, IReadOnlyList<int> Left, IR
     /// The glyph a character is drawn with: its own, or '?' for a character past the font's glyphs (a translated text's Cyrillic, say). Measuring
     /// and drawing both ask this, so a line's picture is as wide as its letters (a '?' drawn past a 0-wide measure stopped the program, issue #1).
     /// </summary>
-    public char Glyph(char c) => c < Widths.Count ? c : '?';
+    public char Glyph(char c) => Has(c) ? c : '?';
+
+    /// <summary>
+    /// Whether the font draws a character: one of its own 128, or a letter a language pack built in its look (<see cref="InterfaceAssets.AddedGlyphs"/>).
+    /// </summary>
+    public bool Has(char c) => c < Widths.Count && (c < GameFont.OwnGlyphs || Widths[c] > 0);
 }
 
 /// <summary>A mouse pointer's picture (its frames side by side), the pixel of a frame that points, and its animation.</summary>
@@ -98,7 +103,7 @@ public sealed class InterfaceAssets(IGameFiles files)
             image = Load(path, bytes =>
             {
                 var picture = RgbPictureReader.Read(bytes, path, mask);
-                return new TextureImage(picture.Width, picture.Height, picture.Rgba);
+                return ModPictures.OfFile(files, path, new TextureImage(picture.Width, picture.Height, picture.Rgba));   // a mod's picture of its name
             });
             _pictures[key] = image;
         }
@@ -117,10 +122,32 @@ public sealed class InterfaceAssets(IGameFiles files)
         if (!_fonts.TryGetValue(key, out var image))
         {
             var shades = palette is null ? null : Load(palette, bytes => ShadeTableReader.Parse(bytes));
-            image = Load(path, bytes => Strip(FontGlyphReader.Read(bytes, path), shades));
+            image = Load(path, bytes => Strip(WithAdded(FontGlyphReader.Read(bytes, path), path), shades));
             _fonts[key] = image;
         }
         return image;
+    }
+
+    /// <summary>
+    /// A language pack's letters built in the look of the game's fonts, by the font file's name (<c>D6FNT57.FNT</c>): each font of that name draws them past its
+    /// own 128 glyphs (<see cref="GameFont.With"/>). None: the game's fonts as they are.
+    /// </summary>
+    // new: not in the original; a language pack's pixel fonts (rewrite/packaging/the project's design notes)
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<char, PixelGlyph>>? AddedGlyphs { get; init; }
+
+    private GameFont WithAdded(GameFont font, string path)
+    {
+        if (AddedGlyphs?.GetValueOrDefault(path[(path.LastIndexOfAny(['/', '\\']) + 1)..]) is not { } added)
+        {
+            return font;
+        }
+        var with = font.With(added.Where(g => g.Value.Height == font.Height).ToDictionary(g => g.Key, g => g.Value.ToFontGlyph()), out var leftOut);
+        leftOut += added.Count(g => g.Value.Height != font.Height);
+        if (leftOut > 0)
+        {
+            _problems.Add($"{path}: {leftOut} built letters are not of this font's height ({font.Height} rows): they are drawn in HD");
+        }
+        return with;
     }
 
     /// <summary>
@@ -269,7 +296,8 @@ public sealed class InterfaceAssets(IGameFiles files)
         for (var c = 0; c < font.Glyphs.Count; c++)
         {
             (lefts[c], widths[c]) = (width, font.Glyphs[c].Width);
-            width += font.Glyphs[c].Width + 1;
+            // the font's own glyphs each have their column; a built letter's code past them only when it has a picture (the codes between hold none)
+            width += c < GameFont.OwnGlyphs || font.Glyphs[c].Width > 0 ? font.Glyphs[c].Width + 1 : 0;
         }
         var rgba = new byte[width * font.Height * 4];
         // a one-plane font's 0xFF bytes are its shadow, drawn in the shadow's colour (asm_DrawChar1Plane16_), not the letters'

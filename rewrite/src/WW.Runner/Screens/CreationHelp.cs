@@ -142,6 +142,12 @@ internal static class CreationHelp
     private const int Warlock = 11;
     internal const string WarlockHelpFixed = "The Warlock is the mightiest sorcerer of all, able to acquire magic spells of the Moon and Fiend varieties";
 
+    /// <summary>
+    /// Our texts here by key (the table of our words, <c>WW.Runner.Menus.MenuTexts</c>; a pack's <c>ww:rules.warlockClassText</c>): the Warlock's Fixed help,
+    /// which the drawing recognises by its English as it recognises the game's own texts.
+    /// </summary>
+    internal static IEnumerable<(string Key, string English)> Texts() => [("rules.warlockClassText", WarlockHelpFixed)];
+
     // the abilities' page: the points left, an ability's line and help; its marks: "+" on an ability raised in this section, the arrows on the one pointed
     // at (PCDrawAbil_: _lptabil 0x1E and _rptabil 0x1F in font 6, the "+" in its place once raised)
     private static void AbilityLines(AbilityPoints points, StringTable s, Dictionary<string, string> texts)

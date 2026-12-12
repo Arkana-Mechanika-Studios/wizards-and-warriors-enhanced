@@ -95,7 +95,7 @@ public sealed class WalkNpcTalk
         Local = new NpcLocalMessages(Npc, Messages);
         Conversation = new NpcConversation(Npc, Machine, Acts, Lexicon, TalkSeams);
         TradeSeams = new WalkNpcTradeSeams(this, inventory, party);
-        Trade = new NpcTrade(Npc, inventory.Kinds, new TreasureRules(start.TreasureLists, inventory.Maker, random), random, TradeSeams) { GameRules = start.GameRules };
+        Trade = new NpcTrade(Npc, inventory.Kinds, new TreasureRules(start.TreasureLists, inventory.Maker, random), random, TradeSeams) { GameRules = start.GameRules, Pack = inventory.Inventory };
         seams.Talk = this;
         // the save's mind bits (RestoreCurrentGame_ reads gNpcMBits before the level's load runs the NPCs' scripts)
         // orig: RestoreCurrentGame_ (segwrite.c); the 640 bytes after gNpcStatus

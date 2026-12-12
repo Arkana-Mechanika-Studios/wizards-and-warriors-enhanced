@@ -16,10 +16,11 @@ internal static class InterfaceSkin
     /// Sets <paramref name="drawing"/>'s skin from <paramref name="skinFile"/> (null: the classic one) over the game folder <paramref name="files"/>, scaled and
     /// lettered as <paramref name="display"/> says, its screen changes paced by <paramref name="effectsClockMs"/> where given (a scripted run's), else by
     /// its own stopwatch; returns the drawing. <paramref name="translation"/>, when given, is the player's translation, whose tooltip names it takes
-    /// (<see cref="Skin.WithTranslatedNames"/>; its problems go to the console, as the settings file's do).
+    /// (<see cref="Skin.WithTranslatedNames"/>; its problems go to the console, as the settings file's do); <paramref name="language"/>, the language pack the
+    /// texts are drawn in (its tooltip names over the translation's).
     /// </summary>
     public static IWalkDrawing Attach(IWalkDrawing drawing, IGameFiles files, string? skinFile, Runner.Menus.DisplaySettings display, Func<double>? effectsClockMs = null,
-        Translation? translation = null)
+        Translation? translation = null, Languages.LanguageOverlay? language = null)
     {
         if (skinFile == Plain)
         {
@@ -28,9 +29,10 @@ internal static class InterfaceSkin
         }
         var skin = skinFile is null ? Skin.Classic : Skin.Load(skinFile, Skin.Classic);
         skin = translation is null ? skin : skin.WithTranslatedNames(translation.Tooltips, Translation.FileName, Console.WriteLine);
-        drawing.Skin = new SkinPainter(new SkinPictures(skin, new InterfaceAssets(files)))
+        skin = language is null ? skin : skin.WithTranslatedNames(language.Tooltips, language.Pack.Path, Console.WriteLine);    // the pack's names win
+        drawing.Skin = new SkinPainter(new SkinPictures(skin, new InterfaceAssets(files) { AddedGlyphs = language?.Glyphs }))
         {
-            Scaling = ScalingOf(display.UiScaling), TextMode = TextModeOf(display.Text), EffectsClockMs = effectsClockMs,
+            Scaling = ScalingOf(display.UiScaling), TextMode = TextModeOf(display.Text), EffectsClockMs = effectsClockMs, Language = language,
         };
         return drawing;
     }

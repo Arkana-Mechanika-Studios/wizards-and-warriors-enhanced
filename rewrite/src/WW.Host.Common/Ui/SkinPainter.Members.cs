@@ -56,7 +56,8 @@ internal sealed partial class SkinPainter
         }
         if (panel.Name is { } name)
         {
-            _writer.Text(canvas, place, name with { X = 0, Y = 0 }, member.Name.ToUpperInvariant(), (box.NameX, box.NameY, box.NameX + 80, box.NameY + 14));
+            _writer.Text(canvas, place, name with { X = 0, Y = 0 }, member.Name.ToUpperInvariant(), (box.NameX, box.NameY, box.NameX + 80, box.NameY + 14),
+                asTyped: true);
         }
         var at = new Element("Member", 0, "Portrait", 0, box.BarY, 0, box.BarY, "", false, false);
         if (panel.HitPoints is { } hp && member.MaxHitPoints > 0)

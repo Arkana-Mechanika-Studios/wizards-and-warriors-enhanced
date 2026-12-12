@@ -78,7 +78,7 @@ public sealed record CreationContent(CharacterTables Characters, CreationTables 
             spells, row => strings.Text(SpellNames + spells[row].Id - 1), CreationTexts.From(strings.Text),
             new ClassicCreationLayout(new ClassicSheetLayout(mask, font), font.StrWidth), InnTexts.From(strings.Text))
         {
-            SpellRows = [.. tables.Spells.Select(s => new SpellFacts(s.Id, s.Level, s.Flags) { School = (sbyte)s.School, Targeting = (byte)s.Targeting, NeedsTarget = s.NeedsTarget })],
+            SpellRows = [.. tables.Spells.Select(s => new SpellFacts(s.Id, s.Level, s.Flags) { School = (sbyte)s.School, ManaCost = s.ManaCost, Targeting = (byte)s.Targeting, NeedsTarget = s.NeedsTarget })],
             SheetLayout = new ClassicSheetLayout(mask, font),
             PanelFont = font,
             Messages = TextReaders.ReadMessages(files.Read(TextReaders.MessageFile)),

@@ -203,7 +203,9 @@ internal sealed unsafe class GpuCanvas : ICanvas, IDisposable
         var (u0, v0) = ((float)sx / image.Width, (float)sy / image.Height);
         var (u1, v1) = ((float)(sx + sw) / image.Width, (float)(sy + sh) / image.Height);
         Use(texture, sampling);
-        Add(x0, y0, x1, y1, u0, v0, u1, v1, Pack(tint, 1f), (sx, sy, sx + sw, sy + sh));
+        // the part's edges in the uploaded texture's texels: a mod's finer picture (TextureImage.Detail) has more of them than the picture's own
+        var (fx, fy) = ((float)image.Sampled.Width / image.Width, (float)image.Sampled.Height / image.Height);
+        Add(x0, y0, x1, y1, u0, v0, u1, v1, Pack(tint, 1f), (sx * fx, sy * fy, (sx + sw) * fx, (sy + sh) * fy));
     }
 
     /// <inheritdoc />

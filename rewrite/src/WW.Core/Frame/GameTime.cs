@@ -28,9 +28,9 @@ public sealed class GameTime(CreatureTable table, PartyMotion motion, CreatureDe
 
     /// <summary>The speed of game time (<c>UserPhaseMult</c>).</summary>
     // orig: _UserPhaseMult (d6glob.c)
-    // DIVERGENCE (a decision the user may override): a level starts in the options' real time (100 squared); the original's single play
-    // starts each level turn-based (InitSpoke_: 1,000,000 and the clock at 1,000), where a fight stands still while a member waits for an order. The replay
-    // plays turn-based as the session's game did (TogglePhaseClock); the hosts' fight clock key (the original's t) switches
+    // A world starts in the options' real time (100 squared); the original's single play starts each level turn-based (InitSpoke_: 1,000,000 and the clock
+    // at 1,000), where a fight stands still while a member waits for an order: the walk does so too when the settings ask (WalkGame.LevelStarts, the default;
+    // user, 2026-12-10), and a replay plays turn-based as the session's game did; the hosts' fight clock key (the original's t) switches
     public float PhaseMultiplier { get; set; } = (float)RealTimeClock * RealTimeClock;
 
     /// <summary>The phase clock's setting (<c>UserPhaseClock</c>): at 1,000 a fight with no clock running stands still.</summary>

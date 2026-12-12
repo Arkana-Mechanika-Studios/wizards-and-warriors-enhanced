@@ -141,11 +141,11 @@ public sealed partial class Inventory(ItemMaker maker, Equipment equipment, IRea
         return 1;
     }
 
-    /// <summary>The weight carried: each item's weight, a stack's times its count; gold weighs nothing.</summary>
+    /// <summary>The weight carried: each item's weight, a stack's times its count; gold weighs nothing; with switch 2.2.4 on what pouches hold too.</summary>
     // orig: CarryLoad_ (pccreate.c); as the original behaves; its search for the first two resources finds them and uses neither
     public int Load(PartyMember member)
     {
-        var sum = 0;
+        var sum = PouchLoad(member);
         foreach (var s in Carried())
         {
             var it = member.Items[s];
@@ -380,25 +380,24 @@ public sealed partial class Inventory(ItemMaker maker, Equipment equipment, IRea
         }
     }
 
-    /// <summary>
-    /// Gathers into a slot's stack every other pack stack of its kind (from slot 1 on): a unique stack takes only equal unique ones, any other only stacks
-    /// that are not unique. Each one gathered is emptied; one identified makes the whole stack identified.
-    /// </summary>
+    /// <summary>Gathers into a slot's stack every other pack stack of its kind (from slot 1 on), by the rule below.</summary>
+    public void GroupStacks(PartyMember member, int slot) => GroupStacks(member.Items[slot], member.Items.Take(PackSlots).Skip(1));
+
+    /// <summary>Gathers into a stack every other stack of its kind among records (the pack's from slot 1 on, or a pouch's items, switch 2.2.4): a unique
+    /// stack takes only equal unique ones, any other only stacks that are not unique. Each one gathered is emptied; one identified makes all identified.</summary>
     // orig: GroupAllItem_ (pcinvent.c); as the original behaves; C: the search starts at slot 1, so slot 0 is never gathered into another
-    public void GroupStacks(PartyMember member, int slot)
+    public void GroupStacks(InventoryItem into, IEnumerable<InventoryItem> others)
     {
-        var into = member.Items[slot];
         var kind = into.Id;
         if (kind == 0 || (Kind(kind).Flags & ItemKind.Stacks) == 0)
         {
             return;
         }
-        for (var s = 1; s < PackSlots; s++)
+        foreach (var it in others)
         {
-            var it = member.Items[s];
             var unique = (it.Flags & InventoryItem.Unique) != 0;
             var matches = (into.Flags & InventoryItem.Unique) != 0 ? unique && into.SameMake(it) : !unique;
-            if (s == slot || it.Id != kind || !matches)
+            if (ReferenceEquals(it, into) || it.Id != kind || !matches)
             {
                 continue;
             }

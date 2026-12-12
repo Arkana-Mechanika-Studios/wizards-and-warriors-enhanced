@@ -78,10 +78,19 @@ public sealed class SettingsMenu(GameSettings current, IGameRules? game, MenuTex
     /// <summary>The pointer is over a row (null: over none); a key pressed after it gives the line back to the selected row.</summary>
     public void Hover(int? row) => Hovered = row is { } r && r >= 0 && r < Rows.Count ? r : null;
 
-    /// <summary>The page's rows (the Gameplay page with the game's rules after the rules of new games, while a game is played).</summary>
+    /// <summary>
+    /// The row of the language (<see cref="SettingRows.LanguageRow"/>, over the language packs the host found), or null: the host gives no list and the row is
+    /// not shown.
+    /// </summary>
+    public SettingRow? LanguageRow { get; init; }
+
+    /// <summary>
+    /// The page's rows (the Display page with the language after the interface text where the host gives it; the Gameplay page with the game's rules after
+    /// the rules of new games, while a game is played).
+    /// </summary>
     public IReadOnlyList<SettingRow> Rows => _gameRow is { } row && SettingRows.Pages[Page] == row.Page
         ? [.. SettingRows.Of(Page).SelectMany(r => r.Label == SettingRows.RulesForNewGames ? new[] { r, row } : [r])]
-        : SettingRows.Of(Page);
+        : SettingRows.WithLanguage(SettingRows.Of(Page), LanguageRow);
 
     /// <summary>The draft differs from the settings in use.</summary>
     public bool Changed => Serialized(Draft) != Serialized(Current);
@@ -245,7 +254,7 @@ public sealed class SettingsMenu(GameSettings current, IGameRules? game, MenuTex
     // the draft becomes the settings in use; the host saves and applies it
     private void Apply()
     {
-        var restart = SettingRows.All.Where(r => r.Restart && r.Value(Draft) != r.Value(Current)).ToList();
+        var restart = SettingRows.All.Append(LanguageRow).OfType<SettingRow>().Where(r => r.Restart && r.Value(Draft) != r.Value(Current)).ToList();
         Current = Draft;
         Notice = restart.Count == 0 ? Texts["settings.notice.applied"]
             : Texts.Of("settings.notice.appliedRestart", string.Join(", ", restart.Select(r => r.NameIn(Texts))));

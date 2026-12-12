@@ -300,7 +300,7 @@ public sealed partial class WalkGame
             ShareTheRules(value);
             if (value is not null && _walkStart.SaveBytes.Length > 0)
             {
-                RestoreHome(value, _walkStart.SaveBytes.ToArray());
+                RestoreHome(value, _walkStart.SaveBytes.ToArray(), _walkStart);
             }
             ShareTheExtras();
         }
@@ -340,7 +340,7 @@ public sealed partial class WalkGame
         {
             TownAsked.Add("no room for the party at the entry");
         }
-        world.KeepAcrossTheLoad(before);
+        KeepAndStart(world, before);
         UseWorld(world, placed);
         WorldEntered?.Invoke(_world);
     }
@@ -448,7 +448,7 @@ public sealed partial class WalkGame
         }
         _written = null;
         world.Simulation.Clock.SetSeconds(before.Simulation.Clock.Seconds);
-        world.KeepAcrossTheLoad(before);
+        KeepAndStart(world, before);
         UseWorld(world, placed);
         WorldEntered?.Invoke(_world);
     }
@@ -744,10 +744,10 @@ public sealed partial class WalkGame
         _atHome = false;
         if (_home is not null)
         {
-            RestoreHome(_home, bytes);
+            RestoreHome(_home, bytes, loaded);
         }
         // the globals a load does not set, which the world built again would start afresh (WalkWorld.KeepAcrossTheLoad; the replay's "reload")
-        world.KeepAcrossTheLoad(before);
+        KeepAndStart(world, before);
         UseWorld(world, _walkStart);
         GameLoaded?.Invoke(_world);
     }

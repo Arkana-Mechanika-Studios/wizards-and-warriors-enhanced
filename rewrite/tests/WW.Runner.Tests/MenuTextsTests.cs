@@ -10,7 +10,7 @@ namespace WW.Runner.Tests;
 
 /// <summary>
 /// Our own words in the game's window all come from <see cref="MenuTexts"/>: with a translation that marks every key, every word the menus, the settings
-/// pages, their lines and the options book's page of ours draw is marked (only numbers, the step arrows' symbols and keys' own names are left), so no text
+/// pages, their lines and the options book's page of ours draw is marked (only numbers are left: every key's name is a key too), so no text
 /// of ours can be missed by a translation; and the English table has a text for every key.
 /// </summary>
 // new: a pseudo-translation check of MenuTexts; replaces nothing in the original
@@ -25,7 +25,7 @@ public sealed partial class MenuTextsTests
     public void EveryKeyHasItsEnglish()
     {
         Assert.All(MenuTexts.EnglishTable, p => Assert.False(string.IsNullOrWhiteSpace(p.Value), p.Key));
-        Assert.All(MenuTexts.EnglishTable.Keys, k => Assert.Matches(@"^(settings|keys|menus|book)\.", k));
+        Assert.All(MenuTexts.EnglishTable.Keys, k => Assert.Matches(@"^(settings|keys|menus|book|launcher|notice|pouch|rules|item)\.", k));
         Assert.Equal(MenuTexts.EnglishTable.Count, Marked.Given.Count);
     }
 
@@ -90,7 +90,31 @@ public sealed partial class MenuTextsTests
         Assert.DoesNotContain(texts, t => t is "Window size" or "Off" or "On" or "Sharp" or "display");
     }
 
-    // every text of a frame is a marked one, or numbers and symbols, or a key's own name ("T", "F1", "Alt+T"), joined by ", "
+    /// <summary>The options book's key list draws each key box's key names from the table (<c>book.key.*</c>), none in the original's English.</summary>
+    [Fact]
+    public void TheOptionsBooksKeyListDrawsTranslatedKeyNames()
+    {
+        if (TestSettings.GameFolder() is not { } game)
+        {
+            TestSettings.NotRun("NOT RUN: the options book needs WW_GAME_DIR");
+            return;
+        }
+        for (var screen = 0; screen <= ClassicOptionsBook.LastKeyScreen; screen++)
+        {
+            var book = new OptionsScreen(new GameSettings(), new FolderGameFiles(game), page: ClassicOptionsBook.KeyboardPage, keyScreen: screen, canReset: false, Marked);
+            var frame = book.Turn(0, 0, PointerButtons.None, 45, null);
+            var boxes = frame.ElementSpan.ToArray().Where(e => e.Command == (int)OptionsCommand.KeyBox).Select(e => frame.TextOf(e).ToString()).ToList();
+            Assert.NotEmpty(boxes);
+            Assert.DoesNotContain(boxes, b => b.Contains("NUMPAD", StringComparison.Ordinal) || b.Contains("CTRL", StringComparison.Ordinal));
+            Assert.All(boxes.Where(b => b.Contains('<')), b => Assert.All(b.Split(", "), part => Assert.Matches(@"^<book\.key\.[^>]+>$", part)));
+            if (screen == 0)
+            {
+                Assert.Contains("<book.key.Keypad 8>, <book.key.Up>", boxes);
+            }
+        }
+    }
+
+    // every text of a frame is a marked one (a chord's modifiers and key each marked: "<keys.modifier.alt>+<keys.key.T>"), or numbers, joined by ", "
     private static void AllMarked(ScreenFrame frame)
     {
         foreach (ref readonly var e in frame.ElementSpan)
@@ -100,7 +124,7 @@ public sealed partial class MenuTextsTests
         }
     }
 
-    [GeneratedRegex(@"^(<[^>]+>( \*)?|<[^>]+>|[0-9 .x]+|[A-Z0-9]|F[0-9]+|(Alt|Ctrl)\+[A-Z0-9]+)$")]
+    [GeneratedRegex(@"^(<[^>]+>( \*)?|<[^>]+>(\+<[^>]+>)*|[0-9 .x]+)$")]
     private static partial Regex Allowed();
 
     private static int SettingRowIndex(SettingsMenu menu, string id) => menu.Rows.ToList().FindIndex(r => r.Id == id);

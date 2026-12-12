@@ -25,7 +25,7 @@ public sealed partial class WalkGame
                 return output with { Screen = LoadingScreen() };
             }
             _loadWaits = false;
-            var after = SegmentTransfer.Run(new SegmentSeams(this), _start.Spoke, _world.Steered, deed.Segment);
+            var after = SegmentTransfer.Run(new SegmentSeams(this), _start.Spoke, _world.Steered, deed.Segment, _world.GameRules);
             if (_world.Events?.DeedState is { } arrived)
             {
                 arrived.Segment = after;
@@ -204,7 +204,8 @@ public sealed partial class WalkGame
         }
     }
 
-    // Call of Home asked the level change home: the events' ask, as the original's one gGameState and gTownNumber
+    // Call of Home asked the level change home: the events' ask, as the original's one gGameState and gTownNumber; in Fixed (76) the place it left is kept for
+    // the return trip
     // orig: SpellCollide_ (combat.c) sets gGameState 14 and gTownNumber; PlayDeep6_ (deep6.c) runs ReturnToTown_ (d6spoke.c)
     // the events' state when the level is to be left for a town, else null
     private Core.Events.EventDeedState? LeaveAsked()
@@ -213,10 +214,14 @@ public sealed partial class WalkGame
         {
             return null;
         }
-        if (_world.TakeCallOfHome() is { } town)
+        if (_world.TakeCallOfHome() is { } call)
         {
             asked.GameState = Core.Events.EventDeedState.LeaveLevelState;
-            asked.TownNumber = town;
+            asked.TownNumber = call.Town;
+            if (_home is not null && Rules.IsOn(Core.RuleSets.RuleSwitches.CallOfHomeReturns))
+            {
+                Folder.Extras.HomeReturn = call.From;
+            }
         }
         return asked.GameState == Core.Events.EventDeedState.LeaveLevelState ? asked : null;
     }

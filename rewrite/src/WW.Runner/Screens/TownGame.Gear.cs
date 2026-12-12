@@ -39,6 +39,15 @@ public sealed partial class TownGame
         }
     }
 
+    // the item rules of the town's members, with the game's rules and what its pouches hold (switch 2.2.4: a pouch's contents weigh and go with it)
+    private (Equipment Equipment, Inventory Inventory) GameItems()
+    {
+        var (equipment, inventory) = _content.Items(Random);
+        inventory.GameRules = Rules();
+        inventory.Pouches = Folder.Extras.Pouches;
+        return (equipment, inventory);
+    }
+
     // the rules that take off a new role's forbidden gear, their lines D6STRING 7004 and 7005
     private RestrictedItems Restricted(Inventory inventory, Equipment equipment, BuildingContent content) =>
         new(inventory, equipment, content.ArmourShares, (Strings.Text(RestrictedItems.SoldLine), Strings.Text(RestrictedItems.PackedLine))) { GameRules = Rules() };

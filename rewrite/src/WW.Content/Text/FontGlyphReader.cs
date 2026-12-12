@@ -36,6 +36,37 @@ public sealed record GameFont(FontGlyphKind Kind, int Height, int Spacing, IRead
         }
         return width;
     }
+
+    /// <summary>The characters the files hold (0 to 127): the glyphs past them are a language pack's built letters (<see cref="With"/>).</summary>
+    public const int OwnGlyphs = 128;
+
+    /// <summary>
+    /// The font with <paramref name="added"/> letters past its own 128 (a language pack's letters built in this font's look), each at its code point; a glyph
+    /// whose pixels are not its width times this font's height is left out, and so is a code below 128 (the font's own glyphs never change).
+    /// </summary>
+    // new: not in the original; a language pack's built letters (rewrite/packaging/the project's design notes)
+    public GameFont With(IReadOnlyDictionary<char, FontGlyph> added, out int leftOut)
+    {
+        ArgumentNullException.ThrowIfNull(added);
+        var usable = added.Where(p => p.Key >= OwnGlyphs && p.Value.Width > 0 && p.Value.Pixels.Length == p.Value.Width * Height).ToList();
+        leftOut = added.Count - usable.Count;
+        if (usable.Count == 0)
+        {
+            return this;
+        }
+        var glyphs = new FontGlyph[usable.Max(p => p.Key) + 1];
+        for (var c = 0; c < glyphs.Length; c++)
+        {
+            glyphs[c] = c < Glyphs.Count ? Glyphs[c] : Empty;
+        }
+        foreach (var (c, glyph) in usable)
+        {
+            glyphs[c] = glyph;
+        }
+        return this with { Glyphs = glyphs };
+    }
+
+    private static readonly FontGlyph Empty = new(0, []);
 }
 
 /// <summary>

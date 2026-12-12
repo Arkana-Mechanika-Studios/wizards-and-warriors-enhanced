@@ -53,7 +53,7 @@ public sealed class LevelUpScreen : ILevelUpSeams, ILevelSeams
     private readonly Stack<short[]> _picked = [];          // the skill points before each pick of this stage (Back, 8.11a)
     private LevelUpBack _back;
     private int[] _gains = [];
-    private RuleSets.GameRules _gameRules = RuleSets.GameRules.Classic;   // the level-up's rules: the skill dialog plays them too (LM-4)
+    private RuleSets.GameRules _gameRules = RuleSets.GameRules.Classic;   // the level-up's rules: the skill dialog plays them too (a mod's Quick Learner bonus)
 
     /// <summary>A level-up of a member of the world (its record and its creature).</summary>
     public LevelUpScreen(int member, PartyMember record, Creature creature, LevelUpSetup setup)

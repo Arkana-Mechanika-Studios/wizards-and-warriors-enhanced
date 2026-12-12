@@ -21,6 +21,15 @@ using WW.Runner.Assets;
 //   --log-window  opens a console window for the messages (the program has none of its own; started from a terminal, the messages show there)
 //   --shots       the shots' check: --shots MANIFEST --references DIR --game DIR --out DIR [--only NAME,...] [--accept] (WW.Host.Common/Shots/ShotRun.cs, rewrite/shots.ps1)
 //   --version     print the product's name and version and end
+//   --check-pack DIR|ZIP  check a language pack or a mod as the program reads it: every problem, exit code 0 none, 1 warnings, 2 refused
+//   --list-packs  list the packs installed beside the program, with why any is not used
+//   --check-language-pack DIR|ZIP  --check-pack, then a language pack's texts against the game's English [--game DIR]
+//   --translator-template DIR  write the game's English (from the game folder: --game DIR or the settings') as a pack to translate, keys and boxes in comments
+//   --pseudo-language-pack DIR  write the pseudo-language's pack (qps) from the game's English, to test a layout
+//   --make-font-pack DIR [--scripts latin]  build a language pack's accented Latin letters in the look of the game's own fonts (from the game folder's) into DIR
+//   --convert-keyboard-translation DIR [--letters FILE] [--translation-json FILE] [--language ru] --out DIR  an old keyboard-coded translation as a language pack
+//   --language-pack ID|DIR|ZIP  draw the texts in that language pack (else the setting packs.language)
+//   --convert-ludmeister DIR [--game DIR] [--out DIR]  write the mod pack of the player's copy of Ludmeister's mod v1.1
 //   --gpu-driver  vulkan or direct3d12 (the GPU renderer's; default Vulkan where it runs, else SDL's choice)
 //   (none of --scene, --walk, --prototype) the main menu: continue, new game (STAND-IN(-): a starting save), load, settings, quit; [--settings FILE]
 //                 [--game DIR] [--saves DIR] [--new-game FILE] [--menu-layout FILE] [--menu-pictures DIR] (the menus drawn to PNG files) and the display flags
@@ -41,6 +50,58 @@ string? Option(string name) => Array.IndexOf(arguments, name) is var at and >= 0
 if (arguments.Contains("--version"))
 {
     Console.WriteLine(ProductVersion.Line);
+    return;
+}
+
+// --check-pack DIR|ZIP checks a language pack or a mod and prints every problem (exit code 0 none, 1 warnings, 2 refused); --list-packs lists the packs
+// installed beside the program; nothing else starts
+// --check-language-pack (and --check-pack on a language pack, when the game's texts can be read) checks its texts too; --translator-template and
+// --pseudo-language-pack write a pack of the game's English
+string GameFolder() => Option("--game") ?? SettingsFile.Read(SettingsFile.PathOf(Option)).Paths.GameFolder;
+WW.Host.Common.DirectoryGameFiles GameTexts() => new(GameFolder());
+if ((Option("--check-language-pack") ?? Option("--check-pack")) is { } packPath)
+{
+    var languagePack = Option("--check-language-pack") is not null
+        || WW.Host.Common.Packs.Pack.Read(packPath, ProductVersion.Text).Kind == WW.Host.Common.Packs.PackKind.Language && Directory.Exists(GameFolder());
+    Environment.ExitCode = languagePack ? WW.Host.Common.Languages.LanguageTools.Check(packPath, GameTexts(), ProductVersion.Text, Console.Out)
+        : WW.Host.Common.Packs.PackCheck.Run(packPath, ProductVersion.Text, Console.Out,
+            WW.Host.Common.Packs.PackCatalog.Roots(AppContext.BaseDirectory, SettingsFile.PlaceOf(Option).Path), Directory.Exists(GameFolder()) ? GameTexts() : null);
+    return;
+}
+if ((Option("--translator-template") ?? Option("--pseudo-language-pack")) is { } templateFolder)
+{
+    Environment.ExitCode = WW.Host.Common.Languages.LanguageTools.Template(templateFolder, GameTexts(), Option("--translator-template") is null, Console.Out);
+    return;
+}
+// --make-font-pack DIR builds the pack's pixel fonts (accented Latin) from the game folder's fonts (a Greek, Cyrillic, Chinese, Japanese or Korean pack, or
+// --scripts naming only greek or cyrillic, refused with a sentence: drawn in HD); exit code 0 built, 2 not (rewrite/packaging/the project's design notes)
+if (Option("--make-font-pack") is { } fontPack)
+{
+    Environment.ExitCode = WW.Host.Common.Languages.PixelFonts.PixelFontPack.Run(fontPack, GameTexts(), Option("--scripts"), Console.Out);
+    return;
+}
+// --convert-keyboard-translation DIR writes an old translation that coded its letters as the game's Latin codes (its data files and translation.json in DIR) as a
+// language pack in real letters into --out DIR, its letter table from --letters FILE or read from its modded fonts; exit code 0 written, 2 not
+// (rewrite/packaging/the project's design notes); nothing else starts
+if (Option("--convert-keyboard-translation") is { } codedFolder)
+{
+    Environment.ExitCode = WW.Host.Common.Languages.KeyboardTranslation.Run(codedFolder, GameTexts(), Option("--letters"), Option("--translation-json"),
+        Option("--out"), Option("--language") ?? "ru", Console.Out);
+    return;
+}
+// --convert-ludmeister DIR writes the mod pack of the player's own copy of Ludmeister's mod v1.1 in DIR over the settings' game folder (or --game DIR) into
+// packs/mods/ludmeister beside the settings (or --out DIR); exit code 0 written, 2 not; nothing else starts
+if (Option("--convert-ludmeister") is { } modFolder)
+{
+    Environment.ExitCode = WW.Host.Common.Packs.LudmeisterPack.Run(modFolder, Option("--game") ?? SettingsFile.Read(SettingsFile.PlaceOf(Option).Path).Paths.GameFolder,
+        Option("--out") ?? Path.Combine(WW.Host.Common.Packs.PackCatalog.Roots(AppContext.BaseDirectory, SettingsFile.PlaceOf(Option).Path)[^1], "mods", "ludmeister"),
+        Console.Out);
+    return;
+}
+if (arguments.Contains("--list-packs"))
+{
+    Environment.ExitCode = WW.Host.Common.Packs.PackCheck.List(WW.Host.Common.Packs.PackCatalog.Roots(AppContext.BaseDirectory, SettingsFile.PlaceOf(Option).Path),
+        ProductVersion.Text, Console.Out);
     return;
 }
 

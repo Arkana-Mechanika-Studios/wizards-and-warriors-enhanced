@@ -98,4 +98,10 @@ public sealed class ContentFormatException : Exception
     public ContentFormatException(string message) : base(message)
     {
     }
+
+    /// <summary>Creates the exception for a reason the player is told in words (<see cref="Reason"/>); its message is the reason's key and arguments.</summary>
+    public ContentFormatException(TextReason reason) : base(reason.ToString()) => Reason = reason;
+
+    /// <summary>Why, for the player (the host puts it in words), or null: the message is a fault line.</summary>
+    public TextReason? Reason { get; }
 }

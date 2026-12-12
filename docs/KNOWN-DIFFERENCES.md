@@ -1,7 +1,8 @@
 # Known differences from the original
 
 What you may notice when you play Wizards & Warriors Enhanced after the original, in plain words. The rules of the game are the original's;
-what differs is listed here. If you find another difference, please report it (see REPORTING.md).
+what differs is listed here. If you find another difference, please report it (see REPORTING.md). Every bug players have reported, with
+what this program does about it, is in the bug register, [BUGS.md](BUGS.md).
 
 ## On purpose: what we changed or added
 
@@ -51,8 +52,9 @@ what differs is listed here. If you find another difference, please report it (s
   journal's arrows), and the mouse wheel scrolls the list too; the level-up then lists every skill, so each can be raised. The original
   shows only the first 20 skills and 10 traits and the level-up lists 20 at most, so the rest could not be seen or raised. With 20 skills
   and 10 traits or fewer the page is exactly the original's.
-- **Pouches open the member's own pack.** A pouch can be bought, carried, dropped and sold, but opening one shows the member's pack and
-  the pouch holds nothing. The original's pouch screen was never finished and stops the game. Pouches that hold items are planned.
+- **Pouches open the member's own pack (Classic).** A pouch can be bought, carried, dropped and sold, but opening one shows the member's pack and
+  the pouch holds nothing. The original's pouch screen was never finished and stops the game. In Fixed a pouch holds items of its own
+  (FIXED.md, "A pouch holds nothing").
 - **The R key does nothing.** In the original it draws the world's view at half size with its software renderer, a speed aid for slow
   computers; that view is not provided here.
 - **A translated deep6.exe is read.** The game's program file must be the GOG build, or a copy of it with only its text and data edited (a
@@ -84,7 +86,7 @@ what differs is listed here. If you find another difference, please report it (s
   reaches the side of the view.
 - **The look of the world is close to the original's, not pixel for pixel.** We follow the original's own (software) renderer, not
   the fog and light of its 3D card path, and draw it at your window's size, so edges and distant details can differ by a pixel or a shade.
-- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.0.2-linux-x64.tar.gz`)
+- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.1.0-linux-x64.tar.gz`)
   is built and packed from the same code. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn. Unpack it with `tar -xzf`, start
   `./WizardsAndWarriorsEnhanced-Launcher` (or `./WizardsAndWarriorsEnhanced`), and `./install-desktop-entries` adds it to the desktop's menu.
   It looks for the GOG copy in Heroic's list, the usual GOG / Heroic / Lutris folders and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris,
@@ -96,7 +98,8 @@ what differs is listed here. If you find another difference, please report it (s
 The Classic rules are the original's, flaws included. Players have found these, and we have checked that the original does the same. The
 Classic rules keep every one; the Fixed rules (the default; see [FIXED.md](FIXED.md), which lists every fix) correct those marked so:
 
-- The journal lists three classes of a member at most (the Fixed rules correct this: four are listed).
+- The journal lists three classes of a member at most (the Fixed rules correct this: every class is listed, the ones past the fourth on
+  the experience page's further pages).
 - Gaining several levels before you visit a guild gives one round of training, not one for each level (the Fixed rules correct this).
 - Enchanting armour with a resistance counts it by the body part's share (boots count less than a helm). This is the design and stays in
   both rule sets; the item box now shows the value a piece gives when worn beside each protection.
@@ -118,7 +121,7 @@ view that now and then will not turn, snags in tight corridors under water, and 
 Leprechaun's charm (the Stone Of Clover) did not crash the game when tried.
 
 Reported, but no place is known and they have not been reproduced; if you meet one, please send a save made just before it or a short video
-(see `REPORTING.md`, which also shows how to mark the spot in the game):
+(see `REPORTING.md`, which also shows how to mark the spot in the game). [BUGS.md](BUGS.md) lists them all with the rest of the reports:
 
 - Trolls walking into damaged walls.
 - The vat in the Colosseum counting as above the water.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 
 namespace WW.Content.ExeTables;
@@ -23,12 +24,12 @@ public sealed class ExeImage
     // contiguous and, with DGROUP (0x1A5400..0x1D8A00), cover the whole file.
     private static readonly IReadOnlyList<(string Part, int Start, int End, string Sha256)> FixedParts =
     [
-        ("the PE headers", 0x000000, 0x000400, "acc1715c772b92dbc2c83033d22e0b33798934f43b2992dcb15fb64386a53a6b"),
-        ("the code (BEGTEXT)", 0x000400, 0x1A5400, "41d7de6e2ba2d5235c98469dc5cc9e9a1534b4f0ab525e86e75685344f4d16e0"),
-        ("the import table (.idata)", 0x1D8A00, 0x1D9E00, "9bbbe2cc7b7e3c006936dcbb7d7c712861eb8a188e4a677280e2e82420cb5b4c"),
-        ("the relocations (.reloc)", 0x1D9E00, 0x1FC400, "9276628524f93259efd33168c011df6fdeda754bd723f73775f36d59aa70838e"),
-        ("the resources (.rsrc)", 0x1FC400, 0x1FC600, "c4f85bbf151238681f7936b7598afa029987e93f8bfbb6b0ae59b7e5c9052e80"),
-        ("the debug information", 0x1FC600, SupportedLength, "af833d862ad73dcf6e629350bd4be05f7db313c83c3786fe27a09a4632424bf6"),
+        ("headers", 0x000000, 0x000400, "acc1715c772b92dbc2c83033d22e0b33798934f43b2992dcb15fb64386a53a6b"),
+        ("code", 0x000400, 0x1A5400, "41d7de6e2ba2d5235c98469dc5cc9e9a1534b4f0ab525e86e75685344f4d16e0"),
+        ("imports", 0x1D8A00, 0x1D9E00, "9bbbe2cc7b7e3c006936dcbb7d7c712861eb8a188e4a677280e2e82420cb5b4c"),
+        ("relocations", 0x1D9E00, 0x1FC400, "9276628524f93259efd33168c011df6fdeda754bd723f73775f36d59aa70838e"),
+        ("resources", 0x1FC400, 0x1FC600, "c4f85bbf151238681f7936b7598afa029987e93f8bfbb6b0ae59b7e5c9052e80"),
+        ("debug", 0x1FC600, SupportedLength, "af833d862ad73dcf6e629350bd4be05f7db313c83c3786fe27a09a4632424bf6"),
     ];
 
     private const string Kind = "deep6.exe";
@@ -46,32 +47,33 @@ public sealed class ExeImage
     }
 
     /// <summary>
-    /// Why the file is refused, or null when it is the GOG build (<see cref="SupportedSha256"/>), a copy of it that differs only in DGROUP
-    /// (<see cref="FixedParts"/>), or Ludmeister's mod v1.1's program (<see cref="LudmeisterBridge"/>). The message names the first part that differs, says
-    /// what is supported and ends with the file's SHA-256.
+    /// Why the file is refused, or null when it is the GOG build (<see cref="SupportedSha256"/>) or a copy of it that differs only in DGROUP
+    /// (<see cref="FixedParts"/>). The message names the first part that differs, says what is supported and ends with the file's SHA-256; for Ludmeister's
+    /// mod's program it says how the mod is played now (<see cref="Mods.LudmeisterConversion"/>).
     /// </summary>
     // new: lets an edited copy of the GOG build in (a translation's names and text), keeping every address the readers use
-    public static string? Refusal(ReadOnlySpan<byte> exeFile)
+    public static TextReason? Refusal(ReadOnlySpan<byte> exeFile)
     {
         var actual = Convert.ToHexStringLower(SHA256.HashData(exeFile));
-        if (actual == SupportedSha256 || LudmeisterBridge.IsModExe(actual))   // 1.0 bridge: Ludmeister's mod v1.1, removed in 1.1 (LudmeisterBridge)
+        if (actual == SupportedSha256)
         {
             return null;
         }
-        var differs = exeFile.Length != SupportedLength ? $"its size ({exeFile.Length} bytes, the GOG build's {SupportedLength})" : FirstFixedPartChanged(exeFile);
+        var differs = exeFile.Length != SupportedLength
+            ? new TextReason("notice.exe.size", exeFile.Length.ToString(CultureInfo.InvariantCulture), SupportedLength.ToString(CultureInfo.InvariantCulture))
+            : FirstFixedPartChanged(exeFile);
         return differs is null ? null
-            : $"{Kind}: {differs} differs from the GOG build's. Only the GOG build, or a copy of it with only its text and data edited, "
-              + $"is supported (SHA-256 {actual}; the GOG build's {SupportedSha256}).";
+            : new(Mods.LudmeisterConversion.IsProgram(actual) ? "notice.exe.refusedLudmeister" : "notice.exe.refused", Kind, differs, actual, SupportedSha256);
     }
 
     // the first of FixedParts whose bytes differ from the GOG build's, or null (the file has the GOG build's length)
-    private static string? FirstFixedPartChanged(ReadOnlySpan<byte> exeFile)
+    private static TextReason? FirstFixedPartChanged(ReadOnlySpan<byte> exeFile)
     {
         foreach (var (part, start, end, sha256) in FixedParts)
         {
             if (Convert.ToHexStringLower(SHA256.HashData(exeFile[start..end])) != sha256)
             {
-                return part;
+                return new("notice.exe.part." + part);
             }
         }
         return null;
@@ -134,7 +136,9 @@ public sealed class ExeImage
     public ReadOnlySpan<byte> Bytes(uint virtualAddress, int length) =>
         _bytes.Span.Slice(FileOffset(virtualAddress, length), length);
 
-    private int FileOffset(uint va, int length)
+    /// <summary>The file offset of the <paramref name="length"/> bytes at a virtual address (a mod's change to a table of the program is written there).</summary>
+    /// <exception cref="ContentFormatException">The bytes lie in no section's file data.</exception>
+    public int FileOffset(uint va, int length)
     {
         foreach (var s in _sections)
         {

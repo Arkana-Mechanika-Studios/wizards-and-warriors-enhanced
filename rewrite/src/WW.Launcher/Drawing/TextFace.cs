@@ -50,19 +50,25 @@ internal sealed unsafe class TextFace
     private readonly TrueTypeFont _font;
     private readonly TextFace? _fallback;
     private readonly float _scale;
+    private readonly float _scaleX;
     private readonly float _pixelsPerEm;
+    private readonly float _across;
     private TextFace? _lender;
     private readonly Dictionary<int, Glyph> _glyphs = [];
+    private readonly Dictionary<int, TextFace> _narrowed = [];
 
     // new: Glyph, after Darklands Restoration's launcher drawing code (the user's own code, GPL-3): rewrite/PROVENANCE.md
     private sealed record Glyph(int Advance, int OffsetX, int OffsetY, int Width, int Height, byte[] Coverage);
 
-    public TextFace(TrueTypeFont font, float pixelsPerEm, TextFace? fallback)
+    /// <summary>The font at <paramref name="pixelsPerEm"/>; <paramref name="across"/> below 1 narrows its glyphs across (their height kept).</summary>
+    public TextFace(TrueTypeFont font, float pixelsPerEm, TextFace? fallback, float across = 1f)
     {
         _font = font;
         _fallback = fallback;
         _pixelsPerEm = pixelsPerEm;
+        _across = across;
         _scale = StbTrueType.stbtt_ScaleForMappingEmToPixels(font.Info, pixelsPerEm);
+        _scaleX = _scale * across;
         int ascent, descent, gap;
         StbTrueType.stbtt_GetFontVMetrics(font.Info, &ascent, &descent, &gap);
         Ascent = (int)Math.Round(ascent * _scale);
@@ -92,6 +98,31 @@ internal sealed unsafe class TextFace
             DrawRun(canvas, text, x + shadow, y + shadow, shadowColour);
         }
         return DrawRun(canvas, text, x, y, colour);
+    }
+
+    /// <summary>
+    /// This face narrowed across so <paramref name="text"/> is no wider than <paramref name="width"/> (a language pack's word wider than its room), its
+    /// height kept; this face when the text fits. Each narrowing is made once (by 1/64 steps).
+    /// </summary>
+    // new: not in Darklands Restoration's launcher; a language pack's words fitted to their room
+    public TextFace FittedTo(ReadOnlySpan<char> text, int width)
+    {
+        var face = this;
+        for (var step = (int)MathF.Floor(64f * width / Math.Max(1, Measure(text))); face.Measure(text) > width && step > 0; step--)
+        {
+            face = Across(step);
+        }
+        return face;
+    }
+
+    // the fallback narrowed as its face is (by 1/64 steps)
+    private TextFace Across(int step)
+    {
+        if (!_narrowed.TryGetValue(step, out var face))
+        {
+            face = _narrowed[step] = new TextFace(_font, _pixelsPerEm, _fallback?.Across(step), step / 64f * _across);
+        }
+        return face;
     }
 
     /// <summary>Splits <paramref name="text"/> into lines no wider than <paramref name="width"/> (at spaces).</summary>
@@ -147,7 +178,7 @@ internal sealed unsafe class TextFace
         var advance = glyph.Advance;
         if (face == this && i + 1 < text.Length && _font.Has(text[i + 1]))
         {
-            advance += (int)Math.Round(StbTrueType.stbtt_GetCodepointKernAdvance(_font.Info, text[i], text[i + 1]) * _scale);
+            advance += (int)Math.Round(StbTrueType.stbtt_GetCodepointKernAdvance(_font.Info, text[i], text[i + 1]) * _scaleX);
         }
         return advance;
     }
@@ -156,7 +187,7 @@ internal sealed unsafe class TextFace
     {
         if (_font.Lender is { } lender && _font.BorrowedCharacters.Contains(c))
         {
-            _lender ??= new TextFace(lender, _pixelsPerEm, null);
+            _lender ??= new TextFace(lender, _pixelsPerEm, null, _across);
             return _lender.Of(c);
         }
         if (!_font.Has(c) && c != ' ' && _fallback is not null)
@@ -174,13 +205,13 @@ internal sealed unsafe class TextFace
     {
         int advance, bearing, w, h, xoff, yoff;
         StbTrueType.stbtt_GetCodepointHMetrics(_font.Info, c, &advance, &bearing);
-        var bitmap = StbTrueType.stbtt_GetCodepointBitmap(_font.Info, _scale, _scale, c, &w, &h, &xoff, &yoff);
+        var bitmap = StbTrueType.stbtt_GetCodepointBitmap(_font.Info, _scaleX, _scale, c, &w, &h, &xoff, &yoff);
         var coverage = new byte[Math.Max(0, w * h)];
         if (bitmap != null)
         {
             new ReadOnlySpan<byte>(bitmap, coverage.Length).CopyTo(coverage);
             StbTrueType.stbtt_FreeBitmap(bitmap, null);
         }
-        return new Glyph((int)Math.Round(advance * _scale), xoff, yoff, w, h, coverage);
+        return new Glyph((int)Math.Round(advance * _scaleX), xoff, yoff, w, h, coverage);
     }
 }

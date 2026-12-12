@@ -76,6 +76,8 @@ WW.Host.Common WW.Runner.Assets.FontImage
 WW.Host.Common WW.Runner.Assets.IGameFiles
 WW.Host.Common WW.Runner.Assets.InterfaceAssets
 WW.Host.Common WW.Runner.Assets.MeshBatch
+# the installed mods laid over the game's files as they are read: the host gives the flow the folder with the mods
+WW.Host.Common WW.Runner.Assets.ModdedGameFiles
 WW.Host.Common WW.Runner.Assets.MeshSprite
 WW.Host.Common WW.Runner.Assets.PointerImage
 WW.Host.Common WW.Runner.Assets.SceneAssets
@@ -85,6 +87,12 @@ WW.Host.Common WW.Runner.Assets.TextureImage
 WW.Host.Common WW.Runner.Assets.TreeCrown
 # float 1: a floating model's sprite placed as a tree's crown is
 WW.Host.Common WW.Runner.Assets.FloatSprite
+# language packs: the game's English by key from the player's files, read once when a pack is chosen (the overlay keys each drawn text by it)
+WW.Host.Common WW.Runner.Assets.GameText
+WW.Host.Common WW.Runner.Assets.GameTexts
+# pixel fonts: a game font as glyph bytes for the builder of a language pack's letters, and the glyphs the font loader adds past its 128 (LOCALISATION.md, "Fonts in the game's own look")
+WW.Host.Common WW.Runner.Assets.GameFontFace
+WW.Host.Common WW.Runner.Assets.PixelGlyph
 WW.Host.Common WW.Runner.Flow.IPlayerFolder
 WW.Host.Common WW.Runner.Menus.CameraSettings
 WW.Host.Common WW.Runner.Menus.DisplaySettings
@@ -103,8 +111,13 @@ WW.Host.Common WW.Runner.Menus.MenuLoadScreen
 WW.Host.Common WW.Runner.Menus.MenuScreens
 WW.Host.Common WW.Runner.Menus.OptionsScreen
 WW.Host.Common WW.Runner.Menus.PathSettings
+# the packs the player chose (packs in the settings file): the host finds the packs beside the program and logs the choice
+WW.Host.Common WW.Runner.Menus.PackSettings
 WW.Host.Common WW.Runner.Menus.SettingRows
 WW.Host.Common WW.Runner.Menus.SettingsMenu
+# the installed mods (packs/mods) read from their JSON, refused at start when the settings' mods clash, and the Ludmeister converter's values
+WW.Host.Common WW.Runner.Mods.InstalledMod
+WW.Host.Common WW.Runner.Mods.ModShelf
 WW.Host.Common WW.Runner.Screens.DialogMessages
 WW.Host.Common WW.Runner.Screens.DialogSpeakers
 WW.Host.Common WW.Runner.Screens.NewGame

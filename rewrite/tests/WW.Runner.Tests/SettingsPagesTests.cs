@@ -26,7 +26,7 @@ public sealed class SettingsPagesTests
         Assert.Equal(["Interface look", "Window size", "Full screen", "Vertical sync", "Anti-aliasing", "Brightness", "Interface scaling", "Interface text",
             "Town view", "Side bands"], Labels("Display"));
         Assert.Equal(["Look button", "Sideways motion", "Up-down motion", "Sensitivity", "Invert up-down"], Labels("Mouse"));
-        Assert.Equal(["Random monsters", "Monster difficulty", "Safeguard mode", "View distance", "Game speed", "Movement arrows", "Look/move cursors", "Tooltips",
+        Assert.Equal(["Random monsters", "Monster difficulty", "Safeguard mode", "View distance", "Game speed", "Fights start in", "Movement arrows", "Look/move cursors", "Tooltips",
             "Tooltip delay", "Rules for new games"], Labels("Gameplay"));
         Assert.Equal(SoundSettings.Names, Labels("Sound"));
         Assert.Equal(["Forward", "Back", "Step left", "Step right", "Turn left", "Turn right", "Look up", "Look down", "Run", "Jump", "Pass", "Time key", "Disarm",

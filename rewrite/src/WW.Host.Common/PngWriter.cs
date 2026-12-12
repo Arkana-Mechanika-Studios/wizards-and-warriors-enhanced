@@ -12,25 +12,36 @@ public static class PngWriter
     public static byte[] Encode(Framebuffer picture) => Encode(picture.Width, picture.Height, picture.Rgba);
 
     /// <summary>Encodes a picture given as RGBA rows, top row first (alpha is dropped).</summary>
-    public static byte[] Encode(int width, int height, byte[] rgba)
+    public static byte[] Encode(int width, int height, byte[] rgba) =>
+        Encode(width, height, colourType: 2, channels: 3, (raw, at, y) =>
+        {
+            for (var x = 0; x < width; x++)
+            {
+                Array.Copy(rgba, ((y * width) + x) * 4, raw, at + (x * 3), 3);
+            }
+        });
+
+    /// <summary>Encodes a picture of grey levels (a byte a pixel, rows from the top) as an 8-bit grey PNG: each pixel's byte kept exactly.</summary>
+    public static byte[] EncodeGrey(int width, int height, byte[] grey) =>
+        Encode(width, height, colourType: 0, channels: 1, (raw, at, y) => Array.Copy(grey, y * width, raw, at, width));
+
+    // the file: signature, header (8 bits a sample, the colour type), the rows unfiltered and deflated, the end
+    private static byte[] Encode(int width, int height, byte colourType, int channels, Action<byte[], int, int> copyRow)
     {
         using var output = new MemoryStream();
         output.Write(Signature);
         var header = new byte[13];
         WriteBigEndian(header, 0, width);
         WriteBigEndian(header, 4, height);
-        header[8] = 8;      // bit depth
-        header[9] = 2;      // colour type: RGB
+        header[8] = 8;              // bit depth
+        header[9] = colourType;     // 2 RGB, 0 grey
         WriteChunk(output, "IHDR", header);
-        var raw = new byte[height * ((width * 3) + 1)];
+        var stride = (width * channels) + 1;
+        var raw = new byte[height * stride];
         for (var y = 0; y < height; y++)
         {
-            var row = y * ((width * 3) + 1);
-            raw[row] = 0;   // filter: none
-            for (var x = 0; x < width; x++)
-            {
-                Array.Copy(rgba, ((y * width) + x) * 4, raw, row + 1 + (x * 3), 3);
-            }
+            raw[y * stride] = 0;    // filter: none
+            copyRow(raw, (y * stride) + 1, y);
         }
         using var compressed = new MemoryStream();
         using (var zlib = new ZLibStream(compressed, CompressionLevel.Optimal, leaveOpen: true))

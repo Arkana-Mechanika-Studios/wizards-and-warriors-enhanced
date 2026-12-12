@@ -1,3 +1,5 @@
+using WW.Runner.Menus;
+
 namespace WW.Launcher;
 
 // new: the launcher's one screen: its state and input, after Darklands Restoration's LauncherScreen.cs; the drawing is in LauncherScreen.Render.cs
@@ -69,11 +71,16 @@ internal sealed partial class LauncherScreen
         _context = context;
         _surface = surface;
         _focus = model.CanPlay ? (Kind.Play, 0) : (Kind.Row, 0);
-        (_message, _messageIsProblem) = context.Problem is { Length: > 0 } problem ? (problem, true) : context.Notice is { Length: > 0 } notice ? (notice, false) : (null, false);
+        // the problem and the notice the host gives are written in English from the table: shown in the launcher's words
+        (_message, _messageIsProblem) = context.Problem is { Length: > 0 } problem ? (T.Shown(problem, LauncherTexts.ProblemSection), true)
+            : context.Notice is { Length: > 0 } notice ? (T.Shown(notice, LauncherTexts.NoticeSection), false) : (null, false);
     }
 
     /// <summary>The page shown.</summary>
     public string Page => LauncherModel.Pages[_page];
+
+    // the launcher's words in the language chosen now
+    private MenuTexts T => _model.Texts;
 
     /// <summary>Whether a folder is being typed.</summary>
     public bool Editing => _editing;
@@ -87,12 +94,12 @@ internal sealed partial class LauncherScreen
     /// <summary>The number of rows on the page shown.</summary>
     public int RowCount => RowCountOf(_page);
 
-    private static int RowCountOf(int page) =>
-        LauncherModel.Pages[page] == LauncherModel.FilesPage ? LauncherModel.FileRows + 1 : LauncherModel.RowsOf(LauncherModel.Pages[page]).Count;
+    private int RowCountOf(int page) =>
+        LauncherModel.Pages[page] == LauncherModel.FilesPage ? LauncherModel.FileRows + 1 : _model.RowsOn(LauncherModel.Pages[page]).Count;
 
     // the settings row at an index of the page: the Files page's rules row after its folders, else the page's own
     private Runner.Menus.SettingRow? SettingRowAt(int index) =>
-        Page != LauncherModel.FilesPage ? LauncherModel.RowsOf(Page)[index] : index == LauncherModel.FileRows ? LauncherModel.NewGameRules : null;
+        Page != LauncherModel.FilesPage ? _model.RowsOn(Page)[index] : index == LauncherModel.FileRows ? LauncherModel.NewGameRules : null;
 
     /// <summary>Every drawn area of a part (none when the row has no such part).</summary>
     public IReadOnlyList<Rect> Areas(Kind kind, int index, Part part) => _hotspots.Where(h => h.Kind == kind && h.Index == index && h.Part == part).Select(h => h.Area).ToList();
@@ -219,11 +226,15 @@ internal sealed partial class LauncherScreen
         {
             case Kind.Quit:
                 return LauncherChoice.Quit;
+            case Kind.Play when _model.CanPlay && _model.ModClashes is { Count: > 0 } clashes:
+                ShowPage(LauncherModel.Pages.Count - 1);
+                Say(ClashLine(clashes, T), problem: true);
+                return null;
             case Kind.Play when _model.CanPlay:
                 return LauncherChoice.Play;
             case Kind.Play:
                 ShowPage(0);
-                Say("Choose the folder with your copy of Wizards & Warriors first.", problem: true);
+                Say(T["launcher.notice.chooseGameFirst"], problem: true);
                 return null;
             case Kind.Report when _context.ReportProblem is { } report:
                 Say(report(), problem: false);
@@ -250,35 +261,43 @@ internal sealed partial class LauncherScreen
         }
         if (!_model.Step(row, step) && _model.FixedBy(row.Label) is { } by)
         {
-            Say($"{row.Label} is set by {by} on the command line: change it there.", problem: false);
+            Say(T.Of("launcher.notice.rowFixed", row.NameIn(T), by), problem: false);
+        }
+        else if (Page == LauncherModel.ModsPage && _model.ModClashes is { Count: > 0 } clashes)
+        {
+            Say(ClashLine(clashes, T), problem: true);
         }
         return null;
     }
+
+    /// <summary>The message of mods chosen that clash: the game does not start with them.</summary>
+    internal static string ClashLine(IReadOnlyList<LauncherModClash> clashes, MenuTexts texts) =>
+        texts.Of("launcher.notice.modsClash", string.Join("; ", clashes.Select(c => c.Text)));
 
     private void ChangeFolderRow(int index, int step)
     {
         switch (index)
         {
             case 0 when _model.FixedBy(SettingNames.GameFolder) is { } by:
-                Say($"The game folder is set by {by}: change it there.", problem: false);
+                Say(T.Of("launcher.notice.gameFolderFixed", by), problem: false);
                 break;
             case 0:
                 _model.CycleFoundFolder(step);
                 break;
             case 1 when _model.FixedBy(SettingNames.SaveFolder) is { } by:
-                Say($"The saves folder is set by {by}: change it there.", problem: false);
+                Say(T.Of("launcher.notice.saveFolderFixed", by), problem: false);
                 break;
             case 1:
                 _model.SetSaveFolder(null);
                 break;
             case 2 when _model.FixedBy(SettingNames.SavesKept) is { } by:
-                Say($"The saves place is set by {by}: change it there.", problem: false);
+                Say(T.Of("launcher.notice.savesKeptFixed", by), problem: false);
                 break;
             case 2:
                 _model.ToggleSavesKept();
                 break;
             default:
-                Say("The settings file's place is set by --settings or WW_SETTINGS, not here.", problem: false);
+                Say(T["launcher.notice.settingsFilePlace"], problem: false);
                 break;
         }
     }
@@ -313,7 +332,7 @@ internal sealed partial class LauncherScreen
         var fixedBy = _model.FixedBy(_focus.Index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder);
         if (fixedBy is not null)
         {
-            Say($"This folder is set by {fixedBy}: change it there.", problem: false);
+            Say(T.Of("launcher.notice.folderFixed", fixedBy), problem: false);
             return null;
         }
         _editing = true;
@@ -329,15 +348,15 @@ internal sealed partial class LauncherScreen
         _focus = (Kind.Row, index);
         if (_model.FixedBy(index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder) is { } by)
         {
-            Say($"This folder is set by {by}: change it there.", problem: false);
+            Say(T.Of("launcher.notice.folderFixed", by), problem: false);
             return;
         }
         var current = index == 0 ? _model.GameFolder : _model.SaveFolderShown;
-        var title = index == 0 ? "Choose your Wizards & Warriors folder (the one with deep6.exe, or the GOG or Steam install folder)" : "Choose the folder for your saves";
+        var title = T[index == 0 ? "launcher.dialog.gameFolder" : "launcher.dialog.saveFolder"];
         if (_surface.PickFolder is not { } pick)
         {
             Edit();
-            Say("Type or paste (Ctrl+V) the folder, or drop it on this window.", problem: false);
+            Say(T["launcher.notice.typeFolder"], problem: false);
             return;
         }
         string? picked;
@@ -348,7 +367,7 @@ internal sealed partial class LauncherScreen
         catch (NotSupportedException e)
         {
             Edit();
-            Say(e.Message + " Type or paste the folder, or drop it on this window.", problem: false);
+            Say(T.Of("launcher.notice.noFolderDialog", e.Message), problem: false);
             return;
         }
         if (picked is not null)
@@ -372,25 +391,25 @@ internal sealed partial class LauncherScreen
         var folder = FolderOf(chosen);
         if (_model.FixedBy(index == 0 ? SettingNames.GameFolder : SettingNames.SaveFolder) is { } by)
         {
-            Say($"This folder is set by {by}: change it there.", problem: false);
+            Say(T.Of("launcher.notice.folderFixed", by), problem: false);
             return;
         }
         if (index == 1)
         {
             if (!_model.SetSaveFolder(folder))
             {
-                Say("Saves are never kept in the game folder: choose another folder.", problem: true);
+                Say(T["launcher.notice.savesNotInGame"], problem: true);
             }
             return;
         }
         _model.SetGameFolder(folder);
         if (_model.ExeRefusal is { } refusal)
         {
-            Say(refusal, problem: true);
+            Say(refusal(T), problem: true);
         }
         else if (!_model.CanPlay)
         {
-            Say($"{folder} holds no Wizards & Warriors ({GameFolders.RequiredFiles[0]} and its data files).", problem: true);
+            Say(T.Of("launcher.notice.noGameIn", folder, GameFolders.RequiredFiles[0]), problem: true);
         }
     }
 

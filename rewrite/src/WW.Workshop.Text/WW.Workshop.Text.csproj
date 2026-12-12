@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The W&W Workshop's text editor without its window, forked from Darklands Restoration's Darklands.Workshop.Text (the same author's, GPL-3.0;
+       PROVENANCE.md): a language pack as texts to edit, read and written as plain .ftl files, checked by the program's own pack check, exported and imported
+       for other tools. New code, outside the game: no layer of the game's logic references it (the architecture rules), and the game never loads it. -->
+  <PropertyGroup>
+    <!-- the Workshop's own version: it records itself in each pack it saves and each export; the oldest game it plays with -->
+    <WorkshopVersion>1.1.0-beta.1</WorkshopVersion>
+    <WorkshopNeedsGame>1.1.0</WorkshopNeedsGame>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="WorkshopVersion" Value="$(WorkshopVersion)" />
+    <AssemblyMetadata Include="WorkshopNeedsGame" Value="$(WorkshopNeedsGame)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- the game's texts by key, the pack loader, the template's comments, the check and the preview's drawing: the program's own -->
+    <ProjectReference Include="..\WW.Host.Common\WW.Host.Common.csproj" />
+    <ProjectReference Include="..\WW.Localization\WW.Localization.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Workshop" />
+    <InternalsVisibleTo Include="WW.Workshop.Tests" />
+  </ItemGroup>
+</Project>

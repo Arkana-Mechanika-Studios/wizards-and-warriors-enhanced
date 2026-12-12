@@ -1,4 +1,5 @@
 using WW.Launcher;
+using WW.Runner.Menus;
 using static WW.Launcher.LauncherScreen;
 
 namespace WW.Launcher.Tests;
@@ -115,5 +116,56 @@ public sealed class LauncherLookTests
         Assert.EndsWith("Wizards and Warriors", fitted);
         Assert.True(face.Measure(fitted) <= 400);
         Assert.Equal("short", Fit(face, "short", 400, fromEnd: true));
+    }
+
+    /// <summary>A language pack's word wider than its room is drawn narrowed across to the room, its height kept; a word that fits is drawn as it is.</summary>
+    [Fact]
+    public void APacksWordWiderThanItsRoomIsNarrowedToIt()
+    {
+        var face = new TextFace(Assets.Strong, 25, null);
+        const string Long = "Zzyzzyva zyzzogeton zymurgy";
+        var room = face.Measure(Long) * 3 / 4;
+        var fitted = face.FittedTo(Long, room);
+        Assert.InRange(fitted.Measure(Long), room * 9 / 10, room);
+        Assert.Equal(face.LineHeight, fitted.LineHeight);
+        Assert.Same(face, face.FittedTo("Play", room));
+    }
+
+    /// <summary>
+    /// With a language pack, a button's word wider than the button stays inside it (the picture outside the button is the same as with a short word); the
+    /// English launcher is drawn as before (the same picture with a pack of the English words).
+    /// </summary>
+    [Fact]
+    public void APacksLongButtonWordStaysInsideItsButton()
+    {
+        Canvas Drawn(string language, string play)
+        {
+            var words = MenuTexts.English.Over(new Dictionary<string, string> { ["launcher.button.play"] = play });
+            var context = Machines.Context(Machines.WithGame() with { Packs = new PackSettings { Language = language } }) with
+            {
+                Languages = [("xx", "Test")],
+                TextsIn = id => id == "xx" ? words : MenuTexts.English,
+            };
+            var canvas = new Canvas(1280, 720);
+            new LauncherScreen(new LauncherModel(context), context, new ScriptedSurface()).Render(canvas);
+            return canvas;
+        }
+        var english = Drawn("", "Play");
+        Assert.Equal(english.Pixels, Drawn("xx", "Play").Pixels);
+        var (shortWord, longWord) = (Drawn("xx", "Abc"), Drawn("xx", "Zzyzzyva zyzzogeton zymurgy zyzzyvas"));
+        var context = Machines.Context(Machines.WithGame());
+        var screen = new LauncherScreen(new LauncherModel(context), context, new ScriptedSurface());
+        screen.Render(new Canvas(1280, 720));
+        var play = screen.Area(Kind.Play);
+        for (var y = play.Y; y < play.Bottom; y++)
+        {
+            for (var x = 0; x < 1280; x++)
+            {
+                if (x < play.X || x >= play.X + play.Width)
+                {
+                    Assert.True(shortWord.Pixels[(y * 1280) + x] == longWord.Pixels[(y * 1280) + x], $"the long word reaches ({x}, {y}) outside the button");
+                }
+            }
+        }
     }
 }

@@ -258,13 +258,12 @@ public sealed class ItemDrag(IReadOnlyList<ItemKind> kinds, IReadOnlyList<IconSi
     /// takes its count (and its bonus mark) and the member is dressed again. Whether it joined.
     /// </summary>
     // orig: TryToGroupItem_ (pcinvent.c); as the original behaves; C: the make is the 76 bytes from +0xA
-    public bool TryToGroup(PartyMember member, int slot)
+    public bool TryToGroup(PartyMember member, int slot) => slot != None && TryToGroup(member, member.Items[slot]);
+
+    /// <summary>The held item joins a stack kept outside the member's slots (a pouch's, switch 2.2.4) by the same rule; the member is dressed again as well.</summary>
+    // orig: TryToGroupItem_ (pcinvent.c); its test and merge on a record
+    public bool TryToGroup(PartyMember member, InventoryItem it)
     {
-        if (slot == None)
-        {
-            return false;
-        }
-        var it = member.Items[slot];
         var kind = it.Id;
         if (kind == 0 || HeldSlot == None || Held.Id != kind || (kinds[kind].Flags & ItemKind.Stacks) == 0)
         {
@@ -337,6 +336,25 @@ public sealed class ItemDrag(IReadOnlyList<ItemKind> kinds, IReadOnlyList<IconSi
             giver.Carried = (short)inventory.Load(giver);
             seams.SheetChanged();
         }
+    }
+
+    /// <summary>An item kept outside the member's slots (a pouch's) goes under the pointer, counted as taken from a slot (the pouch's).</summary>
+    // new: a pouch's item picked up (switch 2.2.4, Fixed); as PickUp_ does for a slot
+    public void Hold(InventoryItem item, int slot)
+    {
+        Held.CopyFrom(item);
+        Held.Flags &= unchecked((byte)~Equipped);
+        HeldSlot = slot;
+        seams.HoldPointer(slot, item.Id);
+    }
+
+    /// <summary>The held item is put into a record kept outside the member's slots (a pouch's cell) and nothing is held.</summary>
+    // new: a pouch's cell takes the held item (switch 2.2.4, Fixed); as PickUpPutDownItem_ does for a slot
+    public void Release(InventoryItem into)
+    {
+        into.CopyFrom(Held);
+        DropHeld();
+        seams.ReleasePointer();
     }
 
     // the held item's 86 bytes are copied into a slot and nothing is held

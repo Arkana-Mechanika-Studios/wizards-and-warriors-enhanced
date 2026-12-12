@@ -48,6 +48,9 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     /// <summary>The settings whose rule inputs (the difficulty, the options) every walk is made with; a host sets them as the player changes them.</summary>
     public GameSettings Settings { get; set; } = new();
 
+    /// <summary>A language pack's words the journal's entries are laid out in (the host's, with a pack), given to each town and walk; null: the English.</summary>
+    public Func<string, bool, int, IReadOnlyList<string>>? JournalWords { get; init; }
+
     /// <summary>The original's main menu, or null where a host shows its own (the plain menus) or the folder holds no game.</summary>
     public FrontScreen? Front { get; } = front;
 
@@ -83,13 +86,17 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     {
         var roster = folder.ReadFile(RosterName);
         Action<byte[]> save = b => folder.WriteFile(RosterName, b);
-        var game = atHub ? NewGame.Start(files, roster, save, clock()) : NewGame.Begin(files, roster, save, clock());
+        // the mods of new games as the settings say when the game begins (one missing is left out; the host refuses to start with a clash), over the files
+        // as they change them
+        var mods = files.Shelf.Choose(Settings.Packs.Mods, [], []);
+        var modded = files.Playing(mods);
+        var game = atHub ? NewGame.Start(modded, roster, save, clock()) : NewGame.Begin(modded, roster, save, clock());
         game.Town.ShopFiles = ShopFiles(game.Town);
         game.Town.Messages = ProgramMessages(game.Town);
+        game.Town.JournalWords = JournalWords;
         game.Difficulty = () => Settings.Gameplay.Difficulty;
-        // the rules of new games as the settings say when the game begins (a later change is for the next), with the mod the game folder holds
-        var mod = NewGame.FolderMod(files);
-        game.Rules = () => Settings.RulesForNewGames().WithMod(mod);
+        // the rules of new games as the settings say when the game begins (a later change is for the next), with those mods
+        game.Rules = () => Settings.RulesForNewGames().WithMods([.. mods.Select(m => m.Mod)]);
         NewGame = game;
         Stage = ProgramStage.NewGame;
     }
@@ -174,12 +181,17 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     public void StartFromSave(byte[] save)
     {
         StartNote?.FromSave(save);
-        StartWalk(() => new WalkGame(LevelLoader.WithDifficulty(LevelLoader.LoadSave(save, files, ClockSeed()), Settings.Gameplay.Difficulty)) { Home = OpenTown() });
+        StartWalk(() =>
+        {
+            var start = LevelLoader.WithDifficulty(LevelLoader.LoadSave(save, files, ClockSeed()), Settings.Gameplay.Difficulty);
+            return new WalkGame(start) { Home = OpenTown(start.Files ?? files) };
+        });
     }
 
     /// <summary>A walk a host made itself (a command line's walk) is played.</summary>
     public void Play(WalkGame walk)
     {
+        walk.JournalWords = JournalWords;
         Walk = walk;
         Stage = ProgramStage.Walk;
     }
@@ -219,7 +231,9 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
             walk.World.KeepAcrossTheLoad(before);
         }
         walk.SaveFolder = folder;
+        walk.JournalWords = JournalWords;
         Settings.ApplyTo(walk);
+        walk.LevelStarts();       // the walk's first level starts as the settings ask (time-phase by default)
         Walk = walk;
         Stage = ProgramStage.Walk;
     }
@@ -234,12 +248,13 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     // a seed from the clock for a game started from a save (never 0)
     private uint ClockSeed() => clock() is var tick and not 0 ? tick : 1;
 
-    // the town between adventures over the roster file
-    private TownGame OpenTown()
+    // the town between adventures over the roster file, over the game's files as its mods change them
+    private TownGame OpenTown(IGameFiles game)
     {
-        var town = TownGame.Open(files, folder.ReadFile(RosterName), bytes => folder.WriteFile(RosterName, bytes), clock());
+        var town = TownGame.Open(game, folder.ReadFile(RosterName), bytes => folder.WriteFile(RosterName, bytes), clock());
         town.ShopFiles = ShopFiles(town);
         town.Messages = ProgramMessages(town);
+        town.JournalWords = JournalWords;
         return town;
     }
 

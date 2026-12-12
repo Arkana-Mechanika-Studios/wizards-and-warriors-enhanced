@@ -125,6 +125,27 @@ public sealed partial class WalkGame
         }
     }
 
+    /// <summary>
+    /// A level starts (a new game's first, a load, a level entered from a town): in time-phase when the settings ask for it, as the original's single
+    /// play starts each level; else the fight clock goes on as it was. A segment change within a level is no start. Without options (a replay) nothing changes.
+    /// </summary>
+    // orig: InitSpoke_ (d6spoke.c); its single play branch is GameTime.StartTurnBased; the choice is ours (planned.md, "Time-phase by default")
+    public void LevelStarts(WalkWorld? world = null)
+    {
+        if (_options is { StartInTimePhase: true })
+        {
+            (world ?? _world).StartTurnBased();
+        }
+    }
+
+    // a level's world after a load or an entry: the globals no load sets kept from the world before (WalkWorld.KeepAcrossTheLoad), then the level's start
+    // orig: InitSpoke_ (d6spoke.c) runs after the load; see LevelStarts
+    private void KeepAndStart(WalkWorld world, WalkWorld before)
+    {
+        world.KeepAcrossTheLoad(before);
+        LevelStarts(world);
+    }
+
     // the host's options set: on the world now (and every world built after), the keys' view distance kept when the book's slider did not move; the book's
     // slider that moved the distance of a walk under way sets the sky up afresh
     // orig: GraphicsOptions_Update_ (config.c): gViewDist, gSkyType -1 and gResetSkyFlag 1 when the slider moved

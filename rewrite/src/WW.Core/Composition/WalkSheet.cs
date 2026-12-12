@@ -71,6 +71,8 @@ public sealed class WalkSheet : ISheetParty, ISheetSeams, IItemBoxSeams
             SheetBook.Journal => new JournalBook(member, this, _panel, _layout, Journal?.Source(member), Journal?.Fonts, _world.SoundCues)
             {
                 TopNames = Journal?.TopNames ?? [],
+                ExperiencePages = () => Journal?.ExperiencePages(member) ?? 1,
+                Words = Journal?.Words,
             },
             // the statistics page has no fields of its own
             _ => new PanelBook(book, member, this, _panel, _layout),

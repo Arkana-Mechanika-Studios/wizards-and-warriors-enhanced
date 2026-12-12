@@ -59,7 +59,7 @@ public sealed class RulesRecordTests
             var read = RulesRecord.Read(damaged);
             Assert.True(read.Problem is not null, $"a damaged byte at {at} was read");
             Assert.Same(GameRules.Classic, read.Rules);
-            Assert.Contains("plays Classic", read.Notice);
+            Assert.Equal("notice.rulesUnread", read.Notice?.Key);
         }
         Assert.NotNull(RulesRecord.Read(record[..^1]).Problem);                  // cut short
         Assert.NotNull(RulesRecord.Read([1, 2, 3]).Problem);                        // not a record
@@ -69,9 +69,9 @@ public sealed class RulesRecordTests
     public void AnUnknownFormatOrPresetPlaysClassicAndSaysWhy()
     {
         var format = Sealed(RulesRecord.Write(RulePreset.Fixed), r => r[8] = 3);
-        Assert.Contains("format 3", RulesRecord.Read(format).Problem);
+        Assert.Equal("notice.record.format(3, 2)", RulesRecord.Read(format).Problem?.ToString());
         var preset = Sealed(RulesRecord.Write(RulePreset.Fixed), r => r[12] = 7);
-        Assert.Contains("preset 7", RulesRecord.Read(preset).Problem);
+        Assert.Equal("notice.record.preset(7)", RulesRecord.Read(preset).Problem?.ToString());
         Assert.Same(GameRules.Classic, RulesRecord.Read(preset).Rules);
     }
 
@@ -80,7 +80,7 @@ public sealed class RulesRecordTests
     {
         // format 1 listed the switches set otherwise than the preset; it was never released, and a record of it plays Classic like any unknown format
         var read = RulesRecord.Read(Record(1, [("1.1.18c", 0)]));
-        Assert.Contains("format 1", read.Problem);
+        Assert.Equal("notice.record.format(1, 2)", read.Problem?.ToString());
         Assert.Same(GameRules.Classic, read.Rules);
     }
 
@@ -117,7 +117,7 @@ public sealed class RulesRecordTests
             Assert.Same(SavedRules.None, RulesRecord.OfSave(bytes));
             var game = SaveGameReader.Parse(bytes);
             Assert.Same(GameRules.Classic, game.GameRules);
-            Assert.Null(game.RulesNotice);
+            Assert.Empty(game.RulesNotices);
         }
     }
 

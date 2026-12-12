@@ -56,10 +56,10 @@ internal static class SettingsFile
         }
         if (!writable(programFolder))
         {
-            return new SettingsPlace(legacy, null, $"The program's folder cannot be written: settings and saves are in {appDataFolder}.");
+            return new SettingsPlace(legacy, null, MenuTexts.English.Of("launcher.notice.appData", appDataFolder));
         }
         return exists(legacy)
-            ? new SettingsPlace(beside, legacy, $"Settings read once from {legacy}; from now on they are kept beside the program.")
+            ? new SettingsPlace(beside, legacy, MenuTexts.English.Of("launcher.notice.settingsMoved", legacy))
             : new SettingsPlace(beside, null, null);
     }
 

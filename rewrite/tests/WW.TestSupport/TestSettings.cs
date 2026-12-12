@@ -90,6 +90,18 @@ public static class TestSettings
         return folder is not null && File.Exists(Path.Combine(folder, "deep6.exe")) ? folder : null;
     }
 
+    /// <summary>
+    /// The keyboard-coded Russian translation of GitHub issue #1 (third-party test input, never committed): its letter table <c>Comparisons2.txt</c> and its
+    /// files <c>W.W_RU.zip</c> in WW_KEYBOARD_TRANSLATION_DIR, else in the project's study files beside the game copy (<c>&lt;game&gt;/../../v11/ru-fonts</c>);
+    /// null when the folder lacks either. Tests that need it print "NOT RUN" without it, even with WW_REQUIRE_GAME=1: it is not part of the game.
+    /// </summary>
+    public static string? KeyboardTranslationFolder(string? game)
+    {
+        var folder = Environment.GetEnvironmentVariable("WW_KEYBOARD_TRANSLATION_DIR") is { Length: > 0 } named ? named
+            : game is null ? null : Path.GetFullPath(Path.Combine(game, "..", "..", "v11", "ru-fonts"));
+        return folder is not null && File.Exists(Path.Combine(folder, "Comparisons2.txt")) && File.Exists(Path.Combine(folder, "W.W_RU.zip")) ? folder : null;
+    }
+
     /// <summary>The fixture save beside the game copy found by <see cref="GameFolder"/>; see <see cref="SaveFile(string?)"/>.</summary>
     public static string? SaveFile() => SaveFile(GameFolder());
 

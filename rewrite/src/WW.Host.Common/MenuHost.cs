@@ -6,6 +6,7 @@ using WW.Runner;
 using WW.Runner.Assets;
 using WW.Runner.Flow;
 using WW.Runner.Menus;
+using WW.Runner.Mods;
 using WW.Runner.Screens;
 using WW.Runner.Walk;
 
@@ -69,6 +70,8 @@ internal sealed partial class MenuHost : IDisposable
     private readonly FrameClock _turnClock;
     private readonly string? _skinFile;                      // --skin (null: the classic skin; "plain": none)
     private readonly Ui.Translation _translation;             // the player's translation of our own words (none in a scripted run)
+    private readonly Languages.LanguageOverlay? _language;     // the language pack the texts are drawn in (none in a scripted run: the English)
+    private readonly MenuTexts _texts;                          // our own words: the language pack's over the player's translation (the pack wins), else English
     private GameSettings _settings;
     private WalkSession? _session;
     private Mode _mode = Mode.MainMenu;
@@ -81,7 +84,7 @@ internal sealed partial class MenuHost : IDisposable
     /// picture size; <paramref name="endWithWalk"/>: the program ends when its first walk ends (a command line's <c>--walk</c>), else it goes back to the main menu.
     /// </summary>
     public MenuHost(IHostBackend backend, GameSettings settings, string settingsPath, (int Width, int Height) picture, bool endWithWalk, MenuLayout layout, string? menuScript,
-        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0)
+        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0, string? languagePack = null)
     {
         _settings = settings;
         _skinFile = skinFile;
@@ -94,6 +97,8 @@ internal sealed partial class MenuHost : IDisposable
         // the player's translation of our own words, beside the settings; never in a scripted run (recordings and tours stay the same on every machine)
         _translation = _scripted ? Ui.Translation.None
             : Ui.Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? "", Ui.Translation.FileName), Console.WriteLine);
+        (_language, _mods, _languages) = PacksOf(settings, settingsPath, languagePack);
+        _texts = _language is { } language ? _translation.Texts.Over(language.OwnWords, language.Said) : _translation.Texts;
         var display = settings.Display;
         var gpuAsked = display.Renderer != "cpu";
         _backend = backend;
@@ -113,10 +118,10 @@ internal sealed partial class MenuHost : IDisposable
         _introOff = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? ".", IntroOffName);
         _front = plainMenus || !Directory.Exists(settings.Paths.GameFolder) ? null : FrontScreen.Open(GameFiles);
         _mode = _front is null ? Mode.MainMenu : Mode.Logo;
-        _flow = new ProgramFlow(GameFiles, _recorder.Folder(new DirectorySaveFolder(SaveFolder, WorkFolder)),
+        _flow = new ProgramFlow(ModdedGameFiles.Over(GameFiles, _mods), _recorder.Folder(new DirectorySaveFolder(SaveFolder, WorkFolder)),
             _recorder.Clock(_scripted ? () => ScriptedSeed : () => (uint)Environment.TickCount), _front)
         {
-            Settings = Played(settings), StartNote = _recorder,
+            Settings = Played(settings), StartNote = _recorder, JournalWords = PackJournal(),
         };
         _playView = new Runner.Playthrough.PlaythroughView(_flow);
         _list = MainList();
@@ -134,6 +139,9 @@ internal sealed partial class MenuHost : IDisposable
     // the music: one state for the menus and every walk, as the original's front end, town and world share theirs
     private readonly MusicSession _music;
     private readonly FrameClock _musicClock = new(shortest: 0, longest: LongestTurnMs);
+
+    // the mods installed beside the program (packs/mods), which the games may play
+    private readonly ModShelf _mods;
 
     /// <summary>The game's files of the settings (a folder that may not exist: the menus then offer no game).</summary>
     private DirectoryGameFiles GameFiles => new(_settings.Paths.GameFolder);
@@ -154,7 +162,7 @@ internal sealed partial class MenuHost : IDisposable
         var assets = new SceneAssets(files);
         var drawing = _backend.WindowDrawing(_window, assets, modelNames, bspNames, _picture, _settings.Display.Gamma, clock);
         // the interface drawn with the skin, the game's pointer instead of the system's when the skin has one
-        InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null, _translation);   // the player's tooltip names
+        InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null, _translation, _language);   // the player's tooltip names
         InterfaceSkin.Apply(drawing.Skin, _settings);              // the tooltips and the help cursors
         if (drawing.Skin is { } skin)
         {
@@ -180,8 +188,8 @@ internal sealed partial class MenuHost : IDisposable
         _session = new WalkSession(_window, drawing, game, options, _sound)
         {
             Recorder = _recorder,
-            TacticalPick = _settings.Camera.TacticalPick, DebugViews = _settings.Camera.DebugViews, Redraw = (models, bsps) => Drawing(GameFiles, models, bsps, clock: null),
-            Files = GameFiles,
+            TacticalPick = _settings.Camera.TacticalPick, DebugViews = _settings.Camera.DebugViews, Files = game.Files ?? GameFiles,
+            Redraw = (models, bsps) => Drawing(game.Files ?? GameFiles, models, bsps, clock: null),     // the game's files: its mods' pictures and models
         };
         _mode = Mode.Playing;
     }
@@ -201,9 +209,9 @@ internal sealed partial class MenuHost : IDisposable
     private void PlayTurn()
     {
         var session = _session!;
-        if (session.Game.TakeRulesNotice() is { } notice)
+        if (session.Game.TakeRulesNotice(_texts) is { } notice)
         {
-            Say(notice);                                        // a save's rules record that could not be read: the game plays Classic, and says so
+            Say(notice);                                        // a save's record that could not be read, its mods missing: in the player's words
         }
         if (MenuAsked() && !session.TakesEscape)
         {
@@ -212,7 +220,7 @@ internal sealed partial class MenuHost : IDisposable
                 OpenSettings();                                 // the town: no save or load there, and its own red cross quits
                 return;
             }
-            _list = ListMenu.InGame(canSave: session.Game.CanSave, _translation.Texts);
+            _list = ListMenu.InGame(canSave: session.Game.CanSave, _texts);
             _pausedUnder = session;
             Console.WriteLine($"menu: the in-game menu opens before frame {session.Played} (the walk paused)");
             Enter(Mode.GameMenu);
@@ -429,7 +437,7 @@ internal sealed partial class MenuHost : IDisposable
         var from = _flow.Stage;
         if (makesWalk)
         {
-            _list.Notice = _translation.Texts["menus.notice.loading"];
+            _list.Notice = _texts["menus.notice.loading"];
             Show(_menuDrawing, _frames.Frame(_list), "loading");
         }
         try
@@ -438,8 +446,8 @@ internal sealed partial class MenuHost : IDisposable
         }
         catch (Exception e) when (e is not OutOfMemoryException)
         {
-            _list.Notice = _translation.Texts.Of("menus.notice.cannotStart", e.Message);
-            Console.WriteLine("cannot start: " + e.Message);
+            _list.Notice = _texts.Of("menus.notice.cannotStart", _texts.Why(e));
+            Console.WriteLine("cannot start: " + MenuTexts.English.Why(e));
             if (_front is not null)
             {
                 BackToMenu();
@@ -482,7 +490,7 @@ internal sealed partial class MenuHost : IDisposable
         var game = _flow.Walk!;
         game.ShowsLoading = true;
         var options = new WalkWindowOptions(uint.MaxValue, _playthrough is not null, _ => NextPlaythroughInput(), 1, null, 0, CameraOf(_settings.Camera.StartView));
-        Play(game, Drawing(GameFiles, game.ModelNames, game.BspNames, clock: null), options);
+        Play(game, Drawing(game.Files ?? GameFiles, game.ModelNames, game.BspNames, clock: null), options);
         _window.ForgetInput();
     }
 
@@ -562,8 +570,8 @@ internal sealed partial class MenuHost : IDisposable
     {
         var hasGame = Directory.Exists(_settings.Paths.GameFolder);
         var menu = ListMenu.Main(canContinue: hasGame && _flow.Folder.Newest() is not null,
-            canStartNew: hasGame, canLoad: hasGame, _translation.Texts);
-        menu.Notice = hasGame ? "" : _translation.Texts["menus.notice.noGameFolder"];
+            canStartNew: hasGame, canLoad: hasGame, _texts);
+        menu.Notice = hasGame ? "" : _texts["menus.notice.noGameFolder"];
         return menu;
     }
 
@@ -579,6 +587,7 @@ internal sealed partial class MenuHost : IDisposable
     // orig: DoneStuff_ (deep6.c); the host's own shutdown saves guild state and releases display, sound and session resources
     public void Dispose()
     {
+        WriteUntranslated();
         EndWalk();
         _flow.End();
         _menuDrawing.Dispose();

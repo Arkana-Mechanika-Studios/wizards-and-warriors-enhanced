@@ -1,3 +1,5 @@
+using WW.Runner.Mods;
+
 namespace WW.Runner.Assets;
 
 /// <summary>
@@ -20,4 +22,19 @@ public interface IGameFiles
     /// </summary>
     /// <exception cref="FileNotFoundException">There is no such file.</exception>
     Stream Open(string path) => new MemoryStream(Read(path), writable: false);
+
+    /// <summary>
+    /// The PNG a played mod brings for the picture of a name (<see cref="WW.Content.Mods.ModAssets"/>: <c>itemicon/i_2hand</c>, <c>wad/020522wall-top</c>), or
+    /// null: the game's own picture (<see cref="ModPictures"/>). A plain folder has none.
+    /// </summary>
+    byte[]? Picture(string name) => null;
+
+    /// <summary>The mods installed beside the program, which a game may play (<see cref="ModdedGameFiles"/>); none for a plain game folder.</summary>
+    ModShelf Shelf => ModShelf.None;
+
+    /// <summary>The mods these files play (their changes laid into the files as they are read); none for the folder's own.</summary>
+    IReadOnlyList<InstalledMod> Played => [];
+
+    /// <summary>The same game folder as <paramref name="mods"/> change it (none: the folder's own files); a plain folder knows no mod and stays itself.</summary>
+    IGameFiles Playing(IReadOnlyList<InstalledMod> mods) => this;
 }

@@ -39,6 +39,9 @@ public sealed record GameSettings
     /// <summary>The original's graphics page's choices (kept; our renderer draws its own way).</summary>
     public GraphicsSettings Graphics { get; init; } = new();
 
+    /// <summary>The language pack and the mods of new games (<c>packs</c> in the file).</summary>
+    public PackSettings Packs { get; init; } = new();
+
     /// <summary>
     /// The rules of new games (<c>rules</c> in the file): <c>"fixed"</c> (the default) or <c>"classic"</c> (<see cref="RulePresets"/>). A saved game keeps the rules
     /// it was started with whatever this says.
@@ -63,6 +66,7 @@ public sealed record GameSettings
             Paths = Paths ?? new PathSettings(),
             Interface = (Interface ?? new InterfaceSettings()).Validated(found),
             Graphics = (Graphics ?? new GraphicsSettings()).Validated(found),
+            Packs = (Packs ?? new PackSettings()).Validated(found),
             Rules = OneOf(Rules, [.. RulePresets.Offered.Select(RulePresets.Name)], RulePresets.Name(RulePresets.ForNewGames), "rules", found),
         };
         problems = found;
@@ -78,14 +82,15 @@ public sealed record GameSettings
     /// <summary>
     /// The settings a scripted run plays with (a playthrough, a key or click script): the mouse's sensitivity and inversion are the original's (1, off), so a
     /// script's mouse motion moves the look as it did when the script was made, whatever the player chose; a new game plays Classic, as the original whose
-    /// recordings the scripts follow; everything else is kept.
+    /// recordings the scripts follow, with no pack; levels start in real time, as the scripts were recorded; everything else is kept.
     /// </summary>
-    public GameSettings ForScriptedRun() => this with { Mouse = Mouse with { Sensitivity = 1f, InvertUpDown = false }, Rules = RulePresets.Name(RulePreset.Classic) };
+    public GameSettings ForScriptedRun() => this with { Mouse = Mouse with { Sensitivity = 1f, InvertUpDown = false }, Rules = RulePresets.Name(RulePreset.Classic),
+        Packs = new PackSettings(), Gameplay = Gameplay with { StartInTimePhase = false } };
 
     /// <summary>The rule inputs these settings choose, for the walk.</summary>
     public RuleOptions RuleInputs() => new(Gameplay.Encounters, Gameplay.Difficulty, RuleOptions.SafeModeOf(Gameplay.SafeMode), RuleOptions.ViewDistanceOf(Gameplay.ViewDistance),
         RuleOptions.PhaseClockOf(Gameplay.FightSpeed),
-        Mouse.Options()) { MoveArrows = Gameplay.MoveArrows, ViewSlider = Gameplay.ViewDistance };
+        Mouse.Options()) { MoveArrows = Gameplay.MoveArrows, ViewSlider = Gameplay.ViewDistance, StartInTimePhase = Gameplay.StartInTimePhase };
 
     // a whole number in its range, or the default and a problem
     internal static int Within(int value, int least, int most, int fallback, string name, List<string> problems)
@@ -471,6 +476,9 @@ public sealed record GameplaySettings
 
     /// <summary>The fight speed slider (<c>v[7]</c>): 0 to 10, the phase clock 100 to 1,000; default 0. Stored.</summary>
     public int FightSpeed { get; init; }
+
+    /// <summary>Each level starts in time-phase, as the original's single play (<c>InitSpoke_</c>); off: real time. Default on. A rule input.</summary>
+    public bool StartInTimePhase { get; init; } = true;
 
     /// <summary>The view distance slider (the graphics page's <c>dist</c>): 0 to 100, 8 to 16 tiles (<c>gViewDist</c>); default 100 (16 tiles, drawn to 32).</summary>
     // new: the original's Medium set starts at 50 (12 tiles); ours starts at the top, the play tests' best view (2026-12-06)

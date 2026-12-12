@@ -1,0 +1,45 @@
+# Literals in the sources that draw our words (OwnTextGuardTests) which read as English but are not drawn for the player, or are kept English on purpose.
+# One "path | literal" a line (path from rewrite/src, the literal as written in the source); a comment line above says why.
+
+# folder names the launcher looks for the game in (paths, not words)
+WW.Launcher/GameFolders.cs | *
+WW.Launcher/GameFolders.Linux.cs | *
+# the flags of the debug camera's rows, named after the hidden rows (for testing)
+WW.Launcher/SettingNames.cs | Start view
+WW.Launcher/SettingNames.cs | Debug views
+# the graphics API's own name
+WW.Runner/Menus/GpuDrivers.cs | Vulkan
+# the hidden rows for testing (debug texts stay English; they are never shown in the menus)
+WW.Runner/Menus/SettingRows.cs | The GPU renderer, or the software renderer (for testing).
+WW.Runner/Menus/SettingRows.cs | Camera
+WW.Runner/Menus/SettingRows.cs | Start view
+WW.Runner/Menus/SettingRows.cs | The debug camera's view the window starts in (for testing).
+WW.Runner/Menus/SettingRows.cs | Debug views
+WW.Runner/Menus/SettingRows.cs | The debug camera's keys F8 to F10 (F7 back) work (for testing).
+WW.Runner/Menus/SettingRows.cs | Tactical pick
+WW.Runner/Menus/SettingRows.cs | A click in the debug camera's overhead or behind view picks there (for testing).
+WW.Runner/Menus/SettingRows.cs | Up-down dead zone
+WW.Runner/Menus/SettingRows.cs | 0 (GOG edition)
+WW.Runner/Menus/SettingRows.cs | 4 (original code)
+WW.Runner/Menus/SettingRows.cs | The small up-down motion that is ignored: 0 (the GOG edition) or 4 (for testing).
+# the screens' names for the log, the marks and the recording (tool texts)
+WW.Host.Common/MenuHost.FrontEnd.cs | front end
+WW.Host.Common/MenuHost.FrontEnd.cs | front end (fading)
+WW.Host.Common/MenuHost.Options.cs | options book
+WW.Host.Common/MenuHost.cs | in-game menu
+WW.Host.Common/MenuHost.cs | plain main menu
+WW.Host.Common/MenuHost.cs | load screen
+WW.Host.Common/MenuHost.cs | new game
+WW.Host.Common/MenuHost.cs | a walk made by the command line
+# the settings that change at the next start, for the log line
+WW.Host.Common/MenuHost.Options.cs | vertical sync
+WW.Host.Common/MenuHost.Options.cs | card driver
+# the glitch-mark, inspect and problem-report tools speak English (their reports are read by the developers); the quit dialog about unreported marks has keys
+WW.Host.Common/MenuHost.Marks.cs | *
+WW.Host.Common/MenuHost.Report.cs | *
+WW.Host.Common/MenuHost.Paused.cs |  (screen hash {hash:X16})
+# the window's title: the program's name
+WW.Host.Common/MenuHost.Start.cs | Wizards & Warriors Enhanced
+# why the saves are not kept in the game's folder, for the log line
+WW.Host.Common/LauncherHost.cs | there is no game folder
+WW.Host.Common/LauncherHost.cs | {OriginalSaves(game)} cannot be written

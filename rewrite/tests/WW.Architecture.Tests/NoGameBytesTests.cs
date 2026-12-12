@@ -49,13 +49,19 @@ public sealed partial class NoGameBytesTests
     private const int MaxFontBytes = 1024 * 1024;
     private const int MaxArtBytes = 8 * 1024 * 1024;
 
+    /// <summary>
+    /// The W&amp;W Workshop's UI font: Inter's TrueType files (SIL Open Font Licence, each under <see cref="MaxFontBytes"/>) and their licence text, as Darklands
+    /// Restoration's Workshop bundles them. Not the game's, and not one of its formats.
+    /// </summary>
+    private const string WorkshopFontFolder = "src/WW.Workshop/Assets/Fonts/";
+
     [GeneratedRegex(@"(0x[0-9A-Fa-f]{2}\s*,\s*){32}")]
     private static partial Regex ByteLiteralRun();
 
     [Fact]
     public void NoFileOfAGameFormatOrABinary()
     {
-        var bad = Files().Where(f => Forbidden.Contains(Path.GetExtension(f)) && !IsScreenshot(f) && !IsLauncherResource(f) && !IsIcon(f)).Select(Relative).ToList();
+        var bad = Files().Where(f => Forbidden.Contains(Path.GetExtension(f)) && !IsScreenshot(f) && !IsLauncherResource(f) && !IsIcon(f) && !IsWorkshopFont(f)).Select(Relative).ToList();
         Assert.True(bad.Count == 0, "game-format or binary files:\n" + string.Join("\n", bad));
     }
 
@@ -65,9 +71,9 @@ public sealed partial class NoGameBytesTests
         var bad = new List<string>();
         foreach (var file in Files())
         {
-            if (IsScreenshot(file) || IsLauncherResource(file) || IsIcon(file))
+            if (IsScreenshot(file) || IsLauncherResource(file) || IsIcon(file) || IsWorkshopFont(file))
             {
-                continue; // a picture, a font or the icon: checked in AScreenshotIsAPictureUnderOneMegabyte, TheLauncherResourcesAreFontsAndArtOnly and TheIconFilesArePngAndIcoUnderOneMegabyte; they hold NUL bytes by nature
+                continue; // a picture, a font or the icon: checked in AScreenshotIsAPictureUnderOneMegabyte, TheLauncherResourcesAreFontsAndArtOnly, TheWorkshopFontsAreFontsOnly and TheIconFilesArePngAndIcoUnderOneMegabyte; they hold NUL bytes by nature
             }
             var limit = Relative(file).Replace('\\', '/') == LedgerTable ? MaxLedgerTableBytes : MaxFileBytes;
             if (new FileInfo(file).Length > limit)
@@ -184,6 +190,31 @@ public sealed partial class NoGameBytesTests
         }
         Assert.True(bad.Count == 0, "launcher resources that are not a font (.ttf, with an OFL-*.txt beside), a licence text, a PNG in art/ or a .slice.txt:\n" + string.Join("\n", bad));
     }
+
+    /// <summary>The Workshop's fonts folder holds TrueType fonts under 1 MB and their OFL licence texts only.</summary>
+    [Fact]
+    public void TheWorkshopFontsAreFontsOnly()
+    {
+        var bad = new List<string>();
+        foreach (var file in Files().Where(IsWorkshopFont))
+        {
+            var bytes = File.ReadAllBytes(file);
+            var ok = Path.GetExtension(file).ToLowerInvariant() switch
+            {
+                ".ttf" => bytes.Length <= MaxFontBytes && bytes.AsSpan().StartsWith(new byte[] { 0, 1, 0, 0 }),
+                ".txt" => Path.GetFileName(file).StartsWith("OFL-", StringComparison.Ordinal) && bytes.AsSpan().IndexOf((byte)0) < 0,
+                _ => false,
+            };
+            if (!ok)
+            {
+                bad.Add(Relative(file));
+            }
+        }
+        Assert.True(bad.Count == 0, "Workshop font files that are not a TrueType font under 1 MB or an OFL-*.txt licence:\n" + string.Join("\n", bad));
+    }
+
+    private static bool IsWorkshopFont(string file) =>
+        Relative(file).Replace('\\', '/').StartsWith(WorkshopFontFolder, StringComparison.Ordinal);
 
     private static bool IsLauncherResource(string file) =>
         Relative(file).Replace('\\', '/').StartsWith(LauncherResourceFolder, StringComparison.Ordinal);

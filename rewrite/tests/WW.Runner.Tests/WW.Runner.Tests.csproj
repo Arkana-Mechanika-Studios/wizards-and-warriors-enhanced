@@ -10,6 +10,10 @@
   </ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
   <ItemGroup>
+    <!-- at most 8 classes at once: most classes load a game (0.5 to 1 GB each at its peak), and 16 at once took the test host to 8.2 GB -->
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\WW.HostApi\WW.HostApi.csproj" />
     <ProjectReference Include="..\..\src\WW.Runner\WW.Runner.csproj" />
     <ProjectReference Include="..\..\src\WW.Recording\WW.Recording.csproj" />

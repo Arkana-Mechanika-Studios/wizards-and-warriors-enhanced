@@ -38,6 +38,10 @@ public sealed class StringTable
     /// <summary>How many strings there are.</summary>
     public int Count => _entries.Count;
 
+    /// <summary>Every string's number, in the file's order.</summary>
+    // new: the language packs' table of the game's texts lists every string
+    public IEnumerable<int> Ids => _entries.Select(e => e.Id);
+
     /// <summary>Where string <paramref name="id"/>'s text starts in the file; <see cref="KeyNotFoundException"/> where the original stops with "string not found".</summary>
     // orig: StringAddress_ (d6string.c)
     // as the original behaves: the probe starts at the last entry with a step of count - 1; a probe below the number moves the floor past

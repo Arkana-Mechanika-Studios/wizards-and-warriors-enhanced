@@ -41,6 +41,63 @@ public sealed class LauncherScreenTests
         Assert.Equal((Kind.Play, 0), screen.Focus);
     }
 
+    // two mods installed and a refused one; gems and yellow clash (both set item 164's name), other combines with either
+    private static LauncherContext WithMods(params string[] chosen) => Machines.Context(Machines.WithGame() with { Packs = new PackSettings { Mods = chosen } }) with
+    {
+        Mods = [new("gems", "Gem names", "1.0"), new("yellow", "Yellow gems", "2.0"), new("other", "Other", "1.0"), new("broken", "broken", "", "mod.json is not JSON")],
+        ModClashes = ids => ids.Contains("gems") && ids.Contains("yellow") ? [new LauncherModClash("gems", "yellow", "Gem names and Yellow gems both change items 164 name")] : [],
+    };
+
+    /// <summary>The Mods page: a row per installed mod, ticked for new games by a step (packs.mods), a refused one not, a chosen one not installed dropped by a step.</summary>
+    [Fact]
+    public void TheModsPageTicksTheModsOfNewGames()
+    {
+        var (screen, model, _, canvas) = Open(WithMods("other", "gone"));
+        Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
+        Assert.Equal("Mods", screen.Page);
+        Assert.Equal(["Gem names 1.0", "Yellow gems 2.0", "Other 1.0", "broken ", "gone"], model.ModRows.Select(r => r.Label));
+        Assert.Equal([LauncherModel.ModOff, LauncherModel.ModOff, LauncherModel.ModOn, LauncherModel.ModRefused, LauncherModel.ModMissing],
+            model.ModRows.Select(r => r.Value(model.Settings)));
+        Send(screen, canvas, Key(LauncherKey.Right));                                         // tick the first
+        Assert.Equal(["other", "gone", "gems"], model.Settings.Packs.Mods);
+        Assert.Null(screen.Message);
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Right));    // untick Other
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Right));                  // the refused one does not tick
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Left));                   // the missing one is dropped
+        Assert.Equal(["gems"], model.Settings.Packs.Mods);
+        Assert.Equal(["gems"], model.Result().Packs.Mods);
+        Assert.Contains("does not use this mod: mod.json is not JSON", model.ModRows[3].Help);
+        Assert.NotEmpty(screen.Areas(Kind.Row, 4, Part.Next));
+    }
+
+    /// <summary>Two mods that clash: their rows say so, the message names them, and Play goes to the Mods page instead of starting.</summary>
+    [Fact]
+    public void ClashingModsAreShownAndPlayWaitsUntilOneIsUnticked()
+    {
+        var (screen, model, _, canvas) = Open(WithMods("gems"));
+        Send(screen, canvas, Key(LauncherKey.Tab, shift: true), Key(LauncherKey.Down), Key(LauncherKey.Right));
+        Assert.Equal([LauncherModel.ModClashing, LauncherModel.ModClashing, LauncherModel.ModOff], model.ModRows.Take(3).Select(r => r.Value(model.Settings)));
+        Assert.Equal("These mods cannot be played together: Gem names and Yellow gems both change items 164 name. Untick one of them.", screen.Message);
+        Send(screen, canvas, Key(LauncherKey.Tab));
+        Assert.Equal("Files", screen.Page);
+        Assert.Null(Send(screen, canvas, Click(screen.Area(Kind.Play))));
+        Assert.Equal("Mods", screen.Page);
+        Assert.StartsWith("These mods cannot be played together", screen.Message);
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Right));                  // untick Yellow gems
+        Assert.Empty(model.ModClashes);
+        Assert.Equal(LauncherChoice.Play, Send(screen, canvas, Click(screen.Area(Kind.Play))));
+    }
+
+    [Fact]
+    public void AnEmptyModsPageSaysNoModIsInstalled()
+    {
+        var (screen, model, _, canvas) = Open();
+        Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
+        Assert.Equal(("Mods", 0), (screen.Page, screen.RowCount));
+        Assert.Empty(model.ModRows);
+        Assert.Contains("packs/mods", NoModsHeading);
+    }
+
     [Fact]
     public void ItStartsAtTheGameFolderWhenThereIsNoGame()
     {
@@ -85,9 +142,9 @@ public sealed class LauncherScreenTests
             Send(screen, canvas, Key(LauncherKey.Tab));
             pages.Add(screen.Page);
         }
-        Assert.Equal(["Display", "Sound", "Files"], pages);
+        Assert.Equal(["Display", "Sound", "Mods", "Files"], pages);
         Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
-        Assert.Equal("Sound", screen.Page);
+        Assert.Equal("Mods", screen.Page);
     }
 
     /// <summary>
@@ -138,7 +195,7 @@ public sealed class LauncherScreenTests
     public void TheFilesPageEndsWithTheRulesOfNewGames()
     {
         var (screen, model, _, canvas) = Open();
-        Send(screen, canvas, Key(LauncherKey.Tab), Key(LauncherKey.Tab), Key(LauncherKey.Tab));                // round to the Files page: the first row in focus
+        Send(screen, canvas, Key(LauncherKey.Tab), Key(LauncherKey.Tab), Key(LauncherKey.Tab), Key(LauncherKey.Tab));   // round to the Files page: the first row in focus
         Assert.Equal("Files", screen.Page);
         Assert.Equal(LauncherModel.FileRows + 1, screen.RowCount);
         Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down));
@@ -300,7 +357,12 @@ public sealed class LauncherScreenTests
     [Fact]
     public void NoRowOfAPageOverlapsAnother()
     {
-        var (screen, _, _, canvas) = Open(Machines.Context(Machines.WithGame(), found: [Machines.Game, @"D:\Other"]));
+        // the Mods page with eight mods installed
+        var many = Machines.Context(Machines.WithGame(), found: [Machines.Game, @"D:\Other"]) with
+        {
+            Mods = [.. Enumerable.Range(1, 8).Select(i => new LauncherMod($"mod{i}", $"Mod {i}", "1.0"))],
+        };
+        var (screen, _, _, canvas) = Open(many);
         foreach (var _ in LauncherModel.Pages)
         {
             var rows = Enumerable.Range(0, screen.RowCount).Select(i => screen.Area(Kind.Row, i)).ToList();

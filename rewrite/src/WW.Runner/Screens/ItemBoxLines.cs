@@ -185,15 +185,21 @@ internal sealed class ItemBoxLines(StringTable s, IReadOnlyList<SpellFacts> spel
             var value = i == 10 ? (r[10] + r[5] + r[8] + r[7]) / 4 : r[i];
             if (value > 0)
             {
-                var worn = share < Whole ? CFormat.Sprintf(WornNote, value * share / Whole, '%') : "";
+                var worn = share < Whole ? " " + string.Format(System.Globalization.CultureInfo.InvariantCulture, WornShareNote, value * share / Whole) : "";
                 lines.Add($"{Text(Protect)} {CFormat.Sprintf("%s:%d%c", Text(Resists + i), value, '%')}{worn}");
             }
         }
         return lines;
     }
 
-    /// <summary>The note of the share a protection gives worn (8.13): the rewrite's own text, after the game's protection line.</summary>
-    internal const string WornNote = " (worn %d%c)";
+    /// <summary>
+    /// The note of the share a protection gives worn (8.13): the rewrite's own text, after the game's protection line and a space; a key of our words
+    /// (<c>ww:item.wornShare</c>), which the drawing recognises by its English as it recognises the game's own texts.
+    /// </summary>
+    internal const string WornShareNote = "(worn {0}%)";
+
+    /// <summary>Our texts here by key (the table of our words, <c>WW.Runner.Menus.MenuTexts</c>).</summary>
+    internal static IEnumerable<(string Key, string English)> Texts() => [("item.wornShare", WornShareNote)];
 
     private const int Whole = 100;
 

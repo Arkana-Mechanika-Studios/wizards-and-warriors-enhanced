@@ -221,7 +221,7 @@ public static class SettingRows
             Restore = (e, f) => e with { Display = e.Display with { SideBands = f.Display.SideBands } },
         },
         // the launcher's only: the graphics card's driver (a start that fails with one comes back to the launcher)
-        new("Display", "GPU driver", (s, _) => s.Display.GpuDriver.Length == 0 ? "automatic" : s.Display.GpuDriver,
+        new("Display", "GPU driver", (s, t) => s.Display.GpuDriver.Length == 0 ? t["settings.value.gpuDriver.automatic"] : s.Display.GpuDriver,
             (s, d) => s with { Display = s.Display with { GpuDriver = Next(DisplaySettings.Drivers, s.Display.GpuDriver, d) } }, Restart: true)
         {
             Id = "gpuDriver",
@@ -338,6 +338,12 @@ public static class SettingRows
             Id = "gameSpeed",
             Help = "The speed of real time, which the time key (T) switches to from time-phase.",
         },
+        new("Gameplay", "Fights start in", (s, t) => t[s.Gameplay.StartInTimePhase ? "settings.value.fightsStart.timePhase" : "settings.value.fightsStart.realTime"],
+            (s, _) => s with { Gameplay = s.Gameplay with { StartInTimePhase = !s.Gameplay.StartInTimePhase } })
+        {
+            Id = "fightsStart",
+            Help = "Each level starts in time-phase (fights wait for orders) or real time; T switches.",
+        },
         new("Gameplay", "Movement arrows", (s, t) => OffOnName(s.Gameplay.MoveArrows, t), (s, _) => s with { Gameplay = s.Gameplay with { MoveArrows = !s.Gameplay.MoveArrows } })
         {
             Id = "movementArrows",
@@ -385,7 +391,7 @@ public static class SettingRows
     internal static List<(string Key, string English)> Texts()
     {
         var texts = new List<(string Key, string English)>();
-        foreach (var row in All.Where(r => r.Place == RowPlace.Shown))
+        foreach (var row in All.Where(r => r.Place != RowPlace.Hidden).Append(LanguageRow([])))
         {
             texts.Add((row.TextKey + ".name", row.Label));
             texts.Add((row.TextKey + ".help", row.Help));
@@ -395,7 +401,6 @@ public static class SettingRows
             texts.Add(($"settings.page.{page.ToLowerInvariant()}", page));
         }
         texts.AddRange(ValueWords().Select(w => ($"settings.value.{w.Key}", w.English)));
-        texts.AddRange(TranslatedKeyNames.Select(k => ($"keys.key.{k}", k)));
         return texts;
     }
 
@@ -440,11 +445,16 @@ public static class SettingRows
         texts.Add(("viewDistance.far", $"{RuleOptions.SliderMost} (far)"));
         texts.Add(("gameSpeed.realTime", "0 (real time)"));
         texts.Add(("gameSpeed.slowTime", $"{RuleOptions.SpeedMost} (slow time)"));
+        texts.Add(("fightsStart.timePhase", "time-phase"));
+        texts.Add(("fightsStart.realTime", "real time"));
         texts.Add(("on", "on"));
         texts.Add(("off", "off"));
         texts.Add(("optionOn", "On"));                       // the original's options book's Off and On (configstr 35 to 38)
         texts.Add(("optionOff", "Off"));
         texts.Add(("milliseconds", "{0} ms"));
+        texts.Add(("gpuDriver.automatic", "automatic"));
+        texts.Add(("language.english", "English"));
+        texts.Add(("language.missing", "{0} (not installed)"));
         foreach (var preset in RulePresets.Offered)
         {
             texts.Add(($"rules.{RulePresets.Name(preset)}", preset.ToString()));
@@ -452,20 +462,34 @@ public static class SettingRows
         return texts;
     }
 
-    /// <summary>
-    /// The key names (SDL's) a translation may give on the Keys page: the default keys' and the other common keys' that are words; any other key shows its
-    /// own name.
-    /// </summary>
-    public static IReadOnlyList<string> TranslatedKeyNames { get; } =
-    [
-        "Up", "Down", "Left", "Right", "PageUp", "PageDown", "Home", "End", "Insert", "Delete", "Backspace", "Tab", "Return", "Escape", "Space",
-        "Left Shift", "Right Shift", "Left Ctrl", "Right Ctrl", "Left Alt", "Right Alt", "CapsLock", "Keypad 0", "Keypad 1", "Keypad 2", "Keypad 3",
-        "Keypad 4", "Keypad 5", "Keypad 6", "Keypad 7", "Keypad 8", "Keypad 9", "Keypad -", "Keypad +", "Keypad *", "Keypad /", "Keypad .",
-        "Keypad Enter",
-    ];
+    /// <summary>A key's name on the Keys page in a translation's words (<see cref="KeyNames.Shown"/>).</summary>
+    public static string KeyName(string key, MenuTexts texts) => KeyNames.Shown(key, texts);
 
-    /// <summary>A key's name on the Keys page in a translation's words (SDL's name where the table has none for it).</summary>
-    public static string KeyName(string key, MenuTexts texts) => MenuTexts.EnglishTable.ContainsKey("keys.key." + key) ? texts["keys.key." + key] : key;
+    /// <summary>
+    /// The row of the language the texts are drawn in (<c>packs.language</c>): English, then each language pack installed (<paramref name="packs"/>: its id
+    /// and its name, as the host's pack catalog lists them); a pack the settings name that is not installed is shown so,
+    /// and a step leaves it. On the Display page, after the interface text; the language is read at the start, so a change shows after a restart.
+    /// </summary>
+    public static SettingRow LanguageRow(IReadOnlyList<(string Id, string Name)> packs) =>
+        new("Display", "Language", (s, t) => LanguageName(s.Packs.Language, packs, t),
+            (s, d) => s with { Packs = s.Packs with { Language = Next([.. packs.Select(p => p.Id).Prepend("")], s.Packs.Language, d) } }, Restart: true)
+        {
+            Id = "language",
+            Help = "The language of the texts: English, or a language pack installed in packs/languages.",
+            Restore = (e, f) => e with { Packs = e.Packs with { Language = f.Packs.Language } },
+        };
+
+    /// <summary>The rows <paramref name="rows"/> of a page with the language row after the interface text (where the page has it).</summary>
+    public static IReadOnlyList<SettingRow> WithLanguage(IReadOnlyList<SettingRow> rows, SettingRow? language)
+    {
+        var at = rows.ToList().FindIndex(r => r.Id == "interfaceText");
+        return language is null || at < 0 ? rows : [.. rows.Take(at + 1), language, .. rows.Skip(at + 1)];
+    }
+
+    // a language pack's name by its id: English for none, the pack's own name, or the id marked as not installed
+    private static string LanguageName(string id, IReadOnlyList<(string Id, string Name)> packs, MenuTexts texts) =>
+        id.Length == 0 ? texts["settings.value.language.english"]
+        : packs.FirstOrDefault(p => p.Id == id) is { Name: { } name } ? name : texts.Of("settings.value.language.missing", id);
 
     /// <summary>The rows the game's settings page shows (<see cref="RowPlace.Shown"/>).</summary>
     public static IReadOnlyList<SettingRow> Of(int page) => [.. All.Where(r => r.Page == Pages[page] && r.Place == RowPlace.Shown)];

@@ -17,7 +17,7 @@ public sealed class GameRulesTests
     }
 
     [Fact]
-    public void FixedTurnsOnEverySwitchButAMods() => Assert.All(RuleSwitches.All, rule => Assert.Equal(rule.Kind != RuleKind.Mod, GameRules.Fixed.IsOn(rule)));
+    public void FixedTurnsOnEverySwitch() => Assert.All(RuleSwitches.All, rule => Assert.True(GameRules.Fixed.IsOn(rule)));
 
     [Fact]
     public void EveryIdIsUniqueShortAsciiAndFound()

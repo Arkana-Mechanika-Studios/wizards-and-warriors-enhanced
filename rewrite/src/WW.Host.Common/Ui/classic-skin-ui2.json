@@ -901,6 +901,22 @@
      }
     },
     {
+     "command": "PouchCell",
+     "edge": "A08040",
+     "icon": {
+      "value": "",
+      "sets": {
+       "item": "item.cells"
+      }
+     },
+     "text": {
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1
+     }
+    },
+    {
      "command": "WornSlot",
      "icon": {
       "value": "",

@@ -109,10 +109,12 @@ public static class SegmentTransfer
     /// <param name="spoke">The level the party is in (<c>gSpokeNumber</c>).</param>
     /// <param name="steered">The member the player steers (<c>gPCaop</c>).</param>
     /// <param name="request">The five words of LOADSEGMENT (<c>gSegLoadSeg</c> to <c>gSegLoadBounds</c>).</param>
+    /// <param name="rules">The rules the game plays with (Classic when none is given): switch Q6 sets the party down beside the isle's flooded lever room.</param>
     /// <returns>The words as the move leaves them: the segment and the bounds kept, the BSP 0, the switch -1, the status 0.</returns>
     // orig: NewSpokeSegment_ (d6spoke.c); as the original behaves
-    public static SegmentRequest Run(ISegmentTransferSeams seams, int spoke, int steered, SegmentRequest request)
+    public static SegmentRequest Run(ISegmentTransferSeams seams, int spoke, int steered, SegmentRequest request, RuleSets.GameRules? rules = null)
     {
+        var dry = DrySpot(rules ?? RuleSets.GameRules.Classic, spoke, request);
         seams.CombatViewOff(steered);
         for (var m = 0; m < Members; m++)
         {
@@ -131,7 +133,7 @@ public static class SegmentTransfer
         {
             if (seams.Creatures[m].InUse != 0)
             {
-                Arrive(seams, m, request.Segment, request.Bsp);
+                Arrive(seams, m, request.Segment, request.Bsp, dry);
             }
         }
         if (request.Switch != NoSwitch)
@@ -168,8 +170,9 @@ public static class SegmentTransfer
         }
     }
 
-    // a member arrives: its place made a world place from the interior the party arrives in (where one is named; spoke 8's 256 higher), filed, dressed
-    private static void Arrive(ISegmentTransferSeams seams, int m, int spoke, int bsp)
+    // a member arrives: its place made a world place from the interior the party arrives in (where one is named; spoke 8's 256 higher), or the dry spot
+    // switch Q6 gives; filed, dressed
+    private static void Arrive(ISegmentTransferSeams seams, int m, int spoke, int bsp, Vec3? dry)
     {
         var c = seams.Creatures[m];
         if (bsp != -1)
@@ -183,7 +186,24 @@ public static class SegmentTransfer
                 c.Position = VectorMath.Sum(c.Position, Raise);
             }
         }
+        if (dry is { } spot)
+        {
+            c.Position = spot;
+        }
         seams.File(m);
         seams.Dress(m, OwnModelSlot + m);
     }
+
+    // the isle's shrine (level 11) and its lever W4's way back: trigger T10's LOADSEGMENT asks segment 10, interior 1 (SHRINEA), ring 7
+    private const int ShrineSpoke = 11, LeverRoomSpoke = 10, LeverRoomInterior = 1, LeverRoomRing = 7;
+
+    // the floor of the dry room below level 10's flooded lever room (bound area 32), beside the pool under the way up into it: where a party standing at
+    // the arrival's place drops to (runs of the made save q6-lever: no water, no fall; the room's Royal Mummies are the level's own)
+    private static readonly Vec3 BelowTheLeverRoom = new(216160f, -33759.5f, 37644f);
+
+    // BUG: with switch Q6 on (Fixed) the party coming back from the isle's shrine by its lever is set down in the dry room below the flooded lever room: the
+    // original keeps its place inside the shrine, which in level 10 is the flooded room B32, and the party drowns standing (fix4b's runs q6lever, q6swim)
+    private static Vec3? DrySpot(RuleSets.GameRules rules, int spoke, SegmentRequest request) =>
+        rules.IsOn(RuleSets.RuleSwitches.ShrineLeverArrivesDry) && spoke == ShrineSpoke
+            && request is { Segment: LeverRoomSpoke, Bsp: LeverRoomInterior, Switch: LeverRoomRing } ? BelowTheLeverRoom : null;
 }

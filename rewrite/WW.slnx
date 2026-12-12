@@ -11,6 +11,9 @@
     <Project Path="src/WW.Host.Launcher/WW.Host.Launcher.csproj" />
     <Project Path="src/WW.Launcher/WW.Launcher.csproj" />
     <Project Path="src/WW.PixelFont/WW.PixelFont.csproj" />
+    <Project Path="src/WW.Localization/WW.Localization.csproj" />
+    <Project Path="src/WW.Workshop.Text/WW.Workshop.Text.csproj" />
+    <Project Path="src/WW.Workshop/WW.Workshop.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/WW.Architecture.Tests/WW.Architecture.Tests.csproj" />
@@ -21,5 +24,6 @@
     <Project Path="tests/WW.Host.Tests/WW.Host.Tests.csproj" />
     <Project Path="tests/WW.Launcher.Tests/WW.Launcher.Tests.csproj" />
     <Project Path="tests/WW.TestSupport/WW.TestSupport.csproj" />
+    <Project Path="tests/WW.Workshop.Tests/WW.Workshop.Tests.csproj" />
   </Folder>
 </Solution>

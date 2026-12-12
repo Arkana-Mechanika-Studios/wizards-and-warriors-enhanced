@@ -48,13 +48,13 @@ internal static partial class ScreenTour
     private const int GreetingTurns = 300, ClickTurns = 40, CreationTurns = 45, Members = 3, GuideTurns = 33;
     private const PointerButtons Left = PointerButtons.LeftPressed | PointerButtons.LeftHeld, Right = PointerButtons.RightPressed | PointerButtons.RightHeld;
 
-    /// <summary>Our own menus: the main menu, the in-game menu and each settings page.</summary>
-    public static IEnumerable<TourStop> Menus(GameSettings settings, MenuLayout layout)
+    /// <summary>Our own menus: the main menu, the in-game menu and each settings page, in the given words (none: English).</summary>
+    public static IEnumerable<TourStop> Menus(GameSettings settings, MenuLayout layout, MenuTexts? texts = null)
     {
         var frames = new MenuFrames(new MenuScreens(layout));
-        yield return Screen("main", frames.Frame(ListMenu.Main(canContinue: true, canStartNew: true, canLoad: true)));
-        yield return Screen("in-game", frames.Frame(ListMenu.InGame(canSave: true)));
-        var menu = new SettingsMenu(settings);
+        yield return Screen("main", frames.Frame(ListMenu.Main(canContinue: true, canStartNew: true, canLoad: true, texts)));
+        yield return Screen("in-game", frames.Frame(ListMenu.InGame(canSave: true, texts)));
+        var menu = new SettingsMenu(settings, null, texts ?? MenuTexts.English);
         for (var page = 0; page < SettingRows.Pages.Count; page++)
         {
             menu.Do(MenuCommand.Tab, page);
@@ -67,11 +67,11 @@ internal static partial class ScreenTour
 
     /// <summary>
     /// The options book over the default settings: each page (the game's first, as the original opens it), the render quality's list open, the key list's
-    /// three screens and its key dialog, the reset's warning.
+    /// three screens and its key dialog, the reset's warning; our words in the given words (none: English).
     /// </summary>
-    public static IEnumerable<TourStop> Options(IGameFiles files)
+    public static IEnumerable<TourStop> Options(IGameFiles files, MenuTexts? texts = null)
     {
-        var book = new OptionsScreen(new GameSettings(), files, page: 2, keyScreen: 0, canReset: true);
+        var book = new OptionsScreen(new GameSettings(), files, page: 2, keyScreen: 0, canReset: true, texts);
         TourStop Stop(string name, ScreenFrame frame) => new(name, frame, null, [], PanelValues.Empty, null) { Game = book };
         ScreenFrame Click(int x, int y)
         {

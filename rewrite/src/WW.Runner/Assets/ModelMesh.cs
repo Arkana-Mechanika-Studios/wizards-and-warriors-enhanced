@@ -32,9 +32,12 @@ public sealed class ModelMesh
     /// <summary>
     /// Builds the textures of a parsed model, its first part's dressed in <paramref name="overlays"/> in order (<see cref="ModelCostume.Dress"/>); <paramref name="tree"/>
     /// when the game reads it as a tree's (<see cref="PropModels.IsTree"/>), <paramref name="floats"/> when its first part floats (<see cref="PropModels.Floats"/>),
-    /// <paramref name="yLocked"/> when its first part's sprites turn about the vertical only (<see cref="PropModels.YLocks"/>).
+    /// <paramref name="yLocked"/> when its first part's sprites turn about the vertical only (<see cref="PropModels.YLocks"/>); <paramref name="picture"/> gives a
+    /// texture's picture (by part and texture) in place of the one made from the model (a mod's, <see cref="ModPictures"/>), except the dressed part's: an overlay
+    /// is laid on the model's own texture.
     /// </summary>
-    public ModelMesh(Model model, IReadOnlyList<int>? overlays = null, bool tree = false, bool floats = false, bool yLocked = false)
+    public ModelMesh(Model model, IReadOnlyList<int>? overlays = null, bool tree = false, bool floats = false, bool yLocked = false,
+        Func<int, int, TextureImage, TextureImage>? picture = null)
     {
         _model = model;
         _tree = tree;
@@ -46,7 +49,7 @@ public sealed class ModelMesh
         {
             var part = model.Parts[p];
             _textures[p] = p == 0 && overlays is { Count: > 0 } ? ModelCostume.Dress(model, overlays, (t, colours) => ToImage(t, model.Palette, colours))
-                : [.. part.Textures.Select(t => ToImage(t, model.Palette, null))];
+                : [.. part.Textures.Select((t, n) => picture is null ? ToImage(t, model.Palette, null) : picture(p, n, ToImage(t, model.Palette, null)))];
         }
     }
 

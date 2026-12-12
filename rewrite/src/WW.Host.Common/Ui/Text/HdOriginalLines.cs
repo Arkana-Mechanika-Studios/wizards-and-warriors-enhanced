@@ -16,15 +16,15 @@ internal sealed class HdOriginalLines
     private readonly Dictionary<(FontImage Font, string Line, bool Shadow, int Width, int Height), TextureImage> _made = [];
 
     /// <summary>Draws a line of the font's glyph strip (<paramref name="strip"/>: its picture or its outline plane) with its top left at (x, y).</summary>
-    public void Draw(ICanvas canvas, UiPlacement place, FontImage font, TextureImage strip, string line, int x, int y, (byte R, byte G, byte B) tint)
+    public void Draw(ICanvas canvas, UiPlacement place, FontImage font, TextureImage strip, string line, float x, int y, (byte R, byte G, byte B) tint, float narrow = 1f)
     {
         if (line.Length == 0)
         {
             return;
         }
-        // one pixel of room round the line, so the smoothing has edges to work on
+        // one pixel of room round the line, so the smoothing has edges to work on; narrowed across (a language pack's line wider than its box) at the window's pixels
         var (w, h) = (font.Width(line) + 2, font.Height + 2);
-        Draw(canvas, font, strip, line, place.ToCanvas(x - 1, y - 1, x - 1 + w, y - 1 + h), tint);
+        Draw(canvas, font, strip, line, place.ToCanvas(x - narrow, y - 1, x + ((w - 1) * narrow), y - 1 + h), tint);
     }
 
     /// <summary>

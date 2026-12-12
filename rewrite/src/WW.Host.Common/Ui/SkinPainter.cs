@@ -55,6 +55,9 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
     /// <summary>How the interface's text is drawn (the display settings' <c>text</c>, live): HD, HD original or the original's bitmap glyphs.</summary>
     public TextMode TextMode { get => _writer.Mode; set => _writer.Mode = value; }
 
+    /// <summary>The language pack the texts are drawn in (null: the English as given): only the drawing changes.</summary>
+    public Languages.LanguageOverlay? Language { get => _writer.Language; set => _writer.Language = value; }
+
     /// <summary>When set, every line of text drawn is added to it (the HD text's checks).</summary>
     public List<WrittenLine>? Written { get => _writer.Written; set => _writer.Written = value; }
 
@@ -85,6 +88,8 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         const string Name = "World";
         BeginSeen();
         _world = true;
+        overlay = Language?.Talk.Over(overlay) ?? overlay;      // a language pack's typed line in the talk's input
+        PlayerWords(overlay.Members);
         _writer.Speakers(overlay.Values);
         var skin = pictures.Skin.Screen(Name);
         var place = Place(canvas, pixelsPerCanvas, Name, skin);
@@ -131,6 +136,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         _writer.Speakers(values);
         var name = frame.Kind.ToString();
         var skin = pictures.Skin.Screen(name);
+        PlayerWords(members);
         var place = Place(canvas, pixelsPerCanvas, name, skin, frame.WideColumns);
         canvas.Clear(Colours.Of(skin.Background));
         var at = pointer is { } p ? place.ToScreen(p.X, p.Y) : (-1, -1);
@@ -223,6 +229,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
     {
         place = place.Widened(shown.Wide);                                  // the wide hub under a request or a building's wipe keeps its own width
         var (skin, values) = (pictures.Skin.Screen(shown.Name), shown.Values);
+        _painting = shown.Name;
         Back(canvas, place, shown);
         Backdrop(canvas, place, Set(skin, shown).Skip(1), shown.Name);
         if (_clip is not null)
@@ -246,7 +253,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
                 _clip = (TownViewLeft, TownViewTop, TownViewLeft + TownViewWidth, TownViewTop + TownViewHeight);
                 var into = place.Within((TownViewLeft, TownViewTop, TownViewWidth, TownViewHeight), (view.X, view.Y, view.Width, view.Height));
                 Paint(canvas, into, Narrowed(town), (-1, -1));
-                (_clip, _set, _frame, _world) = (null, shown.Set, shown.Picture, false);
+                (_clip, _set, _frame, _world, _painting) = (null, shown.Set, shown.Picture, false, shown.Name);
             }
             else if (shown.Name != nameof(ScreenKind.Options) || _book is { Name: "World" })
             {
@@ -404,7 +411,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
             }
             else if (e.Kind == nameof(ScreenElementKind.NameBar) && rule.Text is null && panel.Name is { } name)
             {
-                _writer.Text(canvas, place, name, member.Name.ToUpperInvariant(), e.Box);
+                _writer.Text(canvas, place, name, member.Name.ToUpperInvariant(), e.Box, asTyped: true);
                 drawn.Add("name");
             }
         }
@@ -440,7 +447,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         // an item's icon (the element's own value, "Command:argument") stands for its name; a keyed picture (a skill's box) does not
         if ((over && rule.OverText is not null ? rule.OverText : rule.Text) is { } style && text.Length + style.Cursor.Length > 0 && !(drewIcon && rule.Icon is { Value.Length: 0 }))
         {
-            _writer.Text(canvas, place, style, text, e.Box);
+            _writer.Text(canvas, place, style, text, e.Box, asTyped: Languages.PlayerTexts.IsTyped(_painting, e.Command, e.Argument));
             drawn.Add($"text \"{text}\"");
         }
         if (!drawn.Contains("member"))
@@ -485,6 +492,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
 
     private string _reportScreen = "";
 
+
     // an element and what it got, into the report when one is kept
     private void Note(Element e, DrawnAs drawnAs, string detail)
     {
@@ -517,18 +525,19 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
                 continue;
             }
             count++;
+            var typed = Typed(label.Value, text);
             (int Left, int Top, int Right, int Bottom) box = (x + label.X, y + label.Y, x + label.X + label.Width - 1, y + label.Y + label.Height - 1);
             var aside = Aside(place, label, labels, values, x, y);
             box = (box.Left + aside, box.Top, box.Right + aside, box.Bottom);
             if (label.Shadow.Length > 0 && pictures.Font(label.Text.Font) is { Shadow: not null })
             {
-                _writer.Text(canvas, place, label.Text with { Colour = label.Shadow }, text, box, shadowLayer: true);      // the font's own shadow
+                _writer.Text(canvas, place, label.Text with { Colour = label.Shadow }, text, box, shadowLayer: true, asTyped: typed);      // the font's own shadow
             }
             else if (label.Shadow.Length > 0)
             {
-                _writer.Text(canvas, place, label.Text with { Colour = label.Shadow }, text, (box.Left + 1, box.Top + 1, box.Right + 1, box.Bottom + 1));
+                _writer.Text(canvas, place, label.Text with { Colour = label.Shadow }, text, (box.Left + 1, box.Top + 1, box.Right + 1, box.Bottom + 1), asTyped: typed);
             }
-            _writer.Text(canvas, place, label.Text, text, box);
+            _writer.Text(canvas, place, label.Text, text, box, asTyped: typed);
         }
         return count;
     }

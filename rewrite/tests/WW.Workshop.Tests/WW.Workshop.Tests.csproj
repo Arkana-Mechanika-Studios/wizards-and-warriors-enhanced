@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- the W&W Workshop's text editor without its window: load, edit, save, check, export and import -->
+  <PropertyGroup><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- the window built without a screen (Darklands Restoration's Workshop tests do the same) -->
+    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+  </ItemGroup>
+  <ItemGroup><Using Include="Xunit" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WW.Workshop.Text\WW.Workshop.Text.csproj" />
+    <ProjectReference Include="..\WW.TestSupport\WW.TestSupport.csproj" />
+    <!-- the window (and, copied with it, the sample shelf the Workshop ships) -->
+    <ProjectReference Include="..\..\src\WW.Workshop\WW.Workshop.csproj" />
+  </ItemGroup>
+</Project>

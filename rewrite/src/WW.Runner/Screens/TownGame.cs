@@ -23,9 +23,9 @@ namespace WW.Runner.Screens;
 public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams, ITownBuildingSeams
 {
     private const int LocalPlayer = 1;
-    private readonly CreationContent _content;
-    private readonly TownContent _town;
-    private readonly ScreenFrameBuffer _frame = new(80, 2048);
+    private CreationContent _content;
+    private TownContent _town;
+    private readonly ScreenFrameBuffer _frame = new(160, 2048);         // the sheet with an open pouch has 93 elements
     private Inn? _inn;
     private PartyCreation? _creation;
     private Action? _created;
@@ -60,16 +60,13 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     /// The town of a game over the game's files: the contents read, the roster from its file's bytes (null: none yet), handed back to
     /// <paramref name="saveRoster"/> at each change; the generator seeded with <paramref name="seed"/> (a loaded game's world gives it its own at the return).
     /// </summary>
-    public static TownGame Open(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed)
-    {
-        var town = TownContent.Load(files, ExeImage.Open(files.Read(ExeName)), TextReaders.ReadStrings(files.Read(TextReaders.StringFile)));
-        return new TownGame(files, CreationContent.Load(files), town, new RosterFile(roster, saveRoster), new GameRandom(seed));
-    }
+    public static TownGame Open(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed) =>
+        new(files, CreationContent.Load(files), Contents(files), new RosterFile(roster, saveRoster), new GameRandom(seed));
 
     private const string ExeName = "deep6.exe";
 
-    /// <summary>The game's files.</summary>
-    public IGameFiles Files { get; }
+    /// <summary>The game's files, as the game's mods change them.</summary>
+    public IGameFiles Files { get; private set; }
 
     /// <summary>The roster.</summary>
     public RosterFile Roster { get; }
@@ -113,6 +110,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     {
         Town = town;
         Gate = null;
+        ReturnTrip = null;
         _inn = null;
         _hub = new TownScreen(_town, town, View, Party, sounds: Sounds) { Records = this, Requests = (q, yes) => Ask(q, true, a => yes(a != 0)) };
     }
@@ -303,6 +301,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
         _creation = null;
         _request = null;
         Gate = null;
+        ReturnTrip = null;
         LoadAsked = false;
     }
 
@@ -363,10 +362,6 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     // the backdrop loaded again (the host's), the roster counted again (the inn reads it each turn)
     public void Review(int slot, Action done) => OpenSheet(slot, fromInn: true, done);
 
-    /// <inheritdoc/>
-    // orig: Deep6Town_ (townhub.c); its portrait's right click and its sheet ball: PCStatusSwitchBox_ over the town's party
-    public void MemberSheet(int member) => OpenSheet(member, fromInn: false, () => OpenHub(Town));
-
     private void CloseSheet()
     {
         _sheet = null;
@@ -383,12 +378,12 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
             closed();
             return;
         }
-        var (equipment, inventory) = _content.Items(Random);
+        var (equipment, inventory) = GameItems();
         var skills = new ItemSkills(_content.ItemKinds, new NoNotices());
         var items = new SheetItems(_content.ItemKinds, _content.Icons, inventory, equipment, ItemName, ItemUse(equipment, skills.Board), skills);
         var texts = new TownSheetTexts(_content.RenameTitle, _content.DeleteTexts.Bound, _content.DeleteTexts.Question, _content.DeleteTexts.GoldHandedOn) { FullPack = Strings.Text(5062) };
         _sheet = new TownSheet(Party, Roster, items, _content.SheetLayout!, (_content.Index, _content.SpellRows, _content.SpellName), texts, this, fromInn, member,
-            SheetBook.Inventory, Sounds, JournalSource.Setup(Files, () => Folder, Strings, slot => Party.Records[slot]?.RosterSlot ?? -1))
+            SheetBook.Inventory, Sounds, JournalSetupOf())
         {
             Messages = _content.Messages,
             PanelFont = _content.PanelFont, OriginalLimits = OriginalLimits,

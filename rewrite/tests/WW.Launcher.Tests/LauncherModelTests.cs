@@ -155,7 +155,7 @@ public sealed class LauncherModelTests
     [Fact]
     public void TheSettingsRowsAreTheSameTheInGameMenuSteps()
     {
-        foreach (var page in LauncherModel.Pages.Where(p => p != LauncherModel.FilesPage))
+        foreach (var page in LauncherModel.Pages.Where(p => p is not LauncherModel.FilesPage and not LauncherModel.ModsPage))
         {
             Assert.Equal(SettingRows.All.Where(r => r.Page == page && r.Place == RowPlace.Shown), LauncherModel.RowsOf(page).Where(r => r.Place == RowPlace.Shown));
             Assert.Equal(SettingRows.Of(SettingRows.Pages.ToList().IndexOf(page)), LauncherModel.RowsOf(page).Where(r => r.Place == RowPlace.Shown));
@@ -210,5 +210,25 @@ public sealed class LauncherModelTests
         var result = new LauncherModel(Machines.Context(settings)).Result();
         Assert.Equal("overhead", result.Camera.StartView);
         Assert.Equal(2, result.Mouse.LookButton);
+    }
+
+    /// <summary>The Display page's Language row comes after Interface text; stepping it puts the launcher in that language's words at once.</summary>
+    [Fact]
+    public void TheLanguageRowSwitchesTheLaunchersWords()
+    {
+        var german = MenuTexts.English.Over(new Dictionary<string, string> { ["launcher.button.play"] = "Spielen" });
+        var model = new LauncherModel(Machines.Context(Machines.WithGame()) with
+        {
+            Languages = [("de", "Deutsch")],
+            TextsIn = id => id == "de" ? german : MenuTexts.English,
+        });
+        var rows = model.RowsOn("Display").ToList();
+        var language = rows.Single(r => r.Id == "language");
+        Assert.Equal(rows.FindIndex(r => r.Id == "interfaceText") + 1, rows.IndexOf(language));
+        Assert.Equal("Play", model.Texts["launcher.button.play"]);
+        Assert.True(model.Step(language, 1));
+        Assert.Equal("de", model.Settings.Packs.Language);
+        Assert.Equal("Spielen", model.Texts["launcher.button.play"]);
+        Assert.DoesNotContain(new LauncherModel(Machines.Context(Machines.WithGame())).RowsOn("Display"), r => r.Id == "language");
     }
 }

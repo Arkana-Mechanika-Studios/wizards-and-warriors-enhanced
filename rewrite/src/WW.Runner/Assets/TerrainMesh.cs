@@ -288,7 +288,7 @@ public sealed partial class TerrainMesh
                 if (_files.Exists(path))
                 {
                     var texture = TileTextureReader.Parse(_files.Read(path));
-                    image = Colour(texture.Indices.Span, TileTexture.Size, TileTexture.Size, Palette($"tiles/{directory}/pal.p16"));
+                    image = ModPictures.OfFile(_files, path, Colour(texture.Indices.Span, TileTexture.Size, TileTexture.Size, Palette($"tiles/{directory}/pal.p16")));
                 }
             }
         }
@@ -311,7 +311,7 @@ public sealed partial class TerrainMesh
             if (_files.Exists(path) && _files.Exists(palette))
             {
                 var bitmap = IndexedBitmapReader.Parse(_files.Read(path));
-                image = Colour(bitmap.Indices.Span, bitmap.Width, bitmap.Height, Palette(palette));
+                image = ModPictures.OfFile(_files, path, Colour(bitmap.Indices.Span, bitmap.Width, bitmap.Height, Palette(palette)));
             }
             _wallImages[slot] = image;
         }

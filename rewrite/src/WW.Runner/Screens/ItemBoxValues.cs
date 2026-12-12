@@ -54,7 +54,7 @@ internal static class ItemBoxValues
             }
             else
             {
-                Owned(key, m, slot, trade.Kinds, usable, lines, texts, pictures);
+                Owned(key, m.Items[slot], trade.Kinds, usable, lines, texts, pictures);
             }
             // the price line: the stock's price, or the member's item's offer and costs; the enchanting and blessing lists have none
             var (line, price) = mode switch
@@ -75,21 +75,25 @@ internal static class ItemBoxValues
         Dictionary<string, string> texts, Dictionary<string, IReadOnlyList<Walk.PanelPicture>> pictures)
     {
         InventoryLines(kinds, m, book, s, texts);
+        foreach (var p in book.PouchItems.Where(p => p.Item.Id > 0 && p.Item.Id < kinds.Count))
+        {
+            pictures[$"PouchCell:{N(p.Cell)}"] = [new("item", kinds[p.Item.Id].Icon)];          // an open pouch's items at their cells (switch 2.2.4)
+        }
         var box = book.Box;
         if (box is { Page: { Queued: true, Active: true } page })
         {
             // orig: PCItemBox_ (pcinvent.c); the item's text covers the page and the box; blank rows are kept (the closing newline keeps the value non-empty)
             texts[SheetBox + PageSuffix] = string.Join('\n', page.Lines) + "\n";
             texts[SheetWeight] = "";                    // the pack's load line is not drawn while the text page covers the pack
-            if (box is { Slot: var open } && m.Items[open].Id > 0 && m.Items[open].Id < kinds.Count)
+            if (box.Item is { Id: > 0 } open && open.Id < kinds.Count)
             {
-                texts[InfoBar] = ItemLine(m.Items[open], kinds[m.Items[open].Id], box.Usable, s);      // the line the pack's hover left on the bar stays
+                texts[InfoBar] = ItemLine(open, kinds[open.Id], box.Usable, s);      // the line the pack's hover left on the bar stays
             }
             return;
         }
-        if (box is { Slot: var slot } && m.Items[slot].Id > 0 && m.Items[slot].Id < kinds.Count)
+        if (box?.Item is { Id: > 0 } shown && shown.Id < kinds.Count)
         {
-            Owned(SheetBox, m, slot, kinds, box.Usable, new ItemBoxLines(s, spells), texts, pictures);
+            Owned(SheetBox, shown, kinds, box.Usable, new ItemBoxLines(s, spells), texts, pictures);
             if (box.Notice is { } notice)
             {
                 // orig: ItemBoxReq_ (pcinvent.c); while the notice shows, it takes the place of the item's lines
@@ -142,21 +146,24 @@ internal static class ItemBoxValues
         foreach (var e in book.Layout.Elements)
         {
             var slot = book.ItemSlot((SheetCommand)e.Command, e.Argument);
-            if (slot >= 0 && m.Items[slot] is { Id: > 0 } item && item.Id < kinds.Count)
+            // an open pouch's cell: the item over it (switch 2.2.4, Fixed)
+            var item = (SheetCommand)e.Command == SheetCommand.PouchCell ? book.PouchItemAt(e.Argument) : slot >= 0 ? m.Items[slot] : null;
+            if (item is { Id: > 0 } && item.Id < kinds.Count)
             {
-                texts[$"{(SheetCommand)e.Command}@{N(e.Area.Left)},{N(e.Area.Top)}{CreationHelp.Hover}"] = ItemLine(item, kinds[item.Id], book.MayUse(item.Id), s);
+                var count = slot >= 0 ? book.PouchCount(slot) : 0;
+                var line = ItemLine(item, kinds[item.Id], book.MayUse(item.Id), s);
+                texts[$"{(SheetCommand)e.Command}@{N(e.Area.Left)},{N(e.Area.Top)}{CreationHelp.Hover}"] = count > 0 ? PouchLines.Say(PouchLines.Holds, line, count) : line;
             }
         }
     }
 
     // the box of the member's own item: its shown name (identified or not), its lines
-    private static void Owned(string key, PartyMember m, int slot, IReadOnlyList<ItemKind> kinds, bool usable, ItemBoxLines lines, Dictionary<string, string> texts,
+    private static void Owned(string key, InventoryItem item, IReadOnlyList<ItemKind> kinds, bool usable, ItemBoxLines lines, Dictionary<string, string> texts,
         Dictionary<string, IReadOnlyList<Walk.PanelPicture>> pictures)
     {
-        var item = m.Items[slot];
         var k = kinds[item.Id];
         var (warning, shown) = lines.OfOwned(item, k, usable);
-        Box(key, k, ItemNames.Text(ItemNames.OfSlot(m, slot), k, item), warning, shown, texts, pictures);
+        Box(key, k, ItemNames.Text(ItemNames.OfInstance(item, uniqueKnown: true), k, item), warning, shown, texts, pictures);
     }
 
     // a box's values

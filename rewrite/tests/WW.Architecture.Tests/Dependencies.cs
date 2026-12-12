@@ -23,7 +23,8 @@ internal static class Dependencies
     /// <summary>The product assemblies by simple name (every src project).</summary>
     public static readonly string[] Products =
     [
-        "WW.HostApi", "WW.Core", "WW.Content", "WW.Runner", "WW.Recording", "WW.Host.Headless", "WW.Host.Common", "WW.Host.Sdl", "WW.Launcher", "WW.PixelFont",
+        "WW.HostApi", "WW.Core", "WW.Content", "WW.Runner", "WW.Recording", "WW.Host.Headless", "WW.Host.Common", "WW.Host.Sdl", "WW.Launcher", "WW.PixelFont", "WW.Localization",
+        "WW.Workshop.Text", "WW.Workshop",
     ];
 
     public static Assembly Load(string name) => Assembly.Load(name);

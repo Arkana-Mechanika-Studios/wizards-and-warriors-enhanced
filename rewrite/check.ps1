@@ -30,6 +30,8 @@
 #>
 param([switch]$RequireGame, [switch]$Sequential, [string[]]$Only, [switch]$Quick, [switch]$Parallel, [double]$ParallelFreeGB = 10)
 $ErrorActionPreference = 'Stop'
+# new: no anonymous build statistics from Avalonia's build step (the Workshop)
+$env:AVALONIA_TELEMETRY_OPTOUT = '1'
 if ($RequireGame) { $env:WW_REQUIRE_GAME = '1' }
 $sln = Join-Path $PSScriptRoot 'WW.slnx'
 

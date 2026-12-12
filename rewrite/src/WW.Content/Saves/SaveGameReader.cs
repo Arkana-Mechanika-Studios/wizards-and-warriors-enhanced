@@ -91,9 +91,9 @@ public static class SaveGameReader
         return new SaveGame(description, date, spoke, slots[..Math.Clamp(partyCount, 0, MemberCount)], leaders, steered, cameraMan, rotation, ownCamera, clock, members)
         {
             Segment = Segment(file, header[ArchiveOffsetWord], spoke),
-            GameRules = SavedMods.Rules(rules.Rules, modMarks),
-            RulesNotice = rules.Notice,
-            KeepsOwnRecord = ownRecord, ModMarks = modMarks,
+            GameRules = rules.Rules,   // without mods: the load finds the mods it names among those installed
+            RulesNotices = rules.Notice is { } notice ? [notice] : [],
+            KeepsOwnRecord = ownRecord, ModMarks = modMarks, FromFile = true,
             WorldStates = worldStates,
             ReadyModes = readyModes,
             ReadyData = readyData,

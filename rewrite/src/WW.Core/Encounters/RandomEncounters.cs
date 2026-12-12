@@ -134,20 +134,23 @@ public sealed class RandomEncounters(CreatureTable table, ObjectWorld world, Fun
 
     /// <summary>
     /// The option's three timers (the walk between forced rolls, the calm after an encounter, the milliseconds between rolls): few (0), normal (1 and any
-    /// other), many (2); Ludmeister's mod (switch LM-3) one step more often.
+    /// other); a mod's timers of the setting where it sets them (<see cref="RuleSets.ModRules.Encounters"/>).
     /// </summary>
     // orig: RollForRandomEncounter_ (genenc.c); the inline copy of SetSpawnFreq_ (genenc.c)
-    // Ludmeister's mod v1.1: its RollForRandomEncounter_'s three constant sets, read from its deep6.exe: few the original's normal, normal its many, many a step past
-    public static (int Distance, int NextRoll, int Interval) Timers(int spawnFrequency, RuleSets.GameRules rules) =>
-        (rules.IsOn(RuleSets.RuleSwitches.ModSpawnRatesStepUp), spawnFrequency) switch
+    public static (int Distance, int NextRoll, int Interval) Timers(int spawnFrequency, RuleSets.GameRules rules)
+    {
+        var setting = spawnFrequency is 0 or 2 ? spawnFrequency : 1;
+        if (rules.ModRules.Encounters[setting] is { } mod)
         {
-            (false, 0) => (12288, 360000, 20000),
-            (false, 2) => (4096, 180000, 6000),
-            (false, _) => (6144, 240000, 10000),
-            (true, 0) => (6144, 240000, 10000),
-            (true, 2) => (2048, 144000, 4000),
-            (true, _) => (4096, 180000, 6000),
+            return (mod.Walk, mod.CalmMs, mod.RollMs);
+        }
+        return setting switch
+        {
+            0 => (12288, 360000, 20000),
+            2 => (4096, 180000, 6000),
+            _ => (6144, 240000, 10000),
         };
+    }
 
     /// <summary>
     /// An encounter for the member: at <paramref name="where"/> when <paramref name="preset"/>, else at a spot searched (written to <paramref name="where"/>); of

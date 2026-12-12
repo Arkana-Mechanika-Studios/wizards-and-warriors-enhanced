@@ -20,6 +20,9 @@ public sealed class ArchitectureRulesTests
     private const string Launcher = "WW.Launcher";
     private const string PixelFont = "WW.PixelFont";
     private const string Recording = "WW.Recording";
+    private const string Localization = "WW.Localization";
+    private const string WorkshopText = "WW.Workshop.Text";
+    private const string Workshop = "WW.Workshop";
 
     /// <summary>The game and its interface: nothing here knows a host, a device or the file system.</summary>
     private static readonly string[] Pure = [HostApi, Core, Content, Runner, PixelFont];
@@ -34,9 +37,12 @@ public sealed class ArchitectureRulesTests
         [Runner] = [HostApi, Core, Content],
         [Recording] = [HostApi, Runner, Core], // the input recording of a problem report: locks, compression and JSON, so not in the pure layers; only hosts use it; Core for the inspect box's facts (InspectFacts reads the world's records, read only)
         [Headless] = [HostApi, Runner, Recording], // hosts see only the host interface, the runner and the recording
-        [Common] = [HostApi, Runner, Recording, Launcher, PixelFont], // what every host shares: the interface, the software renderer, settings, report and log; no window library
+        [Localization] = [], // the language packs' texts (Fluent through Linguini, the draw side's overlay): no layer of the game's logic references it, so a pack changes only what is drawn
+        [Common] = [HostApi, Runner, Recording, Launcher, PixelFont, Localization], // what every host shares: the interface, the software renderer, settings, report and log; no window library
         [Sdl] = [HostApi, Runner, Recording, Common, Launcher, PixelFont],
         [Launcher] = [Runner], // the launcher knows the settings (WW.Runner) and nothing of a window, a device or the game's files
+        [WorkshopText] = [Runner, Common, Localization], // the Workshop's text editor without its window: a pack's texts over the game's English, the program's check and drawing
+        [Workshop] = [Runner, Common, Localization, WorkshopText], // the Workshop's window (Avalonia): a program beside the game, never loaded by it
     };
 
     /// <summary>The framework assemblies the pure layers may reference: no UI, device, network, process or thread libraries.</summary>
@@ -46,6 +52,7 @@ public sealed class ArchitectureRulesTests
         "System.Text.Encoding.Extensions", "System.Runtime.Intrinsics", "System.Diagnostics.Debug",
         "System.Collections.Immutable", "System.Runtime.InteropServices",
         "System.Security.Cryptography", // hashing only (SHA-256 of the supported executable): deterministic, no I/O
+        "System.IO.Compression", // inflating a mod PNG's pixels in memory (ZLibStream over bytes): deterministic, no I/O
     ];
 
     /// <summary>The scan sees every use: no member or type token of the product code is left unresolved.</summary>
@@ -81,6 +88,18 @@ public sealed class ArchitectureRulesTests
             Assert.DoesNotContain(Headless, References(name));
             Assert.DoesNotContain(Sdl, References(name));
         }
+    }
+
+    /// <summary>The Workshop is a program beside the game: no layer of the game (the core, the runner, a host) references it or its model.</summary>
+    [Fact]
+    public void NothingOfTheGameReferencesTheWorkshop()
+    {
+        foreach (var name in Dependencies.Products.Where(n => n is not (Workshop or WorkshopText)))
+        {
+            Assert.DoesNotContain(Workshop, References(name));
+            Assert.DoesNotContain(WorkshopText, References(name));
+        }
+        Assert.DoesNotContain(Workshop, References(WorkshopText));
     }
 
     /// <summary>Platform and host types stay out of the pure layers: only the allowed framework assemblies are referenced.</summary>

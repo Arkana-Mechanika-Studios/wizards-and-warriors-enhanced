@@ -37,7 +37,7 @@ public sealed partial class TownGame
             Asked.Add("guide's script");
             return;
         }
-        var (equipment, inventory) = _content.Items(Random);
+        var (equipment, inventory) = GameItems();
         _guide = new GuideScene(GuildmasterTalk(GuideScene.Guildmaster, equipment, inventory), Party.Steered);
         Folder.GarethGreets(NewGameWorld.StartSeconds());
     }

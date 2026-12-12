@@ -1,0 +1,59 @@
+using WW.Runner.Menus;
+using WW.Runner.Mods;
+
+namespace WW.Host.Common;
+
+/// <summary>The packs a run plays: the language pack its texts are drawn in and the mods games may play (none of either in a scripted run).</summary>
+// new: the packs of 1.1
+internal sealed partial class MenuHost
+{
+    private readonly IReadOnlyList<(string Id, string Name)>? _languages;    // the language packs installed, for the settings' Language row (none in a scripted run)
+
+    // the language pack (--language-pack, else the setting): read once, over the game's own texts; the mods installed beside the program, which
+    // games may play; the mods chosen for new games must combine (a clash stops the start with a message naming the mods and fields)
+    // new: the project's design notes and "Choosing the mods"
+    private (Languages.LanguageOverlay? Language, ModShelf Mods, IReadOnlyList<(string Id, string Name)>? Languages) PacksOf(GameSettings settings, string settingsPath,
+        string? languagePack)
+    {
+        if (_scripted)
+        {
+            return (null, ModShelf.None, null);
+        }
+        var language = Languages.LanguageChoice.Load(languagePack ?? settings.Packs.Language, settingsPath, GameFiles, Console.WriteLine);
+        var catalog = Packs.PackCatalog.Find(Packs.PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text);
+        // a mod's model that lacks a table of the game's model it replaces is refused here
+        var mods = Packs.ModPacks.Shelf(catalog).Checked(Directory.Exists(settings.Paths.GameFolder) ? new DirectoryGameFiles(settings.Paths.GameFolder) : null);
+        Packs.ModPacks.RefuseClashes(mods, settings.Packs);
+        return (language, mods, Languages.LanguageChoice.Installed(catalog));
+    }
+
+    // the journal's entries laid out in the pack's words (none without a pack or a skin: the English, as the original), measured by the drawing in front
+    // new: the project's design notes
+    private Func<string, bool, int, IReadOnlyList<string>>? PackJournal() => _language is not null && _menuDrawing.Skin is not null ? PackJournalLines : null;
+
+    // the pack's lines of a journal paragraph from the skin of the walk's drawing, else the menus'
+    private IReadOnlyList<string> PackJournalLines(string english, bool heading, int width) =>
+        (_session?.Drawing.Skin ?? _menuDrawing.Skin)?.Lines(english, heading, width) ?? [english];
+
+    /// <summary>The log of what still showed English with the language pack (beside the run's log, <see cref="RunLog.UntranslatedSuffix"/>), or null: none is written.</summary>
+    public string? UntranslatedLog { get; init; }
+
+    // at the end of the run: what still showed English with the pack, for its translator
+    // new: Darklands Restoration's missing-key log, for this program's draw side
+    private void WriteUntranslated()
+    {
+        if (UntranslatedLog is not { } path || _language?.Untranslated() is not { } text)
+        {
+            return;
+        }
+        try
+        {
+            File.WriteAllText(path, text);
+            Console.WriteLine($"text: what still showed English with the language pack is listed in {path}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"text: {path} could not be written ({e.Message})");
+        }
+    }
+}
