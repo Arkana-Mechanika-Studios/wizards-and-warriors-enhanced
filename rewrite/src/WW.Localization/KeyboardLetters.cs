@@ -81,13 +81,19 @@ public sealed class KeyboardLetters
 
     /// <summary>
     /// The text of <paramref name="key"/> in its letters: each code the table names as its letter, the arguments and the game's codes kept
-    /// (<see cref="GameTextFormat.MapDrawn"/>). A code the table does not name is kept and added to <paramref name="unmapped"/> when it
+    /// (<see cref="GameTextFormat.MapDrawn(string, string, Func{char, int, char})"/>), and a letter code written between two digits kept as written
+    /// (<see cref="BetweenDigits"/>). A code the table does not name is kept and added to <paramref name="unmapped"/> when it
     /// <see cref="NeedsLetter"/>, or when it is a sign the table leaves out that stands inside a word (<see cref="InWords"/>).
     /// </summary>
     public string Decode(string key, string coded, ISet<char>? unmapped = null)
     {
-        var text = GameTextFormat.MapDrawn(key, coded, c =>
+        ArgumentNullException.ThrowIfNull(coded);
+        var text = GameTextFormat.MapDrawn(key, coded, (c, at) =>
         {
+            if (BetweenDigits(coded, at))
+            {
+                return c;
+            }
             if (_letters.TryGetValue(c, out var letter))
             {
                 return letter;
@@ -103,6 +109,17 @@ public sealed class KeyboardLetters
             unmapped?.Add(sign);
         }
         return text;
+    }
+
+    /// <summary>
+    /// Whether the code at <paramref name="at"/> of <paramref name="coded"/> is a letter A to Z written right between two digits, as the 'x' of a size
+    /// "1024x768": a number's sign, not a word's letter (the translation's fonts drew a letter of their own on it, a Russian one ч), so <see cref="Decode"/>
+    /// keeps it as written.
+    /// </summary>
+    public static bool BetweenDigits(string coded, int at)
+    {
+        ArgumentNullException.ThrowIfNull(coded);
+        return at > 0 && at + 1 < coded.Length && char.IsAsciiLetter(coded[at]) && char.IsAsciiDigit(coded[at - 1]) && char.IsAsciiDigit(coded[at + 1]);
     }
 
     // the signs a text's words touch as punctuation (a comma or a full stop without its space, a dash, brackets, quotes), and the game's codes

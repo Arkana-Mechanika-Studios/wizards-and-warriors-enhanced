@@ -66,6 +66,10 @@ public sealed partial class WalkGame
         {
             _world.Clicks?.Click(target);
         }
+        if (!talking && input.Commands.HasFlag(WalkCommands.Attack))
+        {
+            AttackKey(target);
+        }
         // before the turn's end: a pass asked in this turn is taken at its end (the original reads its keys before the frame); none in a turn of the talk, even
         // one the talk ended in: the Enter that ends the talk is not also the talk's hot key that opens it again (user play-test 7, mark 4)
         // orig: InputKeyStr_ (d6spoke.c): MyKBClear_(1) at its start, KeyBind_Input_ runs no binding but the cursor and keypad keys' while gKeyBuffer is

@@ -120,7 +120,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
             _writer.DialogLines(canvas, place, dialog, overlay.Lines, overlay.LineParts, overlay.Messages);
         }
         Hover.Target(canvas, place, skin, overlay.Values, at);
-        Hover.Tooltip(canvas, place, Name, _set, elements, at, overlay.Values, Tooltips, TooltipDelayMs);
+        Hover.Tooltip(canvas, place, Name, _set, elements, at, overlay.Values, Tooltips, TooltipDelayMs, _barTips);
         Pointer(canvas, place, pointer, overlay.Pointer, overlay.Values);
     }
 
@@ -194,7 +194,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         if (frame.Kind != ScreenKind.Menu && !wiping)
         {
             Hover.Lines(canvas, place, skin, elements, at, values);
-            Hover.Tooltip(canvas, place, name, _set, elements, at, values, Tooltips, TooltipDelayMs);       // our own menus' rows need none
+            Hover.Tooltip(canvas, place, name, _set, elements, at, values, Tooltips, TooltipDelayMs, _barTips);       // our own menus' rows need none
         }
         Fade(canvas);
         Pointer(canvas, place, pointer, values.Text(PointerValue) is { Length: > 0 } chosen ? chosen : "Point", values);

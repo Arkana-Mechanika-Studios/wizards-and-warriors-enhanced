@@ -84,7 +84,7 @@ internal sealed partial class MenuHost : IDisposable
     /// picture size; <paramref name="endWithWalk"/>: the program ends when its first walk ends (a command line's <c>--walk</c>), else it goes back to the main menu.
     /// </summary>
     public MenuHost(IHostBackend backend, GameSettings settings, string settingsPath, (int Width, int Height) picture, bool endWithWalk, MenuLayout layout, string? menuScript,
-        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0, string? languagePack = null)
+        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0, string? languagePack = null, string? packsFolder = null)
     {
         _settings = settings;
         _skinFile = skinFile;
@@ -97,7 +97,7 @@ internal sealed partial class MenuHost : IDisposable
         // the player's translation of our own words, beside the settings; never in a scripted run (recordings and tours stay the same on every machine)
         _translation = _scripted ? Ui.Translation.None
             : Ui.Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? "", Ui.Translation.FileName), Console.WriteLine);
-        (_language, _mods, _languages) = PacksOf(settings, settingsPath, languagePack);
+        (_language, _mods, _languages, _catalog) = PacksOf(settings, settingsPath, languagePack, packsFolder);
         _texts = _language is { } language ? _translation.Texts.Over(language.OwnWords, language.Said) : _translation.Texts;
         var display = settings.Display;
         var gpuAsked = display.Renderer != "cpu";
@@ -159,14 +159,14 @@ internal sealed partial class MenuHost : IDisposable
     /// <summary>A drawing for a game's models (or none, for the menus), on the host's device: the GPU renderer, else the software renderer.</summary>
     public IWalkDrawing Drawing(IGameFiles files, IReadOnlyList<string> modelNames, IReadOnlyList<string> bspNames, int? clock)
     {
-        var assets = new SceneAssets(files);
+        var assets = new SceneAssets(files = _language?.Over(files) ?? files);   // the language pack's pictures over the game's and the mods' (drawn only)
         var drawing = _backend.WindowDrawing(_window, assets, modelNames, bspNames, _picture, _settings.Display.Gamma, clock);
         // the interface drawn with the skin, the game's pointer instead of the system's when the skin has one
         InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null, _translation, _language);   // the player's tooltip names
         InterfaceSkin.Apply(drawing.Skin, _settings);              // the tooltips and the help cursors
         if (drawing.Skin is { } skin)
         {
-            skin.Effects = true;                                    // the original's wipes and fades show in the window
+            (skin.Effects, skin.Texts) = (true, _texts);            // the original's wipes and fades in the window; our words (the bars' help lines)
         }
         _window.SystemCursor(drawing.Skin is not { DrawsPointer: true });
         return drawing;
@@ -184,7 +184,7 @@ internal sealed partial class MenuHost : IDisposable
         }
         _flow.Play(game);
         game.Music = _music;
-        _recorder.WalkBegan(RecordedSettings(), game.ShowsLoading);
+        WalkBegan(game);
         _session = new WalkSession(_window, drawing, game, options, _sound)
         {
             Recorder = _recorder,

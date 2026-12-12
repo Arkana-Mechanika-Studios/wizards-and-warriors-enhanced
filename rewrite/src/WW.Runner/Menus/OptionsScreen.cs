@@ -49,9 +49,10 @@ public sealed class OptionsScreen
 
     /// <summary>
     /// The book over the settings and the game's files (its strings and its list font), at a page and a key screen; reset adventures offered or not; the
-    /// page of ours in a translation's words (none: English).
+    /// page of ours in a translation's words (none: English), laid out for them by <paramref name="shownWidth"/>, a text's width as the host draws it in the
+    /// pack's lettering (none: the original-style places, <see cref="OptionsBook.ShownWidth"/>).
     /// </summary>
-    public OptionsScreen(GameSettings settings, IGameFiles files, int page, int keyScreen, bool canReset, MenuTexts? texts = null)
+    public OptionsScreen(GameSettings settings, IGameFiles files, int page, int keyScreen, bool canReset, MenuTexts? texts = null, Func<string, int>? shownWidth = null)
     {
         _settings = settings;
         var strings = TextReaders.ReadStrings(files.Read(TextReaders.StringFile));
@@ -65,6 +66,7 @@ public sealed class OptionsScreen
         {
             KeyName = name => BookKeyName(name, t),
             OurTitle = t["book.title"],
+            ShownWidth = shownWidth,
         };
     }
 
@@ -89,6 +91,9 @@ public sealed class OptionsScreen
 
     /// <summary>The book is closed (the exit ball).</summary>
     public bool Closed => _book.Closed;
+
+    /// <summary>The widest box the book can give a text of its drop lists or our page's labels (<see cref="OptionsBook.LargestBox"/>); null for another text.</summary>
+    public int? LargestBox(string text) => _book.LargestBox(text);
 
     /// <summary>The page shown, and the key list's screen (the host keeps them for the next opening, as the original does).</summary>
     public (int Page, int KeyScreen) Place => (_book.Page, _book.KeyScreen);

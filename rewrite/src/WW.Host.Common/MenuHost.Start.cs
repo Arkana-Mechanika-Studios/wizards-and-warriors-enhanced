@@ -1,4 +1,7 @@
+using System.Diagnostics;
+using System.Globalization;
 using WW.Launcher;
+using WW.Runner;
 using WW.Runner.Menus;
 namespace WW.Host.Common;
 
@@ -50,9 +53,52 @@ internal sealed partial class MenuHost
         }
     }
 
-    /// <summary>What the launcher says after a crash: the error, and where to go from here (the link below it makes the problem report).</summary>
-    internal static string CrashProblem(Exception e) =>
-        MenuTexts.English.Of(LauncherTexts.ProblemSection + "crash", e.GetType().Name, e.Message);
+    /// <summary>
+    /// What the launcher says after a crash: the error, and where to go from here (the link below it makes the problem report); after a hang (<see cref="IsHang"/>)
+    /// plainly that the game got stuck in a turn and was stopped, and that Play starts the program afresh.
+    /// </summary>
+    internal static string CrashProblem(Exception e) => IsHang(e)
+        ? MenuTexts.English.Of(LauncherTexts.ProblemSection + "hang", GameRunner.DefaultHostTimeout.TotalSeconds.ToString(CultureInfo.InvariantCulture))
+        : MenuTexts.English.Of(LauncherTexts.ProblemSection + "crash", e.GetType().Name, e.Message);
+
+    /// <summary>
+    /// The game stopped finishing its frames (<see cref="GameRunner.Advance"/>'s time limit): its thread cannot be stopped and still runs, so this process starts no
+    /// other game; the launcher shows once, and Play starts the program again as a new process (<see cref="Afresh"/>).
+    /// </summary>
+    internal static bool IsHang(Exception e) => e is TimeoutException;
+
+    /// <summary>
+    /// The program started again as a new process with the same arguments, after a hang: <paramref name="processPath"/> is this process's program, and where
+    /// that is the <c>dotnet</c> host, <paramref name="entryAssembly"/> comes first; the launcher's <c>--setup</c> is left out (the launcher was just shown).
+    /// </summary>
+    internal static ProcessStartInfo Afresh(string processPath, string? entryAssembly, IEnumerable<string> arguments)
+    {
+        var start = new ProcessStartInfo(processPath) { UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory };
+        if (entryAssembly is not null && Path.GetFileNameWithoutExtension(processPath).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+        {
+            start.ArgumentList.Add(entryAssembly);
+        }
+        foreach (var argument in arguments.Where(a => a != "--setup"))
+        {
+            start.ArgumentList.Add(argument);
+        }
+        return start;
+    }
+
+    // after a hang the launcher was shown once: Play starts the program afresh (a new process: no game thread spinning in it), and this one ends
+    private static void StartAfresh(string[] arguments)
+    {
+        try
+        {
+            // the entry assembly's file by the program's folder and its name (Assembly.Location is empty in the single-file release; only the dotnet host needs it)
+            var entry = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Name is { } name ? Path.Combine(AppContext.BaseDirectory, name + ".dll") : null;
+            using var started = Environment.ProcessPath is { } program ? Process.Start(Afresh(program, entry, arguments)) : null;
+        }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+        {
+            Console.Error.WriteLine("launcher: the program could not be started again after the hang: " + e.Message);
+        }
+    }
 
     // the host's run; an exception keeps the session's recording beside the logs before the host closes (the report after a crash packs it)
     private static void RunKeepingItsRecordingOnACrash(MenuHost host)
@@ -81,6 +127,7 @@ internal sealed partial class MenuHost
         using var log = LauncherHost.IsScripted(option, arguments) ? null : RunLog.Start(RunLog.FolderBeside(path), ProductVersion.Line + " (commit " + ProductVersion.Commit + ")");
         WriteFirstSettings(place, option, arguments);
         string? problem = null;
+        var hung = false;                                           // a game hung in this process: its thread still runs, so no other starts here
         // the launcher shows first when it is needed (LauncherHost); a game that cannot start brings it back with the reason, up to three times
         for (var attempt = 0; ; attempt++)
         {
@@ -92,27 +139,14 @@ internal sealed partial class MenuHost
             {
                 return;
             }
+            if (hung)
+            {
+                StartAfresh(arguments);
+                return;
+            }
             var layout = SettingsFile.ReadLayout(option("--menu-layout"));
-            // --profile-tour N: the tour's screens shown in a window N frames each and timed (TourProfile; --profile-csv FILE every frame; --only NAME,... those stops)
-            if (int.TryParse(option("--profile-tour"), out var framesEach))
+            if (RanATool(backend, settings, layout, path, option, arguments))
             {
-                backend.ProfileTour(settings, layout, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], framesEach, option("--profile-csv"),
-                    option("--only")?.Split(',') ?? []);
-                return;
-            }
-            if (option("--menu-pictures") is { } folder)
-            {
-                backend.TourPictures(settings, layout, folder, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], gpu: arguments.Contains("--gpu-pictures"));
-                return;
-            }
-            // --launcher-pictures DIR [--launcher-size WIDTHxHEIGHT]: the launcher's pages drawn to PNG files (1280x720 unless sized), without a window
-            if (option("--launcher-pictures") is { } launcherFolder)
-            {
-                var size = option("--launcher-size")?.Split('x').Select(int.Parse).ToArray() is { Length: 2 } given ? given : [LauncherPictures.Width, LauncherPictures.Height];
-                foreach (var file in LauncherPictures.Draw(launcherFolder, settings, path, LauncherHost.Probes, size[0], size[1]))
-                {
-                    Console.WriteLine($"launcher -> {file}");
-                }
                 return;
             }
             LogPacks(attempt == 0 && log is not null, path, settings.Packs);
@@ -122,7 +156,7 @@ internal sealed partial class MenuHost
                 host = new MenuHost(backend, settings, path, (settings.Display.Width, settings.Display.Height), endWithWalk: false, layout, option("--menu-keys"), option("--skin"),
                     plainMenus: arguments.Contains("--plain-menus"), clickScript: option("--menu-clicks"),
                     playthrough: arguments.Contains("--playthrough") ? int.TryParse(option("--playthrough-members"), out var members) ? members : 6 : 0,
-                    languagePack: option("--language-pack"))
+                    languagePack: option("--language-pack"), packsFolder: option("--packs"))
                 {
                     Times = arguments.Contains("--profile") ? new FrameTimes() : null,
                     ReportAt = option("--report-at") is { } at && uint.TryParse(at.TrimStart('t'), out var reportAt) ? (reportAt, at.StartsWith('t')) : null,
@@ -150,8 +184,37 @@ internal sealed partial class MenuHost
                 // a crash: the log has the exception; the launcher comes back with the reason, and its link makes the problem report
                 log?.Crash(e);
                 problem = CrashProblem(e);
+                hung = IsHang(e);
             }
         }
+    }
+
+    // the tools' runs instead of a game: true when one ran
+    private static bool RanATool(IHostBackend backend, GameSettings settings, MenuLayout layout, string path, Func<string, string?> option, string[] arguments)
+    {
+        // --profile-tour N: the tour's screens shown in a window N frames each and timed (TourProfile; --profile-csv FILE every frame; --only NAME,... those stops)
+        if (int.TryParse(option("--profile-tour"), out var framesEach))
+        {
+            backend.ProfileTour(settings, layout, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], framesEach, option("--profile-csv"),
+                option("--only")?.Split(',') ?? []);
+            return true;
+        }
+        if (option("--menu-pictures") is { } folder)
+        {
+            backend.TourPictures(settings, layout, folder, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], gpu: arguments.Contains("--gpu-pictures"));
+            return true;
+        }
+        // --launcher-pictures DIR [--launcher-size WIDTHxHEIGHT]: the launcher's pages drawn to PNG files (1280x720 unless sized), without a window
+        if (option("--launcher-pictures") is not { } launcherFolder)
+        {
+            return false;
+        }
+        var size = option("--launcher-size")?.Split('x').Select(int.Parse).ToArray() is { Length: 2 } given ? given : [LauncherPictures.Width, LauncherPictures.Height];
+        foreach (var file in LauncherPictures.Draw(launcherFolder, settings, path, LauncherHost.Probes, size[0], size[1]))
+        {
+            Console.WriteLine($"launcher -> {file}");
+        }
+        return true;
     }
 
     // --mark-at FRAME:X,Y:NOTE, or tTURN:X,Y:NOTE outside the walk (the note may hold colons)

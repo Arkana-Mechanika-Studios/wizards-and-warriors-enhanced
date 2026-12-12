@@ -3,6 +3,45 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.1.1 (2026-12-12)
+
+- **Language packs carry translated pictures:** a pack may hold `textures/NAME.png` (as a mod's pictures), drawn in place of the game's
+  picture of that name while the pack is the chosen language, also over a mod's: the options book's title, tabs and buttons and other
+  words painted into pictures, without changing the game folder. The pack check reads them, the Workshop's list counts them, and the
+  converter of keyboard-coded translations puts the translation's own changed pictures into the pack (issue #1).
+- **An attack key (both modes):** *Attack*, F by default (the Keys page's row after *Fight*), acts in the world view as a left click with
+  the steered member's ready mode: on the creature under the pointer; else, with a weapon or a harming spell readied, on the nearest hostile
+  creature in sight, within reach and no more than a quarter turn from where the member faces; else the refusal sound (issue #3).
+- **The second bar beside each portrait says what it shows:** pointed at, its help line reads "Stamina 38/40" or "Mana (Fire) 12/30" (the
+  school's name the game's). With the *Interface look* Enhanced the stamina bar is amber; mana stays blue and health green. The Original look
+  is unchanged (issue #3).
+- **After a hang:** the launcher says that the game got stuck in a turn and was stopped after 10 seconds, and that its link makes a problem
+  report with the session's recording. Play then starts the program afresh instead of a second game beside the stuck one.
+- **The original's option pages in a pack's language:** their drop lists (render quality, driver, the game page's) grow for the pack's words
+  as far as their row has room. English is unchanged. The language tools' text boxes give these lists and our page's rows the most room the
+  page can give, so the check warns "narrowed" only when a text really is.
+- **Heals in the fight's messages (both modes):** a heal's line ("... is healed of ..."), and a cure's, an affliction's or a blessing's, shows
+  when the spell or the potion takes effect, as in the original; it waited until the next damaging spell, so often never showed (issue #3).
+- **A fight that stopped the game (both modes):** an arrow stuck in a member or a creature stayed on the ground's list of its place; when it
+  fell out (a heal, the member's sheet opened, a death) the game went round that list for ever, and after 10 seconds gave up (issue #3, a
+  fight against Rogue Leaders). The arrow now leaves the list when it sticks, as in the original.
+- **Hangs (both modes):** a turn angle that is not a number or is far too large, a fade with no period, a message whose first letter does not
+  fit the line, and an object filed twice on the ground's or the world's lists no longer stop the game; the original hangs on them.
+- **The converter of keyboard-coded translations keeps a size's `x`:** a letter code written right between two digits (the options book's
+  "1024x768") is kept as written, not read as the letter the translation's fonts drew on it.
+- **The options book's page of ours in a pack's language:** the page is laid out for the pack's words. Each value box is as wide as its
+  row's widest choice and each label gets the room it needs, within the page's columns; only what the page cannot hold is narrowed. Before,
+  the boxes kept the English widths and the pack's words were squeezed, some to a single stroke. English is unchanged.
+- **The launcher finds a game in a folder inside the program's** (a copy in `game\` beside `WizardsAndWarriorsEnhanced.exe`): after the
+  program's folder and the one above it, each folder directly inside the program's is looked in (its own `packs`, `saves`, `logs`,
+  `reports`, `docs` and `Workshop` passed over), on Windows and Linux.
+- **Replays of modded games:** a session's recording names the packs it played (each mod's and the language pack's id, version and a hash
+  of its content, and a mod's rules; never their files), so a problem report from a modded game can be replayed: the developer's replay
+  is given the packs (`--packs DIR`), says plainly when one is missing or differs (`--any-packs` plays anyway), and `--mods` names the mods
+  of an older report's recording (REPORTING.md, "For developers").
+- **The Windows zips name their files with `/`** (the game's and the Workshop's): `unzip` on Linux and macOS no longer warns or makes file
+  names holding backslashes. The packaging script checks that no entry name holds `\`.
+
 ## 1.1.0 (2026-12-12)
 
 - **Time-phase by default (both modes):** each level starts in time-phase, as the original's single play does (a fight waits for each

@@ -222,6 +222,8 @@ These protect your saved games or keep the game running; Classic has them too.
 - **Bugs the original's own patch (v1.0) fixed** (H-2, H-3, H-4, H-6, H-7, H-10, H-12, H-14): items lost in the inn's trading and the inn's gold copied, clicks during a guild's quest check, the Vampire's Ring's crash, the Eye of the Serpent purged, Scabban met outside his laboratory, Toad Village's credit and its tunnels, the rewards of Jathil and Grue Morde, the Shrine of Anephas altar lift, the vampire's bite out of range and the Spirit Shield with robes: fixed as the patch fixed them.
 - **Gareth's dream scene is missing; the opening scene plays only once** (8.6, Q2, G7): the original plays the guide's scene in the first new game only; every new game plays it.
 - **The master volume does not change the music** (5.17): the master volume sets the music's volume too.
+- **The game stops in a fight against a Rogue Leader** (I3-hang): an arrow stuck in a member or a creature stayed on the ground's list of its place; when it fell out (a heal, the member's sheet opened, a death) it was filed there again and the game went round that list for ever; it now leaves the list when it sticks, as in the original.
+- **A heal's line is missing from the fight's messages** (I3-heal): a heal's, a cure's or an affliction's line waited until the next damaging spell; it is shown when the spell lands, as the original sends it.
 
 ## The design, kept in both modes
 
@@ -266,6 +268,8 @@ Reported as bugs, these are how the game is made, and stay.
 - **Some traits, flight and alignment never come into play** (GD5): content the game's makers cut before its release; nothing in play refers to it.
 - **Xydusa lured into a lift, crates stacked under a portcullis, Reset Adventures as a new game plus** (G3, A4, 192): the player's own tactics, as the game allows them; Reset Adventures is offered for playing again.
 - **A lift sticks half the time** (154): a ride takes about 26 seconds, and a pull during the ride does nothing, as in the original.
+- **Switching from Magic to Weapon refills the mana bar** (I3-mana): the second bar shows the readied spell's school's mana only while a spell is readied, and the stamina otherwise, as the original's party panel does; our help line over the bar now says which ("Stamina 38/40", "Mana (Fire) 12/30"), and the enhanced look draws the stamina amber.
+- **No key to attack** (I3-key): the original has none: in the fight mode a click on a creature attacks it; we added one in both modes, Attack (F): a click's order on the creature under the pointer, else on the nearest foe in reach in front.
 
 ## Mod guards
 

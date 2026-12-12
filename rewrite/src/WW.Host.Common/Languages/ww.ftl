@@ -329,6 +329,10 @@ ww-book-value-townview-edges = Panels at edges
 ww-book-value-townview-original = Original 4:3
 # ww:item.wornShare · $arg0: a text ({0})
 ww-item-wornshare = (worn { $arg0 }%)
+# ww:keys.Attack.help
+ww-keys-attack-help = Attacks the creature pointed at, else the nearest foe ahead.
+# ww:keys.Attack.name
+ww-keys-attack-name = Attack
 # ww:keys.AutomapHotkey.help
 ww-keys-automaphotkey-help = Opens the map.
 # ww:keys.AutomapHotkey.name
@@ -805,6 +809,8 @@ ww-launcher-page-mods = Mods
 ww-launcher-problem-cannotstart = The game could not start: { $arg0 }
 # ww:launcher.problem.crash · $arg0: a text ({0}), $arg1: a text ({1})
 ww-launcher-problem-crash = The game stopped with an error ({ $arg0 }: { $arg1 }). The log is in the logs folder; the link below makes a problem report.
+# ww:launcher.problem.hang · $arg0: a text ({0})
+ww-launcher-problem-hang = The game got stuck in a turn and was stopped after { $arg0 } seconds. The link below makes a problem report with the session's recording. Play starts the program afresh.
 # ww:launcher.reason.notFound
 ww-launcher-reason-notfound = Wizards & Warriors was not found. Browse to your Wizards & Warriors folder (the one with deep6.exe).
 # ww:launcher.reason.welcome
@@ -829,6 +835,8 @@ ww-launcher-source-gogdefault = GOG's default folder
 ww-launcher-source-gogregistration = GOG's registration
 # ww:launcher.source.heroic
 ww-launcher-source-heroic = Heroic's installed games
+# ww:launcher.source.insideProgram
+ww-launcher-source-insideprogram = a folder inside the program's folder
 # ww:launcher.source.linuxUsual
 ww-launcher-source-linuxusual = a GOG / Heroic / Lutris folder
 # ww:launcher.source.programFolder
@@ -951,6 +959,10 @@ ww-notice-record-preset = preset { $arg0 }, which this version does not know
 ww-notice-record-sections = its sections are not a record's: the file is damaged
 # ww:notice.rulesUnread · $arg0: a text ({0})
 ww-notice-rulesunread = The rules record of this save could not be read ({ $arg0 }): the game plays Classic.
+# ww:panel.bar.mana · $arg0: a text ({0}), $arg1: a text ({1}), $arg2: a text ({2})
+ww-panel-bar-mana = Mana ({ $arg0 }) { $arg1 }/{ $arg2 }
+# ww:panel.bar.stamina · $arg0: a text ({0}), $arg1: a text ({1})
+ww-panel-bar-stamina = Stamina { $arg0 }/{ $arg1 }
 # ww:pouch.holds · $arg0: a text ({0}), $arg1: a text ({1})
 ww-pouch-holds = { $arg0 } - holds { $arg1 }
 # ww:pouch.notEmpty · $arg0: a text ({0}), $arg1: a text ({1})

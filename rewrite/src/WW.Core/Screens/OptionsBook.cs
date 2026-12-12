@@ -20,14 +20,14 @@ public sealed record OptionsRow(string Label, IReadOnlyList<string> Choices, int
 /// </summary>
 // orig: ConFig_Display_, ConFig_DoMouseFieldInput_, ConFig_HandleKeys_, HandleDropListSelect_ (config.c)
 // orig: HandleKeyPress_, WipeKeyAssignment_, GrabSlider_, UpdateConFOpButtons_ (config.c); tests: OptionsBookTests
-public sealed class OptionsBook
+public sealed partial class OptionsBook
 {
     /// <summary>The key names that clear an action's keys and that leave the key dialog (the host names keys by SDL's names).</summary>
     public const string ClearKey = "Backspace", CancelKey = "Escape";
 
     private const int PressMs = 200, ListCount = 16;
-    // our page: two columns of seven rows, each a label and a drop list
-    private const int OurTop = 150, OurStep = 26, OurPerColumn = 7, OurColumn = 222, OurLabelX = 108, OurListX = 186, OurListBottom = 340;
+    // our page: columns of seven rows, each a label and a drop list (their places: OurPageLayout)
+    private const int OurTop = 150, OurStep = 26, OurListBottom = 340;
 
     private readonly OptionSets _defaults;
     private readonly bool _canReset;
@@ -40,6 +40,7 @@ public sealed class OptionsBook
     private bool _dropHeld;
     private ButtonRequest? _request;
     private Action<int>? _answered;
+    private OurPageLayout? _ourPlaces;
 
     /// <summary>
     /// The book over <paramref name="current"/>'s copy, at a page and a key screen (the original keeps both between openings); <paramref name="defaults"/> gives
@@ -165,8 +166,9 @@ public sealed class OptionsBook
             {
                 for (var r = 0; r < OurRows.Count; r++)
                 {
-                    var (x, y) = OurPlace(r);
-                    e.Add(Text(OptionsText.Label, ClassicOptionsBook.Box(x - OurListX + OurLabelX, y + 5, OurListX - OurLabelX - 6, 14), OurRows[r].Label));
+                    var (_, y) = OurPlace(r);
+                    var column = r / OurPageLayout.PerColumn;
+                    e.Add(Text(OptionsText.Label, ClassicOptionsBook.Box(OurPlaces.LabelX[column], y + 5, OurPlaces.LabelRoom[column], 14), OurRows[r].Label));
                 }
             }
             if (open)
@@ -273,6 +275,16 @@ public sealed class OptionsBook
 
     /// <summary>Our page's tab's title (the original's tabs have theirs in the page's picture).</summary>
     public string OurTitle { get; init; } = "display";
+
+    /// <summary>
+    /// A text's width on our page as the host draws it in the shown words (a language pack's: its lettering), in the 640 x 480 screen's pixels; null (English):
+    /// the list font's measure and the original-style places. Our page is then laid out for the words (<see cref="OurPageLayout"/>), and the original pages'
+    /// drop lists widened for them where the page has room (<see cref="ClassicOptionsBook.DropListEnds"/>).
+    /// </summary>
+    public Func<string, int>? ShownWidth { get; init; }
+
+    // our page's places, laid out once for its rows' words
+    private OurPageLayout OurPlaces => _ourPlaces ??= OurPageLayout.Of(OurRows, _width, ShownWidth);
 
     /// <summary>How a key's name shows in a key box (the host's own names: the original's key items' names where it has them).</summary>
     public Func<string, string> KeyName { get; init; } = name => name.ToUpperInvariant();
@@ -507,15 +519,6 @@ public sealed class OptionsBook
         _ => OurRows[list - ListCount].Choice,
     } is var c && c >= 0 && c < _items[list].Length ? c : 0;
 
-    // a list's box and arrow: the box as wide as its widest item (48 for a list without items) and 8 more, the arrow beside it
-    // orig: ReCalcDropListSize_ (config.c)
-    private (ScreenArea Box, ScreenArea Arrow) Places(int list)
-    {
-        var (x, y) = list < ListCount ? (DropLists[list].X, DropLists[list].Y) : OurPlace(list - ListCount);
-        var text = _items[list].Length == 0 ? 48 : _items[list].Max(t => _width(t));
-        return (ClassicOptionsBook.Box(x, y, text + 8, Arrow), ClassicOptionsBook.Box(x + text + 8, y, Arrow, Arrow));
-    }
-
     // the first row's top of a list: under the box, or above it for a list that opens upward
     private int RowsTop(int list)
     {
@@ -525,7 +528,8 @@ public sealed class OptionsBook
         return up ? box.Top - height + 1 : box.Bottom + 1;
     }
 
-    private static (int X, int Y) OurPlace(int row) => (OurListX + (OurColumn * (row / OurPerColumn)), OurTop + (OurStep * (row % OurPerColumn)));
+    private (int X, int Y) OurPlace(int row) =>
+        (OurPlaces.ListX[row / OurPageLayout.PerColumn], OurTop + (OurStep * (row % OurPageLayout.PerColumn)));
 
     // a slider's value and its knob's x: left + round(value * 0.96) (the game speed's tenths first)
     private int SliderValue(int slider) => slider switch

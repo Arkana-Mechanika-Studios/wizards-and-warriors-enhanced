@@ -149,6 +149,12 @@ public sealed class TerrainRegistry
             }
             q = q.RegistryNext;
         }
+        // BUG (hang, fixed in both modes): the original does not compare the last object, so an object filed again on the tile whose list it ends (or is
+        // alone on) would point at itself, and every later walk of the list would go round for ever; it stays where it is
+        if (q == o)
+        {
+            return;
+        }
         q.RegistryNext = o;
     }
 

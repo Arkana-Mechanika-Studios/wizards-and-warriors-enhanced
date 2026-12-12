@@ -102,19 +102,33 @@ public static partial class GameTextFormat
     public static string MapDrawn(string key, string text, Func<char, char> map)
     {
         ArgumentNullException.ThrowIfNull(map);
+        return MapDrawn(key, text, (c, _) => map(c));
+    }
+
+    /// <summary>
+    /// <see cref="MapDrawn(string, string, Func{char, char})"/> with each character's place in <paramref name="text"/> given to <paramref name="map"/> too
+    /// (a "%%" at its first '%'), for a map that looks at the characters around it.
+    /// </summary>
+    public static string MapDrawn(string key, string text, Func<char, int, char> map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
         var sb = new StringBuilder(text.Length);
         var own = IsOwn(Group(key));
-        Walk(key, text, (code, _) => sb.Append(code), c => sb.Append(own ? map(c).ToString() : c switch
+        Walk(key, text, (code, _) => sb.Append(code), (c, at) => sb.Append(own ? map(c, at).ToString() : c switch
         {
             '@' or ']' or '~' => c.ToString(),
             '%' => "%%",
-            _ => map(c).ToString(),
+            _ => map(c, at).ToString(),
         }));
         return sb.ToString();
     }
 
     // the text's characters and its arguments in order: argument(code, isText) for each, character(c) for every other character (a "%%" is one '%')
-    private static void Walk(string key, string english, Action<string, bool> argument, Action<char> character)
+    private static void Walk(string key, string english, Action<string, bool> argument, Action<char> character) =>
+        Walk(key, english, argument, (c, _) => character(c));
+
+    // Walk with each character's place in the text (a "%%" at its first '%')
+    private static void Walk(string key, string english, Action<string, bool> argument, Action<char, int> character)
     {
         var group = Group(key);
         var (dollar, own) = (DollarIsName(group), IsOwn(group));
@@ -130,7 +144,7 @@ public static partial class GameTextFormat
                 }
                 else
                 {
-                    character(c);
+                    character(c, i);
                 }
                 continue;
             }
@@ -138,7 +152,7 @@ public static partial class GameTextFormat
             {
                 if (m.Value == "%%")
                 {
-                    character('%');
+                    character('%', i);
                 }
                 else
                 {
@@ -152,7 +166,7 @@ public static partial class GameTextFormat
             }
             else
             {
-                character(c);
+                character(c, i);
             }
         }
     }

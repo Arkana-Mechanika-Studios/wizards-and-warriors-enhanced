@@ -104,6 +104,24 @@ public sealed class GameRunnerTests
         never.Set();
     }
 
+    /// <summary>A runner whose game hung is disposed at once: its thread cannot be stopped, so nothing waits for it (the launcher shows without delay).</summary>
+    [Fact]
+    public void DisposingAfterAHangDoesNotWaitForTheGame()
+    {
+        using var never = new ManualResetEventSlim(false);
+        var runner = new GameRunner((first, exchange) =>
+        {
+            exchange.Exchange(Frame(first));
+            never.Wait(TimeSpan.FromSeconds(30));
+        }, Short);
+        runner.Advance(Input(0));
+        Assert.Throws<TimeoutException>(() => runner.Advance(Input(1)));
+        var clock = Stopwatch.StartNew();
+        runner.Dispose();
+        Assert.True(clock.Elapsed < Short, $"Dispose waited {clock.Elapsed} for a hung game");
+        never.Set();
+    }
+
     [Fact]
     public void AHostThatStopsAdvancingFailsTheGameWhenTheGameHasATimeLimit()
     {

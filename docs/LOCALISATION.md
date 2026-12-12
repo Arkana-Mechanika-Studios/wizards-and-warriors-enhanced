@@ -32,14 +32,20 @@ translator's words.
   word order (see "Lines the game joins").
 * **The journal's entries.** Each paragraph is translated whole and then broken into the page's lines in your words;
   the pages follow your text (see "The journal").
+* **Words painted into the game's pictures**, when the pack brings its own picture of that name: the options book's title,
+  tabs and buttons, and any other picture of the game (see "Translated pictures").
 
 Not translated by a pack:
 
 * The lines of the tools for testing (the glitch mark, the inspect box, the problem report) and the hidden rows for
   testing. They stay English, as the log does. The question at the end about glitch marks not yet reported is translated.
-* Words painted into the game's pictures. A pack cannot change these yet: the title and credits pictures, the options
-  book's pages and tabs and its key dialog, the load and save screens' titles, the sheet's tabs and the spell schools'
-  wheel, the Yes, No and OK buttons, and the signs in the town pictures and on the models.
+* Words painted into the game's pictures that the pack brings no picture for. They stay as your game folder has them:
+  the title and credits pictures, the options book's pages and tabs and its key dialog, the load and save screens'
+  titles, the sheet's tabs and the spell schools' wheel, the Yes, No and OK buttons, and the signs in the town pictures
+  and on the models. In the options book these are the title, the tabs *graphics*, *sound*, *game* and *keyboard*, the
+  labels of the original's pages and the *defaults* button (the pictures `config/cfg_gfx.bmp`, `cfg_snd.bmp`,
+  `cfg_game.bmp`, `cfg_key.bmp`, `dflt_up.bmp` and `dflt_dn.bmp`; the tab of our own page is text and is translated).
+  A pack may carry any of them redrawn (see "Translated pictures").
 * What players write: the members' names, and the words typed in a talk, a map marker or a save's description. They
   are shown as typed, even when one matches a text the pack translates (see "The player's own words").
 
@@ -86,6 +92,7 @@ packs/languages/de/text/de/npc/005.ftl
 ...
 packs/languages/de/hd-fonts.json     (optional: the pack's own fonts)
 packs/languages/de/fonts/...         (optional: their font files)
+packs/languages/de/textures/...      (optional: its translated pictures)
 ```
 
 `pack.json` is the Darklands Restoration's manifest:
@@ -282,6 +289,30 @@ files go in `fonts/`; a face it does not have there is the shipped face of that 
 draws a line whose letters the role's face lacks; a title face without Cyrillic is an example. A role without a fallback
 uses the shipped face of the same role. A set that cannot be read is reported, and the shipped set draws.
 
+## Translated pictures
+
+A pack may hold pictures in place of the game's, for the words painted into them: `textures/NAME.png`, the format of
+the mods' pictures (SETTINGS.md, "Packs"). `NAME` is the game file's path without its ending, in lower or upper case:
+`textures/config/cfg_gfx.png` replaces `config/cfg_gfx.bmp` (the options book's graphics page, with its title and
+tabs), `textures/config/dflt_up.png` the *defaults* button.
+
+* A PNG of any size. The game keeps its own picture's size for what counts in it (where it is drawn, where a click
+  falls) and draws the PNG there; a larger one is drawn in its detail.
+* Its alpha is its own: a see-through pixel shows what lies behind. The game makes some pictures see-through where they
+  are pure green (`#00FF00`: the options book's slider knob, the shops' and guilds' buttons, the pointers; the
+  lexicon's skull where it is black); a redrawn one needs those pixels see-through in its PNG (the converter does this).
+* It is drawn only while the pack is the chosen language. It changes nothing else: no rule reads it and no save
+  records it.
+* When a mod brings a picture of the same name, the pack's is drawn: its picture carries the words of the language
+  the player chose.
+* The pack check (`--check-pack`, `--check-language-pack`) reads each picture whole, as it reads a mod's. A file that is
+  not a PNG it reads refuses the pack. With your game folder known, a name the game has no picture of is a warning
+  ("nothing shows it"). The Workshop's list shows how many pictures a pack has, with their names in the tip.
+* The converter of keyboard-coded translations (TRANSLATING.md) puts the translation's own changed pictures into the
+  pack.
+
+The pictures are the game's pictures redrawn: share a pack holding them only with players who own the game.
+
 ## Our own texts
 
 Enhanced's own words are keys of their own, `ww:` and the key of `translation.json` (SETTINGS.md, "Translating the
@@ -351,11 +382,18 @@ still writing. The log lists the pack used and its counts.
   it. A translation wider than its box is drawn narrowed across to fit it, whole and at its own height, in every lettering
   (the game's fonts, the pack's pixel fonts, HD); the further it is narrowed, the harder it reads. These are your game's
   texts: keep them to yourself, and share only your translation.
+
+  The options book's page of ours (`ww:book.row.*`, `ww:book.value.*` and the `ww:settings.value.*` words it shows) is laid out
+  for the pack's words: each value box as wide as the widest of its row's choices, each label given the room it needs,
+  the columns moved within the page. Only what the page still cannot hold is narrowed, the longest labels first. The
+  original's pages (graphics, game, keyboard) keep their places, but each drop list grows for the pack's words up to
+  what comes next on its row. For these texts the template's box is the most the page can give, so a warning about
+  them means the text really is narrowed.
 * `--pseudo-language-pack FOLDER` writes the pseudo-language's pack (`qps`). Every text is accented, made about a third
   longer and put between guillemets (`«` ... `»`; not brackets, since `]` ends a page in the game's messages). Play it to
   find a text no key reaches (it stays plain English) and a box that is too narrow.
-* `--check-language-pack FOLDER-OR-ZIP [--game DIR]` checks a pack as the program reads it (`--check-pack`) and then
-  checks its texts against your game's English.
+* `--check-language-pack FOLDER-OR-ZIP [--game DIR]` checks a pack as the program reads it (`--check-pack`, its
+  pictures included: see "Translated pictures") and then checks its texts against your game's English.
 
   Errors:
   * a Fluent syntax error;

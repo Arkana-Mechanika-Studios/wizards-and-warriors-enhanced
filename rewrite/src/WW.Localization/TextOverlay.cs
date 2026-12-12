@@ -67,7 +67,10 @@ public sealed class TextOverlay
             _english[key] = text;
             Index(key, text);
         }
-        _patterns.Sort((a, b) => b.Letters.CompareTo(a.Letters));
+        // the longest first, a tie in the texts' order: a stable sort, so a key added elsewhere does not change which of two equal patterns wins
+        var longestFirst = _patterns.OrderByDescending(p => p.Letters).ToList();
+        _patterns.Clear();
+        _patterns.AddRange(longestFirst);
         foreach (var line in joins ?? [])
         {
             Compile(line);

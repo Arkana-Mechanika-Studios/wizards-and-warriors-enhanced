@@ -13,8 +13,9 @@ Starting
 --------
 Unpack the folder anywhere. Start WizardsAndWarriorsEnhanced.exe to play: it opens the launcher by itself when it needs one (a first
 start, no game found). Start "Wizards & Warriors Enhanced Launcher.exe" to open the launcher for the settings whenever you like
-(WizardsAndWarriorsEnhanced.exe --setup does the same). The launcher looks for the game in the usual
-places (the GOG install); if it cannot find it, choose the game's folder there. The program never writes into the
+(WizardsAndWarriorsEnhanced.exe --setup does the same). The launcher looks for the game in the program's folder, the
+folder above it and the folders directly inside it (a copy of the game in a "game" folder beside the program), then in the
+usual places (the GOG install); if it cannot find it, choose the game's folder there. The program never writes into the
 game's folder (one exception, below).
 
 Settings and saves

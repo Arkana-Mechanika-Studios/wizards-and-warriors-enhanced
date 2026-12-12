@@ -19,6 +19,13 @@ public sealed record InstalledMod(GameMod Mod, ModContent Content)
 
     /// <summary>The mod's version.</summary>
     public string Version => Mod.Version;
+
+    /// <summary>The rule parameters the mod sets, each "key=value" ("quickLearnerBonus=15"), its data changes left out (a recording names them so).</summary>
+    public IReadOnlyList<string> RuleLines()
+    {
+        var changes = Content.Changes.Select(c => c.Key).ToHashSet(StringComparer.Ordinal);
+        return [.. Content.Keys.Where(k => !changes.Contains(k)).Select(k => $"{k}={Convert.ToString(Content.ValueOf(k), System.Globalization.CultureInfo.InvariantCulture)}")];
+    }
 }
 
 /// <summary>
@@ -115,6 +122,15 @@ public sealed record ModShelf(IReadOnlyList<InstalledMod> Mods, IReadOnlyDiction
 
     /// <summary>Whether a pack's file is a mod's picture (<c>textures/NAME.png</c>, <see cref="ModAssets"/>).</summary>
     public static bool IsPicture(string file) => ModAssets.PictureName(file) is not null;
+
+    /// <summary>The name of the picture a pack's <c>textures/NAME.png</c> replaces (<c>config/cfg_gfx</c>), or null when the file is not one.</summary>
+    public static string? PictureName(string file) => ModAssets.PictureName(file);
+
+    /// <summary>A picture's key by its name (the pack's file, <c>textures/NAME.png</c>), as <see cref="IGameFiles.Picture"/>'s layers find it.</summary>
+    public static string PictureKey(string name) => ModAssets.PictureKey(name);
+
+    /// <summary>The name of the picture a game file makes (<c>config/CFG_GFX.BMP</c> is <c>config/cfg_gfx</c>).</summary>
+    public static string PictureNameOfFile(string path) => ModAssets.FileName(path);
 
     /// <summary>Whether a pack's file is a mod's model (<c>models/PATH.mdl</c>).</summary>
     public static bool IsModel(string file) => ModAssets.IsModel(file);

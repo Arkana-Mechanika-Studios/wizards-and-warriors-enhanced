@@ -119,6 +119,27 @@ public sealed class ProblemReportTests
         Assert.Equal("ab is kept", ReportPacker.Scrub.Text("ab is kept", "ab", "", ""));
     }
 
+    /// <summary>
+    /// After a hang (the runner's time limit) the launcher's line says plainly that the game got stuck in a turn and was stopped after the limit's seconds,
+    /// that the link makes a report with the recording and that Play starts the program afresh; any other error keeps the crash's line. The fresh start runs
+    /// the same program with the same arguments, the launcher's --setup left out, the entry assembly first under the dotnet host.
+    /// </summary>
+    [Fact]
+    public void AfterAHangTheLauncherSaysTheGameGotStuckAndPlayStartsAfresh()
+    {
+        var hang = MenuHost.CrashProblem(new TimeoutException("the game did not finish frame 414 within 10000 ms"));
+        Assert.Equal("The game got stuck in a turn and was stopped after 10 seconds. The link below makes a problem report with the session's recording. "
+            + "Play starts the program afresh.", hang);
+        Assert.True(MenuHost.IsHang(new TimeoutException()));
+        Assert.False(MenuHost.IsHang(new Runner.GameThreadException(new TimeoutException())));
+        Assert.DoesNotContain("stuck", MenuHost.CrashProblem(new Runner.GameThreadException(new InvalidOperationException("x"))));
+        var exe = MenuHost.Afresh(@"C:\WW\WizardsAndWarriors.exe", @"C:\WW\WizardsAndWarriors.dll", ["--setup", "--game", @"D:\W W"]);
+        Assert.Equal(@"C:\WW\WizardsAndWarriors.exe", exe.FileName);
+        Assert.Equal(["--game", @"D:\W W"], exe.ArgumentList);
+        var hosted = MenuHost.Afresh("/usr/bin/dotnet", "/opt/ww/WizardsAndWarriors.dll", ["--no-sound"]);
+        Assert.Equal(["/opt/ww/WizardsAndWarriors.dll", "--no-sound"], hosted.ArgumentList);
+    }
+
     /// <summary>After a crash the launcher comes back with the error named, and the report it makes holds the crash's recording where there is one.</summary>
     [Fact]
     public void AfterACrashTheLauncherReportHoldsTheCrashRecording()

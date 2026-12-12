@@ -114,14 +114,59 @@ public sealed class ReportRecordingTests
         Assert.Contains("differs from the recording at frame 300", result.Message);
     }
 
+    /// <summary>
+    /// The host's own screens that take the clock before a walk (a new game's town, left for a load, as issue #3's player did) are not replayed: the replay
+    /// gives the walk's start the values it took, not those the town took first.
+    /// </summary>
+    [Trait("Speed", "Slow")]
+    [Fact]
+    public void AWalkLoadedAfterANewGamesTownReplaysToTheSameHashes()
+    {
+        if (WalkGameTests.GameFolder() is not { } folder || TestSettings.SaveFile(folder) is not { } savePath)
+        {
+            return;
+        }
+        var (recording, liveHash) = Record(new FolderGameFiles(folder), File.ReadAllBytes(savePath), tamperAt: null, townFirst: true);
+        var result = ReportReplay.Run(recording, new FolderGameFiles(folder));
+        Assert.True(result.Same && result.Complete, result.Message);
+        Assert.Equal(liveHash, result.Hash);
+    }
+
+    /// <summary>
+    /// A crash's recording ends with the input of the frame that failed, then the checkpoint of the frames before it (the recorder's snapshot): a build that
+    /// plays that frame to its end holds that checkpoint (the frames before it are the recorded ones).
+    /// </summary>
+    [Trait("Speed", "Slow")]
+    [Fact]
+    public void ACrashRecordingsLastCheckpointHoldsWhenTheFailedFramePlays()
+    {
+        if (WalkGameTests.GameFolder() is not { } folder || TestSettings.SaveFile(folder) is not { } savePath)
+        {
+            return;
+        }
+        var (recording, _) = Record(new FolderGameFiles(folder), File.ReadAllBytes(savePath), tamperAt: null, failedLast: true);
+        var entries = TapeReader.Read(TapeWriter.Unpack(recording.Tape)).ToList();
+        Assert.Equal(new CheckpointEntry(Frames, ((CheckpointEntry)entries[^1]).Hash), entries[^1]);
+        Assert.IsType<FrameEntry>(entries[^2]);
+        var result = ReportReplay.Run(recording, new FolderGameFiles(folder));
+        Assert.True(result.Same && result.Complete, result.Message);
+        Assert.Equal(Frames + 1, result.Frames);
+    }
+
     // a walk from the save recorded as the host does it: the program flow over the wrapped folder and clock, a frame's input noted before the game is given it
-    // (tamperAt: the game is given a different input than the one noted at that frame, so the recording does not hold what happened)
-    private static (SessionRecording Recording, ulong Hash) Record(WW.Runner.Assets.IGameFiles files, byte[] save, int? tamperAt)
+    // (tamperAt: the game is given a different input than the one noted at that frame, so the recording does not hold what happened; townFirst: a new game's
+    // town is opened first, taking the clock, and left for the load; failedLast: one more frame's input is noted and the game fails in it, as a hang's)
+    private static (SessionRecording Recording, ulong Hash) Record(WW.Runner.Assets.IGameFiles files, byte[] save, int? tamperAt, bool townFirst = false,
+        bool failedLast = false)
     {
         var recorder = new SessionRecorder("test", "unknown");
         uint clock = 1000;
         var flow = new ProgramFlow(files, recorder.Folder(new MemorySaveFolder(new Dictionary<int, byte[]>(), new DateTime(2026, 11, 28, 10, 0, 0))),
             recorder.Clock(() => clock += 17), null) { StartNote = recorder };
+        if (townFirst)
+        {
+            flow.BeginNewGame(atHub: true);
+        }
         flow.StartFromSave(save);
         var game = flow.Walk!;
         recorder.WalkBegan(GameSettingsJson.ToJson(new WW.Runner.Menus.GameSettings()), game.ShowsLoading);
@@ -135,6 +180,10 @@ public sealed class ReportRecordingTests
             var hash = FrameHasher.Hash(runner.Advance(given));
             combined = FrameHasher.Combine(combined, hash);
             recorder.Output(hash);
+        }
+        if (failedLast)
+        {
+            recorder.Input(InputOf(Frames));
         }
         return (recorder.Snapshot(), combined);
     }

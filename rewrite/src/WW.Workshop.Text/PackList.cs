@@ -12,7 +12,11 @@ namespace WW.Workshop.Text;
 /// <param name="Translated">How many texts it translates (its messages, its variables left out).</param>
 /// <param name="Changed">When its newest file changed.</param>
 // new: Darklands Restoration's Darklands.Workshop.Text.PackSummary (the same author's, GPL-3.0; rewrite/PROVENANCE.md)
-public sealed record PackSummary(string Folder, string Language, string Name, string? Author, int Translated, DateTime Changed);
+public sealed record PackSummary(string Folder, string Language, string Name, string? Author, int Translated, DateTime Changed)
+{
+    /// <summary>The names of the game's pictures the pack draws in place of the game's (its <c>textures/NAME.png</c>), in order; none: empty.</summary>
+    public IReadOnlyList<string> Pictures { get; init; } = [];
+}
 
 /// <summary>
 /// The packs the Workshop's start page lists: every folder holding a pack.json in the game's <c>packs/languages</c>, and the packs opened lately, each
@@ -57,6 +61,15 @@ public static class PackList
         }
     }
 
+    // the names of the pack's pictures (textures/NAME.png: ModShelf.PictureName)
+    private static List<string> Pictures(string folder)
+    {
+        var textures = Path.Combine(folder, "textures");
+        return !Directory.Exists(textures) ? []
+            : [.. Directory.EnumerateFiles(textures, "*.png", SearchOption.AllDirectories)
+                .Select(f => WW.Runner.Mods.ModShelf.PictureName(Path.GetRelativePath(folder, f).Replace('\\', '/'))).OfType<string>().Order(StringComparer.Ordinal)];
+    }
+
     /// <summary>The summary of the pack in <paramref name="folder"/>, or null when it holds no language pack that can be read.</summary>
     public static PackSummary? Summary(string folder)
     {
@@ -72,7 +85,10 @@ public static class PackList
             var files = Directory.Exists(text) ? Directory.EnumerateFiles(text, "*.ftl", SearchOption.AllDirectories).ToList() : [];
             var translated = files.Sum(f => FtlSource.Messages(File.ReadAllText(f)).Count);
             var changed = files.Select(File.GetLastWriteTime).Append(File.GetLastWriteTime(manifestPath)).Max();
-            return new PackSummary(folder, language, Text(manifest, "name") ?? Path.GetFileName(folder), Text(manifest, "author"), translated, changed);
+            return new PackSummary(folder, language, Text(manifest, "name") ?? Path.GetFileName(folder), Text(manifest, "author"), translated, changed)
+            {
+                Pictures = Pictures(folder),
+            };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {

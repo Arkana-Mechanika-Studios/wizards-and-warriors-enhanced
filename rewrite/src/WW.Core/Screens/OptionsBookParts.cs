@@ -149,6 +149,14 @@ public static class ClassicOptionsBook
         (KeyboardPage, 230, 138, [39, 40], false), (KeyboardPage, 450, 138, [39, 40], false),
     ];
 
+    /// <summary>
+    /// Where the page has something next on each drop list's row (0 to 15), the room a list widened for a language pack's words may take up to: the left of
+    /// the page picture's painted label or button to its right (measured on the pages' pictures), the keyboard's second list's label, or the page's right end
+    /// (532, where our page's arrows end) for a list with nothing to its right.
+    /// </summary>
+    // new: the original sizes each list on its English items (ReCalcDropListSize_); these ends are ours, for the longer words of a translation
+    public static IReadOnlyList<int> DropListEnds { get; } = [532, 363, 383, 347, 532, 335, 336, 532, 419, 335, 329, 532, 532, 532, 370, 532];
+
     /// <summary>The keyboard lists' labels (keyfigstr 0 and 1: "X Axis Action:", "Y Axis Action:"), 80 pixels left of their box.</summary>
     public const int ListLabelOffset = 80;
 

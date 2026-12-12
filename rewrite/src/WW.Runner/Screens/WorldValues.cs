@@ -27,6 +27,9 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
     private const int SpellMode = 0x10, UseMode = 0x11, FightMode = 0x15, GuardMode = 0x1E, UseAllMode = 0x1F, StealMode = 0x22, ShopMode = 0x23, InspectMode = 0x24,
         SpecialMode = 0x46, MapMode = 0x47;
     private const int WeaponHand = 0, Quiver = 4, BareHand = 0x38, Dead = 3;
+
+    // the schools' names in the game's texts (string 2000 + school, as the creation's help names them)
+    private const int SchoolNames = 2000;
     private const byte ShipKind = 0x40;   // the creature type's byte +0x131: a ship
     private static ReadOnlySpan<int> AfflictionOrder => [(int)Affliction.Paralyzed, (int)Affliction.Charmed, (int)Affliction.Insane, (int)Affliction.Calmed, (int)Affliction.Silenced, (int)Affliction.Blinded,
         (int)Affliction.PoisonStrength, (int)Affliction.Nauseous, (int)Affliction.Diseased, (int)Affliction.Cursed, (int)Affliction.Frightened];
@@ -104,10 +107,10 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
             texts["damage"] = damage.ToString(System.Globalization.CultureInfo.InvariantCulture);
             pictures["damage"] = [new("splatter", 0)];
         }
-        var (now, most) = SecondBar(slot, c, pc);
+        var (now, most, school) = SecondBar(slot, c, pc);
         return panel with
         {
-            SecondBar = now, SecondBarMost = most,
+            SecondBar = now, SecondBarMost = most, SecondBarSchool = school < 0 ? null : start.Texts?.Strings.Text(SchoolNames + school) ?? $"school {school}",
             DeadPortrait = life >= Dead && pc is not null ? DeadPortrait(pc) : -1,
             Values = new PanelValues { Texts = texts, Pictures = pictures },
         };
@@ -534,23 +537,24 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
         _ => 0,
     };
 
-    // the second bar: the readied spell's school's points while the ready mode is the sorcery's, else the stamina (the fatigue limit less the fatigue)
+    // the second bar: the readied spell's school's points while the ready mode is the sorcery's, else the stamina (the fatigue limit less the fatigue); the
+    // school, -1 for the stamina
     // orig: PCPartyBox_ (d6pc.c);: the word at pc +0x102 less the word at gMonster +0x200, over pc +0x102
     // mode 16 with a spell:
     // the school's points (+0x1D8 + 2s) over its most (+0x1E4 + 2s)
-    private (int Now, int Most) SecondBar(int slot, Core.Physics.Creature c, PartyMember? pc)
+    private (int Now, int Most, int School) SecondBar(int slot, Core.Physics.Creature c, PartyMember? pc)
     {
         if (pc is null)
         {
-            return (1, 1);
+            return (1, 1, -1);
         }
         var data = world.Controls.Data[slot];
         if (world.Controls.Modes[slot] == SpellMode && data >= 0 && data < start.Spells.Count && start.Spells[data].School is >= 0 and var school
             && pc.MaxMana[school] > 0)
         {
-            return (pc.Mana[school], pc.MaxMana[school]);
+            return (pc.Mana[school], pc.MaxMana[school], school);
         }
-        return pc.FatigueLimit > 0 ? (Math.Max(0, pc.FatigueLimit - c.Fatigue), pc.FatigueLimit) : (0, 1);
+        return pc.FatigueLimit > 0 ? (Math.Max(0, pc.FatigueLimit - c.Fatigue), pc.FatigueLimit, -1) : (0, 1, -1);
     }
 
     // the damage number over a member's picture: the first of the blows' amounts the fight queued (AddSplatter_), its time counted down by the frames drawn

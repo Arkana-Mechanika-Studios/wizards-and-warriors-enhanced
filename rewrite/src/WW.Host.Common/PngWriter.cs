@@ -21,6 +21,10 @@ public static class PngWriter
             }
         });
 
+    /// <summary>Encodes a picture given as RGBA rows, top row first, as an 8-bit RGBA PNG: each pixel's four bytes kept exactly (a see-through pixel stays so).</summary>
+    public static byte[] EncodeRgba(int width, int height, byte[] rgba) =>
+        Encode(width, height, colourType: 6, channels: 4, (raw, at, y) => Array.Copy(rgba, y * width * 4, raw, at, width * 4));
+
     /// <summary>Encodes a picture of grey levels (a byte a pixel, rows from the top) as an 8-bit grey PNG: each pixel's byte kept exactly.</summary>
     public static byte[] EncodeGrey(int width, int height, byte[] grey) =>
         Encode(width, height, colourType: 0, channels: 1, (raw, at, y) => Array.Copy(grey, y * width, raw, at, width));
@@ -34,7 +38,7 @@ public static class PngWriter
         WriteBigEndian(header, 0, width);
         WriteBigEndian(header, 4, height);
         header[8] = 8;              // bit depth
-        header[9] = colourType;     // 2 RGB, 0 grey
+        header[9] = colourType;     // 2 RGB, 6 RGBA, 0 grey
         WriteChunk(output, "IHDR", header);
         var stride = (width * channels) + 1;
         var raw = new byte[height * stride];

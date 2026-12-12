@@ -367,6 +367,15 @@ internal sealed class StartPage
             ToolTip.SetTip(chip, "Not in the game's packs folder: the Workshop remembers it from an earlier open (right-click the row: Remove from list)");
             first.Children.Add(chip);
         }
+        if (pack.Pictures.Count > 0)
+        {
+            // the pictures it draws in place of the game's (textures/NAME.png): a count, the names in the tip
+            var pictures = WorkshopTheme.Pill(pack.Pictures.Count == 1 ? "1 picture" : $"{pack.Pictures.Count} pictures", WorkshopTheme.Muted,
+                WorkshopTheme.Alpha(WorkshopTheme.Muted, 0x30));
+            ToolTip.SetTip(pictures, "Drawn in place of the game's pictures of these names (its textures folder):\n" + string.Join("\n", pack.Pictures.Take(30))
+                + (pack.Pictures.Count > 30 ? $"\n... and {pack.Pictures.Count - 30} more" : ""));
+            first.Children.Add(pictures);
+        }
         var cell = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         cell.Children.Add(first);
         cell.Children.Add(new TextBlock

@@ -59,15 +59,23 @@ public static class ReportReplay
     private static ReachedFrame Go(SessionRecording recording, IGameFiles files, (int Walk, long Frame)? stopAt)
     {
         var entries = TapeReader.Read(TapeWriter.Unpack(recording.Tape)).ToList();
-        var clocks = new Queue<uint>(entries.OfType<ClockEntry>().Select(e => e.Value));
-        var folder = new ReplayPlayerFolder(recording.Files, new Queue<long>(entries.OfType<NowEntry>().Select(e => e.Ticks)));
-        var flow = new ProgramFlow(files, folder, () => clocks.Count > 0 ? clocks.Dequeue() : throw new ReplayDivergedException("the game asked for the clock more often than the recording did"), null);
+        var clock = new ReplayClock(entries.OfType<ClockEntry>().Select(e => e.Value));
+        var nows = entries.OfType<NowEntry>().Select(e => e.Ticks).ToList();
+        var folder = new ReplayPlayerFolder(recording.Files, new Queue<long>(nows));
+        var flow = new ProgramFlow(files, folder, clock.Next, null);
         var played = new Played();
         var kept = false;
+        var clocksRecorded = 0;
         try
         {
             foreach (var entry in entries)
             {
+                clocksRecorded += entry is ClockEntry ? 1 : 0;
+                if (entry is WalkStartEntry { Save.Length: > 0 } start && clock.Pending(clocksRecorded) > 1)
+                {
+                    // the clock values the host's own screens took before this walk (a new game's town, left for a load) are not the walk's: its start took the last ones
+                    clock.Skip(clock.Pending(clocksRecorded) - ClocksAStartTakes(recording, files, nows, start));
+                }
                 if (Play(entry, recording, flow, played) is { } stop)
                 {
                     return new ReachedFrame(stop, null, default, null);
@@ -120,12 +128,22 @@ public static class ReportReplay
             case NoteEntry note:
                 Note(note.Text, recording, flow, played);
                 return null;
-            case CheckpointEntry check when check.Frames != played.WalkFrames || check.Hash != played.Combined:
+            case CheckpointEntry check when !played.Holds(check):
                 return played.Result(complete: false, same: false, string.Create(CultureInfo.InvariantCulture,
                     $"the replay differs from the recording at frame {played.WalkFrames} of walk {played.Walks} (checkpoint at {check.Frames}: recorded {check.Hash:X16}, replayed {played.Combined:X16})"));
             default:
                 return null;
         }
+    }
+
+    // how many clock values the program flow takes to start the walk from its save (the generator's seed, the town's): a start made aside, on a copy of the
+    // recorded folder, with a clock that only counts
+    private static int ClocksAStartTakes(SessionRecording recording, IGameFiles files, IReadOnlyList<long> nows, WalkStartEntry start)
+    {
+        var taken = 0;
+        var aside = new ProgramFlow(files, new ReplayPlayerFolder(recording.Files, new Queue<long>(nows)), () => (uint)++taken, null) { Settings = SettingsOf(recording, start.Settings) };
+        aside.StartFromSave(recording.Files[start.Save]);
+        return taken;
     }
 
     // a host action between frames, as the host did it
@@ -163,6 +181,37 @@ public static class ReportReplay
     private static GameSettings SettingsOf(SessionRecording recording, string file) =>
         GameSettingsJson.FromJson(Encoding.UTF8.GetString(recording.Files[file]), out _);
 
+    // the recorded clock values, given in their order; before a walk's start, those the host's own screens took (not replayed) are skipped
+    // new: not in the original; the replay's clock
+    private sealed class ReplayClock(IEnumerable<uint> values)
+    {
+        private readonly Queue<uint> _values = new(values);
+        private int _given;
+
+        // the next recorded value
+        public uint Next()
+        {
+            if (_values.Count == 0)
+            {
+                throw new ReplayDivergedException("the game asked for the clock more often than the recording did");
+            }
+            _given++;
+            return _values.Dequeue();
+        }
+
+        // the values recorded so far (of the first recordedSoFar) that no replayed step has taken
+        public int Pending(int recordedSoFar) => recordedSoFar - _given;
+
+        // skips the next count values (none when count is not above 0)
+        public void Skip(int count)
+        {
+            for (var i = 0; i < count && _values.Count > 0; i++)
+            {
+                _ = Next();
+            }
+        }
+    }
+
     // the walk being played: its game, its runner, the frames so far and the hash of their outputs
     // new: not in the original; the replay's state
     private sealed class Played
@@ -181,6 +230,14 @@ public static class ReportReplay
 
         public ulong Combined { get; private set; } = FrameHasher.CombinedStart;
 
+        // the combined hash before the last frame played
+        private ulong _combinedBefore = FrameHasher.CombinedStart;
+
+        // the checkpoint holds: its frames and hash are the walk's now, or, for the checkpoint a crash's recording ends with (noted where the walk stood while
+        // the frame being played failed, that frame's input already on the tape), the walk's before its last frame
+        public bool Holds(CheckpointEntry check) =>
+            (check.Frames == WalkFrames && check.Hash == Combined) || (check.Frames == WalkFrames - 1 && check.Hash == _combinedBefore);
+
         public void Begin(WalkGame game, bool showsLoading)
         {
             game.ShowsLoading = showsLoading;
@@ -190,6 +247,7 @@ public static class ReportReplay
         public void Frame(WW.HostApi.FrameInput input)
         {
             var output = LastOutput = (Runner ?? throw new ReplayDivergedException("a frame with no walk")).Advance(input);
+            _combinedBefore = Combined;
             Combined = FrameHasher.Combine(Combined, FrameHasher.Hash(output));
             (WalkFrames, TotalFrames) = (WalkFrames + 1, TotalFrames + 1);
         }

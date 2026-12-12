@@ -36,7 +36,7 @@ public sealed class ArchitectureRulesTests
         [Content] = [Core],
         [Runner] = [HostApi, Core, Content],
         [Recording] = [HostApi, Runner, Core], // the input recording of a problem report: locks, compression and JSON, so not in the pure layers; only hosts use it; Core for the inspect box's facts (InspectFacts reads the world's records, read only)
-        [Headless] = [HostApi, Runner, Recording], // hosts see only the host interface, the runner and the recording
+        [Headless] = [HostApi, Runner, Recording, Common], // hosts see only the host interface, the runner and the recording; Common for the files a game folder and its packs give (a report's replay reads the mods as the game does)
         [Localization] = [], // the language packs' texts (Fluent through Linguini, the draw side's overlay): no layer of the game's logic references it, so a pack changes only what is drawn
         [Common] = [HostApi, Runner, Recording, Launcher, PixelFont, Localization], // what every host shares: the interface, the software renderer, settings, report and log; no window library
         [Sdl] = [HostApi, Runner, Recording, Common, Launcher, PixelFont],

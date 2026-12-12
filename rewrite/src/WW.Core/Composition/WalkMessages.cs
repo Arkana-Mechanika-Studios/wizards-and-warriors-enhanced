@@ -27,7 +27,6 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
     private readonly Func<int, int> _brokenArmor;
     private readonly SpeechQueue _speech;
     private readonly TalkGestures _gestures;
-    private readonly List<string> _spellLines = [];
     private readonly List<FightReport> _heldInBlow = [];
     private (int Attacker, int Defender, int Weapon)? _blow;
 
@@ -204,16 +203,18 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
     public void CastReport(int mon, int target, CastLine line, int spell) => Send(Text.Cast(mon, target, line, spell));
 
     /// <inheritdoc/>
-    /// <remarks>A spell's lines wait in its buffers until the spell is done (OutputRDMsg_).</remarks>
-    public void Report(in SpellReport report) => _spellLines.AddRange(Text.Spell(report));
+    /// <remarks>Sent at once: every spell rule sends its own line as it writes it (a heal's, a cure's, an affliction's); the lines the original keeps in
+    /// RDMsg0 and RDMsg1 until OutputRDMsg_ (a damage's line after the spell's own) are reported in that order, so nothing waits.</remarks>
+    // orig: SpellCollide_ (combat.c), RadialParty_, MonsterAffli_, SpellAffli_
+    // orig: RadialAffli_, SpellPoison_, CureMonster_, ResurrectMonster_ (combat.c)
+    // C: each sends its line with NetMsg_COMBMSG_ (0, line, 1000, 15) at once
+    public void Report(in SpellReport report) => Send(Text.Spell(report));
 
     /// <inheritdoc/>
+    /// <remarks>Nothing waits: the lines were sent as they were reported (<see cref="Report(in SpellReport)"/>).</remarks>
     // orig: OutputRDMsg_ (combat.c); RDMsg0, then RDMsg1, then both emptied
     public void ShowMessages()
     {
-        var lines = _spellLines.ToArray();
-        _spellLines.Clear();
-        Send(lines);
     }
 
     // ---- IDialogSeams: the NPCs' messages are the NPC talk's; speech and the gestures are ported, the shops are stand-ins ----

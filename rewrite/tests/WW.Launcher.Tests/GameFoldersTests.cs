@@ -44,6 +44,25 @@ public sealed class GameFoldersTests
     }
 
     [Fact]
+    public void AGameInAFolderInsideTheProgramsIsFoundAfterTheProgramsFolderAndTheOneAbove()
+    {
+        const string Program = @"C:\Enhanced";
+        string In(string name) => Path.Combine(Program, name);
+        // the program's own folders, a game in game\ and another in a folder of any name; a game in our own folder is not looked for
+        string[] inside = [In("packs"), In("Saves"), In("logs"), In("reports"), In("docs"), In("Workshop"), In("game"), In("My copy")];
+        var machine = Machines.Machine([In("game"), In("My copy"), In("packs")]) with { SubFolders = f => f == Program ? inside : [] };
+        var sources = GameFolders.Candidates(Program, machine).ToList();
+        Assert.Equal((Program, "the program's folder"), sources[0]);
+        Assert.Equal(("C:\\", "the folder above the program"), sources[1]);
+        // in name order, our own folders passed over, before GOG's registration and the rest
+        Assert.Equal([(In("game"), "a folder inside the program's folder"), (In("My copy"), "a folder inside the program's folder")], sources[2..4]);
+        Assert.DoesNotContain(sources, s => GameFolders.OwnFolders.Contains(Path.GetFileName(s.Folder), StringComparer.OrdinalIgnoreCase));
+        Assert.Equal([In("game"), In("My copy")], GameFolders.Found(Program, machine).Select(f => f.Folder));
+        // without the probe (a machine that cannot list folders) nothing inside is looked in
+        Assert.DoesNotContain(GameFolders.Candidates(Program, Machines.Machine()), s => s.Source == "a folder inside the program's folder");
+    }
+
+    [Fact]
     public void TheSearchLooksFirstNearTheProgramThenInGogsRegistrationThenSteamThenTheDefaults()
     {
         var registry = new Dictionary<string, string>

@@ -74,10 +74,15 @@ public sealed class WalkMissileSeams(ObjectWorld world, TerrainRegistry registry
     }
 
     /// <inheritdoc/>
+    /// <remarks>The object leaves the item tables and the grid (<see cref="WalkItemObjects.Remove"/>), then its leaf's and its tile's lists: an arrow left on
+    /// its tile's list while it hung on a creature was filed there again when it fell off, and the list went round for ever (issue #3's hang).</remarks>
+    // orig: Missile_Attach_ (missile.c); RemOList_, bsp_remove_object_, Tile_RemoveObject_
+    // C: the leaf and the tile each only when both their words are not -1
     public uint LeaveTerrain(MissileBody body, int number)
     {
         var record = (uint)objects.Objects.Data[number];
         objects.Remove(number);
+        registry.Remove(body.Object);
         return record;
     }
 

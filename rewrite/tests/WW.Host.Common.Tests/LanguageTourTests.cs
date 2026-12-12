@@ -129,7 +129,7 @@ public sealed class LanguageTourTests
             var ours = MenuTexts.English.Over(language.OwnWords, language.Said);
             var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var (hovered, blind) = (new HashSet<string>(StringComparer.Ordinal), new List<string>());
-            foreach (var stop in TourFixture.Stops(folders.Files, folders.Fixtures, ours, painter.Lines))
+            foreach (var stop in TourFixture.Stops(folders.Files, folders.Fixtures, ours, painter.Lines, painter.BookTextWidth))
             {
                 painter.Written!.Clear();
                 Paint(painter, stop, canvas);
@@ -358,7 +358,9 @@ public sealed class LanguageTourTests
                 if (overlay.Recognise(line.Text) is { Segment: -1 } known)
                 {
                     var windowed = line.Kind is "dialog" or "window";
-                    boxes.Add(new TextBox(known.Key, (int)MathF.Ceiling(line.Rect.X1 - line.Rect.X0), line.Box.Right - line.Box.Left + 1, windowed, line.Font, null)
+                    // the options book's lists and our page's rows widen for a pack's words: their room the widest the page can give them
+                    var room = (stop.Game is OptionsScreen book && book.LargestBox(line.Text) is { } largest ? largest : line.Box.Right - line.Box.Left) + 1;
+                    boxes.Add(new TextBox(known.Key, (int)MathF.Ceiling(line.Rect.X1 - line.Rect.X0), room, windowed, line.Font, null)
                     {
                         Screens = [stop.Name],
                     });

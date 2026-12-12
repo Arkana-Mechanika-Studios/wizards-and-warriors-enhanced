@@ -20,6 +20,9 @@ namespace WW.Runner.Screens;
 public sealed unsafe class TownPartyBuffer
 {
     private const int Dead = 3, LastLifeIcon = 5, FullBar = 1;
+
+    // the second bar drawn full: the stamina whole (the fatigue limit over itself; one over one for a record without one), which the bar's help line reads
+    private static int Stamina(PartyMember m) => m.FatigueLimit > 0 ? m.FatigueLimit : FullBar;
     private readonly ScreenMember[] _members = GC.AllocateArray<ScreenMember>(TownParty.Size, pinned: true);
     private readonly char[] _names = GC.AllocateArray<char>(TownParty.Size * PartyMember.NameBytes, pinned: true);
 
@@ -35,7 +38,7 @@ public sealed unsafe class TownPartyBuffer
             name.CopyTo(_names.AsSpan(used));
             var life = m.Petrified;
             _members[place] = new ScreenMember(used, name.Length, LevelLoader.PortraitOf(roster.RecordOf(m)),
-                life >= Dead ? WorldValues.DeadPortrait(m) : -1, m.HitPoints, m.MaxHitPoints, FullBar, FullBar, m.ClassCode, m.ArmorClass, m.Group,
+                life >= Dead ? WorldValues.DeadPortrait(m) : -1, m.HitPoints, m.MaxHitPoints, Stamina(m), Stamina(m), m.ClassCode, m.ArmorClass, m.Group,
                 life is > 0 and <= LastLifeIcon ? life : 0, m.Experience >= m.NextLevelExperience && m.NextLevelExperience > 0, slot == party.Steered);
             used += name.Length;
         }

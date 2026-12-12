@@ -5,8 +5,8 @@ namespace WW.Launcher;
 
 // new: the game-folder check and search, after Darklands Restoration's GameFolderSearch.cs (the user's own code, GPL-3): rewrite/PROVENANCE.md
 /// <summary>
-/// What a folder must hold to be a copy of Wizards &amp; Warriors, and where to look for one when nothing names it: the program's own folder and the
-/// one above it, GOG's registration, the Steam libraries, the default GOG and Steam folders. No disk is scanned. GOG keeps the game in the folder it
+/// What a folder must hold to be a copy of Wizards &amp; Warriors, and where to look for one when nothing names it: the program's own folder, the
+/// one above it and the folders directly inside it (<see cref="OwnFolders"/> passed over), GOG's registration, the Steam libraries, the default GOG and Steam folders. No disk is scanned. GOG keeps the game in the folder it
 /// installs; Steam in <c>steamapps\common\Wizards and Warriors</c>; a folder counts when it, or its <c>Wizards and Warriors</c> subfolder, is the game folder.
 /// On Linux (<see cref="GameFolderProbes.Linux"/>) the places are those of a Windows game run there: Heroic's GOG list and folders, Lutris' and the
 /// usual Wine prefixes (<see cref="LinuxCandidates"/>).
@@ -115,6 +115,9 @@ public static partial class GameFolders
         }
     }
 
+    /// <summary>The program's own folders beside it, never a game folder: they are passed over when the folders inside the program's are looked in.</summary>
+    public static IReadOnlyList<string> OwnFolders { get; } = ["packs", "saves", "logs", "reports", "docs", "Workshop"];
+
     /// <summary>The places to look, in order.</summary>
     public static IEnumerable<(string Folder, string Source)> Candidates(string programFolder, GameFolderProbes probes)
     {
@@ -122,6 +125,13 @@ public static partial class GameFolders
         if (Directory.GetParent(Path.TrimEndingDirectorySeparator(programFolder)) is { } parent)
         {
             yield return (parent.FullName, LauncherTexts.Source("aboveProgram"));
+        }
+        // the folders directly inside the program's (a game copied into game\ beside it), by name; one level, our own passed over
+        var inside = probes.SubFolders?.Invoke(programFolder) ?? [];
+        foreach (var folder in inside.Where(f => !OwnFolders.Contains(Path.GetFileName(Path.TrimEndingDirectorySeparator(f)), StringComparer.OrdinalIgnoreCase))
+            .Order(StringComparer.OrdinalIgnoreCase))
+        {
+            yield return (folder, LauncherTexts.Source("insideProgram"));
         }
         if (probes.Linux is { } linux)
         {
@@ -181,12 +191,14 @@ public static partial class GameFolders
 /// <param name="ReadText">A file's text, or null when it cannot be read.</param>
 /// <param name="FixedDrives">The roots of the fixed drives (<c>C:\</c>).</param>
 /// <param name="Linux">The places a Linux system has instead of a registry and drives (null on Windows: <see cref="GameFolders.Candidates"/> looks there).</param>
+/// <param name="SubFolders">The folders inside a folder (none when it does not exist or cannot be read); null: the folders inside the program's are not looked in.</param>
 public sealed record GameFolderProbes(
     Func<string, bool> FileExists,
     Func<string, string, string?> RegistryValue,
     Func<string, string?> ReadText,
     IReadOnlyList<string> FixedDrives,
-    LinuxPlaces? Linux = null);
+    LinuxPlaces? Linux = null,
+    Func<string, IReadOnlyList<string>>? SubFolders = null);
 
 // new: what the Linux search reads, after Darklands Restoration's GameFolderSearch.Linux.cs (which read the disk directly)
 /// <summary>What the game-folder search reads on Linux.</summary>

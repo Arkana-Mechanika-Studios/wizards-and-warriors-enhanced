@@ -311,7 +311,7 @@ public sealed record KeySettings
     [
         "Forward", "Back", "StepLeft", "StepRight", "TurnLeft", "TurnRight", "LookUp", "LookDown", "Run", "Jump", "Pass", "FightClock", "Disarm", "Menu",
         "CenterView", "SafemodeOverride", "ViewDistanceIn", "ViewDistanceOut", "ViewResolution", "YAxisToggle", "Pause", "DialogWindow", "TalkHotkey",
-        "FightHotkey", "MagicHotkey", "StealHotkey", "UseHotkey", "CarryHotkey", "AutomapHotkey", "Settings", "InterfaceLook",
+        "FightHotkey", "Attack", "MagicHotkey", "StealHotkey", "UseHotkey", "CarryHotkey", "AutomapHotkey", "Settings", "InterfaceLook",
     ];
 
     /// <summary>
@@ -390,9 +390,9 @@ public sealed record KeySettings
         ["CarryHotkey"] = ["F5"],
         ["AutomapHotkey"] = ["F6"],
         // new: the program's own keys on every screen: the settings (Darklands Restoration's Alt-T) and the interface look's switch (beside the report tools'
-        // Ctrl-F10 to F12); the original binds no Alt chord and nothing from F7 to F12 (KeyboardOptions_SetDefaults_)
+        // Ctrl-F10 to F12), and the attack key; the original binds no Alt chord, nothing from F7 to F12 and nothing to F (KeyboardOptions_SetDefaults_)
         ["Settings"] = ["Alt+T"],
-        ["InterfaceLook"] = ["Ctrl+F9"],
+        ["InterfaceLook"] = ["Ctrl+F9"], ["Attack"] = ["F"],
     };
 
     /// <summary>Each action's keys; an action missing here takes its default keys.</summary>

@@ -36,6 +36,16 @@ public sealed class LinuxGameFoldersTests
     }
 
     [Fact]
+    public void OnLinuxAGameInAFolderInsideTheProgramsIsFoundAfterTheOneAbove()
+    {
+        var game = P("/opt/wwe", "game");
+        var probes = Linux(games: [game]) with { SubFolders = f => f == "/opt/wwe" ? [P("/opt/wwe", "packs"), game] : [] };
+        var sources = GameFolders.Candidates("/opt/wwe", probes).ToList();
+        Assert.Equal((game, "a folder inside the program's folder"), sources[2]);
+        Assert.Equal([game], GameFolders.Found("/opt/wwe", probes).Select(f => f.Folder));
+    }
+
+    [Fact]
     public void ThePrefixesOfWineprefixLutrisBottlesAndProtonAreLookedIn()
     {
         var lutris = P(Home, "Games", "wizards-and-warriors");

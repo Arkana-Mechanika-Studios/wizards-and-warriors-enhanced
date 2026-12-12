@@ -55,6 +55,28 @@ public sealed class KeyBindingsTests
         Assert.Equal(WalkCommands.None, keys.HeldCommands(k => k == "Keypad +"));
     }
 
+    /// <summary>
+    /// The attack key is F by default, a pressed command; the player rebinds it (another action's key taken from that action) or clears it, and a saved map
+    /// from before the key takes F unless another action of that map has it.
+    /// </summary>
+    [Fact]
+    public void TheAttackKeyIsFAndThePlayerRebindsOrClearsIt()
+    {
+        Assert.Equal(WalkCommands.Attack, KeyBindings.Default.PressedCommands("F"));
+        var rebound = new KeyBindings(new KeySettings().Bound("Attack", "Space"));
+        Assert.Equal(WalkCommands.Attack, rebound.PressedCommands("Space"));
+        Assert.Equal(WalkCommands.None, rebound.PressedCommands("F"));
+        Assert.False(rebound.Passes("Space"));
+        var cleared = new KeyBindings(new KeySettings { Map = new Dictionary<string, IReadOnlyList<string>>(KeySettings.Defaults) { ["Attack"] = [] } });
+        Assert.Equal(WalkCommands.None, cleared.PressedCommands("F"));
+        var older = new KeySettings { Map = KeySettings.Defaults.Where(a => a.Key != "Attack").ToDictionary(a => a.Key, a => a.Value) };
+        Assert.Equal(["F"], new GameSettings { Keys = older }.Validated(out _).Keys.KeysOf("Attack"));
+        var fTaken = new KeySettings { Map = KeySettings.Defaults.Where(a => a.Key != "Attack").ToDictionary(a => a.Key, a => a.Key == "Pause" ? (IReadOnlyList<string>)["F"] : a.Value) };
+        var valid = new GameSettings { Keys = fTaken }.Validated(out var problems);
+        Assert.Empty(valid.Keys.KeysOf("Attack"));
+        Assert.Contains(problems, p => p.Contains("'Attack'", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void AKeyTheHostDoesNotKnowIsLeftOut()
     {

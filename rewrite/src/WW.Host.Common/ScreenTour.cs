@@ -67,11 +67,12 @@ internal static partial class ScreenTour
 
     /// <summary>
     /// The options book over the default settings: each page (the game's first, as the original opens it), the render quality's list open, the key list's
-    /// three screens and its key dialog, the reset's warning; our words in the given words (none: English).
+    /// three screens and its key dialog, the reset's warning; our words in the given words (none: English), our page laid out by <paramref name="shownWidth"/>
+    /// (a pack's: the painter's <c>BookTextWidth</c>; none: the original-style places).
     /// </summary>
-    public static IEnumerable<TourStop> Options(IGameFiles files, MenuTexts? texts = null)
+    public static IEnumerable<TourStop> Options(IGameFiles files, MenuTexts? texts = null, Func<string, int>? shownWidth = null)
     {
-        var book = new OptionsScreen(new GameSettings(), files, page: 2, keyScreen: 0, canReset: true, texts);
+        var book = new OptionsScreen(new GameSettings(), files, page: 2, keyScreen: 0, canReset: true, texts, shownWidth);
         TourStop Stop(string name, ScreenFrame frame) => new(name, frame, null, [], PanelValues.Empty, null) { Game = book };
         ScreenFrame Click(int x, int y)
         {

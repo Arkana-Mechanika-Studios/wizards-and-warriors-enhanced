@@ -4,7 +4,7 @@ using WW.Runner.Assets;
 namespace WW.Host.Common;
 
 /// <summary>
-/// <c>--walk --report FILE --mark N --game DIR [--png OUT] [--any-build]</c>: plays a problem report's recording to the frame of its glitch mark N, draws that
+/// <c>--walk --report FILE --mark N --game DIR [--png OUT] [--any-build] [--packs DIR] [--any-packs] [--mods ID,...]</c>: plays a problem report's recording to the frame of its glitch mark N, draws that
 /// frame with the software renderer (no window), asks what is under each of the mark's points and says whether it is what the player's mark holds; with
 /// <c>--png</c> the picture is written with a cross at each point (rewrite/public/the project's design notes).
 /// </summary>
@@ -23,7 +23,7 @@ internal static class MarkViewer
     public static int Run(Func<string, string?> option, string[] arguments)
     {
         var file = option("--report") ?? throw new ArgumentException("--report FILE is required");
-        var files = new DirectoryGameFiles(option("--game") ?? throw new ArgumentException("--game DIR is required"));
+        var game = new DirectoryGameFiles(option("--game") ?? throw new ArgumentException("--game DIR is required"));
         var report = ReportFile.Read(file);
         var header = report.Recording.Header;
         if (!arguments.Contains("--any-build") && (header.Program != ProductVersion.Text || (header.Commit != ProductVersion.Commit && header.Commit != "unknown" && ProductVersion.Commit != "unknown")))
@@ -31,6 +31,19 @@ internal static class MarkViewer
             Console.WriteLine($"replay refused: the recording was made by {header.Program} ({header.Commit}); this is {ProductVersion.Text} ({ProductVersion.Commit}); --any-build plays it anyway");
             return 3;
         }
+        // the mods the recording played, from --packs DIR (Packs.PackRecords)
+        var packs = Packs.PackRecords.ForReplay(header, game, option("--packs")?.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries) ?? [],
+            option("--mods")?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [], arguments.Contains("--any-packs"));
+        foreach (var line in packs.Lines)
+        {
+            Console.WriteLine(line);
+        }
+        if (packs.Refusal is { } refusal)
+        {
+            Console.WriteLine(refusal);
+            return 3;
+        }
+        var files = packs.Files;
         using var reached = MarkReplay.Run(report.Recording, report.Marks, files, int.Parse(option("--mark") ?? "1", System.Globalization.CultureInfo.InvariantCulture));
         Console.WriteLine(reached.Message);
         if (!reached.Frame.Reached)

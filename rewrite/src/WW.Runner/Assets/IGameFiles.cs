@@ -29,6 +29,12 @@ public interface IGameFiles
     /// </summary>
     byte[]? Picture(string name) => null;
 
+    /// <summary>
+    /// These files with <paramref name="pictures"/> laid over them by key (<see cref="WW.Content.Mods.ModAssets.PictureKey"/>: a language pack's
+    /// <c>textures/NAME.png</c>): each drawn in place of the picture of its name, a played mod's included (<see cref="PicturesOverFiles"/>).
+    /// </summary>
+    IGameFiles WithPictures(IReadOnlyDictionary<string, Func<byte[]>> pictures) => new PicturesOverFiles(this, pictures);
+
     /// <summary>The mods installed beside the program, which a game may play (<see cref="ModdedGameFiles"/>); none for a plain game folder.</summary>
     ModShelf Shelf => ModShelf.None;
 

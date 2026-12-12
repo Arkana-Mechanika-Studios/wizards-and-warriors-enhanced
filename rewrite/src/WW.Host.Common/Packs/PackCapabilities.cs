@@ -42,7 +42,7 @@ public static class PackCapabilities
         new("pixel-fonts", Languages, "pixel-fonts/", ".json") { Beside = "pixel-fonts/" },
         new("data", Mods, "data/", ".json"),
         new("rules", Mods, "rules.json", null),
-        new("textures", Mods, "textures/", ".png"),
+        new("textures", Both, "textures/", ".png"),
         new("models", Mods, "models/", ".mdl"),
     ];
 

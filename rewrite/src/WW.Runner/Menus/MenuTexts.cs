@@ -220,6 +220,9 @@ public sealed class MenuTexts
         ["menus.notice.noGameFolder"] = "No game folder: give one with --game DIR or in the settings file (paths.gameFolder)",
         ["menus.notice.optionsBookOpen"] = "The options book is open: its exit ball closes it first",
         ["menus.notice.lookSwitched"] = "Interface look: {0} (Ctrl-F9 switches it)",
+        // the help line of a member's second bar (the host's skin): the stamina now and at most, or the readied spell's school's name and its mana
+        ["panel.bar.stamina"] = "Stamina {0}/{1}",
+        ["panel.bar.mana"] = "Mana ({0}) {1}/{2}",
         // the settings menu's buttons and lines (SettingsMenu, MenuScreens)
         ["settings.button.apply"] = "Apply",
         ["settings.button.defaults"] = "Defaults",

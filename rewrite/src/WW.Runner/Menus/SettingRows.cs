@@ -118,6 +118,7 @@ public static class SettingRows
         ["DialogWindow"] = ("Dialog window", "Makes the dialog window larger or smaller."),
         ["TalkHotkey"] = ("Talk", "Chooses the talk action."),
         ["FightHotkey"] = ("Fight", "Chooses the fight action."),
+        ["Attack"] = ("Attack", "Attacks the creature pointed at, else the nearest foe ahead."),
         ["MagicHotkey"] = ("Magic", "Chooses the magic action."),
         ["StealHotkey"] = ("Steal", "Chooses the steal action."),
         ["UseHotkey"] = ("Use", "Chooses the use (and give) action."),

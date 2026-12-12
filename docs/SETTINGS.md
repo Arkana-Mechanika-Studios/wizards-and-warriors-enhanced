@@ -55,7 +55,7 @@ means the change shows at the next start.
 | | Up-down motion | `mouse.upDownWalks` | tilts (default), walks |
 | | Sensitivity | `mouse.sensitivity` | 0.25 to 3 in steps of 0.25, 1.0 (the original's) by default: how far the view turns and tilts for a motion of the mouse while looking |
 | | Invert up-down | `mouse.invertUpDown` | off (default), on: the up-down motion turned the other way |
-| Keys | one row an action | `keys.map` | Forward, Back, Step left, Step right, Turn left, Turn right, Look up, Look down, Run, Jump, Pass, Time key (real time or time-phase), Disarm, Menu, Centre view, Override (the safeguard mode's), Distance in, Distance out, Up-down axis, Pause, Dialog window, Talk, Fight, Magic, Steal, Use, Carry, Automap, Open settings, Switch look |
+| Keys | one row an action | `keys.map` | Forward, Back, Step left, Step right, Turn left, Turn right, Look up, Look down, Run, Jump, Pass, Time key (real time or time-phase), Disarm, Menu, Centre view, Override (the safeguard mode's), Distance in, Distance out, Up-down axis, Pause, Dialog window, Talk, Fight, Attack, Magic, Steal, Use, Carry, Automap, Open settings, Switch look |
 | Gameplay | Random monsters | `gameplay.encounters` | `0` Seldom, `1` Average (default), `2` Often (the original's spawn frequency) |
 | | Monster difficulty | `gameplay.difficulty` | `0` Easy, `1` Normal (default), `2` Hard |
 | | Safeguard mode | `gameplay.safeMode` | `0` Safe, `1` Protected, `2` Guarded (default), `3` Deathmatch: how your clicks treat friendly characters; hold Ctrl (the override key) to target anyone |
@@ -154,7 +154,9 @@ Two `display` values shape a window wider than 4:3 (the launcher's Display page,
 `display.interfaceLook` is the *Interface look*, the first row of the Display page (the launcher's and the game's) and the key Ctrl-F9
 on every screen (`keys.map` `"InterfaceLook"`): a quick way back to the original's look and back again.
 
-- `"enhanced"` (the default): `uiScaling`, `townView` and `sideBands` are your own choices.
+- `"enhanced"` (the default): `uiScaling`, `townView` and `sideBands` are your own choices. The second bar beside each portrait (in the
+  world and the town) is drawn amber while it shows stamina; mana stays blue and health green. In the other looks both stay the original's
+  blue.
 - `"original"`: the original's look: `uiScaling` `"sharp"`, `townView` `"original"`, `sideBands` `"black"`. Your own choices are kept in
   `display.enhancedLook` (for example `{"uiScaling": "fsr", "townView": "edges", "sideBands": "blurred"}`) and come back with `"enhanced"`.
   `"sharp"` rather than `"integer"`: both show each of the original's pixels as a flat block, and at a whole-number scale they are the same
@@ -176,8 +178,17 @@ The *Interface look* sets it too: `"original"` sets `text` to `"hdOriginal"` (ke
 
 A look that is not one of these becomes `"enhanced"`, and an unknown value in `display.enhancedLook` is left out; both are reported.
 
-`keys.map` holds two keys of this program's own beside the original's: `"Settings"` (Alt-T: the settings on every screen) and
-`"InterfaceLook"` (Ctrl-F9). Only these two take a modifier (`"Ctrl+"`, `"Alt+"`); every other action is a plain key, as in the original.
+`keys.map` holds three keys of this program's own beside the original's: `"Settings"` (Alt-T: the settings on every screen),
+`"InterfaceLook"` (Ctrl-F9) and `"Attack"` (F, in both modes; the original binds nothing to F). Only the first two take a modifier (`"Ctrl+"`,
+`"Alt+"`); every other action is a plain key, as in the original.
+
+*Attack* (the Keys page's row after *Fight*) acts in the world view as a left click with the steered member's ready mode: on the creature
+under the pointer; else, with a weapon or a harming spell readied, on the nearest hostile creature in sight, within the weapon's or the
+spell's reach and no more than a quarter turn from where the member faces; else the refusal sound. It can be bound to another key or cleared
+like any other row.
+
+Each portrait's second bar shows the readied spell's school's mana while a spell is readied, else stamina; pointed at, its help line says
+which ("Stamina 38/40", "Mana (Fire) 12/30"), after the help delay and only with *Help texts* on.
 
 ## Translating the interface
 
@@ -235,7 +246,9 @@ the mods and the fields. Two that set it to the same value combine. The format i
 A mod may also replace the game's pictures (`textures/`, PNG files of any size: an HD texture pack) and models (`models/`, `.mdl` files in
 the original's format) by name. A model that lacks what the game's model of its name has (an animation, an attachment point) is refused,
 with why. Two mods that bring the same picture or model with different files cannot be played together. `--check-pack FOLDER-OR-ZIP
---game DIR` checks a mod's pictures and models against your game folder (without `--game`, the settings' game folder).
+--game DIR` checks a mod's pictures and models against your game folder (without `--game`, the settings' game folder). A language pack may
+bring pictures the same way, for the words painted into them; they are drawn while it is the chosen language, also over a mod's
+(LOCALISATION.md, "Translated pictures").
 
 The launcher's **Mods** page lists the mods installed: tick the ones new games play (it writes `packs.mods`).
 

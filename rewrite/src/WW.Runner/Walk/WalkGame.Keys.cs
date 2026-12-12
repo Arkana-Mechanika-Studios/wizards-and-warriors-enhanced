@@ -55,6 +55,25 @@ public sealed partial class WalkGame
         }
     }
 
+    // the attack key (ours): the order a left click in the view gives, on the creature under the pointer (none while the pointer is off the view), else on
+    // the nearest hostile creature in reach in front of the steered member (AttackKey); with none, the click's refusal sound. Not while the talk or the
+    // trap screen is open: their own clicks take the view
+    private void AttackKey(uint target)
+    {
+        var ui = Interface.Screen;
+        if (ui.Talk is { Open: true } || ui.Trap is { Open: true } || _world.Clicks is not { } clicks)
+        {
+            return;
+        }
+        var chosen = Core.Composition.AttackKey.Target(_world, Interface.Apart, ui.Steered, ui.OffView ? 0 : target);
+        if (chosen == 0)
+        {
+            clicks.Sounds.Play(Core.Sound.InterfaceSounds.Refuse);
+            return;
+        }
+        clicks.Click(chosen);
+    }
+
     // the dialog window's key (the original's w): the window opens to its ten lines over the view, or closes to its four
     // orig: Cmd_WizardEyeToggle_ (cmd.c); C# (KeyCommandRules.DialogWindow); SetDialogWindow_ (dialog.c): the size
     private void DialogWindowKey()

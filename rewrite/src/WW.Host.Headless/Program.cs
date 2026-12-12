@@ -20,6 +20,8 @@ using WW.Runner.Prototype;
 //   --playthrough one whole game from the main menu to the crypt and back: --game DIR [--seed S] [--saved DIR];
 //                prints each step, the set-downs, the stand-in methods reached
 //   --replay-report FILE  plays an input recording (recording.wwrec, or a problem report's zip holding one) again: --game DIR [--any-build]; prints whether every checkpoint held
+//                [--packs DIR] the packs folder(s) holding the mods the recording played; [--any-packs] plays without one missing or different; [--mods ID,...] names the
+//                mods of a recording made before 1.1.1
 //   --sweep DIR  the sweep of every level, NPC, spell, item, creature and building: --game DIR --save FILE [--areas level,npc,...]; writes DIR/sweep.csv
 //   --crawl FILE the differential crawl's input script for the original: --game DIR --roster FILE --building NAME
 //   --hashes     write "frame hash" per frame (FrameHasher) to this file; the last line of stdout is the combined hash

@@ -27,6 +27,11 @@ public static class GameTexts
 {
     private const string ItemFile = "D6ITEM.DAT", MonsterFile = "D6MONS.DAT", NpcFile = "D6NPC.DAT", PropFile = "D6PROP.DAT", ExeFile = "deep6.exe";
 
+    /// <summary>Whether <see cref="Read"/> reads texts from a game file (its path, any case).</summary>
+    public static bool ReadsFrom(string path) =>
+        new[] { TextReaders.StringFile, TextReaders.MessageFile, DialoguePak.NpcFile, DialoguePak.GuildFile, ItemFile, MonsterFile, NpcFile, PropFile, ExeFile }
+            .Contains(path.Replace('\\', '/'), StringComparer.OrdinalIgnoreCase);
+
     /// <summary>A keyword the scripts' tables hold as an empty slot's mark, never shown.</summary>
     public const string BlankKeyword = "$BLANK$";
 

@@ -79,6 +79,37 @@ function Remove-Unneeded([string]$from) {
         $_.Extension -in '.pdb', '.xml', '.dbg' -or $_.Name -in 'createdump.exe', 'createdump', 'mscordbi.dll', 'mscordaccore.dll', 'mscordaccore_amd64_amd64_*.dll', 'libmscordbi.so', 'libmscordaccore.so' -or $_.Name -like 'Microsoft.DiaSymReader*'
     } | Remove-Item -Force
 }
+# a zip of a folder, the folder as its one top folder: each entry named with '/' between its folders, as the zip format asks (Windows PowerShell's
+# Compress-Archive writes '\', which unzip on Linux and macOS warns about and turns into odd file names); then checked that no entry name holds '\'
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+function New-Zip([string]$folder, [string]$archive) {
+    $top = Split-Path $folder -Leaf
+    $root = (Get-Item -LiteralPath $folder).FullName.TrimEnd('\') + '\'
+    $zipFile = [System.IO.Compression.ZipFile]::Open($archive, [System.IO.Compression.ZipArchiveMode]::Create)
+    try {
+        foreach ($item in Get-ChildItem -LiteralPath $folder -Recurse -Force) {
+            $entry = "$top/" + $item.FullName.Substring($root.Length).Replace('\', '/')
+            if ($item.PSIsContainer) {
+                # an empty folder is kept as its own entry (a folder with files comes with them)
+                if (-not (Get-ChildItem -LiteralPath $item.FullName -Force | Select-Object -First 1)) { $null = $zipFile.CreateEntry("$entry/") }
+            } else {
+                $null = [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zipFile, $item.FullName, $entry, [System.IO.Compression.CompressionLevel]::Optimal)
+            }
+        }
+    } finally {
+        $zipFile.Dispose
+    }
+    Assert-ZipNames $archive
+}
+function Assert-ZipNames([string]$archive) {
+    $zipFile = [System.IO.Compression.ZipFile]::OpenRead($archive)
+    try {
+        $bad = @($zipFile.Entries | Where-Object { $_.FullName.Contains('\') } | Select-Object -First 3 | ForEach-Object { $_.FullName })
+        if ($bad.Count -gt 0) { throw "$archive has entry names with '\': $($bad -join ', ')" }
+    } finally {
+        $zipFile.Dispose
+    }
+}
 # the single-file program holds the runtime and the managed code: these must not lie beside it
 function Assert-SingleFile([string]$in, [string[]]$loose) {
     foreach ($file in $loose) {
@@ -92,7 +123,7 @@ foreach ($needed in @('WizardsAndWarriorsEnhanced.exe', 'Wizards & Warriors Enha
     if (-not (Test-Path -LiteralPath (Join-Path $stage $needed))) { throw "the package lacks $needed" }
 }
 Assert-SingleFile $stage @('coreclr.dll', 'WW.Host.Sdl.dll', 'WW.Host.Common.dll', 'NLayer.dll', 'System.Private.CoreLib.dll', 'WizardsAndWarriorsEnhanced.dll')
-Compress-Archive -LiteralPath $stage -DestinationPath $zip
+New-Zip $stage $zip
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant
 Set-Content -LiteralPath "$zip.sha256" -Value "$hash  $name.zip" -Encoding ascii
 $size = (Get-Item -LiteralPath $zip).Length
@@ -168,7 +199,7 @@ if (-not $NoWorkshop) {
         if (Test-Path -LiteralPath (Join-Path $workshopStage 'settings.json')) { throw "the Workshop's package holds a settings.json" }
         Assert-SingleFile $workshopStage @('WW.Workshop.dll', 'WW.Workshop.Text.dll', 'WW.Host.Common.dll', 'Avalonia.dll', 'AvaloniaEdit.dll', 'System.Private.CoreLib.dll')
         if ($windows) {
-            Compress-Archive -LiteralPath $workshopStage -DestinationPath $archive
+            New-Zip $workshopStage $archive
         } else {
             $packArguments = @('--exec', $program)
             foreach ($needed in $workshopNeeds) { $packArguments += @('--need', $needed.Replace('\', '/')) }

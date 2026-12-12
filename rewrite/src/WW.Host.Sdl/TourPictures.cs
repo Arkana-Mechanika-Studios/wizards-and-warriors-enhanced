@@ -27,7 +27,7 @@ internal static class TourPictures
         var report = new List<DrawnElement>();
         var skin = skinFile == InterfaceSkin.Plain ? null : new SkinPainter(new SkinPictures(skinFile is null ? Skin.Classic : Skin.Load(skinFile, Skin.Classic),
             new Runner.Assets.InterfaceAssets(new DirectoryGameFiles(settings.Paths.GameFolder)))) { Scaling = InterfaceSkin.ScalingOf(settings.Display.UiScaling), TextMode = InterfaceSkin.TextModeOf(settings.Display.Text), TooltipDelayMs = 0, Report = report,
-            WideTown = settings.Display.TownView == "edges", BlurredBands = settings.Display.SideBands == "blurred" };
+            WideTown = settings.Display.TownView == "edges", BlurredBands = settings.Display.SideBands == "blurred", AmberStamina = InterfaceSkin.AmberStaminaOf(settings.Display) };
         // the pointer on the 640 x 480 screen at its window pixel (a 2D screen is centred; the world's panels are anchored, its pictures are drawn as the screen)
         var screen = new UiPlacement(picture.Width, picture.Height, 1, InterfaceSkin.ScalingOf(settings.Display.UiScaling), []);
         // the town's hub as wide as the picture with the panels at the edges (the window's room at the interface's scale)

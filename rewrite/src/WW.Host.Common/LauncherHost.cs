@@ -18,10 +18,10 @@ internal static class LauncherHost
 
     /// <summary>
     /// What the search reads from this machine: files (found whatever their case: <see cref="CaseInsensitivePaths"/>), the registry and the fixed drives
-    /// (Windows), the home folder's places (elsewhere: <see cref="LinuxPlaces"/>).
+    /// (Windows), the home folder's places (elsewhere: <see cref="LinuxPlaces"/>), a folder's subfolders (the program's: a game in a folder beside it).
     /// </summary>
     public static GameFolderProbes Probes { get; } = new(path => CaseInsensitivePaths.Disk.FindFile(path) is not null, RegistryValue, ReadText,
-        OperatingSystem.IsWindows() ? FixedDrives() : [], OperatingSystem.IsWindows() ? null : LinuxPlacesHere());
+        OperatingSystem.IsWindows() ? FixedDrives() : [], OperatingSystem.IsWindows() ? null : LinuxPlacesHere(), SubFolders);
 
     /// <summary>
     /// The settings to start the game with, or null when the player left the launcher. Without a reason the launcher does not show and the settings are the

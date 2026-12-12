@@ -91,6 +91,29 @@ public sealed class PackFiles
         return Start(stream, count);
     }
 
+    /// <summary>
+    /// The SHA-256 of the pack's content, lower-case hex: each file's path from the top, its length and its bytes, in the paths' ordinal order. The same pack
+    /// as a folder or a zip (of its files or of its folder) has the same hash; a recording names its packs by it.
+    /// </summary>
+    public string Sha256()
+    {
+        using var hash = System.Security.Cryptography.IncrementalHash.CreateHash(System.Security.Cryptography.HashAlgorithmName.SHA256);
+        using var zip = IsZip ? ZipFile.OpenRead(_path) : null;
+        var buffer = new byte[81920];
+        foreach (var name in Files.Order(StringComparer.Ordinal))
+        {
+            var entry = zip?.Entries.First(e => e.FullName.Replace('\\', '/') == _top + name);
+            using var stream = entry is null ? File.OpenRead(Path.Combine(_path, name)) : entry.Open();
+            hash.AppendData(System.Text.Encoding.UTF8.GetBytes($"{name}\0{entry?.Length ?? stream.Length}\0"));
+            int read;
+            while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                hash.AppendData(buffer, 0, read);
+            }
+        }
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
+    }
+
     // a stream's first bytes, at most count
     private static byte[] Start(Stream stream, int count)
     {

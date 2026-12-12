@@ -14,7 +14,8 @@ namespace WW.Host.Common.Languages;
 /// letter table (<see cref="KeyboardLetters"/>: the translator's file, else read from its modded fonts, <see cref="KeyboardFontLetters"/>) and written as a
 /// language pack in real letters under our keys (the translator's template's files, <see cref="TranslatorTemplate"/>). It has no pixel fonts: its letters are
 /// drawn in HD (<see cref="Lettering"/>). A text the translation leaves as the game's English stays out of the pack (it shows the English); its keywords become
-/// the pack's typed words. The pack's <c>CONVERTED.txt</c> names, by key, what the table could not map, and the table used.
+/// the pack's typed words. Its own pictures that differ from the game's (<see cref="TranslationPictures"/>) become the pack's <c>textures/NAME.png</c>. The pack's
+/// <c>CONVERTED.txt</c> names, by key, what the table could not map, the pictures placed and those not, and the table used.
 /// </summary>
 // new: not in the original
 public static class KeyboardTranslation
@@ -132,6 +133,7 @@ public static class KeyboardTranslation
         }
         ourWords ??= Path.Combine(folder, Translation.FileName) is var beside && File.Exists(beside) ? beside : null;
         var converted = Convert(translation, game, letters, ourWords, output.WriteLine);
+        var pictures = TranslationPictures.Read(folder, game, GameTexts.ReadsFrom);
         if (converted.Texts.Count == 0)
         {
             output.WriteLine($"refused: {folder} gives no text of its own (its data files are the game's English, or are not there)");
@@ -144,7 +146,7 @@ public static class KeyboardTranslation
                 Directory.Delete(outFolder, recursive: true);
             }
             output.WriteLine(Lettering);
-            Write(outFolder, converted, letters, language, folder);
+            Write(outFolder, converted, pictures, letters, language, folder);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -157,6 +159,7 @@ public static class KeyboardTranslation
             output.WriteLine(problem);
         }
         output.WriteLine(Summary(converted));
+        output.WriteLine(pictures.Summary + (pictures.NotPlaced.Count + pictures.OtherChanged.Count > 0 ? $" What the pack does not carry: {Note}." : ""));
         output.WriteLine(pack.Usable
             ? $"Written: {outFolder}. Check it with --check-language-pack, choose it with --language-pack or the settings' Language."
             : "The pack was written but the program refuses it: see the problems above.");
@@ -229,9 +232,9 @@ public static class KeyboardTranslation
         "Lettering: the pack's letters are drawn in HD text (Cyrillic and Greek always are); it has no pixel fonts. The translation's own fonts were read only "
         + "to guess the letters a table leaves out.";
 
-    // the pack: the template's files of the converted texts (pack.json, text/<language>/*.ftl) and the note of what was not mapped, by key, of the table and of
-    // the lettering
-    private static void Write(string outFolder, Converted converted, KeyboardLetters letters, string language, string folder)
+    // the pack: the template's files of the converted texts (pack.json, text/<language>/*.ftl), the translation's pictures (textures/NAME.png) and the note of
+    // what was not mapped, by key, of the pictures not carried, of the table and of the lettering
+    private static void Write(string outFolder, Converted converted, TranslationPictures.Found pictures, KeyboardLetters letters, string language, string folder)
     {
         var files = TranslatorTemplate.Files(converted.Texts, language, $"{language} (converted from {Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))})",
             ProductVersion.Text, LanguageTools.Boxes());
@@ -240,6 +243,12 @@ public static class KeyboardTranslation
             var full = Path.Combine(outFolder, path.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(full)!);
             File.WriteAllText(full, text, new UTF8Encoding(false));
+        }
+        foreach (var picture in pictures.Pictures)
+        {
+            var full = Path.Combine(outFolder, Runner.Mods.ModShelf.PictureKey(picture.Name).Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            File.WriteAllBytes(full, picture.Png);
         }
         var note = new StringBuilder();
         note.Append("This pack was converted from a keyboard-coded translation (--convert-keyboard-translation). ").Append(Summary(converted)).Append('\n');
@@ -252,6 +261,12 @@ public static class KeyboardTranslation
         converted.LeftEnglish.ToList().ForEach(k => note.Append(k).Append('\n'));
         note.Append("\nKeys the game's English lacks (left out):\n");
         converted.Unknown.ToList().ForEach(k => note.Append(k).Append('\n'));
+        note.Append('\n').Append(pictures.Summary).Append(" The pictures placed (textures/NAME.png), by the translation's file:\n");
+        pictures.Pictures.ToList().ForEach(p => note.Append(p.File).Append('\t').Append(Runner.Mods.ModShelf.PictureKey(p.Name)).Append('\n'));
+        note.Append("\nChanged pictures not placed (the game's are drawn), by file and why:\n");
+        pictures.NotPlaced.ToList().ForEach(n => note.Append(n.File).Append('\t').Append(n.Why).Append('\n'));
+        note.Append("\nOther files of the game's the translation changes, which the pack does not carry (neither texts it read, nor fonts, nor pictures):\n");
+        pictures.OtherChanged.ToList().ForEach(f => note.Append(f).Append('\n'));
         note.Append("\nThe letter table used (correct it and convert again with --letters FILE):\n").Append(letters.Write());
         note.Append('\n').Append(Lettering).Append('\n');
         File.WriteAllText(Path.Combine(outFolder, Note), note.ToString(), new UTF8Encoding(false));

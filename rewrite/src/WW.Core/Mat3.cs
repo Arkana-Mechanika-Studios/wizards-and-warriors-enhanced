@@ -52,9 +52,20 @@ public readonly record struct Mat3(float M00, float M01, float M02, float M10, f
     // C: one loop brings the angle into 0 to 1024: its bits compared as an integer with 1024.0f's (jl; the turn about x jle, so it keeps 1024
     // itself), 1024 taken off, else while below 0 1024 added, and back to the test; then times the double 6.2831853071796 and the double 1/1024 (53-bit
     // precision, the game's 0x127F) and fcos, fsin of that, each stored as a float
+    // BUG (hang, fixed in both modes): an angle that is not a number, infinite, or so large that adding 1024 no longer moves it never comes into the turn, and
+    // a large one takes millions of rounds: the original spins there. Such an angle is folded into one turn first (NaN and the infinities to 0); an angle
+    // below 2^24 never is, so every angle the game meets turns as in the original
     private static (float Cos, float Sin) SineCosine(float angle, bool keepsWholeTurn)
     {
-        const float WholeTurn = 1024f;
+        const float WholeTurn = 1024f, FoldAbove = 16777216f;
+        if (!float.IsFinite(angle))
+        {
+            angle = 0f;
+        }
+        else if (X87.Abs(angle) > FoldAbove)
+        {
+            angle = (float)(angle - (double)WholeTurn * X87.Floor(angle / (double)WholeTurn));
+        }
         while (true)
         {
             if (X87.BitsAbove(angle, WholeTurn) || (angle == WholeTurn && !keepsWholeTurn))

@@ -107,7 +107,7 @@ public static class KeyboardFontLetters
     }
 
     /// <summary>
-    /// How often the texts (key, text as the translation writes it) draw each code (<see cref="GameTextFormat.MapDrawn"/>: not their arguments or the game's
+    /// How often the texts (key, text as the translation writes it) draw each code (<see cref="GameTextFormat.MapDrawn(string, string, Func{char, char})"/>: not their arguments or the game's
     /// codes that are not drawn).
     /// </summary>
     public static IReadOnlyDictionary<char, int> Uses(IEnumerable<(string Key, string Text)> texts)

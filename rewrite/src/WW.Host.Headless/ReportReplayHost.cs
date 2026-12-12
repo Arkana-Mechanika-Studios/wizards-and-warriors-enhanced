@@ -12,8 +12,11 @@ namespace WW.Host.Headless;
 internal static class ReportReplayHost
 {
     /// <summary>
-    /// Plays <c>--replay-report FILE --game DIR [--any-build] [--mark N]</c>; the FILE is a <c>recording.wwrec</c> or a report zip holding one. With <c>--mark N</c> it plays to
-    /// the frame of glitch mark N, checks that the game is the marked one and says what the player wrote and what the mark found under its points (the SDL host draws it).
+    /// Plays <c>--replay-report FILE --game DIR [--any-build] [--packs DIR] [--any-packs] [--mods ID,...] [--mark N]</c>; the FILE is a <c>recording.wwrec</c> or a
+    /// report zip holding one. <c>--packs DIR</c> (folders holding packs as the game's <c>packs/</c>, joined by the system's path separator) installs the mods
+    /// the recording played (<see cref="WW.Host.Common.Packs.PackRecords"/>); <c>--mods</c> names them for a recording made before 1.1.1. With <c>--mark N</c>
+    /// it plays to the frame of glitch mark N, checks that the game is the marked one and says what the player wrote and what the mark found under its points
+    /// (the SDL host draws it).
     /// </summary>
     public static int Run(Func<string, string?> option, string version, string commit)
     {
@@ -29,9 +32,23 @@ internal static class ReportReplayHost
             Console.WriteLine($"replay refused: the recording was made by {header.Program} ({header.Commit}); this is {version} ({commit}); --any-build plays it anyway");
             return 3;
         }
+        var arguments = Environment.GetCommandLineArgs();
+        var replayFiles = WW.Host.Common.Packs.PackRecords.ForReplay(header, new WW.Host.Common.DirectoryGameFiles(game),
+            option("--packs")?.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries) ?? [], option("--mods")?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [],
+            arguments.Contains("--any-packs"));
+        foreach (var line in replayFiles.Lines)
+        {
+            Console.WriteLine(line);
+        }
+        if (replayFiles.Refusal is { } refusal)
+        {
+            Console.WriteLine(refusal);
+            return 3;
+        }
+        var files = replayFiles.Files;
         if (option("--mark") is { } markNumber)
         {
-            using var reached = MarkReplay.Run(recording, report.Marks, new WalkHost.GameFolderFiles(game), int.Parse(markNumber, System.Globalization.CultureInfo.InvariantCulture));
+            using var reached = MarkReplay.Run(recording, report.Marks, files, int.Parse(markNumber, System.Globalization.CultureInfo.InvariantCulture));
             Console.WriteLine(reached.Message);
             Console.WriteLine($"note: {reached.Mark.Note}; camera: {reached.Mark.Camera}");
             foreach (var spot in reached.Mark.Spots)
@@ -40,7 +57,7 @@ internal static class ReportReplayHost
             }
             return reached.SameGame ? 0 : 3;
         }
-        var result = ReportReplay.Run(recording, new WalkHost.GameFolderFiles(game));
+        var result = ReportReplay.Run(recording, files);
         Console.WriteLine($"report replay: {result.Walks} walk(s), {result.Frames} frames; {result.Message}");
         if (result.Failure.Length > 0)
         {

@@ -43,13 +43,14 @@ releases: the program reads your installation and never writes into it (unless y
 
 ## Getting started
 
-1. Download `WizardsAndWarriorsEnhanced-1.1.0-win-x64.zip` from the
+1. Download `WizardsAndWarriorsEnhanced-1.1.1-win-x64.zip` from the
    [releases page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/releases) and unpack it into a folder of
    its own. It holds the game (`WizardsAndWarriorsEnhanced.exe`, with the .NET runtime inside it, and `SDL3.dll`), the launcher
    (`Wizards & Warriors Enhanced Launcher.exe`), the licence and notices, `RELEASE_NOTES.md`, a short `README.txt` and a `docs` folder.
    Nothing else has to be installed.
-2. Start **`Wizards & Warriors Enhanced Launcher.exe`**, a settings screen before the game. It looks for your game in the usual places
-   (GOG's install, Steam's libraries); if it finds none, press **Browse** on the *Game folder* row and choose the folder with
+2. Start **`Wizards & Warriors Enhanced Launcher.exe`**, a settings screen before the game. It looks for your game in the program's
+   folder, the folder above it and the folders directly inside it (a copy in a `game` folder beside the program), then in the usual
+   places (GOG's install, Steam's libraries); if it finds none, press **Browse** on the *Game folder* row and choose the folder with
    `deep6.exe` (or type, paste or drop it). Look at the display and sound pages if you like, then press **Play**.
 3. Play. From then on `WizardsAndWarriorsEnhanced.exe` goes straight to the game: the logo, the intro, the start screen. Hold
    **Shift** while it starts, or start it with `--setup`, to get the launcher again. If the game cannot be found or cannot start, the
@@ -62,17 +63,18 @@ folder (`save\gameNN.sav`), shared with the original game — the one place the 
 
 ### Linux
 
-There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-1.1.0-linux-x64.tar.gz`. It is built from the same code and plays the same Windows copy
+There is also a release for Linux x64, `WizardsAndWarriorsEnhanced-1.1.1-linux-x64.tar.gz`. It is built from the same code and plays the same Windows copy
 of the game (GOG's), installed through Heroic, Lutris, Wine or Bottles, or simply copied from Windows. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn.
 
-1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-1.1.0-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
+1. Unpack it with `tar -xzf WizardsAndWarriorsEnhanced-1.1.1-linux-x64.tar.gz` (tar keeps the program executable; if a tool of yours
    lost that, `chmod +x WizardsAndWarriorsEnhanced WizardsAndWarriorsEnhanced-Launcher install-desktop-entries`). The folder holds the game
    (`WizardsAndWarriorsEnhanced`, with the .NET runtime inside it, and `libSDL3.so.0`), the launcher script
    (`WizardsAndWarriorsEnhanced-Launcher`), `install-desktop-entries`, the same licence, notices, release notes, `README.txt` and `docs`.
 2. Run `./WizardsAndWarriorsEnhanced-Launcher` for the launcher (the settings screen; its **Play** starts the game), or
    `./WizardsAndWarriorsEnhanced` to go straight to the game, as on Windows. `./install-desktop-entries` adds the game to your desktop's
    application menu (`--remove` takes it away; run it again after moving the folder).
-3. Without a game folder named, the program looks in Heroic's list of installed GOG games, the usual GOG / Heroic / Lutris folders
+3. Without a game folder named, the program looks in its own folder, the folder above it and the folders directly inside it, then in
+   Heroic's list of installed GOG games, the usual GOG / Heroic / Lutris folders
    (`~/Games/Heroic/Wizards and Warriors`, `~/GOG Games`, `~/Games`), and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris' `~/Games/*`,
    Heroic's and Bottles' prefixes, Steam's Proton prefixes, also on a Steam Deck's SD card), each under `drive_c/GOG Games` or GOG Galaxy's
    folder; if it finds none, choose the folder with `deep6.exe` in the launcher. The game's files are found whatever the case of their names.
@@ -153,11 +155,22 @@ A value out of range is replaced by its default and reported. A command-line opt
 `--fullscreen`, `--gpu-driver`, `--no-sound` and so on) wins over the file for that run. The whole file and the
 command line: [docs/SETTINGS.md](docs/SETTINGS.md), also in the release's `docs` folder.
 
-## Status: version 1.1.0
+## Status: version 1.1.1
 
 The whole game plays: the front end with its logo, intro movie and menus, creating a party, the towns with their guilds and shops, the
 levels and their walk, the fights, the spells, the items, the creatures, the scripts and events of the levels, the automap, the journal,
 saving and loading in the original's own save format.
+
+New in 1.1.1:
+
+- **A fight that could hang is fixed:** a heal could put an arrow back on the ground twice, and the game then looped for ever on that spot.
+- **An Attack key**, F by default: it attacks the creature under the pointer, else the nearest foe ahead in reach.
+- **The bar beside each portrait says what it shows** when you point at it (stamina, or the readied school's mana); with the Enhanced
+  look stamina is amber.
+- **Heal, cure and potion lines** show in the battle log at once.
+- **Language packs carry translated pictures** (`textures/`), and the settings pages make room for a translation's words.
+- **The launcher finds the game in a folder beside it**, such as `game`.
+- **After a hang** the launcher says so plainly and Play starts the program afresh.
 
 New in 1.1:
 
@@ -179,7 +192,7 @@ New in 1.0:
   the bugs that damage saved games, lose items or quests for good, or stop the game. A saved game keeps the rules it was started with;
   games saved by the original or by 0.9.0 play Classic, and "Rules for this game" in the settings switches a running game (a copy is
   kept first).
-- **Ludmeister's mod v1.1** plays in full when your game folder holds it, with Classic or Fixed alike (see [FIXED.md](docs/FIXED.md#ludmeisters-mod)).
+- **Ludmeister's mod v1.1** plays in full, with Classic or Fixed alike: since 1.1 it is converted once into a mod pack from your copy of the mod (see [SETTINGS.md](docs/SETTINGS.md#ludmeisters-mod) and [FIXED.md](docs/FIXED.md#ludmeisters-mod)).
 - **Your own texts.** A `translation.json` beside `settings.json` replaces the program's own texts (the tooltips, the settings, the
   launcher); `docs/translation.example.json` in the release lists them all. The game's own texts come from your copy of the game.
 - **Linux x64** is a supported release like Windows.
@@ -205,8 +218,8 @@ the bug register [docs/BUGS.md](docs/BUGS.md). If anything else differs, or does
 The **W&W Workshop** (beta) is an editor for translators, a download of its own: it shows the game's English beside your words, draws
 them as the game draws them (in your game's fonts, with the width each text needs), groups the people's lines by person, checks the
 pack with the game's own check, imports and exports texts (JSON, CSV, XLIFF, an AI's answer) and starts the game with your pack. It
-makes the same language packs you could write by hand. Download `WizardsAndWarriorsEnhanced-Workshop-1.1.0-win-x64.zip` or
-`WizardsAndWarriorsEnhanced-Workshop-1.1.0-linux-x64.tar.gz` from the
+makes the same language packs you could write by hand. Download `WizardsAndWarriorsEnhanced-Workshop-1.1.1-win-x64.zip` or
+`WizardsAndWarriorsEnhanced-Workshop-1.1.1-linux-x64.tar.gz` from the
 [releases page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/releases) and unpack it into Enhanced's folder
 (it needs Enhanced 1.1 or later): [docs/WORKSHOP.md](docs/WORKSHOP.md) shows it with pictures,
 [docs/TRANSLATING.md](docs/TRANSLATING.md) is the step-by-step guide. A translation made for the original game that coded its letters

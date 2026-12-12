@@ -98,6 +98,12 @@ console window of their own for the messages. The log file has them in every cas
 The headless host plays a report's recording: `WW.Host.Headless --replay-report <report zip or recording.wwrec> --game <game folder copy>`.
 It prints whether each checkpoint (every 300 frames) held (`replay: same`, exit code 0) or where the replay differs (`replay: different`, exit
 code 3); a game that fails where it failed for you prints that error. Another build's recording is refused (`--any-build` plays it anyway).
+A recording names the packs the session played: each mod's and the language pack's id, version and a hash of its content, and a mod's rules
+(the report holds none of their files). `--packs DIR` gives the replay a folder laid out as the game's `packs` (with `mods` and `languages`;
+several joined by the system's path separator), and each walk plays the mods its save names, as the game does. A recorded mod not found
+there, refused, or of another version or content is said plainly and refuses the replay (`--any-packs` plays it anyway). A language pack
+changes only what is drawn: the replay says so and plays without it. A recording made before 1.1.1 names no pack: `--mods ID,...` names its
+mods. A scripted run reads the mods of `--packs DIR` too (a test's modded session).
 `--report-at N` makes a scripted run pack a report after N frames of a walk.
 
 To a glitch mark: `WW.Host.Headless --replay-report <report zip> --game <game folder copy> --mark N` plays the recording to the frame of mark N,

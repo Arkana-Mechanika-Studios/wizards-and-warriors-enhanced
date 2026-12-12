@@ -31,6 +31,36 @@ public sealed record RecordingHeader
 
     /// <summary>Why the recording cannot be replayed from its start (a walk begun from new-game screens), or empty.</summary>
     [JsonPropertyName("notReplayable")] public string NotReplayable { get; init; } = "";
+
+    /// <summary>
+    /// The packs the session played: the mods its walks played and the language pack it drew in (each its id, version and content hash), so that a replay plays
+    /// the same mods. None in a recording made before 1.1.1, or of a session without packs.
+    /// </summary>
+    [JsonPropertyName("packs")] public IReadOnlyList<RecordedPack> Packs { get; init; } = [];
+}
+
+/// <summary>A pack a recorded session played: what a replay must find among its packs to play the same game.</summary>
+/// <param name="Kind">"mod" or "language".</param>
+/// <param name="Id">The pack's id (its manifest's).</param>
+/// <param name="Version">The pack's version.</param>
+/// <param name="Sha256">The SHA-256 of the pack's content (its files' paths and bytes, in order), lower-case hex: the same pack as a folder or a zip.</param>
+/// <param name="Rules">The rule parameters a mod sets, each "key=value" ("skillPicks=IntelligenceAndLevel"); none for a language pack.</param>
+// new: not in the original; the packs of a recording
+public sealed record RecordedPack(
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("id")] string Id,
+    [property: JsonPropertyName("version")] string Version,
+    [property: JsonPropertyName("sha256")] string Sha256,
+    [property: JsonPropertyName("rules")] IReadOnlyList<string> Rules)
+{
+    /// <summary>The kind of a mod pack.</summary>
+    public const string ModKind = "mod";
+
+    /// <summary>The kind of a language pack.</summary>
+    public const string LanguageKind = "language";
+
+    /// <summary>The pack in a line: "ludmeister 1.1 (SHA-256 1234abcd...)".</summary>
+    public override string ToString() => Id + (Version.Length > 0 ? " " + Version : "") + (Sha256.Length > 0 ? $" (SHA-256 {Sha256[..Math.Min(16, Sha256.Length)]}...)" : "");
 }
 
 /// <summary>

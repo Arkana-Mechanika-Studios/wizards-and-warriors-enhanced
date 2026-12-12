@@ -197,6 +197,28 @@ public sealed class InterfaceAssets(IGameFiles files)
         }
     }
 
+    /// <summary>
+    /// The picture a file of 24 bits a pixel makes as the interface loads it (with <paramref name="mask"/> (0xRRGGBB), that colour see-through), its colours
+    /// as the file has them; null when it is not such a bitmap (a picture of another format, or of 8 bits, whose colours a palette elsewhere gives).
+    /// </summary>
+    // new: not in the original; the keyboard-coded translation converter's reading of a translation's pictures (rewrite/packaging/the project's design notes)
+    public static TextureImage? TrueColourPicture(byte[] file, string what, int? mask)
+    {
+        if (!RgbPictureReader.IsTrueColour(file))
+        {
+            return null;
+        }
+        try
+        {
+            var picture = RgbPictureReader.Read(file, what, mask);
+            return new TextureImage(picture.Width, picture.Height, picture.Rgba);
+        }
+        catch (ContentFormatException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>A mouse pointer's file; null if missing or unreadable.</summary>
     public PointerImage? Pointer(string path)
     {

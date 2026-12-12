@@ -101,6 +101,18 @@ public sealed class WorkshopModelTests : IDisposable
     }
 
     [Fact]
+    public void ThePackListNamesAPacksPictures()
+    {
+        var pack = _packs.Make("ru");
+        Assert.Empty(PackList.Summary(pack)!.Pictures);
+        Directory.CreateDirectory(Path.Combine(pack, "textures", "config"));
+        File.WriteAllBytes(Path.Combine(pack, "textures", "config", "CFG_GFX.png"), [0]);
+        File.WriteAllBytes(Path.Combine(pack, "textures", "exit_up.png"), [0]);
+        File.WriteAllText(Path.Combine(pack, "textures", "notes.txt"), "");
+        Assert.Equal(["config/cfg_gfx", "exit_up"], PackList.Summary(pack)!.Pictures);
+    }
+
+    [Fact]
     public void EverySampleOfTheShelfLoadsAndPassesTheCheck()
     {
         var shelf = PackList.SamplesFolder(AppContext.BaseDirectory);

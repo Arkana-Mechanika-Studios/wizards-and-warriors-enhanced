@@ -20,6 +20,9 @@ public sealed class WeaponChoice(CreatureTable table, ObjectWorld world, Party p
     /// <summary>What the tests answer: the weapon fits, or it does not.</summary>
     public const int Fits = 0, Unfit = -1;
 
+    /// <summary>The member's ready slots (<see cref="PartyMember.Ready"/>) of its hand's weapon and of its second weapon.</summary>
+    public const int HandSlot = Hand, SecondHandSlot = SecondHand;
+
     private const int NoSlot = -1;
     private const int Hand = 0, SecondHand = 2, AmmunitionSlot = 4, OffHand = 1, Belt = 3;
     private const int Fists = 56, WornWeapon = 66, WornBow = 67, FirstPouch = 68, LastPouch = 70;

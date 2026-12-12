@@ -1,11 +1,11 @@
 namespace WW.HostApi;
 
 /// <summary>
-/// The walk's key commands beyond the buttons (<see cref="FrameInput.Commands"/>), as the player's key map names them: two that a key's press gives once and
-/// three that hold while their key is held.
+/// The walk's key commands beyond the buttons (<see cref="FrameInput.Commands"/>), as the player's key map names them: three that a key's press gives once
+/// and three that hold while their key is held.
 /// </summary>
 // new: replaces the console commands the original binds to p, w, Tab and the keypad's + and - (KeyboardOptions_SetDefaults_, config.c); its r (viewres)
-// has no flag: the product's renderer has no half-size view
+// has no flag: the product's renderer has no half-size view; the attack key is ours
 [Flags]
 public enum WalkCommands : byte
 {
@@ -26,4 +26,10 @@ public enum WalkCommands : byte
 
     /// <summary>The farther view's key is held (the original's keypad +, <c>+viewdistout</c>): the view distance grows by a tile a frame, to 16.</summary>
     ViewDistanceOut = 1 << 4,
+
+    /// <summary>
+    /// The attack key went down this frame (ours; the original has none): the steered member acts as a left click in the view would, on the creature under the
+    /// pointer, else on the nearest hostile creature in reach in front of it.
+    /// </summary>
+    Attack = 1 << 5,
 }

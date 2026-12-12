@@ -33,7 +33,7 @@ internal sealed partial class SkinPainter
         }
         if (panel.Mana is { } second && SecondBar(member) is { Most: > 0 } v)
         {
-            Bar(canvas, place, second, v.Now, v.Most, e);
+            SecondBarOf(canvas, place, second, member, v, e);
         }
         // the values under the veil (icons, labels), then the veil, then the blow's number and its splatter (CheckSplatter_ comes last)
         bool Blow(string value) => value == DamageValue;
@@ -66,26 +66,62 @@ internal sealed partial class SkinPainter
         }
         if (panel.Mana is { } second && SecondBar(member) is { Most: > 0 } v)
         {
-            Bar(canvas, place, second with { X = box.ManaX, Y = 0 }, v.Now, v.Most, at);
+            SecondBarOf(canvas, place, second with { X = box.ManaX, Y = 0 }, member, v, at);
         }
         Values(canvas, place, skin.SteeredLabels, skin.SteeredIcons, member.Values, 0, 0);
     }
 
+    // the second bar: the original's picture, amber while it shows the stamina in the enhanced look (ours: the user's choice of 2026-12-12, issue #3); its
+    // help line where the pointer rests on it ("Stamina 38/40", "Mana (Fire) 12/30"), the school's name in the language pack's words
+    private void SecondBarOf(ICanvas canvas, UiPlacement place, BarSkin bar, MemberPanel member, (int Now, int Most) v, Element e)
+    {
+        var stamina = member.SecondBarMost > 0 && member.SecondBarSchool is null;
+        var area = Bar(canvas, place, bar, v.Now, v.Most, e, amber: stamina && AmberStamina);
+        if (member.SecondBarMost <= 0 || area is not { } spot)
+        {
+            return;
+        }
+        var (now, most) = (v.Now.ToString(CultureInfo.InvariantCulture), v.Most.ToString(CultureInfo.InvariantCulture));
+        _barTips.Add((spot, stamina ? Texts.Of(StaminaTip, now, most) : Texts.Of(ManaTip, _writer.Shown(member.SecondBarSchool!), now, most)));
+    }
+
+    // the bars' help lines' keys of our own words
+    internal const string StaminaTip = "panel.bar.stamina", ManaTip = "panel.bar.mana";
+
+    /// <summary>
+    /// The second bar is drawn amber while it shows the stamina (the interface look <c>enhanced</c>, live); off, it keeps the original's blue whatever it shows.
+    /// </summary>
+    public bool AmberStamina { get; set; }
+
+    /// <summary>Our own words (the bars' help lines), a language pack's over a translation's; English without them.</summary>
+    public Runner.Menus.MenuTexts Texts { get; set; } = Runner.Menus.MenuTexts.English;
+
+    // the second bars drawn this picture and their help lines, for the tooltip
+    private readonly List<(Element Spot, string Text)> _barTips = [];
+
+    /// <summary>The second bars the last picture drew, each with its help line: for the checks.</summary>
+    internal IReadOnlyList<(Element Spot, string Text)> BarTips => _barTips;
+
     // orig: PCPartyBox_ (d6pc.c): v = 56 * now / most; the empty picture's top 56 - v rows, then the full (or the ramp's) picture's last v rows;
-    // the ramp's picture is 5 - (v - 6) / 11 clamped to 1..5 (1 the fullest)
-    private void Bar(ICanvas canvas, UiPlacement place, BarSkin bar, int now, int most, Element e)
+    // the ramp's picture is 5 - (v - 6) / 11 clamped to 1..5 (1 the fullest); the bar's place on the screen (null when its pictures are missing)
+    private Element? Bar(ICanvas canvas, UiPlacement place, BarSkin bar, int now, int most, Element e, bool amber = false)
     {
         var v = Math.Clamp(BarRows * Math.Max(0, now) / most, 0, BarRows);
         var ramp = bar.Ramp ? Math.Clamp(5 - ((v - 6) / 11), 1, 5) : 1;
         var (x, y) = (e.Left + bar.X, e.Top + bar.Y);
-        if (pictures.Picture(bar.Empty) is { } empty && v < BarRows)
+        var empty = pictures.Picture(bar.Empty);
+        if (empty is not null && v < BarRows)
         {
             Draw(canvas, place, empty with { Height = Math.Min(empty.Height, BarRows - v) }, x, y);
         }
-        if (pictures.Picture(bar.Full, ramp) is { } full && v > 0)
+        var full = pictures.Picture(bar.Full, ramp);
+        if (full is not null && v > 0)
         {
             var rows = Math.Min(v, full.Height);
-            Draw(canvas, place, full with { Y = full.Y + full.Height - rows, Height = rows }, x, y + BarRows - rows);
+            var shown = amber ? pictures.Amber(full) : full;
+            Draw(canvas, place, shown with { Y = shown.Y + shown.Height - rows, Height = rows }, x, y + BarRows - rows);
         }
+        var width = (full ?? empty)?.Width ?? 0;
+        return width <= 0 ? null : new Element("Bar", 0, "Picture", x, y, x + width - 1, y + BarRows - 1, "", false, false);
     }
 }

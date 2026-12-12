@@ -33,6 +33,9 @@ public static class RgbPictureReader
     public static bool IsRgb(ReadOnlySpan<byte> file) =>
         file.Length >= HeaderEnd && file[0] == (byte)'B' && file[1] == (byte)'M' && BinaryPrimitives.ReadUInt16LittleEndian(file[BitsOffset..]) is 24 or 8 or 32;
 
+    /// <summary>True if the file is a bitmap of 24 bits a pixel: the interface's pictures (the original's 16-bit loads read only these).</summary>
+    public static bool IsTrueColour(ReadOnlySpan<byte> file) => IsRgb(file) && BinaryPrimitives.ReadUInt16LittleEndian(file[BitsOffset..]) == 24;
+
     /// <summary>Reads a 24-bit uncompressed bitmap; with <paramref name="mask"/> (0xRRGGBB) its pixels of that colour are see-through.</summary>
     /// <exception cref="ContentFormatException">Not such a file.</exception>
     public static RgbPicture Read(ReadOnlyMemory<byte> file, string what, int? mask = null)

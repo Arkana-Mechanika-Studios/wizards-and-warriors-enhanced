@@ -18,6 +18,18 @@ internal sealed partial class SkinPainter
     private void BookOver(ScreenKind kind) =>
         _book = kind != ScreenKind.Options ? null : _book ?? (_world ? _lastWorld : _under is { Name: nameof(ScreenKind.TownHub) } hub ? hub : null);
 
+    /// <summary>
+    /// A text's width on the book's page of ours as it is drawn (the pack's words for it, looked up uncounted, in the drop list's text style: HD where the
+    /// lettering is), in the 640 x 480 screen's pixels: the book lays its page out for the shown words (<c>OptionsBook.ShownWidth</c>).
+    /// </summary>
+    public int BookTextWidth(string text)
+    {
+        var style = pictures.Skin.Screens.GetValueOrDefault(nameof(ScreenKind.Options))?.Elements
+            .FirstOrDefault(r => r.Text is not null && r.Matches("Text", (int)WW.Core.Screens.OptionsText.DropBox, nameof(ScreenElementKind.Text)))?.Text;
+        // looked up without being counted: a choice not shown (a driver's name) is no text the player saw in English
+        return _writer.Measure(style is null ? null : pictures.Font(style.Font), Language?.Overlay.Try(text) ?? text, style?.HdSize ?? 0);
+    }
+
     private void BookUnder(ICanvas canvas, UiPlacement place, ScreenKind kind)
     {
         if (kind != ScreenKind.Options || _book is not { } under)

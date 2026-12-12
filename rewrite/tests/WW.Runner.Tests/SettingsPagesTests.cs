@@ -30,7 +30,7 @@ public sealed class SettingsPagesTests
             "Tooltip delay", "Rules for new games"], Labels("Gameplay"));
         Assert.Equal(SoundSettings.Names, Labels("Sound"));
         Assert.Equal(["Forward", "Back", "Step left", "Step right", "Turn left", "Turn right", "Look up", "Look down", "Run", "Jump", "Pass", "Time key", "Disarm",
-            "Menu", "Centre view", "Override", "Distance in", "Distance out", "Up-down axis", "Pause", "Dialog window", "Talk", "Fight", "Magic", "Steal", "Use",
+            "Menu", "Centre view", "Override", "Distance in", "Distance out", "Up-down axis", "Pause", "Dialog window", "Talk", "Fight", "Attack", "Magic", "Steal", "Use",
             "Carry", "Automap", "Open settings", "Switch look"], Labels("Keys"));
         // the key rows bind the map's own action ids
         Assert.Equal(KeySettings.Actions.Except(["ViewResolution"]), SettingRows.Of(SettingRows.Pages.ToList().IndexOf("Keys")).Select(r => r.KeyAction));

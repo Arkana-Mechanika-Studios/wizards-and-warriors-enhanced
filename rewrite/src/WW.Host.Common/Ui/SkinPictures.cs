@@ -39,6 +39,7 @@ internal sealed class SkinPictures(Skin skin, InterfaceAssets game)
     private readonly Dictionary<string, TextureImage?> _images = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _missing = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<SkinImage, SkinImage> _shades = [];
+    private readonly Dictionary<TextureImage, TextureImage> _ambers = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<(int Width, int Height), SkinImage> _ghosts = [];
     private static readonly (byte R, byte G, byte B) GhostColour = (139, 141, 139);
 
@@ -109,6 +110,33 @@ internal sealed class SkinPictures(Skin skin, InterfaceAssets game)
         _shades[icon] = made;
         return made;
     }
+
+    /// <summary>
+    /// A picture in amber: each pixel's brightest channel becomes the amber's brightness, its alpha kept (a mod's finer picture too); made once an image. The
+    /// stamina's bar in the enhanced look (the original's mana picture, which it shares).
+    /// </summary>
+    // new: our own colouring of the original's bar picture (hp5bar6), the user's choice of 2026-12-12 (GitHub issue #3)
+    public SkinImage Amber(SkinImage picture) => picture with { Image = Amber(picture.Image) };
+
+    private TextureImage Amber(TextureImage image)
+    {
+        if (_ambers.TryGetValue(image, out var made))
+        {
+            return made;
+        }
+        var rgba = new byte[image.Rgba.Length];
+        for (var i = 0; i + 3 < rgba.Length; i += 4)
+        {
+            int bright = Math.Max(image.Rgba[i], Math.Max(image.Rgba[i + 1], image.Rgba[i + 2]));
+            (rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]) = ((byte)bright, (byte)(bright * AmberGreen / 256), (byte)(bright * AmberBlue / 256), image.Rgba[i + 3]);
+        }
+        made = new TextureImage(image.Width, image.Height, rgba) { Detail = image.Detail is { } detail ? Amber(detail) : null };
+        _ambers[image] = made;
+        return made;
+    }
+
+    // the amber's green and blue for a red of 256: about (255, 176, 32), the glow of a lamp's flame
+    private const int AmberGreen = 176, AmberBlue = 32;
 
     /// <summary>
     /// The picture of a key, with <paramref name="number"/> filled into a numbered file (<c>{0}</c>); for a movie (the town's panorama) <paramref name="number"/>

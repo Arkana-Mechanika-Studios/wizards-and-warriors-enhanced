@@ -66,6 +66,22 @@ public sealed class KeyboardTranslationTests : IDisposable
     }
 
     [Fact]
+    public void ALetterCodeBetweenTwoDigitsIsKeptAsWritten()
+    {
+        // made-up words; the table names 'x' as ч (a Russian translation's fonts draw ч on it)
+        var table = KeyboardLetters.Parse(Table + "ч = x\nв = d\n", out _);
+        Assert.Equal("зол 1024x768", table.Decode("str:4007", "pjk 1024x768"));
+        Assert.Equal("{0} 640x480", table.Decode("ww:menus.x", "{0} 640x480"));
+        // not right between two digits: read through the table as before
+        Assert.Equal("8ч чв 1024 ч 768 %dч%d", table.Decode("str:1", "8x xd 1024 x 768 %dx%d"));
+        Assert.Equal("ч1", table.Decode("str:1", "x1"));
+        Assert.True(KeyboardLetters.BetweenDigits("1x2", 1));
+        Assert.False(KeyboardLetters.BetweenDigits("1;2", 1));
+        Assert.False(KeyboardLetters.BetweenDigits("x2", 0));
+        Assert.False(KeyboardLetters.BetweenDigits("1x", 1));
+    }
+
+    [Fact]
     public void TheConverterWritesAPackOfTheTranslationsOwnTexts()
     {
         var (game, coded, letters) = MadeUp();
@@ -203,6 +219,10 @@ public sealed class KeyboardTranslationTests : IDisposable
         Assert.Empty(converted.Unknown);
         // the table leaves out three codes the translation also writes letters with, inside words
         Assert.Subset(new HashSet<char> { '`', '\\', '}' },converted.Unmapped.Values.SelectMany(c => c).ToHashSet());
+        // the graphics list's sizes keep their 'x' between the digits (not the letter its fonts drew there)
+        Assert.Contains(converted.Texts, t => t.Text.Contains("1024x768", StringComparison.Ordinal));
+        Assert.DoesNotContain(converted.Texts, t => Enumerable.Range(1, Math.Max(0, t.Text.Length - 2))
+            .Any(i => char.IsAsciiDigit(t.Text[i - 1]) && t.Text[i] > '~' && char.IsAsciiDigit(t.Text[i + 1])));
         // the table guessed from its fonts and its texts' letter counts: every letter of the translator's (without the counts: е and о swapped, б as Ё)
         var english = GameTexts.Read(files).ToDictionary(t => t.Key, t => t.English, StringComparer.Ordinal);
         var uses = KeyboardFontLetters.Uses(GameTexts.Read(translation).Where(t => english.GetValueOrDefault(t.Key) != t.English).Select(t => (t.Key, t.English)));

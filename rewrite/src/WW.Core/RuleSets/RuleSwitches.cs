@@ -406,6 +406,10 @@ public static class RuleSwitches
         new("8.6, Q2, G7", "Gareth's dream scene is missing; the opening scene plays only once", NoteGroup.FixedInBoth,
             "the original plays the guide's scene in the first new game only; every new game plays it"),
         new("5.17", "The master volume does not change the music", NoteGroup.FixedInBoth, "the master volume sets the music's volume too"),
+        new("I3-hang", "The game stops in a fight against a Rogue Leader", NoteGroup.FixedInBoth,
+            "an arrow stuck in a member or a creature stayed on the ground's list of its place; when it fell out (a heal, the member's sheet opened, a death) it was filed there again and the game went round that list for ever; it now leaves the list when it sticks, as in the original"),
+        new("I3-heal", "A heal's line is missing from the fight's messages", NoteGroup.FixedInBoth,
+            "a heal's, a cure's or an affliction's line waited until the next damaging spell; it is shown when the spell lands, as the original sends it"),
         new("Q9", "The Isle of Sands quest can be done only by climbing a tree or by killing Oakenmir", NoteGroup.Design,
             "Oakenmir's own script sends an evil party away (\"Begone\")"),
         new("G9", "The Monkey Key is lost when the Inquisitor is crushed", NoteGroup.Design, "the key is the Inquisitor's death drop and always falls where he dies"),
@@ -437,6 +441,11 @@ public static class RuleSwitches
         new("G3, A4, 192", "Xydusa lured into a lift, crates stacked under a portcullis, Reset Adventures as a new game plus", NoteGroup.Design,
             "the player's own tactics, as the game allows them; Reset Adventures is offered for playing again"),
         new("154", "A lift sticks half the time", NoteGroup.Design, "a ride takes about 26 seconds, and a pull during the ride does nothing, as in the original"),
+        new("I3-mana", "Switching from Magic to Weapon refills the mana bar", NoteGroup.Design,
+            "the second bar shows the readied spell's school's mana only while a spell is readied, and the stamina otherwise, as the original's party panel does; "
+            + "our help line over the bar now says which (\"Stamina 38/40\", \"Mana (Fire) 12/30\"), and the enhanced look draws the stamina amber"),
+        new("I3-key", "No key to attack", NoteGroup.Design, "the original has none: in the fight mode a click on a creature attacks it; "
+            + "we added one in both modes, Attack (F): a click's order on the creature under the pointer, else on the nearest foe in reach in front"),
         new("127", "Trolls walk into damaged walls", NoteGroup.NotReproduced, "no place is known"),
         new("145", "The vat in the Colosseum counts as above the water", NoteGroup.NotReproduced, "no place is known"),
         new("147", "Creatures' models reach into doors and altars", NoteGroup.NotReproduced, "no place is known"),

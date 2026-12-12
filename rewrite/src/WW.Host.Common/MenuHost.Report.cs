@@ -11,6 +11,13 @@ internal sealed partial class MenuHost
     /// <summary>The settings of the walk now as the recording keeps them: without the folders' places.</summary>
     private string RecordedSettings() => GameSettingsJson.ToJson(GameSettingsJson.WithoutPaths(_settings));
 
+    // the recording begins the walk's run of frames with the settings it plays and notes the packs it plays
+    private void WalkBegan(Runner.Walk.WalkGame game)
+    {
+        _recorder.WalkBegan(RecordedSettings(), game.ShowsLoading);
+        NotePacks(game.Files);
+    }
+
     /// <summary>
     /// A scripted run (<c>--report-at N</c>) makes the report after N frames of a walk, as Ctrl-F12 would (no box: nobody is there to close it); <c>tN</c> after N turns
     /// of the host's loop outside the walk.
@@ -25,6 +32,7 @@ internal sealed partial class MenuHost
         {
             Say("report: no picture to attach yet (nothing is drawn)");
         }
+        NotePacks(_session?.Game.Files);
         var line = ReportMaker.MakeInGame(_settingsPath, _recorder, picture is { } shot ? PngWriter.Encode(shot.Width, shot.Height, shot.Rgba) : null, _run,
             _session?.Game.RulesLine);
         Console.WriteLine("report: " + line);
@@ -40,6 +48,7 @@ internal sealed partial class MenuHost
     /// <summary>The run failed: its recording is kept beside the logs, for the report the launcher offers.</summary>
     public void KeepCrashRecording()
     {
+        NotePacks(_session?.Game.Files);
         try
         {
             SafeFile.Write(ReportMaker.CrashRecordingPath(_settingsPath), _recorder.Snapshot().ToBytes());

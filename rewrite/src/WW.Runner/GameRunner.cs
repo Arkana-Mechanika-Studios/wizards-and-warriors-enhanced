@@ -100,9 +100,12 @@ public sealed class GameRunner : IFrameSource, IDisposable
         }
         _stopping = true;
         _gameMayRun.Release();
-        // a hung game cannot be stopped from outside; its thread is a background thread, so it does not keep the process alive.
-        // The semaphores are not disposed: a late release from that thread must find them usable.
-        _thread.Join(_hostTimeout);
+        // a hung game cannot be stopped from outside; its thread is a background thread, so it does not keep the process alive, and waiting for it again
+        // would only hold the host up. The semaphores are not disposed: a late release from that thread must find them usable.
+        if (!_hung)
+        {
+            _thread.Join(_hostTimeout);
+        }
     }
 
     // The game thread: the game's main, then the end frame; any exception becomes the host's failure, and the host is always woken.

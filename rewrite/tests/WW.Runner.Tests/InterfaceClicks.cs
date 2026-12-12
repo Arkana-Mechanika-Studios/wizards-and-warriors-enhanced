@@ -9,8 +9,8 @@ namespace WW.Runner.Tests;
 // new: the tests' player of the interface that replaced the walk's stand-in keys (the fight key, the item key, the answer keys)
 internal static class InterfaceClicks
 {
-    /// <summary>The balls by mode: the fight's, the use's, the talk's.</summary>
-    public const int Fight = 0, Use = 3, Talk = 4, Guard = 5;
+    /// <summary>The balls by mode: the fight's, the magic's, the use's, the talk's.</summary>
+    public const int Fight = 0, Magic = 1, Use = 3, Talk = 4, Guard = 5;
 
     /// <summary>A frame whose left click falls on a mode ball.</summary>
     public static FrameInput Ball(uint frame, uint ms, int mode)

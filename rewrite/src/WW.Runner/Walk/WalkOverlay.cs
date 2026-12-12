@@ -137,6 +137,9 @@ public sealed record MemberPanel(string Name, int HitPoints, int MaxHitPoints, b
     /// <inheritdoc cref="SecondBar"/>
     public int SecondBarMost { get; init; }
 
+    /// <summary>The readied spell's school's name (the game's text) while the second bar shows its points; null while it shows the stamina.</summary>
+    public string? SecondBarSchool { get; init; }
+
     /// <summary>The dead portrait's number (<c>portrait/PCDEADnn.BMP</c>, GetDeadPortraitNum_) when the member is dead, else -1.</summary>
     public int DeadPortrait { get; init; } = -1;
 

@@ -1277,6 +1277,18 @@
       ]
     },
     {
+      "key": "str:2718",
+      "english": 180,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "creation-skills",
+        "creation-skills-first"
+      ]
+    },
+    {
       "key": "str:2720",
       "english": 167,
       "room": 305,
@@ -1342,6 +1354,48 @@
         "levelup-skills-scrolled",
         "levelup-spells",
         "levelup-spells-school"
+      ]
+    },
+    {
+      "key": "str:2738",
+      "english": 139,
+      "room": 200,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "creation-abilities",
+        "creation-abilities-spent",
+        "creation-abilities-will",
+        "creation-name",
+        "creation-name-typed",
+        "creation-skills",
+        "creation-skills-first",
+        "creation-spells",
+        "creation-spells-page",
+        "creation-spells-school",
+        "levelup-ball",
+        "sheet-inventory",
+        "sheet-itembox",
+        "sheet-itembox-scroll",
+        "sheet-journal-characters",
+        "sheet-journal-entry",
+        "sheet-journal-entry-next",
+        "sheet-journal-quests",
+        "sheet-map-marker",
+        "sheet-map-typing",
+        "sheet-map-zoom",
+        "sheet-skills-many",
+        "sheet-skills-scrolled",
+        "sheet-spells-school",
+        "sheet-tab1",
+        "sheet-tab2",
+        "sheet-tab3",
+        "sheet-tab4",
+        "sheet-tab5",
+        "sheet-text-page",
+        "town-sheet",
+        "town-sheet-rename"
       ]
     },
     {
@@ -1426,18 +1480,6 @@
       "args": null,
       "screens": [
         "levelup-points"
-      ]
-    },
-    {
-      "key": "str:2749",
-      "english": 180,
-      "room": 352,
-      "windowed": false,
-      "font": "request",
-      "args": null,
-      "screens": [
-        "creation-skills",
-        "creation-skills-first"
       ]
     },
     {
@@ -1797,7 +1839,7 @@
     {
       "key": "str:3000",
       "english": 55,
-      "room": 46,
+      "room": 68,
       "windowed": false,
       "font": "caption",
       "args": null,
@@ -1832,7 +1874,7 @@
     {
       "key": "str:4001",
       "english": 18,
-      "room": 31,
+      "room": 70,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -1844,7 +1886,7 @@
     {
       "key": "str:4002",
       "english": 22,
-      "room": 31,
+      "room": 70,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -1856,7 +1898,7 @@
     {
       "key": "str:4004",
       "english": 36,
-      "room": 45,
+      "room": 70,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -1868,7 +1910,7 @@
     {
       "key": "str:4006",
       "english": 88,
-      "room": 97,
+      "room": 150,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -1880,7 +1922,7 @@
     {
       "key": "str:4008",
       "english": 24,
-      "room": 27,
+      "room": 38,
       "windowed": false,
       "font": "caption",
       "args": null,
@@ -1894,7 +1936,7 @@
     {
       "key": "str:4009",
       "english": 21,
-      "room": 27,
+      "room": 38,
       "windowed": false,
       "font": "caption",
       "args": null,
@@ -1910,7 +1952,7 @@
     {
       "key": "str:4026",
       "english": 62,
-      "room": 51,
+      "room": 74,
       "windowed": false,
       "font": "caption",
       "args": null,
@@ -1922,7 +1964,7 @@
     {
       "key": "str:4033",
       "english": 59,
-      "room": 71,
+      "room": 244,
       "windowed": false,
       "font": "caption",
       "args": null,
@@ -1934,7 +1976,7 @@
     {
       "key": "str:4039",
       "english": 24,
-      "room": 33,
+      "room": 54,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -2482,7 +2524,7 @@
       ]
     },
     {
-      "key": "str:5076",
+      "key": "str:5075",
       "english": 152,
       "room": 246,
       "windowed": false,
@@ -2681,48 +2723,6 @@
       ]
     },
     {
-      "key": "str:7603",
-      "english": 139,
-      "room": 200,
-      "windowed": false,
-      "font": "caption",
-      "args": null,
-      "screens": [
-        "creation-abilities",
-        "creation-abilities-spent",
-        "creation-abilities-will",
-        "creation-name",
-        "creation-name-typed",
-        "creation-skills",
-        "creation-skills-first",
-        "creation-spells",
-        "creation-spells-page",
-        "creation-spells-school",
-        "levelup-ball",
-        "sheet-inventory",
-        "sheet-itembox",
-        "sheet-itembox-scroll",
-        "sheet-journal-characters",
-        "sheet-journal-entry",
-        "sheet-journal-entry-next",
-        "sheet-journal-quests",
-        "sheet-map-marker",
-        "sheet-map-typing",
-        "sheet-map-zoom",
-        "sheet-skills-many",
-        "sheet-skills-scrolled",
-        "sheet-spells-school",
-        "sheet-tab1",
-        "sheet-tab2",
-        "sheet-tab3",
-        "sheet-tab4",
-        "sheet-tab5",
-        "sheet-text-page",
-        "town-sheet",
-        "town-sheet-rename"
-      ]
-    },
-    {
       "key": "str:7605",
       "english": 55,
       "room": 100,
@@ -2909,6 +2909,17 @@
       ]
     },
     {
+      "key": "str:8529",
+      "english": 276,
+      "room": 352,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "town-magicshop-enchant"
+      ]
+    },
+    {
       "key": "str:8554",
       "english": 251,
       "room": 352,
@@ -2966,14 +2977,14 @@
       ]
     },
     {
-      "key": "str:8561",
-      "english": 276,
+      "key": "str:8563",
+      "english": 261,
       "room": 352,
       "windowed": false,
       "font": "request",
       "args": null,
       "screens": [
-        "town-magicshop-enchant"
+        "town-temple-bless"
       ]
     },
     {
@@ -2985,17 +2996,6 @@
       "args": null,
       "screens": [
         "town-mageguild-training"
-      ]
-    },
-    {
-      "key": "str:8599",
-      "english": 261,
-      "room": 352,
-      "windowed": false,
-      "font": "request",
-      "args": null,
-      "screens": [
-        "town-temple-bless"
       ]
     },
     {
@@ -3059,17 +3059,7 @@
       "args": null,
       "screens": [
         "brimloch-dojo-buy-item",
-        "brimloch-shipyard-buy-item"
-      ]
-    },
-    {
-      "key": "str:8630",
-      "english": 215,
-      "room": 352,
-      "windowed": false,
-      "font": "request",
-      "args": null,
-      "screens": [
+        "brimloch-shipyard-buy-item",
         "town-magicshop-buy-item"
       ]
     },
@@ -3086,7 +3076,7 @@
       ]
     },
     {
-      "key": "str:8635",
+      "key": "str:8634",
       "english": 213,
       "room": 352,
       "windowed": false,
@@ -3570,6 +3560,17 @@
       ]
     },
     {
+      "key": "ww:book.key.f",
+      "english": 11,
+      "room": 118,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
+      ]
+    },
+    {
       "key": "ww:book.key.f1",
       "english": 17,
       "room": 118,
@@ -3819,7 +3820,7 @@
     {
       "key": "ww:book.row.brightness",
       "english": 60,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "names",
       "args": null,
@@ -3832,7 +3833,7 @@
     {
       "key": "ww:book.row.cardDriver",
       "english": 64,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3844,7 +3845,7 @@
     {
       "key": "ww:book.row.fullScreen",
       "english": 74,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "names",
       "args": null,
@@ -3857,7 +3858,7 @@
     {
       "key": "ww:book.row.helpDelay",
       "english": 58,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3869,7 +3870,7 @@
     {
       "key": "ww:book.row.helpTexts",
       "english": 59,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3881,7 +3882,7 @@
     {
       "key": "ww:book.row.interface",
       "english": 54,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3893,7 +3894,7 @@
     {
       "key": "ww:book.row.mouseLook",
       "english": 59,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3905,7 +3906,7 @@
     {
       "key": "ww:book.row.mouseSpeed",
       "english": 66,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3917,7 +3918,7 @@
     {
       "key": "ww:book.row.renderer",
       "english": 48,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3929,7 +3930,7 @@
     {
       "key": "ww:book.row.sideBands",
       "english": 70,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "names",
       "args": null,
@@ -3942,7 +3943,7 @@
     {
       "key": "ww:book.row.smoothing",
       "english": 54,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3954,7 +3955,7 @@
     {
       "key": "ww:book.row.townView",
       "english": 73,
-      "room": 73,
+      "room": 99,
       "windowed": false,
       "font": "names",
       "args": null,
@@ -3967,7 +3968,7 @@
     {
       "key": "ww:book.row.verticalSync",
       "english": 75,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -3979,7 +3980,7 @@
     {
       "key": "ww:book.row.windowSize",
       "english": 83,
-      "room": 73,
+      "room": 102,
       "windowed": false,
       "font": "names",
       "args": null,
@@ -4012,7 +4013,7 @@
     {
       "key": "ww:book.value.cardDriver.automatic",
       "english": 54,
-      "room": 73,
+      "room": 178,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -4024,7 +4025,7 @@
     {
       "key": "ww:book.value.interface.sharp",
       "english": 30,
-      "room": 74,
+      "room": 191,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -4036,7 +4037,7 @@
     {
       "key": "ww:book.value.mouseLook.0",
       "english": 72,
-      "room": 81,
+      "room": 178,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -4048,7 +4049,7 @@
     {
       "key": "ww:book.value.renderer.gpu",
       "english": 76,
-      "room": 85,
+      "room": 178,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -4060,7 +4061,7 @@
     {
       "key": "ww:book.value.sideBands.blurred",
       "english": 41,
-      "room": 50,
+      "room": 191,
       "windowed": false,
       "font": "note",
       "args": null,
@@ -4072,13 +4073,24 @@
     {
       "key": "ww:book.value.townView.edges",
       "english": 89,
-      "room": 98,
+      "room": 191,
       "windowed": false,
       "font": "note",
       "args": null,
       "screens": [
         "options-ours",
         "options-reset-warning"
+      ]
+    },
+    {
+      "key": "ww:keys.Attack.name",
+      "english": 39,
+      "room": 117,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-2-keys"
       ]
     },
     {
@@ -5048,7 +5060,7 @@
     {
       "key": "ww:settings.value.milliseconds",
       "english": 59,
-      "room": 53,
+      "room": 191,
       "windowed": false,
       "font": "caption",
       "args": null,

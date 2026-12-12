@@ -4,5 +4,6 @@
     <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
     <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
     <ProjectReference Include="..\WW.Recording\WW.Recording.csproj" />
+    <ProjectReference Include="..\WW.Host.Common\WW.Host.Common.csproj" />
   </ItemGroup>
 </Project>

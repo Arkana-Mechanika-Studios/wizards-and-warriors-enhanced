@@ -583,7 +583,9 @@
     "key.Keypad ,": "Keypad ,",
     "key.Keypad =": "Keypad =",
     "modifier.ctrl": "Ctrl",
-    "modifier.alt": "Alt"
+    "modifier.alt": "Alt",
+    "Attack.name": "Attack",
+    "Attack.help": "Attacks the creature pointed at, else the nearest foe ahead."
   },
   "book": {
     "title": "display",
@@ -811,6 +813,7 @@
     "dialog.saveFolder": "Choose the folder for your saves",
     "source.programFolder": "the program's folder",
     "source.aboveProgram": "the folder above the program",
+    "source.insideProgram": "a folder inside the program's folder",
     "source.gogRegistration": "GOG's registration",
     "source.steamLibrary": "Steam's library",
     "source.gogDefault": "GOG's default folder",
@@ -822,7 +825,8 @@
     "notice.appData": "The program's folder cannot be written: settings and saves are in {0}.",
     "notice.settingsMoved": "Settings read once from {0}; from now on they are kept beside the program.",
     "problem.cannotStart": "The game could not start: {0}",
-    "problem.crash": "The game stopped with an error ({0}: {1}). The log is in the logs folder; the link below makes a problem report."
+    "problem.crash": "The game stopped with an error ({0}: {1}). The log is in the logs folder; the link below makes a problem report.",
+    "problem.hang": "The game got stuck in a turn and was stopped after {0} seconds. The link below makes a problem report with the session's recording. Play starts the program afresh."
   },
   "notice": {
     "modMissing": "This game was saved with the mod {0}, which {1}: it plays without it, and a save still names it.",
@@ -861,5 +865,9 @@
   },
   "item": {
     "wornShare": "(worn {0}%)"
+  },
+  "panel": {
+    "bar.stamina": "Stamina {0}/{1}",
+    "bar.mana": "Mana ({0}) {1}/{2}"
   }
 }

@@ -25,8 +25,8 @@ The Workshop is a download of its own, beside the game's, on the
 
 | System | File |
 |---|---|
-| Windows (64-bit) | `WizardsAndWarriorsEnhanced-Workshop-1.1.0-win-x64.zip` |
-| Linux (x64) | `WizardsAndWarriorsEnhanced-Workshop-1.1.0-linux-x64.tar.gz` |
+| Windows (64-bit) | `WizardsAndWarriorsEnhanced-Workshop-1.1.1-win-x64.zip` |
+| Linux (x64) | `WizardsAndWarriorsEnhanced-Workshop-1.1.1-linux-x64.tar.gz` |
 
 1. You need **Wizards & Warriors Enhanced 1.1 or later** and your own copy of the game.
 2. Unpack the Workshop's file **into Enhanced's folder**, the one with `WizardsAndWarriorsEnhanced.exe` (on Linux

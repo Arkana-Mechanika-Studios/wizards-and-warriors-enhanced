@@ -35,6 +35,9 @@ public sealed class SessionRecorder : IWalkStartNote
     private bool _active, _filesCut;
     private byte[]? _pendingSave;
     private string _notReplayable = "";
+    // the packs the session played, by kind and id, in the order first played: each described (its content hashed) once, when a snapshot first needs it
+    private readonly Dictionary<string, Lazy<RecordedPack>> _packs = new(StringComparer.Ordinal);
+    private readonly List<string> _packOrder = [];
 
     /// <summary>A recorder for a build: its program version and commit.</summary>
     public SessionRecorder(string program, string commit)
@@ -110,6 +113,22 @@ public sealed class SessionRecorder : IWalkStartNote
         }
     }
 
+    /// <summary>
+    /// A pack the session plays (a mod a walk plays, the language pack it draws in), by its kind and id; <paramref name="describe"/> gives its id, version, content
+    /// hash and rules when a snapshot first needs them (hashing a large pack waits until a report is made). A pack noted again is kept once.
+    /// </summary>
+    public void PackPlayed(string kind, string id, Func<RecordedPack> describe)
+    {
+        lock (_gate)
+        {
+            var key = kind + ":" + id;
+            if (_packs.TryAdd(key, new Lazy<RecordedPack>(describe)))
+            {
+                _packOrder.Add(key);
+            }
+        }
+    }
+
     /// <summary>The settings changed while the game plays (the settings screen, the options book): the game is given them before the next frame.</summary>
     public void SettingsChanged(string settingsJson)
     {
@@ -166,6 +185,7 @@ public sealed class SessionRecorder : IWalkStartNote
                 Header = new RecordingHeader
                 {
                     Program = _program, Commit = _commit, Frames = _frames, Walks = _walks, Cut = _tape.Full || _filesCut, NotReplayable = _notReplayable,
+                    Packs = [.. _packOrder.Select(k => _packs[k].Value)],
                 },
                 Tape = _tape.Snapshot(),
                 Files = new Dictionary<string, byte[]>(_files, StringComparer.Ordinal),

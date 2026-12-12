@@ -33,6 +33,13 @@ internal static class HostProcess
         return output;
     }
 
+    /// <summary>As <see cref="Output"/>, but any exit is the caller's: its code and the whole output (a replay that refuses or differs exits 3).</summary>
+    public static (int Code, string Output) Exited(string host, bool dummyVideo, params string[] arguments)
+    {
+        var (code, output, _) = Start(host, dummyVideo, arguments);
+        return (code, output);
+    }
+
     // one start of the host: its exit code and its output (trimmed) and error streams
     private static (int Code, string Output, string Error) Start(string host, bool dummyVideo, string[] arguments)
     {

@@ -33,11 +33,15 @@ internal static class InterfaceSkin
         drawing.Skin = new SkinPainter(new SkinPictures(skin, new InterfaceAssets(files) { AddedGlyphs = language?.Glyphs }))
         {
             Scaling = ScalingOf(display.UiScaling), TextMode = TextModeOf(display.Text), EffectsClockMs = effectsClockMs, Language = language,
+            AmberStamina = AmberStaminaOf(display),
         };
         return drawing;
     }
 
-    /// <summary>The settings a skin's drawing follows, live: the scaling, the text's lettering, the town's view, the side bands, the tooltips and their delay, the help cursors.</summary>
+    /// <summary>
+    /// The settings a skin's drawing follows, live: the scaling, the text's lettering, the town's view, the side bands, the tooltips and their delay, the help
+    /// cursors, the stamina bar's colour.
+    /// </summary>
     public static void Apply(SkinPainter? painter, Runner.Menus.GameSettings settings)
     {
         if (painter is null)
@@ -51,7 +55,11 @@ internal static class InterfaceSkin
         painter.Tooltips = settings.Interface.Tooltips;
         painter.TooltipDelayMs = settings.Interface.TooltipDelay;
         painter.HelpCursors = settings.Gameplay.HelpCursors;
+        painter.AmberStamina = AmberStaminaOf(settings.Display);
     }
+
+    /// <summary>The stamina's bar is amber in the enhanced look only: the original's look and a custom one (the original's, changed) keep its blue.</summary>
+    public static bool AmberStaminaOf(Runner.Menus.DisplaySettings display) => display.InterfaceLook == Runner.Menus.InterfaceLooks.Enhanced;
 
     /// <summary>The text mode a settings value names (<c>hd</c>, <c>hdOriginal</c> or <c>original</c>; anything else: HD, the default).</summary>
     public static TextMode TextModeOf(string value) => value switch

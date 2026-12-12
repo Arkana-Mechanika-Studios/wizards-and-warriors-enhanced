@@ -137,7 +137,9 @@ public sealed class DialogLines
                 }
                 if (fit <= 0)
                 {
-                    fit = _strMax(text, off, LineWidth);
+                    // BUG (hang, fixed in both modes): a first character wider than the line fits nothing, and the original formats the same place
+                    // forever; it takes the line alone
+                    fit = Math.Max(1, _strMax(text, off, LineWidth));
                 }
             }
             for (var j = 0; j < fit; j++)

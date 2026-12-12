@@ -285,7 +285,7 @@ public sealed partial class CreatureTurn(CreatureTable table, ObjectWorld world,
         }
     }
 
-    /// <summary>One frame of a fade: the level moves by a step when its clock runs out.</summary>
+    /// <summary>One frame of a fade: the level moves by a step when its clock runs out; a period of 0 or less steps once a frame (BUG: the original spins).</summary>
     // orig: Monster_DoFade_ (monster.c); as the original behaves; tests: WorldMoveOracleTests
     public void Fade(int mon, Creature c, WorldObject body, int ms)
     {
@@ -294,8 +294,8 @@ public sealed partial class CreatureTurn(CreatureTable table, ObjectWorld world,
         {
             return;
         }
-        var steps = 0;
-        while (c.FadeClock <= 0)
+        var steps = c.FadePeriod > 0 ? 0 : 1;
+        while (c.FadeClock <= 0 && c.FadePeriod > 0)
         {
             c.FadeClock = (short)(c.FadeClock + c.FadePeriod);
             steps++;

@@ -21,7 +21,12 @@ internal sealed partial class SkinPainter
             .MinBy(e => (e.As == DrawnAs.Empty ? 1 : 0, (e.Right - e.Left + 1) * (e.Bottom - e.Top + 1)));
 
     // a new picture is begun: the elements seen so far are dropped
-    private void BeginSeen() => _seen = KeepsElements ? [] : null;
+    // a picture begins: the elements it shows (when kept) and its second bars' help lines afresh
+    private void BeginSeen()
+    {
+        _seen = KeepsElements ? [] : null;
+        _barTips.Clear();
+    }
 
     private const string InspectFont = "dialog";
     private const int BoxPad = 4, BoxGap = 14;

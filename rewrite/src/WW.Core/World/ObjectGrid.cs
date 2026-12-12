@@ -46,6 +46,21 @@ public sealed class ObjectGrid
     {
         var (x, z) = CellOf(position);
         var head = _heads[x * Size + z];
+        // BUG (hang, fixed in both modes): an object filed again while still linked (the original only prints a debug message) would point at itself or
+        // join two cells' lists, and every walk of the cell would go round for ever: it stays first if it is, else it leaves its neighbours first.
+        // Never met in the game's own runs (the oracle's and the recorded sessions')
+        if (head == o)
+        {
+            return;
+        }
+        if (o.GridPrevious is { } previous)
+        {
+            previous.GridNext = o.GridNext;
+        }
+        if (o.GridNext is { } next)
+        {
+            next.GridPrevious = o.GridPrevious;
+        }
         o.GridPrevious = null;
         o.GridNext = head;
         if (head is not null)

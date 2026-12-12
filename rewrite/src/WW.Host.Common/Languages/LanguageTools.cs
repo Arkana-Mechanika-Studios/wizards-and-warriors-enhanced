@@ -67,9 +67,9 @@ public static class LanguageTools
     /// <summary>Checks the pack at <paramref name="path"/> (its manifest and files, then its texts against <paramref name="files"/>' English); the exit code.</summary>
     public static int Check(string path, IGameFiles files, string programVersion, TextWriter output)
     {
-        var code = PackCheck.Run(path, programVersion, output);
         var english = English(files);
         var noGame = english.Count == Ours().Count();
+        var code = PackCheck.Run(path, programVersion, output, game: noGame ? null : files);    // its pictures checked against the game's names
         if (CheckTexts(path, files, noGame ? [] : english, programVersion, output.WriteLine) is not { } checkedTexts)
         {
             return code;

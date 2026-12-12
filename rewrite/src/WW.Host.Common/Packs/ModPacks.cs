@@ -76,8 +76,8 @@ public static class ModPacks
             assets.Select(a => (a, (Func<byte[]>)(() => files.Read(a)))));
     }
 
-    // the pack's pictures (textures/*.png) and models (models/*.mdl), each where its declared capability puts it
-    private static List<string> Assets(PackFiles files, PackManifest manifest) =>
+    /// <summary>The pack's pictures (textures/*.png) and models (models/*.mdl), each where its declared capability puts it.</summary>
+    public static List<string> Assets(PackFiles files, PackManifest manifest) =>
         [.. files.Files.Where(f => (manifest.Capabilities.Contains("textures") && ModShelf.IsPicture(f)) || (manifest.Capabilities.Contains("models") && ModShelf.IsModel(f)))];
 
     // a file's bytes (its first count), or null with why it cannot be read
@@ -95,13 +95,13 @@ public static class ModPacks
     }
 
     /// <summary>
-    /// The checker's look at a mod's pictures and models, each read whole (<see cref="ModShelf.AssetChecks"/>
-    /// models"), with the game folder <paramref name="game"/> when there is one: the problems (refusals and warnings), and a note when the models could not be
-    /// checked against the game's.
+    /// The checker's look at a pack's pictures and models (a mod's, or a language pack's pictures), each read whole (<see cref="ModShelf.AssetChecks"/>,
+    /// the project's design notes), with the game folder <paramref name="game"/> when there is one: the problems (refusals and warnings), and
+    /// a note when the models could not be checked against the game's.
     /// </summary>
     public static (IReadOnlyList<PackProblem> Problems, IReadOnlyList<string> Notes) AssetProblems(Pack pack, IGameFiles? game)
     {
-        if (pack.Manifest is not { Kind: PackKind.Mod } manifest || PackFiles.Open(pack.Path, out _) is not { } files)
+        if (pack.Manifest is not { } manifest || PackFiles.Open(pack.Path, out _) is not { } files)
         {
             return ([], []);
         }

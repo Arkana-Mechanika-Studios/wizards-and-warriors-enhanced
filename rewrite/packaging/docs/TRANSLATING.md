@@ -207,6 +207,15 @@ Zip the pack's folder: `pack.json` and `text\` (and `hd-fonts.json`, `fonts\` an
 Before you share it, delete every English text you did not translate. The template holds your game's texts, and those are
 not yours to share.
 
+## Translated pictures
+
+Some words are painted into the game's pictures: the options book's title, its tabs and its *defaults* button, the
+load and save screens' titles, the Yes, No and OK buttons, and others. Your pack may carry them redrawn: put a PNG of
+the picture under `textures/`, named by the game's file without its ending (`textures/config/cfg_gfx.png` for
+`config/cfg_gfx.bmp`). It is drawn in place of the game's while your pack is the chosen language, also over a mod's
+picture of that name. Start from the game's own picture so it keeps its size and its see-through parts, and check the
+pack (step 4): it reads every picture. LOCALISATION.md, "Translated pictures", says more.
+
 ## Converting an old keyboard-coded translation
 
 Some old translations of the original game kept its English letter codes and redrew its fonts instead: the Russian one
@@ -235,9 +244,17 @@ WizardsAndWarriorsEnhanced --convert-keyboard-translation C:\old-translation --l
 The pack holds every text the translation changed, in real letters under Enhanced's keys, and the keywords as words
 the player types. It has no pixel fonts: its letters are drawn in HD text (Cyrillic and Greek always are), as the
 command and `CONVERTED.txt` say. The translation's redrawn fonts are read only to guess the letters a table leaves out.
-A text the translation left in English stays out, so it shows the game's English. The pack's `CONVERTED.txt` names, by key, each
+A text the translation left in English stays out, so it shows the game's English. A letter code written right between two digits, as the `x` of a size
+"1024x768", is kept as written: it is a number's sign, not a letter, whatever the translation's fonts drew on it. The pack's `CONVERTED.txt` names, by key, each
 text holding a code the table does not name (kept as it was: add the code to the table and convert again), each text
-left in English, and the table used. Then check the pack (step 4) and play it (step 5). Converting again writes over the pack, but never over
+left in English, and the table used.
+
+The translation's own pictures come along: each picture file of the game's that the translation changed and that is a
+24-bit bitmap (the interface's pictures, where the options book's title and tabs are) is written into the pack as
+`textures/NAME.png` (see "Translated pictures"), with its pixels as the translation drew them and see-through where the
+game's picture is. Pictures the same as the game's are skipped. `CONVERTED.txt` and the command's summary name the
+pictures placed, those it could not place (another format, whose colours come from elsewhere) and any other file of the
+game's the translation changed that the pack does not carry. Then check the pack (step 4) and play it (step 5). Converting again writes over the pack, but never over
 a folder of other files.
 
 The translation is its translator's work: share the converted pack only with their consent.

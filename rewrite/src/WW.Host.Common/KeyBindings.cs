@@ -30,7 +30,7 @@ internal sealed class KeyBindings
     // ViewResolution (the original's r, viewres) is bound to none: the product's renderer has no half-size view
     private static readonly IReadOnlyDictionary<string, WalkCommands> PressedActions = new Dictionary<string, WalkCommands>
     {
-        ["Pause"] = WalkCommands.Pause, ["DialogWindow"] = WalkCommands.DialogWindow,
+        ["Pause"] = WalkCommands.Pause, ["DialogWindow"] = WalkCommands.DialogWindow, ["Attack"] = WalkCommands.Attack,
     };
 
     private static readonly IReadOnlyDictionary<string, WalkCommands> HeldActions = new Dictionary<string, WalkCommands>
@@ -108,7 +108,7 @@ internal sealed class KeyBindings
         return held;
     }
 
-    /// <summary>The key commands a press of the key gives (the pause, the dialog window), or none.</summary>
+    /// <summary>The key commands a press of the key gives (the pause, the dialog window, the attack), or none.</summary>
     public WalkCommands PressedCommands(string key) => _pressedCommands.GetValueOrDefault(key);
 
     /// <summary>The key disarms a trap.</summary>

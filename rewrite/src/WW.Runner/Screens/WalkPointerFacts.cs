@@ -16,8 +16,7 @@ namespace WW.Runner.Screens;
 // new: the globals SetActionCursor_ and TargetPointerType_ (d6spoke.c) read, from the walk's C# state
 public sealed class WalkPointerFacts(WalkWorld world, IReadOnlyList<SpellFacts> spells, ModeBalls modes) : IPointerFacts
 {
-    private const uint Fought = 0x80000000;
-    private const int NoPartner = -1, CreatureSpells = 1000;
+    private const int CreatureSpells = 1000;
 
     /// <inheritdoc/>
     public int ReadyMode(int member) => world.Controls.Modes[member];
@@ -72,10 +71,8 @@ public sealed class WalkPointerFacts(WalkWorld world, IReadOnlyList<SpellFacts> 
             return default;
         }
         var c = world.Creatures[slot];
-        var bits = world.Npcs.Npc.MindBits;
         // C: a creature with a species has its NPC record (+0x118); one the walk made has none and talks to nobody, as a fresh record (WalkClicks.MayStrike)
-        var atPeace = c.Species > 0 && c.Species < bits.Length && (bits[c.Species] & Fought) == 0 && (c.Npc?.TalkingTo ?? NoPartner) == NoPartner;
-        return new TargetCreature(c.Type?.KindFlags ?? 0, c.Type?.KindFlags2 ?? 0, c.DeathState, atPeace);
+        return new TargetCreature(c.Type?.KindFlags ?? 0, c.Type?.KindFlags2 ?? 0, c.DeathState, AttackKey.AtPeace(world, slot));
     }
 
     /// <inheritdoc/>

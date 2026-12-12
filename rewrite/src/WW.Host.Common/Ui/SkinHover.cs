@@ -183,7 +183,10 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
         return values.Text(fallback).Length > 0 ? fallback : null;
     }
 
-    /// <summary>The name of the element the pointer rests on, once it has rested the delay (<paramref name="delayMs"/>, when <paramref name="shown"/>).</summary>
+    /// <summary>
+    /// The name of the element the pointer rests on, once it has rested the delay (<paramref name="delayMs"/>, when <paramref name="shown"/>); a spot of
+    /// <paramref name="spots"/> under the pointer, with its own line, comes before the elements.
+    /// </summary>
     // the name of the element the pointer rests on, once it has rested the delay, as the original draws its button tags: a box from the element's middle
     // column, above it, with the name in the tag font (kept inside the screen); the names are ours (the skin's names file)
     // orig: SB_SetTag_, SB_DrawTag_, ButtonTag_ (shopball.c); the tag's place and look, shown at once there
@@ -191,7 +194,7 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
     // orig: SB_DoneTagArea_, SB_FreeTag_ (shopball.c); our renderer's own hover label, repainted each frame
     // orig: SB_EraseTag_ (shopball.c); our renderer's own hover label, repainted each frame
     public void Tooltip(ICanvas canvas, UiPlacement place, string screen, int set, IReadOnlyList<SkinElement> elements, (int X, int Y) at, PanelValues values,
-        bool shown, int delayMs)
+        bool shown, int delayMs, IReadOnlyList<(SkinElement Spot, string Text)>? spots = null)
     {
         TooltipShown = null;
         if (!shown || pictures.Skin.Tooltip is not { } style || at.X < 0)
@@ -201,6 +204,14 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
         }
         SkinElement? under = null;
         string? name = null;
+        // a spot inside an element with its own line (a member's second bar on its portrait) before the elements
+        foreach (var (spot, text) in spots ?? [])
+        {
+            if (under is null && spot.Holds(at))
+            {
+                (under, name) = (spot, text);
+            }
+        }
         for (var i = elements.Count - 1; i >= 0 && under is null; i--)
         {
             var e = elements[i];
