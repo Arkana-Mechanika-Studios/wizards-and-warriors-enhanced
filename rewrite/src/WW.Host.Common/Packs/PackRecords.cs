@@ -20,17 +20,17 @@ public sealed record ReplayFiles(IGameFiles Files, string? Refusal, IReadOnlyLis
 // new: not in the original
 public static class PackRecords
 {
-    /// <summary>A pack as a recording names it: its kind, id, version, content hash and, for a mod, its rule parameters.</summary>
+    /// <summary>A pack as a recording names it: its kind (a look mod's its own), id, version, content hash and, for a mod, its rule parameters.</summary>
     public static RecordedPack Describe(Pack pack, InstalledMod? mod) =>
-        new(pack.Kind == PackKind.Language ? RecordedPack.LanguageKind : RecordedPack.ModKind, pack.Manifest!.Id, pack.Manifest.Version,
+        new(pack.Kind == PackKind.Language ? RecordedPack.LanguageKind : mod is { IsLook: true } ? RecordedPack.LookKind : RecordedPack.ModKind, pack.Manifest!.Id, pack.Manifest.Version,
             PackFiles.Open(pack.Path, out _)?.Sha256() ?? "", mod is null ? [] : mod.RuleLines());
 
     /// <summary>
     /// The files a replay of a recording of <paramref name="header"/> plays over: <paramref name="game"/> with the mods of <paramref name="packFolders"/> installed,
     /// each recorded mod looked for there by id and compared by version and content hash. A recording made before 1.1.1 names no pack:
     /// <paramref name="modsByHand"/> (<c>--mods ID,...</c>) names its mods, which must be found (any version). A mod not found, refused, or of another version or
-    /// content refuses the replay, unless <paramref name="anyPacks"/> (<c>--any-packs</c>). A language pack changes only what is drawn: the replay says so and plays
-    /// without it.
+    /// content refuses the replay, unless <paramref name="anyPacks"/> (<c>--any-packs</c>). A language pack and a look mod change only what is drawn: the replay
+    /// says so and plays without them.
     /// </summary>
     public static ReplayFiles ForReplay(RecordingHeader header, IGameFiles game, IReadOnlyList<string> packFolders, IReadOnlyList<string> modsByHand, bool anyPacks)
     {
@@ -49,6 +49,11 @@ public static class PackRecords
             if (recorded.Kind == RecordedPack.LanguageKind)
             {
                 lines.Add($"packs: the session drew its texts in the language pack {recorded}; a replay plays without it (it changes only what is drawn)");
+                continue;
+            }
+            if (recorded.Kind == RecordedPack.LookKind)
+            {
+                lines.Add($"packs: the session drew the pictures of the look mod {recorded}; a replay plays without it (it changes only what is drawn)");
                 continue;
             }
             var pack = catalog.Usable(PackKind.Mod).FirstOrDefault(p => p.Manifest!.Id == recorded.Id);

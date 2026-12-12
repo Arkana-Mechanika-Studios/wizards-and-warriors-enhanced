@@ -18,24 +18,12 @@ internal static class LanguageChoice
         {
             return null;
         }
-        Pack? pack;
-        if (Directory.Exists(chosen) || File.Exists(chosen))
+        // an installed pack's id first: a folder or zip of that name in the current folder (a translation's source folder "Ru" beside the program,
+        // GitHub issue #1) is read as a pack only when no installed pack has the id
+        var pack = Choose(chosen, PackCatalog.Find(PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text), report);
+        if (pack is null)
         {
-            pack = Pack.Read(Path.GetFullPath(chosen), ProductVersion.Text);
-            if (!pack.Usable || pack.Kind != PackKind.Language)
-            {
-                report($"text: {chosen} is not used ({(pack.Kind is PackKind.Mod ? "it is a mod, not a language pack" : pack.Problems.FirstOrDefault(p => p.Refuses)?.Text)}): the English is used");
-                return null;
-            }
-        }
-        else
-        {
-            pack = PackCatalog.Find(PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text).Language(chosen, out var problem);
-            if (pack is null)
-            {
-                report("text: " + problem);
-                return null;
-            }
+            return null;
         }
         var overlay = LanguageOverlay.Load(pack, files, report);
         if (overlay is not null)
@@ -47,6 +35,31 @@ internal static class LanguageChoice
             }
         }
         return overlay;
+    }
+
+    /// <summary>
+    /// The language pack <paramref name="chosen"/> names: the installed pack of that id, else a pack's folder or zip at that path, else none (the log
+    /// says why).
+    /// </summary>
+    internal static Pack? Choose(string chosen, PackCatalog catalog, Action<string> report)
+    {
+        var installed = catalog.Language(chosen, out var problem);
+        if (installed is not null)
+        {
+            return installed;
+        }
+        if (!Directory.Exists(chosen) && !File.Exists(chosen))
+        {
+            report("text: " + problem);
+            return null;
+        }
+        var pack = Pack.Read(Path.GetFullPath(chosen), ProductVersion.Text);
+        if (!pack.Usable || pack.Kind != PackKind.Language)
+        {
+            report($"text: {chosen} is not used ({(pack.Kind is PackKind.Mod ? "it is a mod, not a language pack" : pack.Problems.FirstOrDefault(p => p.Refuses)?.Text)}): the English is used");
+            return null;
+        }
+        return pack;
     }
 
     /// <summary>The language packs installed (usable, in the order found): each its id and its name, as the Language rows offer them after English.</summary>

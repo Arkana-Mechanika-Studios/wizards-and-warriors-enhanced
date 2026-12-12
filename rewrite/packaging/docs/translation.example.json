@@ -826,7 +826,12 @@
     "notice.settingsMoved": "Settings read once from {0}; from now on they are kept beside the program.",
     "problem.cannotStart": "The game could not start: {0}",
     "problem.crash": "The game stopped with an error ({0}: {1}). The log is in the logs folder; the link below makes a problem report.",
-    "problem.hang": "The game got stuck in a turn and was stopped after {0} seconds. The link below makes a problem report with the session's recording. Play starts the program afresh."
+    "problem.hang": "The game got stuck in a turn and was stopped after {0} seconds. The link below makes a problem report with the session's recording. Play starts the program afresh.",
+    "value.modOnLook": "Applies to every game",
+    "help.modLook": "Whether every game shows {0}, a saved one too (packs.mods: \"{1}\"). It changes only pictures: no save needs it.",
+    "refused.noModJson": "{0}: no mod.json, so it is not a mod (see SETTINGS.md, Packs)",
+    "refused.noPackJson": "{0}: no pack.json, so it is not a language pack (see LOCALISATION.md)",
+    "refused.other": "{0}: not used: {1}"
   },
   "notice": {
     "modMissing": "This game was saved with the mod {0}, which {1}: it plays without it, and a save still names it.",

@@ -3,6 +3,22 @@
 All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
 
+## 1.1.2 (2026-12-12)
+
+- **A chosen language pack is found again when a folder of the same name sits beside the program** (GitHub issue #1): the setting `ru` read a
+  translation's source folder `Ru` in the program's folder as the pack, refused it and drew the game in English. An installed pack's id now comes
+  first; a folder or zip is read only when no installed pack has that id.
+- **A converted pack is named after its language** in the launcher's list ("Русский (converted)"), not after the folder it came from.
+- **A picture mod can be the game's own BMPs** (issue #1): a mod's `textures/` takes `portrait/PCHEAD00.BMP` (any case; 24 or 8 bits,
+  uncompressed, as the game reads them) beside PNG. A BMP the game cannot read is refused with why; a PNG and a BMP of one picture: the PNG
+  is used, with a warning. `--check-pack --game` reads BMPs as PNGs; a language pack's pictures may be BMPs too.
+- **Picture-only mods apply to every game, saved ones included:** a mod that only replaces pictures (a *look mod*: capabilities `textures`)
+  shows over any game once ticked, a loaded one too, and no save names it, so a save loads without it. Mods with data, rules or models keep
+  the rule that a saved game plays its own. A replay does not need a look mod. The Mods page says "Applies to every game".
+- **The Mods page says why a folder is not a mod:** a folder or zip in `packs/mods` or `packs/languages` that the program cannot use (no
+  `mod.json`, bad JSON, an unknown capability, ...) is listed greyed, not tickable, with its reason in one line ("portraits: no mod.json, so it
+  is not a mod").
+
 ## 1.1.1 (2026-12-12)
 
 - **Language packs carry translated pictures:** a pack may hold `textures/NAME.png` (as a mod's pictures), drawn in place of the game's

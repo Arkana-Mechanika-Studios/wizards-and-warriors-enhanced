@@ -11,6 +11,8 @@ namespace WW.Runner.Mods;
 /// among the installed ones: a save's mods win over the settings'. One not installed (or refused) is left out with a sentence, and one installed in another
 /// version plays that version, with a sentence; the save keeps naming every mod it named (<see cref="SavedMods.MarksOf"/>). A save file with no record (the
 /// original's, 0.9.0's) plays no mod; a save made in memory (a new game's entry, a level change) plays the mods of the files it was made over.
+/// Look mods (<see cref="InstalledMod.IsLook"/>: pictures only) are apart: those the files play (the settings' ticked ones) play over every game, and a save
+/// never names one; a save of 1.1.0 or 1.1.1 that names a look mod plays it where it is installed (ticked or not) and its next save no longer names it.
 /// </summary>
 // new: not in the original
 public static class ModsAtLoad
@@ -24,6 +26,9 @@ public static class ModsAtLoad
     {
         var notices = new List<TextReason>();
         var restock = new List<string>();
+        // the look mods the files play over every game (the settings' ticked ones), and those a save names (1.1.0 and 1.1.1 named them)
+        var looks = folder.Played.Where(m => m.IsLook).ToList();
+        var markedLooks = new HashSet<string>(StringComparer.Ordinal);
         IReadOnlyList<InstalledMod> mods;
         if (save.KeepsOwnRecord)
         {
@@ -33,6 +38,12 @@ public static class ModsAtLoad
                 if (folder.Shelf.Find(mark.Id) is not { } mod)
                 {
                     notices.Add(new("notice.modMissing", mark.ToString(), folder.Shelf.Missing(mark.Id)));
+                    continue;
+                }
+                if (mod.IsLook)
+                {
+                    markedLooks.Add(mod.Id);
+                    looks.AddRange(looks.Contains(mod) ? [] : [mod]);
                     continue;
                 }
                 found.Add(mod);
@@ -45,7 +56,7 @@ public static class ModsAtLoad
                     notices.Add(new("notice.modVersion", mark.ToString(), mod.Mod.Version));
                 }
             }
-            if (ModShelf.Clashes(found) is { Count: > 0 } clashes)
+            if (ModShelf.Clashes([.. found, .. looks]) is { Count: > 0 } clashes)
             {
                 throw new ContentFormatException("This game's mods cannot be played together: " + string.Join("; ", clashes) + ".");
             }
@@ -53,10 +64,14 @@ public static class ModsAtLoad
         }
         else
         {
-            mods = save.FromFile ? [] : folder.Played;
+            mods = save.FromFile ? [] : [.. folder.Played.Where(m => !m.IsLook)];
         }
-        return (save with { GameRules = save.GameRules.WithMods([.. mods.Select(m => m.Mod)]), RulesNotices = [.. save.RulesNotices, .. notices] }, folder.Playing(mods),
-            [.. restock.Distinct()]);
+        // the game's rules name its own mods only, and a save no look mod (its mark goes: the game plays it while it is installed and ticked)
+        return (save with
+            {
+                GameRules = save.GameRules.WithMods([.. mods.Select(m => m.Mod)]), RulesNotices = [.. save.RulesNotices, .. notices],
+                ModMarks = [.. save.ModMarks.Where(m => !markedLooks.Contains(m.Id))],
+            }, folder.Playing([.. mods, .. looks]), [.. restock.Distinct()]);
     }
 
     /// <summary>What parts the sentences of a load's notice: each is a line of its own (the host translates and shows each).</summary>

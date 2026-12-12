@@ -4,7 +4,7 @@
        for other tools. New code, outside the game: no layer of the game's logic references it (the architecture rules), and the game never loads it. -->
   <PropertyGroup>
     <!-- the Workshop's own version: it records itself in each pack it saves and each export; the oldest game it plays with -->
-    <WorkshopVersion>1.1.1-beta.1</WorkshopVersion>
+    <WorkshopVersion>1.1.2-beta.1</WorkshopVersion>
     <WorkshopNeedsGame>1.1.0</WorkshopNeedsGame>
   </PropertyGroup>
   <ItemGroup>

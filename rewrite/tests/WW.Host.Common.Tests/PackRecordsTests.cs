@@ -10,7 +10,7 @@ namespace WW.Host.Common.Tests;
 /// The packs of a recording: a pack's content hash (the same for a folder and its zip); the recorder's
 /// note of the packs played (kept once, hashed when a snapshot needs it); a recording made before 1.1.1 (no packs) still reads; a replay finds the recorded mod
 /// in its packs folder, or refuses with why (not found, another version or content), plays anyway with --any-packs, takes --mods for an old recording, and
-/// plays without a language pack, saying so.
+/// plays without a language pack or a look mod, saying so.
 /// </summary>
 // new: tests PackFiles.Sha256, SessionRecorder.PackPlayed, RecordingHeader.Packs and PackRecords
 public sealed class PackRecordsTests : IDisposable
@@ -145,6 +145,22 @@ public sealed class PackRecordsTests : IDisposable
         var replay = Replay(HeaderOf(new RecordedPack(RecordedPack.LanguageKind, "russian", "0.1", "cd", [])), withPacks: false);
         Assert.Null(replay.Refusal);
         Assert.Contains(replay.Lines, l => l.Contains("the language pack russian 0.1", StringComparison.Ordinal) && l.Contains("plays without it", StringComparison.Ordinal));
+    }
+
+    /// <summary>A look mod (pictures only) is recorded as one and, like a language pack, said and not needed: a replay plays the same without it.</summary>
+    [Fact]
+    public void ALookModIsRecordedAsOneAndNotNeeded()
+    {
+        var folder = Path.Combine(Packs, "mods", "portraits");
+        Directory.CreateDirectory(Path.Combine(folder, "textures", "portrait"));
+        File.WriteAllText(Path.Combine(folder, "mod.json"),
+            """{ "format": 1, "id": "portraits", "name": "Portraits", "author": "Tester", "version": "1.0", "game": "1.1", "capabilities": ["textures"] }""");
+        File.WriteAllBytes(Path.Combine(folder, "textures", "portrait", "PCHEAD00.BMP"), WW.TestSupport.TestBmp.Rgb(1, 1, [1, 2, 3]));
+        var recorded = Recorded(folder);
+        Assert.Equal((RecordedPack.LookKind, "portraits", "1.0"), (recorded.Kind, recorded.Id, recorded.Version));
+        var replay = Replay(HeaderOf(recorded), withPacks: false);
+        Assert.Null(replay.Refusal);
+        Assert.Contains(replay.Lines, l => l.Contains("the look mod portraits 1.0", StringComparison.Ordinal) && l.Contains("plays without it", StringComparison.Ordinal));
     }
 
     // a game folder of no file (the mods' checks read no file when a mod brings no model)

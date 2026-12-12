@@ -61,13 +61,13 @@ public static class PackList
         }
     }
 
-    // the names of the pack's pictures (textures/NAME.png: ModShelf.PictureName)
+    // the names of the pack's pictures (textures/NAME.png or .bmp: ModShelf.PictureName), each once
     private static List<string> Pictures(string folder)
     {
         var textures = Path.Combine(folder, "textures");
         return !Directory.Exists(textures) ? []
-            : [.. Directory.EnumerateFiles(textures, "*.png", SearchOption.AllDirectories)
-                .Select(f => WW.Runner.Mods.ModShelf.PictureName(Path.GetRelativePath(folder, f).Replace('\\', '/'))).OfType<string>().Order(StringComparer.Ordinal)];
+            : [.. Directory.EnumerateFiles(textures, "*", SearchOption.AllDirectories)
+                .Select(f => WW.Runner.Mods.ModShelf.PictureName(Path.GetRelativePath(folder, f).Replace('\\', '/'))).OfType<string>().Distinct().Order(StringComparer.Ordinal)];
     }
 
     /// <summary>The summary of the pack in <paramref name="folder"/>, or null when it holds no language pack that can be read.</summary>

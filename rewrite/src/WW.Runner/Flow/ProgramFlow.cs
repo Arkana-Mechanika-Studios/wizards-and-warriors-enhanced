@@ -89,14 +89,14 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
         // the mods of new games as the settings say when the game begins (one missing is left out; the host refuses to start with a clash), over the files
         // as they change them
         var mods = files.Shelf.Choose(Settings.Packs.Mods, [], []);
-        var modded = files.Playing(mods);
+        var modded = files.Playing(mods);           // the look mods among them too: they draw, and no save names them (InstalledMod.IsLook)
         var game = atHub ? NewGame.Start(modded, roster, save, clock()) : NewGame.Begin(modded, roster, save, clock());
         game.Town.ShopFiles = ShopFiles(game.Town);
         game.Town.Messages = ProgramMessages(game.Town);
         game.Town.JournalWords = JournalWords;
         game.Difficulty = () => Settings.Gameplay.Difficulty;
         // the rules of new games as the settings say when the game begins (a later change is for the next), with those mods
-        game.Rules = () => Settings.RulesForNewGames().WithMods([.. mods.Select(m => m.Mod)]);
+        game.Rules = () => Settings.RulesForNewGames().WithMods([.. mods.Where(m => !m.IsLook).Select(m => m.Mod)]);
         NewGame = game;
         Stage = ProgramStage.NewGame;
     }
@@ -183,7 +183,7 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
         StartNote?.FromSave(save);
         StartWalk(() =>
         {
-            var start = LevelLoader.WithDifficulty(LevelLoader.LoadSave(save, files, ClockSeed()), Settings.Gameplay.Difficulty);
+            var start = LevelLoader.WithDifficulty(LevelLoader.LoadSave(save, Looking(), ClockSeed()), Settings.Gameplay.Difficulty);
             return new WalkGame(start) { Home = OpenTown(start.Files ?? files) };
         });
     }
@@ -244,6 +244,10 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
         NewGame?.Town.SaveGuild();
         NewGame = null;
     }
+
+    // the game's files with the look mods the settings tick (InstalledMod.IsLook: pictures only), which play over every game, a loaded one too; the load
+    // settles the save's own mods over them (ModsAtLoad)
+    private IGameFiles Looking() => files.Playing([.. files.Shelf.Choose(Settings.Packs.Mods, [], []).Where(m => m.IsLook)]);
 
     // a seed from the clock for a game started from a save (never 0)
     private uint ClockSeed() => clock() is var tick and not 0 ? tick : 1;

@@ -218,12 +218,13 @@ A language pack can carry these words too, as its `ww:` keys (LOCALISATION.md, "
 
 ## Packs
 
-*Being built for 1.1: the format, the checker and mods' data and rules are here; language packs with content come next.* A language pack (its
+A language pack (its
 manifest `pack.json`) or a mod (`mod.json`) is a folder, or a zip of one, in `packs/languages/` or `packs/mods/` beside the program. Its
 manifest gives its id, name, author, version, the version of Enhanced it was made for, its format and the capabilities it uses (`text`,
 `fonts`, `data`, `rules`, `textures`, `models`); Enhanced does not use a pack whose format or capability it does not know, and says why.
 In `settings.json`, `packs.language` is the language pack's id (empty: English) and `packs.mods` the ids of the mods new games play. A saved
-game keeps its own mods, as it keeps its rules; the language is not saved. The log (`logs`) lists the packs found at each start.
+game keeps its own mods, as it keeps its rules; the language is not saved. A mod that only replaces pictures (a look mod, below) is the
+exception: it applies to every game. The log (`logs`) lists the packs found at each start.
 
 `WizardsAndWarriorsEnhanced --check-pack FOLDER-OR-ZIP` reads one pack as the game would and prints every problem (refused, or a warning);
 its exit code is 0 for none, 1 for warnings only, 2 when the pack is refused. `--list-packs` lists the packs installed.
@@ -243,14 +244,38 @@ the mod was not installed); after that the shops keep their stock. Two mods that
 played together: `--check-pack` warns of it, the launcher's Mods page shows it, and the game does not start with them; the message names
 the mods and the fields. Two that set it to the same value combine. The format is described in the source code's documentation.
 
-A mod may also replace the game's pictures (`textures/`, PNG files of any size: an HD texture pack) and models (`models/`, `.mdl` files in
-the original's format) by name. A model that lacks what the game's model of its name has (an animation, an attachment point) is refused,
+A mod may also replace the game's pictures (`textures/`: PNG files of any size, an HD texture pack, or BMP files of the game's own kind,
+24 or 8 bits, such as the game's pictures touched up) and models (`models/`, `.mdl` files in the original's format) by name. A PNG and a
+BMP of the same picture in one mod: the PNG is used, and `--check-pack` warns. A model that lacks what the game's model of its name has (an animation, an attachment point) is refused,
 with why. Two mods that bring the same picture or model with different files cannot be played together. `--check-pack FOLDER-OR-ZIP
 --game DIR` checks a mod's pictures and models against your game folder (without `--game`, the settings' game folder). A language pack may
 bring pictures the same way, for the words painted into them; they are drawn while it is the chosen language, also over a mod's
 (LOCALISATION.md, "Translated pictures").
 
-The launcher's **Mods** page lists the mods installed: tick the ones new games play (it writes `packs.mods`).
+A mod that only replaces pictures (its capabilities are `textures` alone) is a **look mod**: it changes nothing a game keeps, so once
+ticked it applies to every game, new or saved, and no save names it (a saved game loads without it and asks for nothing). A mod with
+`data`, `rules` or `models` changes the game itself and keeps the rule above: new games play it, a saved game its own.
+
+The launcher's **Mods** page lists the mods installed: tick the ones new games play (it writes `packs.mods`); a ticked look mod says
+"Applies to every game". A folder or zip in `packs/mods` or `packs/languages` that the program cannot use is listed greyed, with why
+(for example "portraits: no mod.json, so it is not a mod").
+
+For example, a mod that replaces two portraits is a folder `packs/mods/portraits/` holding:
+
+    mod.json
+    textures/portrait/PCHEAD00.BMP
+    textures/portrait/PCHEAD08.BMP
+
+with `mod.json`:
+
+    { "format": 1, "id": "portraits", "name": "Fixed portraits", "author": "You", "version": "1.0", "game": "1.1",
+      "capabilities": ["textures"] }
+
+Each picture is named after the game's picture, its folder included, in any case: `textures/portrait/PCHEAD00.BMP` (the game's own
+BMP, as it is or touched up) or `textures/portrait/pchead00.png` replaces the game's `portrait/PCHEAD00.BMP`. A picture of the game's own
+size looks as the original (a BMP keeps the original's see-through colour); a larger PNG is drawn smoothly in its place.
+`--check-pack packs/mods/portraits --game DIR` says whether every picture reads and matches one of the game's. Then tick the mod on the Mods
+page: it is a look mod, so it applies to your saved games too.
 
 ## Command line
 

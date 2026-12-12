@@ -43,7 +43,7 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
     public string Unbuilt => Glyphs.Count == 0 ? "" : string.Concat(Letters.Where(c => !char.IsWhiteSpace(c) && Glyphs.Values.Any(g => !g.ContainsKey(c))));
 
     /// <summary>
-    /// The pack's pictures (its <c>textures/NAME.png</c>, the mods' format) by key (<see cref="Runner.Mods.ModShelf.PictureKey"/>): each drawn in place of
+    /// The pack's pictures (its <c>textures/NAME.png</c> or <c>.bmp</c>, the mods' format) by key (<see cref="Runner.Mods.ModShelf.PictureKey"/>): each drawn in place of
     /// the game's picture of its name, a played mod's included (<see cref="Over"/>). Empty: none.
     /// </summary>
     public IReadOnlyDictionary<string, Func<byte[]>> Pictures { get; init; } = new Dictionary<string, Func<byte[]>>();
@@ -165,11 +165,12 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
         };
     }
 
-    // the pack's pictures, each read when first drawn; one whose head is not a PNG this version reads is left out (the game's is drawn), as a mod's is refused
+    // the pack's pictures (a PNG or a BMP of the game's kind; a PNG before a BMP of its name), each read when first drawn; one whose head is not a picture
+    // this version reads is left out (the game's is drawn), as a mod's is refused
     private static Dictionary<string, Func<byte[]>> ReadPictures(PackFiles files, Action<string> report)
     {
         var pictures = new Dictionary<string, Func<byte[]>>(StringComparer.Ordinal);
-        foreach (var file in files.Files.Where(Runner.Mods.ModShelf.IsPicture))
+        foreach (var file in Runner.Mods.ModShelf.OnePerKey(files.Files.Where(Runner.Mods.ModShelf.IsPicture)))
         {
             try
             {
@@ -184,7 +185,7 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
                 report($"pictures: the language pack's picture {file} is not used: it cannot be read ({e.Message})");
                 continue;
             }
-            pictures.TryAdd(Runner.Mods.ModShelf.PictureKey(Runner.Mods.ModShelf.PictureName(file)!), () => files.Read(file));
+            pictures.TryAdd(Runner.Mods.ModShelf.AssetKey(file), () => files.Read(file));
         }
         return pictures;
     }

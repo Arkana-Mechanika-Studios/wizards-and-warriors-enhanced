@@ -45,6 +45,34 @@ public sealed class ModAssetTests
         Assert.NotSame(original, ModPictures.OfFile(new Pictures(("itemicon/i_2hand", larger)), "itemicon/I_2HAND.BMP", original));
     }
 
+    /// <summary>
+    /// A BMP in a mod's <c>textures/</c> takes the place of the game's picture of its name as a PNG does (a game file's, by its path less its ending); of the
+    /// original's size its see-through is the original's colour key as the BMP has it; a PNG of the same name in the pack wins.
+    /// </summary>
+    [Fact]
+    public void ABmpPictureReplacesTheGamesAsAPngDoes()
+    {
+        // the original: its first pixel see-through (a masked load's key), the others opaque
+        var original = new TextureImage(3, 1, [0, 0, 0, 0, 1, 1, 1, 255, 2, 2, 2, 255]);
+        // the game's file touched up: the key colour (pure green) kept at the first pixel and painted at the third
+        var bmp = TestBmp.Rgb(3, 1, [0, 255, 0, 200, 100, 50, 0, 255, 0]);
+        var mod = Mod("portraits", ("textures/portrait/PCHEAD00.BMP", bmp));
+        var playing = ModdedGameFiles.Over(new Pictures(), new ModShelf([mod], new Dictionary<string, string>())).Playing([mod]);
+        var made = ModPictures.OfFile(playing, "portrait/PCHEAD00.BMP", original);
+        Assert.Equal(new byte[] { 0, 0, 0, 0, 200, 100, 50, 255, 0, 0, 0, 0 }, made.Rgba);
+        // an original with nothing see-through: the BMP opaque; another size: opaque, brought to the original's
+        Assert.Equal(new byte[] { 0, 255, 0, 255, 200, 100, 50, 255, 0, 255, 0, 255 },
+            ModPictures.OfFile(playing, "portrait/pchead00.bmp", new TextureImage(3, 1, new byte[12].Select(_ => (byte)255).ToArray())).Rgba);
+        Assert.Equal(new byte[] { 9, 9, 9, 255, 9, 9, 9, 255 },
+            ModPictures.Over(new Pictures(("a", TestBmp.Rgb(1, 1, [9, 9, 9]))), "a", new TextureImage(2, 1, new byte[8])).Rgba);
+        // a PNG of the same name in the pack is the picture
+        var both = Mod("both", ("textures/portrait/pchead00.bmp", bmp), ("textures/portrait/pchead00.png", TestPng.Rgba(1, 1, [7, 7, 7, 255])));
+        Assert.Equal(new byte[] { 7, 7, 7, 255, 7, 7, 7, 255, 7, 7, 7, 255 },
+            ModPictures.OfFile(ModdedGameFiles.Over(new Pictures(), new ModShelf([both], new Dictionary<string, string>())).Playing([both]), "portrait/PCHEAD00.BMP", original).Rgba);
+        // two mods bringing the picture with different files still clash, a BMP and a PNG alike
+        Assert.Equal("Mod portraits and Mod both both change textures/portrait/pchead00.png", Assert.Single(ModShelf.Clashes([mod, both])));
+    }
+
     [Fact]
     public void AModsModelAndPicturesAreReadOnlyByAGameThatPlaysIt()
     {

@@ -128,12 +128,15 @@ internal static class LauncherHost
     }
 
     /// <summary>
-    /// The mods installed beside the program as the launcher's Mods page lists them (each usable one, then each refused one with why), and the clashes of
-    /// mods chosen together, each pair with its sentence.
+    /// The mods installed beside the program as the launcher's Mods page lists them (each usable one, a look mod marked, then each refused one with why, then
+    /// each other folder or zip of the packs folders <paramref name="catalog"/> found that is not a pack the program uses: one without a manifest, a refused
+    /// language pack), and the clashes of mods chosen together, each pair with its sentence.
     /// </summary>
-    public static (IReadOnlyList<LauncherMod> Mods, Func<IReadOnlyList<string>, IReadOnlyList<LauncherModClash>> Clashes) ModsFor(ModShelf shelf)
+    public static (IReadOnlyList<LauncherMod> Mods, Func<IReadOnlyList<string>, IReadOnlyList<LauncherModClash>> Clashes) ModsFor(ModShelf shelf, Packs.PackCatalog? catalog = null)
     {
-        List<LauncherMod> mods = [.. shelf.Mods.Select(m => new LauncherMod(m.Id, m.Name, m.Version)), .. shelf.Refused.Select(r => new LauncherMod(r.Key, r.Key, "", r.Value))];
+        List<LauncherMod> mods = [.. shelf.Mods.Select(m => new LauncherMod(m.Id, m.Name, m.Version) { Look = m.IsLook }),
+            .. shelf.Refused.Select(r => new LauncherMod(r.Key, r.Key, "", r.Value)),
+            .. (catalog?.Packs ?? []).Where(p => !p.Usable && p.Kind != Packs.PackKind.Mod).Select(NotAPack)];
         return (mods, chosen =>
         {
             var played = chosen.Select(shelf.Find).OfType<InstalledMod>().ToList();
@@ -141,11 +144,22 @@ internal static class LauncherHost
         });
     }
 
+    // a folder or zip of the packs folders that is not a pack the program uses (a mod pack's refusal is the shelf's): why, in the launcher's words
+    private static LauncherMod NotAPack(Packs.Pack pack)
+    {
+        var name = Path.GetFileName(pack.Path);
+        var folder = Path.GetFileName(Path.GetDirectoryName(pack.Path)) ?? "";
+        var why = pack.Problems.First(p => p.Refuses).Text;
+        var key = !pack.HasNoManifest ? "launcher.refused.other"
+            : folder == Packs.PackCatalog.SubfolderOf(Packs.PackKind.Language) ? "launcher.refused.noPackJson" : "launcher.refused.noModJson";
+        return new LauncherMod($"{folder}/{name}", name, "", why) { Why = t => t.Of(key, name, why) };
+    }
+
     private static LauncherResult Show(LauncherReason reason, string? problem, GameSettings shown, IReadOnlyDictionary<string, string> fixedRows, string settingsPath, string? notice, Func<ILauncherSurface> openSurface)
     {
         var catalog = Packs.PackCatalog.Find(Packs.PackCatalog.Roots(AppContext.BaseDirectory, settingsPath), ProductVersion.Text);
         var game = Directory.Exists(shown.Paths.GameFolder) ? new DirectoryGameFiles(shown.Paths.GameFolder) : null;
-        var mods = ModsFor(Packs.ModPacks.Shelf(catalog).Checked(game));      // the models against the game's, as at start
+        var mods = ModsFor(Packs.ModPacks.Shelf(catalog).Checked(game), catalog);      // the models against the game's, as at start
         var context = new LauncherContext(
             shown,
             fixedRows,

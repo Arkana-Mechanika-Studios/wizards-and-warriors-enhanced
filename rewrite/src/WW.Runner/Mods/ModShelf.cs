@@ -20,6 +20,13 @@ public sealed record InstalledMod(GameMod Mod, ModContent Content)
     /// <summary>The mod's version.</summary>
     public string Version => Mod.Version;
 
+    /// <summary>
+    /// Whether it is a look mod: it brings pictures and nothing else (no data change, no rule parameter, no model: a
+    /// model's animations and attachment points are read by the rules), so it changes nothing a game keeps. The settings' look mods play over every game, new
+    /// or loaded, and no save names one (<see cref="ModsAtLoad"/>).
+    /// </summary>
+    public bool IsLook => Content.Keys.Count == 0 && Content.Changes.Count == 0 && !Content.Assets.Keys.Any(ModAssets.IsModel);
+
     /// <summary>The rule parameters the mod sets, each "key=value" ("quickLearnerBonus=15"), its data changes left out (a recording names them so).</summary>
     public IReadOnlyList<string> RuleLines()
     {
@@ -86,8 +93,7 @@ public sealed record ModShelf(IReadOnlyList<InstalledMod> Mods, IReadOnlyDiction
         var before = problems.Count;
         var content = ModContent.Compile(values.Select(v => new ModSetting(v.File, v.Path, v.Value)), problems) with
         {
-            Assets = (assets ?? []).Where(a => ModAssets.IsAsset(a.File)).DistinctBy(a => ModAssets.Key(a.File))
-                .ToDictionary(a => ModAssets.Key(a.File), a => a.Read, StringComparer.Ordinal),
+            Assets = ModAssets.OnePerKey(assets ?? [], a => a.File).ToDictionary(a => ModAssets.AssetKey(a.File), a => a.Read, StringComparer.Ordinal),
         };
         return problems.Count > before ? null : new InstalledMod(new GameMod(id, version, name, content.Rules), content);
     }
@@ -120,10 +126,10 @@ public sealed record ModShelf(IReadOnlyList<InstalledMod> Mods, IReadOnlyDiction
         [.. mod.Content.Assets.Where(a => ModAssets.IsModel(a.Key))
             .SelectMany(a => ModAssets.ModelProblems(a.Key, a.Value(), folder is not null && folder.Exists(a.Key) ? ModAssetChecks.Model(folder, a.Key) : null))];
 
-    /// <summary>Whether a pack's file is a mod's picture (<c>textures/NAME.png</c>, <see cref="ModAssets"/>).</summary>
+    /// <summary>Whether a pack's file is a mod's picture (<c>textures/NAME.png</c> or <c>.bmp</c>, <see cref="ModAssets"/>).</summary>
     public static bool IsPicture(string file) => ModAssets.PictureName(file) is not null;
 
-    /// <summary>The name of the picture a pack's <c>textures/NAME.png</c> replaces (<c>config/cfg_gfx</c>), or null when the file is not one.</summary>
+    /// <summary>The name of the picture a pack's <c>textures/NAME.png</c> (or <c>.bmp</c>) replaces (<c>config/cfg_gfx</c>), or null when the file is not one.</summary>
     public static string? PictureName(string file) => ModAssets.PictureName(file);
 
     /// <summary>A picture's key by its name (the pack's file, <c>textures/NAME.png</c>), as <see cref="IGameFiles.Picture"/>'s layers find it.</summary>
@@ -132,13 +138,22 @@ public sealed record ModShelf(IReadOnlyList<InstalledMod> Mods, IReadOnlyDiction
     /// <summary>The name of the picture a game file makes (<c>config/CFG_GFX.BMP</c> is <c>config/cfg_gfx</c>).</summary>
     public static string PictureNameOfFile(string path) => ModAssets.FileName(path);
 
+    /// <summary>The BMPs of a pack's files a PNG of the same picture shadows (<see cref="ModAssets.Shadowed"/>): the PNG is used.</summary>
+    public static IReadOnlyList<(string Bmp, string Png)> ShadowedPictures(IEnumerable<string> files) => ModAssets.Shadowed(files);
+
+    /// <summary>A pack's files of pictures and models with one a key (<see cref="ModAssets.OnePerKey"/>: a PNG before a BMP of its name).</summary>
+    public static IEnumerable<string> OnePerKey(IEnumerable<string> files) => ModAssets.OnePerKey(files, f => f);
+
+    /// <summary>The key of a pack's picture or model (<see cref="ModAssets.AssetKey"/>).</summary>
+    public static string AssetKey(string file) => ModAssets.AssetKey(file);
+
     /// <summary>Whether a pack's file is a mod's model (<c>models/PATH.mdl</c>).</summary>
     public static bool IsModel(string file) => ModAssets.IsModel(file);
 
     /// <summary>The bytes of a picture's head, which the start reads of each (<see cref="PictureHeadProblem"/>).</summary>
-    public const int PictureHeadBytes = Content.Textures.PngReader.HeadBytes;
+    public const int PictureHeadBytes = ModAssets.HeadBytes;
 
-    /// <summary>What refuses a mod's picture from its head (not a PNG, interlaced, too large), or null.</summary>
+    /// <summary>What refuses a mod's picture from its head (not a PNG, interlaced, too large; not a BMP the game reads), or null.</summary>
     public static string? PictureHeadProblem(string file, byte[] head) => ModAssets.HeadProblem(file, head);
 
     /// <summary>

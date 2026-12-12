@@ -8,7 +8,9 @@ namespace WW.Runner.Assets;
 /// A mod's pictures laid over the game's: where the game makes a picture of a file or of a texture, the picture
 /// of that name a played mod brings (<see cref="IGameFiles.Picture"/>) takes its place. A PNG of any size: the picture keeps the original's size, its pixels the
 /// mod's picture brought to that size (so whatever reads pixels sees the mod's: the software drawing, a shadow's outline), and a larger one is its
-/// <see cref="TextureImage.Detail"/>, which the GPU samples. A PNG's alpha is its see-through (0 where the original's colour 0 is).
+/// <see cref="TextureImage.Detail"/>, which the GPU samples. A PNG's alpha is its see-through (0 where the original's colour 0 is). A BMP (the game's own
+/// kind of file, <see cref="ModAssets.ReadPicture"/>) has no alpha: of the original's size, its see-through is the original's colour key as the BMP has it
+/// (<see cref="Keyed"/>); of another size it is opaque.
 /// </summary>
 // new: not in the original
 public static class ModPictures
@@ -19,7 +21,7 @@ public static class ModPictures
     /// <summary>The picture <paramref name="image"/> of name <paramref name="name"/> (<see cref="ModAssets"/>), or a played mod's of that name in its place.</summary>
     public static TextureImage Over(IGameFiles files, string name, TextureImage image)
     {
-        if (files.Picture(name) is not { } png)
+        if (files.Picture(name) is not { } bytes)
         {
             return image;
         }
@@ -27,11 +29,15 @@ public static class ModPictures
         byte[] rgba;
         try
         {
-            (width, height, rgba) = PngReader.Read(png);
+            (width, height, rgba) = ModAssets.ReadPicture(bytes);
         }
         catch (ContentFormatException)
         {
             return image;           // the checker refuses such a file; a game played keeps the original's picture
+        }
+        if (ModAssets.IsBmpBytes(bytes) && width == image.Width && height == image.Height)
+        {
+            Keyed(image, rgba);
         }
         var mod = new TextureImage(width, height, rgba);
         if (width == image.Width && height == image.Height)
@@ -42,6 +48,36 @@ public static class ModPictures
         {
             Detail = width >= image.Width && height >= image.Height ? mod : null,
         };
+    }
+
+    /// <summary>
+    /// A BMP's pixels (<paramref name="rgba"/>, of the original's size, all opaque) made see-through as the game's picture <paramref name="original"/> is: the
+    /// colour the BMP has most often where the original is see-through is its colour key (the game's file's, kept by a touched-up copy), and every pixel of
+    /// that colour is see-through. An original with no see-through pixel leaves the BMP opaque.
+    /// </summary>
+    public static void Keyed(TextureImage original, byte[] rgba)
+    {
+        var counts = new Dictionary<int, int>();
+        for (var i = 0; i < rgba.Length; i += 4)
+        {
+            if (original.Rgba[i + 3] == 0)
+            {
+                var colour = (rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2];
+                counts[colour] = counts.GetValueOrDefault(colour) + 1;
+            }
+        }
+        if (counts.Count == 0)
+        {
+            return;
+        }
+        var key = counts.MaxBy(c => c.Value).Key;
+        for (var i = 0; i < rgba.Length; i += 4)
+        {
+            if (((rgba[i] << 16) | (rgba[i + 1] << 8) | rgba[i + 2]) == key)
+            {
+                (rgba[i], rgba[i + 1], rgba[i + 2], rgba[i + 3]) = (0, 0, 0, 0);
+            }
+        }
     }
 
     /// <summary>

@@ -219,7 +219,8 @@ internal sealed partial class LauncherScreen
         var label = Fitted(Face(Assets.Strong, 25, v), name, v.Len(ValueX - LabelX - (row.Restart ? 24 : 8)));
         var value = Face(Assets.Strong, 25, v);
         var centre = y + (height / 2.0);
-        WriteAt(canvas, v, label, name, LabelX, centre, Cream);
+        var greyed = _model.Greyed(row);
+        WriteAt(canvas, v, label, name, LabelX, centre, greyed ? Grey : Cream);
         if (row.Restart)
         {
             WriteAt(canvas, v, label, "*", LabelX + (label.Measure(name) / v.Scale) + 6, centre, Grey);
@@ -230,6 +231,11 @@ internal sealed partial class LauncherScreen
         {
             var setBy = T.Of("launcher.value.setBy", shown, by);
             WriteAt(canvas, v, Fitted(value, setBy, v.Len(ValueRight - ValueX)), setBy, ValueX, centre, Grey);
+            return;
+        }
+        if (greyed)
+        {
+            WriteAt(canvas, v, Fitted(value, shown, v.Len(ValueRight - ValueX)), shown, ValueX, centre, Grey);   // nothing to step: no arrows
             return;
         }
         ValueWithArrows(canvas, v, index, y, height, shown, Gold);

@@ -44,7 +44,7 @@ internal sealed partial class MenuHost
         {
             if (_catalog.Usable(Packs.PackKind.Mod).FirstOrDefault(p => p.Manifest!.Id == mod.Id) is { } modPack)
             {
-                _recorder.PackPlayed(Recording.RecordedPack.ModKind, mod.Id, () => Packs.PackRecords.Describe(modPack, mod));
+                _recorder.PackPlayed(mod.IsLook ? Recording.RecordedPack.LookKind : Recording.RecordedPack.ModKind, mod.Id, () => Packs.PackRecords.Describe(modPack, mod));
             }
         }
     }

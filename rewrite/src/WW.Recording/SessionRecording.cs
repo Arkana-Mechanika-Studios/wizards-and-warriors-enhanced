@@ -59,6 +59,9 @@ public sealed record RecordedPack(
     /// <summary>The kind of a language pack.</summary>
     public const string LanguageKind = "language";
 
+    /// <summary>The kind of a look mod (pictures only, played over every game and named by no save): like a language pack, it changes only what is drawn.</summary>
+    public const string LookKind = "look";
+
     /// <summary>The pack in a line: "ludmeister 1.1 (SHA-256 1234abcd...)".</summary>
     public override string ToString() => Id + (Version.Length > 0 ? " " + Version : "") + (Sha256.Length > 0 ? $" (SHA-256 {Sha256[..Math.Min(16, Sha256.Length)]}...)" : "");
 }

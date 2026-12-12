@@ -55,7 +55,7 @@ public sealed class LauncherScreenTests
         var (screen, model, _, canvas) = Open(WithMods("other", "gone"));
         Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
         Assert.Equal("Mods", screen.Page);
-        Assert.Equal(["Gem names 1.0", "Yellow gems 2.0", "Other 1.0", "broken ", "gone"], model.ModRows.Select(r => r.Label));
+        Assert.Equal(["Gem names 1.0", "Yellow gems 2.0", "Other 1.0", "broken", "gone"], model.ModRows.Select(r => r.Label));
         Assert.Equal([LauncherModel.ModOff, LauncherModel.ModOff, LauncherModel.ModOn, LauncherModel.ModRefused, LauncherModel.ModMissing],
             model.ModRows.Select(r => r.Value(model.Settings)));
         Send(screen, canvas, Key(LauncherKey.Right));                                         // tick the first
@@ -68,6 +68,32 @@ public sealed class LauncherScreenTests
         Assert.Equal(["gems"], model.Result().Packs.Mods);
         Assert.Contains("does not use this mod: mod.json is not JSON", model.ModRows[3].Help);
         Assert.NotEmpty(screen.Areas(Kind.Row, 4, Part.Next));
+    }
+
+    /// <summary>
+    /// A ticked look mod says it applies to every game; a folder of the packs folders that is not a mod is listed greyed, with no arrows and its reason in one
+    /// line, and does not tick; a refused mod is greyed too.
+    /// </summary>
+    [Fact]
+    public void TheModsPageMarksLookModsAndSaysWhyAFolderIsNotAMod()
+    {
+        var context = Machines.Context(Machines.WithGame() with { Packs = new PackSettings { Mods = ["portraits"] } }) with
+        {
+            Mods = [new("portraits", "Fixed portraits", "1.0") { Look = true }, new("broken", "broken", "", "mod.json is not JSON"),
+                new("mods/pictures", "pictures", "", "it holds no pack.json ...") { Why = t => t.Of("launcher.refused.noModJson", "pictures") }],
+        };
+        var (screen, model, _, canvas) = Open(context);
+        Send(screen, canvas, Key(LauncherKey.Tab, shift: true));
+        Assert.Equal([LauncherModel.ModOnLook, LauncherModel.ModRefused, LauncherModel.ModRefused], model.ModRows.Select(r => r.Value(model.Settings)));
+        Assert.Equal("Applies to every game", LauncherModel.ModOnLook);
+        Assert.StartsWith("Whether every game shows Fixed portraits, a saved one too", model.ModRows[0].Help);
+        Assert.Equal("pictures: no mod.json, so it is not a mod (see SETTINGS.md, Packs)", model.ModRows[2].Help);
+        Assert.Equal([false, true, true], model.ModRows.Select(model.Greyed));
+        Assert.NotEmpty(screen.Areas(Kind.Row, 0, Part.Next));
+        Assert.Empty(screen.Areas(Kind.Row, 2, Part.Next));
+        Send(screen, canvas, Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Right));
+        Assert.Equal(["portraits"], model.Settings.Packs.Mods);
+        Assert.Equal("pictures: no mod.json, so it is not a mod (see SETTINGS.md, Packs)", screen.RowHelp());
     }
 
     /// <summary>Two mods that clash: their rows say so, the message names them, and Play goes to the Mods page instead of starting.</summary>

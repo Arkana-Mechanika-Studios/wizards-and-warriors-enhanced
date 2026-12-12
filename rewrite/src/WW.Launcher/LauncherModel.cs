@@ -147,8 +147,16 @@ internal sealed class LauncherModel
     /// <inheritdoc cref="ModOn"/>
     internal static string ModMissing => MenuTexts.English[ModMissingKey];
 
+    /// <inheritdoc cref="ModOn"/>
+    internal static string ModOnLook => MenuTexts.English[ModOnLookKey];
+
+    /// <summary>Whether a row is greyed and cannot be ticked: a refused mod's, or a folder's of the packs folders that is not a pack the program uses.</summary>
+    public bool Greyed(SettingRow row) => _greyed.Contains(row.Id);
+
+    private readonly HashSet<string> _greyed = new(StringComparer.Ordinal);
+
     private const string ModOnKey = "launcher.value.modOn", ModOffKey = "launcher.value.modOff", ModClashingKey = "launcher.value.modClashing",
-        ModRefusedKey = "launcher.value.modRefused", ModMissingKey = "launcher.value.modMissing";
+        ModRefusedKey = "launcher.value.modRefused", ModMissingKey = "launcher.value.modMissing", ModOnLookKey = "launcher.value.modOnLook";
 
     // one row per mod: its value from the settings' packs.mods (and the clashes of the chosen), a step that ticks or unticks it
     private List<SettingRow> MakeModRows(IReadOnlyList<LauncherMod> mods, IReadOnlyList<string> chosen)
@@ -157,14 +165,19 @@ internal sealed class LauncherModel
         foreach (var mod in mods)
         {
             var id = mod.Id;
-            SettingRow row = new(ModsPage, $"{mod.Name} {mod.Version}",
+            SettingRow row = new(ModsPage, $"{mod.Name} {mod.Version}".TrimEnd(),
                 (s, t) => t[mod.Refused is not null ? ModRefusedKey : !s.Packs.Mods.Contains(id) ? ModOffKey
-                    : (_context.ModClashes?.Invoke(s.Packs.Mods) ?? []).Any(c => c.First == id || c.Second == id) ? ModClashingKey : ModOnKey],
+                    : (_context.ModClashes?.Invoke(s.Packs.Mods) ?? []).Any(c => c.First == id || c.Second == id) ? ModClashingKey : mod.Look ? ModOnLookKey : ModOnKey],
                 (s, _) => mod.Refused is not null ? s : Ticked(s, id))
             {
                 Id = "mod." + id,
             };
-            _modHelp[row.Id] = t => mod.Refused is { } why ? t.Of("launcher.help.modRefused", why) : t.Of("launcher.help.mod", mod.Name, id);
+            if (mod.Refused is not null)
+            {
+                _greyed.Add(row.Id);
+            }
+            _modHelp[row.Id] = t => mod.Why is { } reason ? reason(t) : mod.Refused is { } why ? t.Of("launcher.help.modRefused", why)
+                : t.Of(mod.Look ? "launcher.help.modLook" : "launcher.help.mod", mod.Name, id);
             rows.Add(row with { Help = _modHelp[row.Id](MenuTexts.English) });
         }
         foreach (var id in chosen.Where(c => mods.All(m => m.Id != c)))

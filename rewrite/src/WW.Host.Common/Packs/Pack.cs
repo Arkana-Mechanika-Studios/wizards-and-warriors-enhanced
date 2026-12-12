@@ -13,6 +13,12 @@ public sealed record Pack(string Path, PackKind? Kind, PackManifest? Manifest, I
 {
     private static readonly IReadOnlyList<string> Notes = ["readme", "license", "licence", "copying", "changelog"];
 
+    /// <summary>Why a folder or zip holding neither manifest is refused.</summary>
+    public const string NoManifest = "it holds no pack.json (a language pack) or mod.json (a mod) at its top: it is not a pack";
+
+    /// <summary>Whether the pack is refused for holding no manifest (a folder of pictures dropped in without a <c>mod.json</c>).</summary>
+    public bool HasNoManifest => Kind is null && Problems.Any(p => p.Refuses && p.Text == NoManifest);
+
     /// <summary>Whether the program uses the pack: it has a manifest and nothing refuses it.</summary>
     public bool Usable => Manifest is not null && !Problems.Any(p => p.Refuses);
 
@@ -42,7 +48,7 @@ public sealed record Pack(string Path, PackKind? Kind, PackManifest? Manifest, I
         var kinds = Enum.GetValues<PackKind>().Where(k => files.Has(PackManifest.FileOf(k))).ToList();
         if (kinds.Count != 1)
         {
-            var text = kinds.Count == 0 ? "it holds no pack.json (a language pack) or mod.json (a mod) at its top: it is not a pack"
+            var text = kinds.Count == 0 ? NoManifest
                 : "it holds both pack.json and mod.json: a pack is a language pack or a mod, not both";
             return new Pack(path, null, null, [new PackProblem(true, text)]);
         }
@@ -82,7 +88,7 @@ public sealed record Pack(string Path, PackKind? Kind, PackManifest? Manifest, I
             if (declared && held.Count == 0)
             {
                 problems.Add(new(true, capability.Ending is null ? $"it uses {capability.Name}, but holds no {capability.Place}"
-                    : $"it uses {capability.Name}, but holds no {capability.Ending} file under {capability.Place}"));
+                    : $"it uses {capability.Name}, but holds no {capability.EndingsText} file under {capability.Place}"));
             }
             else if (!declared && files.Files.Any(capability.Covers))
             {
@@ -90,8 +96,12 @@ public sealed record Pack(string Path, PackKind? Kind, PackManifest? Manifest, I
             }
             else if (declared)
             {
-                problems.AddRange(files.Files.Where(f => capability.Covers(f) && !capability.IsBeside(f)).Except(held).Select(other => new PackProblem(false, $"{other} is not a {capability.Ending} file: it is ignored")));
+                problems.AddRange(files.Files.Where(f => capability.Covers(f) && !capability.IsBeside(f)).Except(held).Select(other => new PackProblem(false, $"{other} is not a {capability.EndingsText} file: it is ignored")));
             }
+        }
+        if (manifest.Capabilities.Contains("textures"))
+        {
+            problems.AddRange(Runner.Mods.ModShelf.ShadowedPictures(files.Files).Select(s => new PackProblem(false, $"{s.Bmp} and {s.Png} are one picture: the PNG is used, the BMP ignored")));
         }
         var manifestFile = PackManifest.FileOf(manifest.Kind);
         foreach (var file in files.Files.Where(f => !string.Equals(f, manifestFile, StringComparison.OrdinalIgnoreCase) && !PackCapabilities.Known.Any(c => c.Covers(f)) && !IsNote(f)

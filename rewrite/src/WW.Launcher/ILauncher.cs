@@ -79,7 +79,17 @@ public sealed record LauncherContext(
 /// <param name="Version">Its version.</param>
 /// <param name="Refused">Why the program does not use it (its pack is refused), or null: it can be chosen.</param>
 // new: not in the original
-public sealed record LauncherMod(string Id, string Name, string Version, string? Refused = null);
+public sealed record LauncherMod(string Id, string Name, string Version, string? Refused = null)
+{
+    /// <summary>Whether it is a look mod (pictures only): ticked, it applies to every game, a saved one too, and no save names it.</summary>
+    public bool Look { get; init; }
+
+    /// <summary>
+    /// Why a folder or zip of the packs folders is not a pack the program uses, as a sentence of the launcher's own words (a folder without a manifest: "portraits:
+    /// no mod.json, so it is not a mod ..."); null: <see cref="Refused"/>'s sentence says it.
+    /// </summary>
+    public Func<MenuTexts, string>? Why { get; init; }
+}
 
 /// <summary>Two chosen mods that cannot be played together, and the sentence that says why ("A and B both change items 164 name").</summary>
 // new: not in the original

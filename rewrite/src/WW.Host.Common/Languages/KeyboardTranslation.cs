@@ -232,11 +232,31 @@ public static class KeyboardTranslation
         "Lettering: the pack's letters are drawn in HD text (Cyrillic and Greek always are); it has no pixel fonts. The translation's own fonts were read only "
         + "to guess the letters a table leaves out.";
 
+    /// <summary>
+    /// The converted pack's name in the launcher's list: the language's own name ("Русский (converted)"), the code when the system does not know it
+    /// (the source folder's name said nothing to a player: "ru (converted from Ru)").
+    /// </summary>
+    internal static string PackName(string language)
+    {
+        string own;
+        try
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(language);
+            own = string.IsNullOrEmpty(culture.NativeName) || culture.ThreeLetterISOLanguageName == "ivl" ? language
+                : char.ToUpper(culture.NativeName[0], culture) + culture.NativeName[1..];
+        }
+        catch (System.Globalization.CultureNotFoundException)
+        {
+            own = language;
+        }
+        return own + " (converted)";
+    }
+
     // the pack: the template's files of the converted texts (pack.json, text/<language>/*.ftl), the translation's pictures (textures/NAME.png) and the note of
     // what was not mapped, by key, of the pictures not carried, of the table and of the lettering
     private static void Write(string outFolder, Converted converted, TranslationPictures.Found pictures, KeyboardLetters letters, string language, string folder)
     {
-        var files = TranslatorTemplate.Files(converted.Texts, language, $"{language} (converted from {Path.GetFileName(Path.TrimEndingDirectorySeparator(folder))})",
+        var files = TranslatorTemplate.Files(converted.Texts, language, PackName(language),
             ProductVersion.Text, LanguageTools.Boxes());
         foreach (var (path, text) in files)
         {

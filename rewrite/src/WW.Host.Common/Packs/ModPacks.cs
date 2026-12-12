@@ -76,9 +76,12 @@ public static class ModPacks
             assets.Select(a => (a, (Func<byte[]>)(() => files.Read(a)))));
     }
 
-    /// <summary>The pack's pictures (textures/*.png) and models (models/*.mdl), each where its declared capability puts it.</summary>
+    /// <summary>
+    /// The pack's pictures (textures/*.png, *.bmp) and models (models/*.mdl), each where its declared capability puts it, one file a picture (a PNG before a
+    /// BMP of its name: <see cref="ModShelf.OnePerKey"/>).
+    /// </summary>
     public static List<string> Assets(PackFiles files, PackManifest manifest) =>
-        [.. files.Files.Where(f => (manifest.Capabilities.Contains("textures") && ModShelf.IsPicture(f)) || (manifest.Capabilities.Contains("models") && ModShelf.IsModel(f)))];
+        [.. ModShelf.OnePerKey(files.Files.Where(f => (manifest.Capabilities.Contains("textures") && ModShelf.IsPicture(f)) || (manifest.Capabilities.Contains("models") && ModShelf.IsModel(f))))];
 
     // a file's bytes (its first count), or null with why it cannot be read
     private static byte[]? Bytes(PackFiles files, string file, int count, List<string> problems)

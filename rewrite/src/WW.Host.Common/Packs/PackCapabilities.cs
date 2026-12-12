@@ -12,7 +12,16 @@ public sealed record PackCapability(string Name, IReadOnlyList<PackKind> Kinds, 
 {
     /// <summary>Whether a file of the pack (its path from the top, with '/') is one of this capability's.</summary>
     public bool Holds(string file) => Ending is null ? string.Equals(file, Place, StringComparison.OrdinalIgnoreCase)
-        : file.StartsWith(Place, StringComparison.OrdinalIgnoreCase) && file.EndsWith(Ending, StringComparison.OrdinalIgnoreCase);
+        : file.StartsWith(Place, StringComparison.OrdinalIgnoreCase) && Endings.Any(e => file.EndsWith(e, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Other endings its folder's files may have beside <see cref="Ending"/> (the pictures' <c>.bmp</c> beside <c>.png</c>).</summary>
+    public IReadOnlyList<string> OtherEndings { get; init; } = [];
+
+    /// <summary>The endings of its files in a sentence: ".png or .bmp"; null for a file place.</summary>
+    public string? EndingsText => Ending is null ? null : string.Join(" or ", Endings);
+
+    // every ending of its folder's files
+    private IEnumerable<string> Endings => Ending is null ? [] : [Ending, .. OtherEndings];
 
     /// <summary>A folder (ending in '/') whose files the capability's place names (a font set's font files), or null.</summary>
     public string? Beside { get; init; }
@@ -42,7 +51,7 @@ public static class PackCapabilities
         new("pixel-fonts", Languages, "pixel-fonts/", ".json") { Beside = "pixel-fonts/" },
         new("data", Mods, "data/", ".json"),
         new("rules", Mods, "rules.json", null),
-        new("textures", Both, "textures/", ".png"),
+        new("textures", Both, "textures/", ".png") { OtherEndings = [".bmp"] },
         new("models", Mods, "models/", ".mdl"),
     ];
 

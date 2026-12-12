@@ -1,11 +1,14 @@
+using System.Buffers.Binary;
 using WW.Content.Models;
+using WW.Content.Screens;
 using WW.Content.Textures;
 
 namespace WW.Content.Mods;
 
 /// <summary>
 /// A mod's pictures and models: how a file of the pack names what it replaces, and the checks each must pass.
-/// A picture is <c>textures/NAME.png</c>, a PNG of any size, and replaces the picture of that name (<see cref="PictureKey"/>); a model is
+/// A picture is <c>textures/NAME.png</c>, a PNG of any size, or <c>textures/NAME.bmp</c>, a BMP the game itself reads (24 or 8 bits a pixel, uncompressed:
+/// the game's own files, as they are or touched up), and replaces the picture of that name (<see cref="PictureKey"/>, one key for either); a model is
 /// <c>models/PATH.mdl</c>, in the original's format, and replaces the game's file <c>models/PATH.mdl</c> (<see cref="ModelKey"/>). Keys are the pack's paths
 /// in lower case with '/'.
 /// </summary>
@@ -21,17 +24,49 @@ public static class ModAssets
     /// <summary>The name of a level's texture (a building's <c>.twd</c>, by the texture's own name): <c>wad/NAME</c>.</summary>
     public const string WadFolder = "wad/";
 
+    /// <summary>The bytes of a picture's head the start reads (<see cref="HeadProblem"/>): a PNG's signature and header chunk, a BMP's headers to its compression.</summary>
+    public const int HeadBytes = 34;
+
+    // a BMP's fields: the pixels' offset, the width and height, the bits a pixel, the compression (RgbPictureReader's)
+    private const int BmpWidthAt = 18, BmpHeightAt = 22, BmpBitsAt = 28, BmpCompressionAt = 30;
+
     /// <summary>Whether a pack's file (its path from the top) is a picture or a model of a mod.</summary>
     public static bool IsAsset(string file) => PictureName(file) is not null || IsModel(file);
 
-    /// <summary>The name a pack's <c>textures/NAME.png</c> replaces (<c>itemicon/i_2hand</c>), or null when the file is not one.</summary>
+    /// <summary>The name a pack's <c>textures/NAME.png</c> or <c>textures/NAME.bmp</c> replaces (<c>itemicon/i_2hand</c>), or null when the file is not one.</summary>
     public static string? PictureName(string file) =>
-        file.StartsWith(TextureFolder, StringComparison.OrdinalIgnoreCase) && file.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+        file.StartsWith(TextureFolder, StringComparison.OrdinalIgnoreCase) && (IsPng(file) || IsBmp(file))
             && file.Length > TextureFolder.Length + 4 ? file[TextureFolder.Length..^4].Replace('\\', '/').ToLowerInvariant() : null;
+
+    /// <summary>Whether a pack's file is a BMP (<c>.bmp</c>, any case): a picture read as the game reads its own.</summary>
+    public static bool IsBmp(string file) => file.EndsWith(".bmp", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether a pack's file is a model (<c>models/PATH.mdl</c>).</summary>
     public static bool IsModel(string file) =>
         file.StartsWith(ModelFolder, StringComparison.OrdinalIgnoreCase) && file.EndsWith(".mdl", StringComparison.OrdinalIgnoreCase);
+
+    // whether a pack's file is a PNG
+    private static bool IsPng(string file) => file.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The key of a pack's asset: a picture's is <see cref="PictureKey"/> of its name (a PNG and a BMP of one name are one picture), a model's its path
+    /// (<see cref="Key"/>).
+    /// </summary>
+    public static string AssetKey(string file) => PictureName(file) is { } name ? PictureKey(name) : Key(file);
+
+    /// <summary>
+    /// The BMPs of a pack's files that a PNG of the same picture's name shadows: the PNG is used (it may carry see-through and any size), each BMP left out with
+    /// the PNG it yields to.
+    /// </summary>
+    public static IReadOnlyList<(string Bmp, string Png)> Shadowed(IEnumerable<string> files)
+    {
+        var pictures = files.Where(f => PictureName(f) is not null).ToList();
+        return [.. pictures.Where(IsBmp).SelectMany(b => pictures.Where(p => IsPng(p) && PictureName(p) == PictureName(b)).Take(1).Select(p => (b, p)))];
+    }
+
+    /// <summary>The pack's assets with one file a key (<see cref="AssetKey"/>): a PNG before a BMP of its name, else the first.</summary>
+    public static IEnumerable<T> OnePerKey<T>(IEnumerable<T> assets, Func<T, string> file) =>
+        assets.Where(a => IsAsset(file(a))).OrderBy(a => IsBmp(file(a))).DistinctBy(a => AssetKey(file(a)));
 
     /// <summary>The key of a picture by its name: the pack's file, <c>textures/NAME.png</c>.</summary>
     public static string PictureKey(string name) => TextureFolder + name.ToLowerInvariant() + ".png";
@@ -59,14 +94,22 @@ public static class ModAssets
     public static string ModelTextureName(string modelPath, int part, int texture) => $"{FileName(modelPath)}/{part}-{texture}";
 
     /// <summary>
-    /// What refuses a picture from its first bytes (<see cref="PngReader.HeadBytes"/>): not a PNG, interlaced, or past <see cref="PngReader.MostSide"/> pixels
-    /// a side (the start's check, which reads no more of a picture); null when the head is right.
+    /// What refuses a picture from its first bytes (<see cref="HeadBytes"/>), by its file's ending: a <c>.png</c> that is not a PNG, is interlaced, or past
+    /// <see cref="PngReader.MostSide"/> pixels a side; a <c>.bmp</c> that is not an uncompressed BMP of 24 or 8 bits a pixel (what the game reads), or past
+    /// that size (the start's check, which reads no more of a picture); null when the head is right.
     /// </summary>
     public static string? HeadProblem(string file, ReadOnlySpan<byte> head)
     {
         try
         {
-            _ = PngReader.Header(head);
+            if (IsBmp(file))
+            {
+                BmpHeader(head);
+            }
+            else
+            {
+                _ = PngReader.Header(head);
+            }
             return null;
         }
         catch (ContentFormatException e)
@@ -76,16 +119,59 @@ public static class ModAssets
     }
 
     /// <summary>What refuses a picture read whole (the checker's): the head's problems, or its pixels that cannot be read; null when it reads.</summary>
-    public static string? PictureProblem(string file, ReadOnlySpan<byte> bytes)
+    public static string? PictureProblem(string file, ReadOnlyMemory<byte> bytes)
     {
+        if (HeadProblem(file, bytes.Span) is { } problem)
+        {
+            return problem;
+        }
         try
         {
-            _ = PngReader.Read(bytes);
+            _ = ReadPicture(bytes);
             return null;
         }
         catch (ContentFormatException e)
         {
             return $"{file}: {e.Message}";
+        }
+    }
+
+    /// <summary>Whether a picture's bytes are a BMP's (they start "BM"); else they are taken for a PNG.</summary>
+    public static bool IsBmpBytes(ReadOnlySpan<byte> bytes) => bytes.Length >= 2 && bytes[0] == (byte)'B' && bytes[1] == (byte)'M';
+
+    /// <summary>
+    /// A mod's picture read whole: a BMP (<see cref="IsBmpBytes"/>) as the game reads its own (<see cref="RgbPictureReader"/>: every pixel opaque), else a PNG
+    /// (<see cref="PngReader"/>); its width, height and RGBA rows from the top.
+    /// </summary>
+    /// <exception cref="ContentFormatException">Not a picture this version takes, or damaged (with why).</exception>
+    public static (int Width, int Height, byte[] Rgba) ReadPicture(ReadOnlyMemory<byte> bytes)
+    {
+        if (!IsBmpBytes(bytes.Span))
+        {
+            return PngReader.Read(bytes.Span);
+        }
+        BmpHeader(bytes.Span);
+        var picture = RgbPictureReader.Read(bytes, "the BMP");
+        return (picture.Width, picture.Height, picture.Rgba);
+    }
+
+    // a BMP's head as the game reads its pictures: "BM", uncompressed, 24 or 8 bits a pixel, a size within PngReader.MostSide a side
+    private static void BmpHeader(ReadOnlySpan<byte> head)
+    {
+        if (head.Length < HeadBytes || !IsBmpBytes(head))
+        {
+            throw new ContentFormatException("it is not a BMP file");
+        }
+        var bits = BinaryPrimitives.ReadUInt16LittleEndian(head[BmpBitsAt..]);
+        if (bits is not (24 or 8) || BinaryPrimitives.ReadUInt32LittleEndian(head[BmpCompressionAt..]) != 0)
+        {
+            throw new ContentFormatException($"it is a BMP of {bits} bits a pixel{(bits is 24 or 8 ? ", compressed" : "")}: the game reads uncompressed BMPs of 24 or 8 bits"
+                + " (save it so, or as a PNG)");
+        }
+        var (width, height) = (BinaryPrimitives.ReadInt32LittleEndian(head[BmpWidthAt..]), Math.Abs(BinaryPrimitives.ReadInt32LittleEndian(head[BmpHeightAt..])));
+        if (width <= 0 || height <= 0 || width > PngReader.MostSide || height > PngReader.MostSide)
+        {
+            throw new ContentFormatException($"it is {width} x {height} pixels: at most {PngReader.MostSide} a side");
         }
     }
 

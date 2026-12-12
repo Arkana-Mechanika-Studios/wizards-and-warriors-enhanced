@@ -741,6 +741,8 @@ ww-launcher-heading-advanced = Advanced
 ww-launcher-heading-nomods = No mod is installed (packs/mods beside the program)
 # ww:launcher.help.mod · $arg0: a text ({0}), $arg1: a text ({1})
 ww-launcher-help-mod = Whether new games play { $arg0 } (packs.mods: "{ $arg1 }"). A saved game keeps its own mods.
+# ww:launcher.help.modLook · $arg0: a text ({0}), $arg1: a text ({1})
+ww-launcher-help-modlook = Whether every game shows { $arg0 }, a saved one too (packs.mods: "{ $arg1 }"). It changes only pictures: no save needs it.
 # ww:launcher.help.modMissing · $arg0: a text ({0})
 ww-launcher-help-modmissing = The settings choose the mod "{ $arg0 }", which is not installed in packs/mods: new games play without it. A step drops it.
 # ww:launcher.help.modRefused · $arg0: a text ({0})
@@ -815,6 +817,12 @@ ww-launcher-problem-hang = The game got stuck in a turn and was stopped after { 
 ww-launcher-reason-notfound = Wizards & Warriors was not found. Browse to your Wizards & Warriors folder (the one with deep6.exe).
 # ww:launcher.reason.welcome
 ww-launcher-reason-welcome = Welcome. Check the folders, then press Play. Hold Shift at the start, or run with --setup, to come back here.
+# ww:launcher.refused.noModJson · $arg0: a text ({0})
+ww-launcher-refused-nomodjson = { $arg0 }: no mod.json, so it is not a mod (see SETTINGS.md, Packs)
+# ww:launcher.refused.noPackJson · $arg0: a text ({0})
+ww-launcher-refused-nopackjson = { $arg0 }: no pack.json, so it is not a language pack (see LOCALISATION.md)
+# ww:launcher.refused.other · $arg0: a text ({0}), $arg1: a text ({1})
+ww-launcher-refused-other = { $arg0 }: not used: { $arg1 }
 # ww:launcher.report.lead
 ww-launcher-report-lead = Something broken?{" "}
 # ww:launcher.report.link
@@ -863,6 +871,8 @@ ww-launcher-value-modmissing = Chosen, not installed
 ww-launcher-value-modoff = Off
 # ww:launcher.value.modOn
 ww-launcher-value-modon = Plays in new games
+# ww:launcher.value.modOnLook
+ww-launcher-value-modonlook = Applies to every game
 # ww:launcher.value.modRefused
 ww-launcher-value-modrefused = Not usable
 # ww:launcher.value.notSet

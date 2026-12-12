@@ -168,6 +168,41 @@ public sealed class LauncherHostTests
         Assert.Empty(clashes(["gems", "same"]));
     }
 
+    /// <summary>
+    /// The Mods page also lists each folder or zip of the packs folders that is not a pack the program uses, with why in the launcher's words (issue #1: a
+    /// folder of portraits without a mod.json), and marks a look mod.
+    /// </summary>
+    [Fact]
+    public void TheLauncherSaysWhyAFolderIsNotAModAndMarksLookMods()
+    {
+        var root = Directory.CreateTempSubdirectory("ww-launcher-mods-").FullName;
+        try
+        {
+            var packs = Path.Combine(root, Common.Packs.PackCatalog.FolderName);
+            Directory.CreateDirectory(Path.Combine(packs, "mods", "portraits", "portrait"));
+            File.WriteAllBytes(Path.Combine(packs, "mods", "portraits", "portrait", "PCHEAD00.BMP"), [0]);
+            Directory.CreateDirectory(Path.Combine(packs, "languages", "deutsch"));
+            File.WriteAllText(Path.Combine(packs, "languages", "deutsch", "pack.json"), "{ not json");
+            var look = Path.Combine(packs, "mods", "faces");
+            Directory.CreateDirectory(Path.Combine(look, "textures"));
+            File.WriteAllText(Path.Combine(look, "mod.json"),
+                """{ "format": 1, "id": "faces", "name": "Faces", "author": "Tester", "version": "1.0", "game": "1.1", "capabilities": ["textures"] }""");
+            File.WriteAllBytes(Path.Combine(look, "textures", "shadow00.png"), WW.TestSupport.TestPng.Rgba(1, 1, [0, 0, 0, 255]));
+            var catalog = Common.Packs.PackCatalog.Find([packs], ProductVersion.Text);
+            var (mods, _) = LauncherHost.ModsFor(Common.Packs.ModPacks.Shelf(catalog), catalog);
+            Assert.Equal(["faces", "languages/deutsch", "mods/portraits"], mods.Select(m => m.Id));
+            Assert.True(mods[0].Look);
+            var texts = WW.Runner.Menus.MenuTexts.English;
+            Assert.Equal("portraits: no mod.json, so it is not a mod (see SETTINGS.md, Packs)", mods[2].Why!(texts));
+            Assert.StartsWith("deutsch: not used: pack.json", mods[1].Why!(texts));
+            Assert.All(mods.Skip(1), m => Assert.NotNull(m.Refused));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
     [Fact]
     public void TheScriptedAndPictureFlagsNeverShowTheLauncher()
     {

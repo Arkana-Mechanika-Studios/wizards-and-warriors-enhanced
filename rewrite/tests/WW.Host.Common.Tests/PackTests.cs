@@ -391,6 +391,44 @@ public sealed class ModPackTests : IDisposable
         Assert.DoesNotContain("nowhere", output.ToString());
     }
 
+    /// <summary>
+    /// A mod of the game's own BMPs (issue #1's portraits): usable, and the checker reads each BMP whole against the game folder as it reads a PNG; a BMP the
+    /// game cannot read is refused with why; a PNG and a BMP of one picture: a warning, the PNG used.
+    /// </summary>
+    [Fact]
+    public void AModOfTheGamesBmpsIsUsableAndChecked()
+    {
+        var folder = Path.Combine(_root, "game");
+        Directory.CreateDirectory(Path.Combine(folder, "portrait"));
+        File.WriteAllBytes(Path.Combine(folder, "portrait", "PCHEAD00.BMP"), [0]);
+        var bmp = WW.TestSupport.TestBmp.Rgb(2, 2, new byte[12]);
+        var portraits = AssetMod("portraits", ("textures/portrait/PCHEAD00.BMP", bmp), ("textures/portrait/PCHEAD99.BMP", bmp));
+        var pack = Pack.Read(portraits, Version);
+        Assert.True(pack.Usable, string.Join("; ", pack.Problems));
+        var mod = ModPacks.Read(pack, [])!;
+        Assert.Equal(["textures/portrait/pchead00.png", "textures/portrait/pchead99.png"], mod.Content.Assets.Keys.Order());
+        var output = new StringWriter();
+        Assert.Equal(PackCheck.Warnings, PackCheck.Run(portraits, Version, output, game: new WW.TestSupport.FolderGameFiles(folder)));
+        Assert.Contains("warning: textures/portrait/PCHEAD99.BMP: the game has no picture named portrait/pchead99: nothing shows it", output.ToString());
+        Assert.DoesNotContain("PCHEAD00", output.ToString());
+
+        var deep = AssetMod("deep", ("textures/portrait/pchead00.bmp", WW.TestSupport.TestBmp.Rgb(2, 2, new byte[12], bits: 16)));
+        Assert.Equal(["refused: textures/portrait/pchead00.bmp: it is a BMP of 16 bits a pixel: the game reads uncompressed BMPs of 24 or 8 bits (save it so, or as a PNG)"],
+            Pack.Read(deep, Version).Problems.Select(p => p.ToString()));
+        var cut = AssetMod("cut", ("textures/portrait/pchead00.bmp", bmp[..60]));
+        Assert.True(Pack.Read(cut, Version).Usable);    // the start reads the head only
+        output = new StringWriter();
+        Assert.Equal(PackCheck.Refused, PackCheck.Run(cut, Version, output));
+        Assert.Contains("refused: textures/portrait/pchead00.bmp: the BMP: the pixels run past the file's end", output.ToString());
+
+        var both = AssetMod("both", ("textures/portrait/pchead00.bmp", bmp), ("textures/portrait/pchead00.png", WW.TestSupport.TestPng.Rgba(1, 1, [1, 2, 3, 255])));
+        var read = Pack.Read(both, Version);
+        Assert.True(read.Usable);
+        Assert.Equal(["warning: textures/portrait/pchead00.bmp and textures/portrait/pchead00.png are one picture: the PNG is used, the BMP ignored"],
+            read.Problems.Select(p => p.ToString()));
+        Assert.Equal(WW.TestSupport.TestPng.Rgba(1, 1, [1, 2, 3, 255]), ModPacks.Read(read, [])!.Content.Assets["textures/portrait/pchead00.png"]());
+    }
+
     /// <summary>Two mods bringing one picture clash for the checker unless the files are the same.</summary>
     [Fact]
     public void TwoModsBringingOnePictureClash()
