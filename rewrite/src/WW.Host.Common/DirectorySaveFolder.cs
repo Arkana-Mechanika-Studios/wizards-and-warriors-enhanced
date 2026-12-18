@@ -41,12 +41,11 @@ internal sealed class DirectorySaveFolder(string folder, string? workFolder = nu
     /// <inheritdoc/>
     public DateTime Now => DateTime.Now;
 
-    /// <summary>The slot written last (the main menu's continue), or null when the folder has no save.</summary>
-    public int? Newest()
-    {
-        var saved = Enumerable.Range(0, Runner.Menus.MenuLoadScreen.Slots).Select(s => (Slot: s, File: _paths.FindFile(PathOf(s)))).Where(s => s.File is not null).ToList();
-        return saved.Count == 0 ? null : saved.MaxBy(s => File.GetLastWriteTimeUtc(s.File!)).Slot;
-    }
+    /// <inheritdoc/>
+    /// <remarks>By the files' times of writing; of two written at the same time the lower slot first.</remarks>
+    public IReadOnlyList<int> NewestFirst() =>
+        [.. Enumerable.Range(0, Runner.Menus.MenuLoadScreen.Slots).Select(s => (Slot: s, File: _paths.FindFile(PathOf(s)))).Where(s => s.File is not null)
+            .OrderByDescending(s => File.GetLastWriteTimeUtc(s.File!)).Select(s => s.Slot)];
 
     /// <inheritdoc/>
     public byte[]? ReadFile(string name) => ReadPath(Path.Combine(_work, name));

@@ -93,4 +93,27 @@ public sealed class GuideSceneTests
         Assert.Null(town.Guide);
         Assert.True(guide.Left);
     }
+
+    /// <summary>
+    /// v18h: the talk's message queue emptied under the line it shows (a level's load on the same globals, v18g's crash in a session) leaves the dialog idle:
+    /// the scene's next turns do not fail, and it ends as before.
+    /// </summary>
+    [Fact]
+    public void AQueueEmptiedUnderTheShownLineLeavesTheDialogIdle()
+    {
+        if (Open(speechOff: true) is not var (town, guide))
+        {
+            return;
+        }
+        for (var n = 0; n < 40 && guide.Talk.Showing is null; n++)
+        {
+            Turn(town);
+        }
+        Assert.NotNull(guide.Talk.Showing);
+        town.Messages.Queue.Clear();
+        Turn(town);
+        Assert.Null(guide.Talk.Showing);
+        Turn(town, 0x1B);
+        Assert.Null(town.Guide);
+    }
 }

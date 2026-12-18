@@ -1,3 +1,5 @@
+using WW.Content.Scenes;
+using WW.Core.Composition;
 using WW.Core.Interface;
 using WW.Core.Screens;
 using WW.HostApi;
@@ -26,8 +28,9 @@ public sealed partial class WalkGame
         var talking = Talking;
         // the talk's first turn: Deep6Spoke_'s pump and the talk loop's own
         // the trap screen's first turn: Deep6Spoke_'s pump and DisarmTrapLoop_'s own
-        if ((Interface.Screen.Talk is { Open: false } && _world.Controls.Modes[Interface.Screen.Steered] == WorldInterface.TalkMode)
-            || Interface.Screen.Trap is { Open: true, FirstTurn: true })
+        // (another seat's turn: the world stepped in the leader's frame, the pumps are the controller's)
+        if (((Interface.Screen.Talk is { Open: false } && _world.Controls.Modes[Interface.Screen.Steered] == WorldInterface.TalkMode)
+            || Interface.Screen.Trap is { Open: true, FirstTurn: true }) && _seat.Leads)
         {
             _world.Pump((int)input.ElapsedMilliseconds);
         }
@@ -35,14 +38,28 @@ public sealed partial class WalkGame
         // orig: DragPC_, ScrollDialog_ (d6spoke.c); each pass: CheckW95Msg_, GetMonsterRamping_, D6ProcessSpoke_, then gTargetId 0
         if (Interface.Screen.PartyDrag.Active || Interface.Screen.Drag.Active)
         {
-            _world.LoopTurn((int)input.ElapsedMilliseconds);
+            if (_seat.Leads)
+            {
+                _world.LoopTurn((int)input.ElapsedMilliseconds);
+            }
             _world.Simulation.ClearTarget();
             target = 0;
         }
         else
         {
             _world.Mouse.TallDialog = Interface.Screen.DialogSize == KeyCommandRules.TallWindow;     // ProcessMouseIO_ reads gDialogYSizeIndex
-            _world.Turn(Keys(buttons), (int)input.ElapsedMilliseconds, target, PointerOf(input, buttons));
+            if (_seat.Leads)
+            {
+                _world.Turn(Keys(buttons), (int)input.ElapsedMilliseconds, target, PointerOf(input, buttons));
+            }
+            else
+            {
+                if (_seat.Mouse is { } mouse)
+                {
+                    _world.UseMouse(mouse);         // the seat's player's own mouse settings, as its program would turn with them
+                }
+                _world.PlayerTurn(Keys(buttons), (int)input.ElapsedMilliseconds, target, PointerOf(input, buttons));     // the seat's machine's half
+            }
             HeldKeyCommands(input.Commands, typing: Interface.Screen.Talk is { Open: true });     // the loop's ProcessKeyboardIO_, after its mouse
         }
         // the talk acts on the target with a click in the view, inside its turn
@@ -62,14 +79,7 @@ public sealed partial class WalkGame
             _world.Controls.TickStolen(ui.Steered, (int)input.ElapsedMilliseconds);       // MovementLoop_'s own, not the talk's or the trap's loop
         }
         ui.Turn(PointerOf(input, buttons), (int)input.ElapsedMilliseconds, Typed(input));
-        if (ui.ViewClick)
-        {
-            _world.Clicks?.Click(target);
-        }
-        if (!talking && input.Commands.HasFlag(WalkCommands.Attack))
-        {
-            AttackKey(target);
-        }
+        ActInView(input, target, talking);
         // before the turn's end: a pass asked in this turn is taken at its end (the original reads its keys before the frame); none in a turn of the talk, even
         // one the talk ended in: the Enter that ends the talk is not also the talk's hot key that opens it again (user play-test 7, mark 4)
         // orig: InputKeyStr_ (d6spoke.c): MyKBClear_(1) at its start, KeyBind_Input_ runs no binding but the cursor and keypad keys' while gKeyBuffer is
@@ -85,6 +95,102 @@ public sealed partial class WalkGame
         }
     }
 
+    private FrameOutput SheetFrame(WalkSheet sheet, FrameInput input)
+    {
+        if (sheet.Rising is { } rise)
+        {
+            return RisingFrame(sheet, rise, input);
+        }
+        return FinishModalFrame(BookFrame(sheet, input));
+    }
+
+    // A guest can trigger travel while the host reads a book or answers a warning.
+    private FrameOutput FinishModalFrame(FrameOutput output) =>
+        _seat.Leads && !_seat.InTown && _world.InSession && !_legacySessionRules ? FinishWorldFrame(output) : output;
+
+    // one turn of the open book: the world frame behind the sheet, then the book's turn
+    // orig: PCInventory_ (pcinvent.c) and the other books: ShowWorldView_ (D6PCStatusProcessSpoke_) before ProcessMouseIO_
+    private FrameOutput BookFrame(WalkSheet sheet, FrameInput input)
+    {
+        // the world behind the sheet runs in the leader's frame; another seat's sheet stands in the world that frame made
+        if (_seat.Leads)
+        {
+            _clockMs += input.ElapsedMilliseconds;
+            _world.StatusTurn((int)input.ElapsedMilliseconds, sheet.Sheet.Current.Member);
+        }
+        // A player can fall while dragging a gift. Put it back before discarding the click and starting the rescue clock.
+        var page = sheet.Sheet.Current;
+        var interrupted = _world.InSession && (!_legacySessionRules || page is SpellBook) && sheet.Record(page.Member).Petrified > 0;
+        if (interrupted)
+        {
+            _seat.ReturnHeldItem();
+            sheet.Sheet.Close();
+            if (_world.CheckPartyWipe((int)input.ElapsedMilliseconds))
+            {
+                WipedOut();
+            }
+        }
+        else
+        {
+            GiveMapKeys(sheet, input);
+            sheet.Sheet.Turn(PointerOf(input, (WalkButtons)input.PressedButtons), (int)input.ElapsedMilliseconds);
+        }
+        if (sheet.Sheet.Closed)
+        {
+            CloseSheet();
+            if (interrupted || (_world.InSession && page is SpellBook))
+            {
+                LastOverlay = Overlay();
+                return new FrameOutput(input.FrameNumber, 0, WalkCursor, SeatScene());
+            }
+        }
+        var h = new Fnv1a64();
+        h.Add(input.FrameNumber);
+        var book = sheet.Sheet.Current;
+        h.Add((uint)book.Book);
+        h.Add((uint)book.Member);
+        foreach (var e in book.Layout.Fields)
+        {
+            h.Add((uint)e.Argument);
+        }
+        // the sheet as a 2D screen; ShowWorldView_'s window: the scene is the sheet's camera's world frame, the host draws it in the box of the page's top right
+        return new FrameOutput(input.FrameNumber, h.Value, WalkCursor, SeatScene())
+        {
+            Screen = _seat.SheetFrame.Frame(ScreenKind.MemberSheet, (int)book.Book, book.Member, book.Shown.Elements),
+        };
+    }
+
+    // In a session the world keeps running while the player answers.
+    private FrameOutput QuestionFrame(ButtonRequest question, FrameInput input)
+    {
+        if (_seat.Leads && !_loadWaits)
+        {
+            WorldBehindTheQuestion((int)input.ElapsedMilliseconds);
+        }
+        if (_world.InSession && _world.Wipe.Over)
+        {
+            // Other players can still take damage, leave, or revive this character.
+            LastOverlay = Overlay();
+            if (_world.TryRecoverParty())
+            {
+                // Discard the click meant for the warning so it cannot act on the world underneath.
+                (_seat.Question, _seat.Answered) = (null, null);
+                return FinishModalFrame(new FrameOutput(input.FrameNumber, 0, WalkCursor, SeatScene()));
+            }
+        }
+        if (!_loadWaits)
+            question.Turn(PointerOf(input, (WalkButtons)input.PressedButtons), (int)input.ElapsedMilliseconds);
+        if (question.Closed)
+        {
+            _seat.Question = null;
+            var then = _seat.Answered;
+            _seat.Answered = null;
+            then?.Invoke(question.Answer);
+        }
+        var screen = _seat.RequestFrame.Frame(ScreenKind.Request, 0, 0, question.Layout.Elements);
+        return FinishModalFrame(new FrameOutput(input.FrameNumber, 0, WalkCursor, SeatScene()) { Screen = screen });
+    }
+
     // the party wiped out: the warning, then the level is left for the temple's graveyard and the town's hub
     // orig: CheckPartyWipe_ (d6spoke.c) -> D6WarnSpoke_ (msgreq.c); Deep6Spoke_ -> ReturnToTown_ (d6spoke.c)
     // orig: PlayDeep6_ (deep6.c) -> PartyToTempleGraveyard_ (pccreate.c)
@@ -93,8 +199,8 @@ public sealed partial class WalkGame
     {
         Interface.Screen.Arrows.Stop();
         var text = _start.Texts is { } texts ? texts.Strings.Text(Core.Frame.PartyWipe.WarningText) : $"string {Core.Frame.PartyWipe.WarningText}";
-        _question = new ButtonRequest(text, new ClassicRequestLayout(), Sounds, warning: true);
-        _answered = _ => ToGraveyard();
+        _seat.Question = new ButtonRequest(text, new ClassicRequestLayout(), Sounds, warning: true);
+        _seat.Answered = _ => AfterTheWipe();
     }
 
     /// <summary>Each member is dealt the damage as a blow deals it, with no attacker (a wipe made on purpose: the screens' tour, as the original's capture run's
@@ -160,7 +266,7 @@ public sealed partial class WalkGame
             return Core.Interface.PointerRules.RosterPointer(Core.Interface.PointerRules.RosterType(facts, ui.Steered, pick.Member, out _));
         }
         var hold = _world.Mouse.Frozen ? _world.Mouse.HoldMode : 0;
-        return Core.Interface.PointerRules.World(facts, ui.Steered, ui.OffView ? 0 : _pointerTarget, hold, ui.OffView);
+        return Core.Interface.PointerRules.World(facts, ui.Steered, ui.OffView ? 0 : _seat.PointerTarget, hold, ui.OffView);
     }
 
     // a turn of the town between adventures: its screen, then the gate, the load option or the quit it chose
@@ -205,4 +311,22 @@ public sealed partial class WalkGame
     /// <summary>The left column's parchment for a member (its mode's word and readied item), as the world's overlay shows the steered member's.</summary>
     // new: the values of DrawReadyData_ for the member the left column shows (the sheet's)
     public PanelValues Parchment(int member) => Values.Parchment(member, 0, null, RosterTag());
+
+    // the name of the item the member readied (the use-item ready mode's slot), or empty; the kind's name, as the save's own item names are not read
+    private string ReadiedItem(int slot)
+    {
+        if (_world.ReadyModes[slot] == WalkClicks.SpellReadyMode)
+        {
+            // the readied spell (gPCReadyData is its table row; its name is string 9000 + id - 1, as LoadStrings_ fills gSpellData)
+            var row = _world.ReadyData[slot];
+            return row >= 0 && row < _start.Spells.Count && _start.Texts is { } texts ? $"spell {texts.Strings.Text(SpellNames + _start.Spells[row].Id - 1)}" : $"spell row {row}";
+        }
+        if (_world.ReadyModes[slot] is not (ModeBalls.UseMode or ModeBalls.UseAllMode) || _world.Inventory.Members[slot] is not { } member
+            || (uint)_world.ReadyData[slot] >= (uint)member.Items.Length)
+        {
+            return string.Empty;
+        }
+        var kind = member.Items[_world.ReadyData[slot]].Id;
+        return _start.Texts?.KindNames is { } names && kind < names.Count ? names[kind] : $"item {kind}";
+    }
 }

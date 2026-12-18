@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using WW.Host.Common;
 using WW.Workshop.Text;
 
 namespace WW.Workshop;
@@ -131,8 +132,8 @@ internal sealed class StartPage
         + "the game's texts.",
         WorkshopTheme.Primary("Choose the game folder…", choose));
 
-    /// <summary>"Workshop 1.1.0-beta.1 · Enhanced 1.1.0": the Workshop's version and the game's this build is of.</summary>
-    public static string Versions() => $"Workshop {WorkshopVersion.Current} · Enhanced {WorkshopVersion.Clean(WW.Host.Common.ProductVersion.Text)}";
+    /// <summary>The Workshop and game versions in the banner.</summary>
+    public static string Versions() => $"Workshop {WorkshopVersion.Current} · {ProductVersion.Name} {WorkshopVersion.Clean(ProductVersion.Text)}";
 
     // ---------------------------------------------------------------- the banner
     // the launcher's painting as a strip, darkened to the left and below for the words; the program's icon, the title in Cinzel, the subtitle, the links
@@ -176,7 +177,7 @@ internal sealed class StartPage
     // left to right
     private static (RelativePoint, RelativePoint) Across => (new RelativePoint(0, 0, RelativeUnit.Relative), new RelativePoint(1, 0, RelativeUnit.Relative));
 
-    // "Wizards & Warriors" in Cinzel, a gold rule fading out, and "Enhanced Workshop · …", the Beta badge and the versions under it
+    // Keep the game title above the Workshop name, beta badge and versions.
     private static StackPanel Title()
     {
         var words = new StackPanel { Margin = new Thickness(18, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -191,7 +192,7 @@ internal sealed class StartPage
             Orientation = Orientation.Horizontal, Spacing = 14, Margin = new Thickness(0, 8, 0, 0),
             Children =
             {
-                new TextBlock { Text = "Enhanced Workshop · translations and language packs", FontSize = 12.5, Foreground = WorkshopTheme.Brush(WorkshopTheme.Muted), VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = WorkshopVersion.Name + " · translations and language packs", FontSize = 12.5, Foreground = WorkshopTheme.Brush(WorkshopTheme.Muted), VerticalAlignment = VerticalAlignment.Center },
                 WorkshopTheme.BetaBadge(),
                 new TextBlock { Text = Versions(), FontSize = 12.5, Foreground = WorkshopTheme.Brush(WorkshopTheme.Faint), VerticalAlignment = VerticalAlignment.Center },
             },
@@ -375,6 +376,15 @@ internal sealed class StartPage
             ToolTip.SetTip(pictures, "Drawn in place of the game's pictures of these names (its textures folder):\n" + string.Join("\n", pack.Pictures.Take(30))
                 + (pack.Pictures.Count > 30 ? $"\n... and {pack.Pictures.Count - 30} more" : ""));
             first.Children.Add(pictures);
+        }
+        if (pack.NewToDo > 0)
+        {
+            // the texts a later version of the game added since the pack was made, still to do (the editor's first section and its filter New list them)
+            var fresh = WorkshopTheme.Pill($"{pack.NewToDo.ToString("N0", CultureInfo.InvariantCulture)} new since {pack.MadeFor}", WorkshopTheme.Accent,
+                WorkshopTheme.AccentSoft);
+            ToolTip.SetTip(fresh, $"Texts the game added after the version this pack was made for ({pack.MadeFor}) that it does not translate yet: "
+                + "the editor's first section and its filter New list them");
+            first.Children.Add(fresh);
         }
         var cell = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         cell.Children.Add(first);

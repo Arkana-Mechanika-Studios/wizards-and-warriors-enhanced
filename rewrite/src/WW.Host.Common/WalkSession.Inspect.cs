@@ -78,6 +78,8 @@ internal sealed partial class WalkSession : IMarkSurface
     /// </summary>
     public void DrawUnder(Action<ICanvas>? over)
     {
+        _walk.Reset();
+        _lastWorld.View = _lastWorld.View with { Destination = null };
         var pick = _pick;
         DrawAgain(OffPicture, over);
         _pick = pick;

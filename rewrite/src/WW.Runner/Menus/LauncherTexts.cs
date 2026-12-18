@@ -21,7 +21,7 @@ public static class LauncherTexts
     internal static IEnumerable<(string Key, string English)> Texts() =>
     [
         ("launcher.title", "WIZARDS & WARRIORS"),
-        ("launcher.subtitle", "Enhanced – setup   v{0}"),
+        ("launcher.subtitle", "Deep7 – setup   v{0}"),
         ("launcher.page.files", "Files"),
         ("launcher.page.mods", "Mods"),
         ("launcher.heading.advanced", "Advanced"),

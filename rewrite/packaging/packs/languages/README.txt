@@ -5,10 +5,10 @@ Language packs go here: one folder per pack, as you unzipped it (the folder that
 
 Then choose it: in settings.json, "packs": { "language": "de" } (the folder's name), or start the game with
 --language-pack de. A translation changes the game's words only: the game plays the same, and your saves stay the same.
-More: the project's design notes.
+More: docs/LOCALISATION.md.
 
-To make a translation: the project's design notes. WizardsAndWarriorsEnhanced --translator-template packs/languages/xx writes your
-game's English here as a pack to start from; --check-language-pack checks it. The W&W Workshop, a download of its own, edits,
-checks and plays a pack here in a window.
+To make a translation: docs/TRANSLATING.md. WizardsAndWarriorsEnhanced --translator-template packs/languages/xx writes your
+game's English here as a pack to start from; --check-language-pack checks it. The Deep7 Workshop, a download of its own, edits,
+checks and plays a pack here in a window (docs/TRANSLATING.md, "The Deep7 Workshop").
 
 Unpacking a new version of the game over this one leaves this folder alone. Keep a zip of each pack you make.

@@ -187,7 +187,8 @@ public sealed class MenuScreens(MenuLayout layout)
 public sealed class MenuFrames(MenuScreens screens)
 {
     private readonly ScreenFrameBuffer _buffer = new();
-    private ScreenLayout _shown = ScreenLayout.Empty;
+    /// <summary>The layout used for both the last picture and the next click.</summary>
+    public ScreenLayout LastLayout { get; private set; } = ScreenLayout.Empty;
 
     /// <summary>The frame of a list menu.</summary>
     public ScreenFrame Frame(ListMenu menu) => Shown(screens.Build(menu));
@@ -195,13 +196,19 @@ public sealed class MenuFrames(MenuScreens screens)
     /// <summary>The frame of the settings.</summary>
     public ScreenFrame Frame(SettingsMenu menu) => Shown(screens.Build(menu));
 
-    /// <summary>The command and argument under the cursor (640 x 480) in the last frame, or None.</summary>
-    public (MenuCommand Command, int Argument) Pick(int x, int y) => MenuScreens.Pick(_shown, x, y);
+    /// <summary>The frame of the host's player list or its kick question (R6): the hosts name no layout of the core's.</summary>
+    public ScreenFrame Frame(PlayerList list) => Shown(list.Layout());
 
-    private ScreenFrame Shown(ScreenLayout layout)
+    /// <summary>The frame of a layout made elsewhere (a session's wizard and game room, round R5), with the picture set a skin draws it over (<see cref="MultiplayerLook"/>).</summary>
+    public ScreenFrame Frame(ScreenLayout layout, int set = 0) => Shown(layout, set);
+
+    /// <summary>The command and argument under the cursor (640 x 480) in the last frame, or None.</summary>
+    public (MenuCommand Command, int Argument) Pick(int x, int y) => MenuScreens.Pick(LastLayout, x, y);
+
+    private ScreenFrame Shown(ScreenLayout layout, int set = 0)
     {
-        _shown = layout;
-        return _buffer.Frame(ScreenKind.Menu, 0, 0, layout.Elements);
+        LastLayout = layout;
+        return _buffer.Frame(ScreenKind.Menu, set, 0, layout.Elements);
     }
 }
 
@@ -211,6 +218,13 @@ public static class SettingsToWalk
 {
     /// <summary>The original's options these settings choose, set on the game (and on every world it builds after).</summary>
     public static void ApplyTo(this GameSettings settings, Walk.WalkGame game) => game.Options = settings.RuleInputs();
+
+    /// <summary>Keep the room's rules when the local mouse or display settings change.</summary>
+    public static void ApplyTo(this GameSettings settings, Walk.WalkGame game, RoomOptions options) =>
+        game.Options = settings.RuleInputs() with
+        {
+            SafeMode = options.Safeguard, Difficulty = options.Difficulty, SpawnFrequency = options.Encounters,
+        };
 
     /// <summary>
     /// The settings as the options book shows them when it opens over a walk: the view distance's slider and the mouse's up-down axis as the game's keys

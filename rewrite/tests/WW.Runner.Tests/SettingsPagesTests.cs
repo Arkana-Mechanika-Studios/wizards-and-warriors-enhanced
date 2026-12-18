@@ -24,7 +24,7 @@ public sealed class SettingsPagesTests
     {
         Assert.Equal(["Display", "Mouse", "Keys", "Gameplay", "Sound"], SettingRows.Pages);
         Assert.Equal(["Interface look", "Window size", "Full screen", "Vertical sync", "Anti-aliasing", "Brightness", "Interface scaling", "Interface text",
-            "Town view", "Side bands"], Labels("Display"));
+            "Movie subtitles", "Town view", "Side bands"], Labels("Display"));
         Assert.Equal(["Look button", "Sideways motion", "Up-down motion", "Sensitivity", "Invert up-down"], Labels("Mouse"));
         Assert.Equal(["Random monsters", "Monster difficulty", "Safeguard mode", "View distance", "Game speed", "Fights start in", "Movement arrows", "Look/move cursors", "Tooltips",
             "Tooltip delay", "Rules for new games"], Labels("Gameplay"));

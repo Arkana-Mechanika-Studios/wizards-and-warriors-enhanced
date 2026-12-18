@@ -28,6 +28,7 @@ public sealed class MarkPictureTests
         private byte[] _shown = [];
 
         public string Name => "colours";
+        public int PickAt((int X, int Y) cursor) => ScenePick.None;
         public SkinPainter? Skin { get; set; }
         public Action<ICanvas>? Over { get; set; }
         public IReadOnlyList<MemberPanel> Members { get; set; } = [];
@@ -44,7 +45,7 @@ public sealed class MarkPictureTests
 
         public void Screen(in ScreenFrame screen, (int X, int Y)? cursor = null) => _shown = ScreenColour;
 
-        public void Movie(TextureImage picture) => _shown = ScreenColour;
+        public void Movie(TextureImage picture, MovieCaption? caption = null) => _shown = ScreenColour;
 
         public (int X, int Y) ToScreen(int x, int y, (int Width, int Height) window) => (x, y);
 

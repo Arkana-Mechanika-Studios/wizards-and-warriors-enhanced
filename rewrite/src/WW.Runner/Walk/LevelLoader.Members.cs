@@ -122,4 +122,30 @@ public static partial class LevelLoader
         var height = model.Height(0);
         return new StartingBodyModel(body.Animations, body.Attachments, body.FrameMotion, ModelEyes.Parts(model), height, height * HalfHeight, DefaultRadius);
     };
+
+    // a member of a save, its body of its form read: the member and its model's file
+    private static StartingMember Member(SavedMember m, IGameFiles files, GameExeTables tables, IReadOnlyList<WW.Core.Fight.ItemKind> kinds, out string modelFile)
+    {
+        // the body of the member's form (RestoreCurrentGame_'s MyPCModel_): its own model, or a polymorph's; a character body in robes its robe variant
+        var kind = (short)MemberForms.Model((short)m.Character.PolymorphForm, m.Character.Gender, m.Character.ModelKind);
+        var name = ModelName(tables.Models, kind, InRobes(m.Record, kinds));
+        modelFile = name;
+        var model = files.Exists(name) ? ModelReader.Parse(files.Read(name)) : null;
+        var body = BodyModel.Load(model, m.Slot, kind, null);       // a member's own model slot (128 + slot), no template
+        return Member(m, model) with { Fight = FightData.Member(m), Animations = body.Animations, Attachments = body.Attachments, FrameMotion = body.FrameMotion, EyeParts = ModelEyes.Parts(model), EyesShutAtLoad = m.Character.PolymorphForm == 0,
+            ModelSets = model is null ? [] : Screens.MemberAnimation.Sets(model), SpellMemory = m.SpellMemory, VampireBoon = m.VampireBoon, SpecialOperation = m.SpecialOperation,
+            RestoreMan = m.Man is { } man ? c => LevelContents.ManFields(c, man) : null, Frame = m.Man?.ObjectFrame ?? 0 };
+    }
+
+    /// <summary>
+    /// A member as it comes from its town into a running level (a session's player entering: its roster record, <see cref="StartingMember.FromTown"/>), and
+    /// its body model's file: the load's own member set-up for one record.
+    /// </summary>
+    // orig: ProcMsgADDPC_ (network.c), PCMonsterEntry_ (monster.c): the record made a member on the controller; RestoreCurrentGame_'s
+    // MyPCModel_ for its body
+    private static (StartingMember Member, string Model) FromTown(byte[] record, int slot, IGameFiles files, GameExeTables tables, IReadOnlyList<WW.Core.Fight.ItemKind> kinds)
+    {
+        var member = Member(SaveGameReader.MemberOf(record, slot), files, tables, kinds, out var model);
+        return (member.FromTown(), model);
+    }
 }

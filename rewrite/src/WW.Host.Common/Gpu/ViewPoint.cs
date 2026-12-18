@@ -14,6 +14,11 @@ namespace WW.Host.Common.Gpu;
 // new: no original counterpart; the hardware projection of our own renderer
 internal readonly record struct ViewPoint(Vector3 Eye, SceneMatrix Axes, float Zoom)
 {
+    public WalkDestination? Destination { get; init; }
+
+    /// <summary>The local character to reveal for this picture only.</summary>
+    public FollowSubject? Subject { get; init; }
+
     /// <summary>The nearest distance drawn, in world units.</summary>
     public const float Near = 32f;
 

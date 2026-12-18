@@ -1,4 +1,5 @@
 using System.Reflection;
+using WW.Host.Common;
 
 namespace WW.Workshop.Text;
 
@@ -19,8 +20,11 @@ public static class WorkshopVersion
     /// <summary>A beta: the Workshop shows its Beta badge.</summary>
     public static bool IsBeta => Current.Contains("-beta", StringComparison.Ordinal);
 
-    /// <summary>The name and version, as a pack and an export record it: "W&amp;W Workshop 1.1.0-beta.1".</summary>
-    public static string Label => "W&W Workshop " + Current;
+    /// <summary>The editor's name in the window and in exported files.</summary>
+    public static string Name => ProductVersion.Name + " Workshop";
+
+    /// <summary>The name and version recorded by the editor.</summary>
+    public static string Label => Name + " " + Current;
 
     /// <summary>
     /// The oldest game program the Workshop plays with (the build's <c>WorkshopNeedsGame</c>, 1.1.0): Play in game passes <c>--language-pack</c> and
@@ -37,8 +41,8 @@ public static class WorkshopVersion
 
     /// <summary>The status line when a play is not started for an older game (<paramref name="game"/>).</summary>
     public static string OlderGameLine(string game) =>
-        $"Not started: this Workshop plays only with Wizards & Warriors Enhanced {NeedsGame} or later (it starts the game with a language pack); "
-        + $"the one beside the Workshop is {Clean(game)}. Download a later release and unzip it over the old one: your saves and settings stay.";
+        $"This Workshop needs {ProductVersion.Name} or Wizards & Warriors Enhanced {NeedsGame} or later. "
+        + $"The installed version is {Clean(game)}. Install the matching game and Workshop downloads in a new folder.";
 
     /// <summary>"1.0.0" from "1.0.0-rc6+abc1234".</summary>
     public static string Clean(string? version) => (version ?? "").Split('+')[0].Trim();

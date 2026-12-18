@@ -44,9 +44,10 @@ public sealed class LanguagePack
 
     /// <summary>
     /// The pack of <paramref name="language"/> named <paramref name="name"/> from its files: each a path from the pack's top and a way to read its text
-    /// (UTF-8); only the <c>.ftl</c> files under <see cref="TextFolder"/> are read, in path order.
+    /// (UTF-8); only the <c>.ftl</c> files under <see cref="TextFolder"/> are read, in path order. <paramref name="hasTexts"/>: the pack says it has texts
+    /// (its capability <c>text</c>), so none is a problem; a pack of only pictures, subtitles or movies has none.
     /// </summary>
-    public static LanguagePack Load(string language, string name, IEnumerable<(string Path, Func<string> Text)> files)
+    public static LanguagePack Load(string language, string name, IEnumerable<(string Path, Func<string> Text)> files, bool hasTexts = true)
     {
         ArgumentException.ThrowIfNullOrEmpty(language);
         ArgumentNullException.ThrowIfNull(files);
@@ -56,7 +57,7 @@ public sealed class LanguagePack
         var folder = TextFolder(language);
         var ftl = files.Where(f => f.Path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && f.Path.EndsWith(".ftl", StringComparison.OrdinalIgnoreCase))
             .OrderBy(f => f.Path, StringComparer.Ordinal).ToList();
-        if (ftl.Count == 0)
+        if (ftl.Count == 0 && hasTexts)
         {
             problems.Add(new LocalizationDiagnostic("pack.json", 0, $"no .ftl file under {folder}: nothing to translate with"));
         }

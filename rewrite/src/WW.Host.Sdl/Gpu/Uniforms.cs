@@ -90,4 +90,28 @@ internal unsafe struct FrameUniforms
 
     /// <summary>rgb the colour the world fades into at its far edge (the backdrop's fill below the horizon), w where the fade starts (the game's far plane).</summary>
     public Vector4 Edge;
+
+    /// <summary>The observer's eye and grid spacing. Zero spacing disables the cutaway.</summary>
+    public Vector4 RoomEye;
+
+    /// <summary>First wall distance around the observer, starting at positive X.</summary>
+    public fixed float Ranges[StrategicRoom.Samples];
+
+    /// <summary>Range of indirect light around corners, used only to shade connected scenery.</summary>
+    public fixed float Indirect[StrategicRoom.Samples];
+
+    public void SetRoom(StrategicRoom? room)
+    {
+        if (room is not null)
+        {
+            // Negative spacing marks a fallback slice without a connected floor.
+            RoomEye = new Vector4(room.Eye, room.HasBuildingFloor ? StrategicRoom.Spacing : -StrategicRoom.Spacing);
+            fixed (float* ranges = Ranges)
+            fixed (float* indirect = Indirect)
+            {
+                room.Ranges.CopyTo(new Span<float>(ranges, StrategicRoom.Samples));
+                room.Indirect.CopyTo(new Span<float>(indirect, StrategicRoom.Samples));
+            }
+        }
+    }
 }

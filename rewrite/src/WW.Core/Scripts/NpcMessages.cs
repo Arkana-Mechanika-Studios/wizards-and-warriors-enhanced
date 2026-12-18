@@ -90,7 +90,7 @@ public sealed class ReplyLock(short[] waiting, short[] npc, int member)
 // orig: AddMSGID_, ValidMSGID_, PurgeMSGID_, ReleaseReplyLock_, NPCOpReply_
 // orig: AbortReply_ (npc.c)
 // as the original behaves; tests: WW.FunctionTests Scripts2AdaptersN
-public sealed class NpcMessages(NpcTalk npc, INpcTalkSeams seams, short[]? replyWaiting = null, short[]? replyNpc = null)
+public sealed partial class NpcMessages(NpcTalk npc, INpcTalkSeams seams, short[]? replyWaiting = null, short[]? replyNpc = null)
 {
     /// <summary>How many message ids can be awaited at once.</summary>
     public const int IdCount = 256;
@@ -383,7 +383,7 @@ public sealed class NpcMessages(NpcTalk npc, INpcTalkSeams seams, short[]? reply
             }
             if (m.Resume != 0 && m.Answers == 0)
             {
-                var member = npc.Record(m.Member).Player == LocalPlayer ? m.Member : LocalListener(speaker);
+                var member = npc.Record(m.Member).Player == LocalPlayer || TalkerStays(speaker, m.Member) ? m.Member : LocalListener(speaker);   // DIVERGENCE: D48
                 if (member != Nobody)
                 {
                     seams.MessageDone(m.Npc, member, m.Resume, m.Id);

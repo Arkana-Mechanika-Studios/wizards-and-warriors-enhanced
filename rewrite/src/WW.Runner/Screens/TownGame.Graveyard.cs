@@ -7,9 +7,33 @@ namespace WW.Runner.Screens;
 // tests: PartyWipeTests
 public sealed partial class TownGame
 {
+    // DIVERGENCE (D61): rewinding one player can duplicate a gift. The host's archive also contains shared levels.
+    private bool UsesAdventureRollback => !MultiPlayer || LegacySessionRules;
+
+    /// <summary>Recordings through WWMP 7 used the original inn, graveyard and inventory rules.</summary>
+    internal bool LegacySessionRules { get; set; }
+
+    /// <summary>Whether the inn offers Revert. A town replay can supply the original archive flag.</summary>
+    public bool AdventureArchived
+    {
+        get => UsesAdventureRollback && (_adventureArchived ?? Folder.Adventure is not null);
+        set => _adventureArchived = value;
+    }
+
+    private bool? _adventureArchived;
+
+    // orig: SaveArchive_ (segwrite.c); at the gate and after the graveyard.
+    private void ArchiveAdventure()
+    {
+        if (UsesAdventureRollback)
+        {
+            Folder.AdventureBegins(Roster.Bytes());
+        }
+    }
+
     /// <summary>
-    /// The party was wiped out in a level: the game goes back to the start of the last adventure (its archive, when there is one), the members that were out
-    /// on it lie in the temple's graveyard (<see cref="TownReturn.ToGraveyard"/>), and the archive is made again from the roster.
+    /// Fallen characters reach the temple graveyard with their current records in a session.
+    /// Single play restores the last adventure first and renews its archive afterwards.
     /// The graves' screen (<see cref="Core.Screens.Graveyard"/>: each member's grave, dead portrait and name) shows until a click; the hub follows it.
     /// </summary>
     // orig: PartyToTempleGraveyard_ (pccreate.c)
@@ -19,12 +43,12 @@ public sealed partial class TownGame
     public void Graveyard()
     {
         var wereOut = Enumerable.Range(0, RosterRules.Slots).Where(s => Roster.Values[s] == Inn.OutOnAdventure).ToList();
-        if (Folder.Revert() is { } roster)
+        if (UsesAdventureRollback && Folder.Revert() is { } roster)
         {
             Roster.Restore(roster);
         }
         TownReturn.ToGraveyard(Roster, Party, wereOut);
-        Folder.AdventureBegins(Roster.Bytes());
+        ArchiveAdventure();
         // the screen: the dead records as ToGraveyard left them (the roster's own order), the hub closed under it
         OpenGraveyard([.. wereOut.Select(slot => Roster.Read(slot)).Select(m => (m.NameText, WorldValues.DeadPortrait(m)))]);
     }

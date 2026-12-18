@@ -28,8 +28,8 @@ public sealed class MemorySaveFolder(IReadOnlyDictionary<int, byte[]> slots, Dat
     }
 
     /// <inheritdoc/>
-    /// <remarks>The clock is fixed: the slot written last, else the highest the folder started with.</remarks>
-    public int? Newest() => _newest;
+    /// <remarks>The clock is fixed: the slot written last, then the others from the highest down.</remarks>
+    public IReadOnlyList<int> NewestFirst() => [.. _slots.Keys.OrderByDescending(s => s == _newest).ThenByDescending(s => s)];
 
     /// <inheritdoc/>
     public byte[]? ReadFile(string name) => _files.GetValueOrDefault(name);

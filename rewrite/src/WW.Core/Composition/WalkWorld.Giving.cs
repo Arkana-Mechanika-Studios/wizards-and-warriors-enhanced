@@ -1,3 +1,6 @@
+using WW.Core.Creatures;
+using WW.Core.Fight;
+
 namespace WW.Core.Composition;
 
 // new: WalkWorld's answer to a member's give order: the message's request and its acknowledgement in single play, around the item deed
@@ -12,6 +15,11 @@ public sealed partial class WalkWorld
     // the creature's fields and the pack slot the messages carry come back unchanged in single play
     private void GiveAnItem(int member, uint target, int slot)
     {
+        // The pack screen refuses pouches. A world order must do the same, since Inventory.Remove leaves a pouch with its owner.
+        if (InSession && target < CreatureTable.PartySlots && Items.ItemType(Items.ItemIn(member, slot)) == ItemKind.Resource)
+        {
+            return;
+        }
         Motion.ActionLock[member] = 1;
         Motion.PanelDirty[member] = true;
         var giver = _roster[member];

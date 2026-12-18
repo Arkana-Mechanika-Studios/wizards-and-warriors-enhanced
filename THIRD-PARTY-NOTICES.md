@@ -1,6 +1,6 @@
 # Third-party notices
 
-Wizards & Warriors Enhanced is free software under the GNU General Public License, version 3 or (at your option) any later version
+Deep7 is free software under the GNU General Public License, version 3 or (at your option) any later version
 (`LICENSE`; SPDX `GPL-3.0-or-later`). It contains no game data and no code of the original game: a player needs their own copy of
 Wizards & Warriors (1997), for example the GOG release.
 
@@ -12,6 +12,7 @@ compatible when code under it may be combined with GPL-3 code and the whole dist
 | Dependency | Version | Used by | In the release package | Licence | GPL-3 compatible |
 |---|---|---|---|---|---|
 | NLayer (MPEG audio decoder) | 3.0.1 | `rewrite/src/WW.Host.Sdl` (the music) | yes, `NLayer.dll` | MIT | yes (permissive; notice kept below) |
+| LiteNetLib (reliable UDP) | 2.1.5 | `rewrite/src/WW.Net` (the multiplayer's network; loaded only by a session's command options until the menu's entry) | yes, `LiteNetLib.dll` | MIT | yes (permissive; notice kept below) |
 | ppy.SDL3-CS (C# bindings of SDL3) | 2026.1002.1 | `rewrite/src/WW.Host.Sdl` (window, input, sound, GPU) | yes, `SDL3-CS.dll` | MIT | yes (permissive) |
 | SDL3 (native library, brought by ppy.SDL3-CS) | as packaged in ppy.SDL3-CS 2026.1002.1 | `rewrite/src/WW.Host.Sdl` | yes, `SDL3.dll` | zlib | yes (permissive) |
 | SDL3 for Linux x64 (native library, built by `rewrite/packaging/build_sdl3.sh`) | 3.5.0, libsdl-org/SDL commit ea7a2dabfd1ab6b0a5720568ffd207f5825e47f1 (the source of the Windows `SDL3.dll` above) | `rewrite/src/WW.Host.Sdl` on Linux | yes, `libSDL3.so.0` in the Linux release | zlib | yes (permissive) |
@@ -23,7 +24,7 @@ compatible when code under it may be combined with GPL-3 code and the whole dist
 | Cinzel Bold (font) | 2.000 | the launcher's title and tabs | embedded in the launcher | SIL Open Font License 1.1 (below) | yes (as above) |
 | AMD FidelityFX Super Resolution 1 (`ffx_fsr1.h`) | v1.20210629 | `rewrite/src/WW.Host.Sdl/Shaders/fsr.hlsl` (the interface's "fsr" scaling) | yes, compiled into `WW.Host.Sdl.dll` | MIT | yes (permissive; notice kept below) |
 | Linguini.Bundle, Linguini.Syntax, Linguini.Shared (Project Fluent) | 0.11.0, 0.10.2, 0.10.1 | `rewrite/src/WW.Localization` (the language packs' `.ftl` files) | yes, packed into the program | MIT OR Apache-2.0, used under MIT (below) | yes (permissive) |
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent (and what they bring: Avalonia.Skia, Avalonia.Win32, Avalonia.X11, Avalonia.Native, Avalonia.FreeDesktop, Avalonia.Remote.Protocol) | 11.3.23 | `rewrite/src/WW.Workshop` (the W&W Workshop's window) | in the Workshop's own download only, packed into its program | MIT (below) | yes (permissive) |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent (and what they bring: Avalonia.Skia, Avalonia.Win32, Avalonia.X11, Avalonia.Native, Avalonia.FreeDesktop, Avalonia.Remote.Protocol) | 11.3.23 | `rewrite/src/WW.Workshop` (the Deep7 Workshop's window) | in the Workshop's own download only, packed into its program | MIT (below) | yes (permissive) |
 | SkiaSharp, HarfBuzzSharp (with their native libraries) | 2.88.9, 8.3.1.1 | the Workshop, through Avalonia (drawing, text shaping) | in the Workshop's download only | MIT | yes (permissive) |
 | MicroCom.Runtime, Tmds.DBus.Protocol | 0.11.0, 0.21.3 | the Workshop, through Avalonia (Windows' COM, Linux's desktop bus) | in the Workshop's download only | MIT | yes (permissive) |
 | Avalonia.Angle.Windows.Natives (ANGLE) | 2.1.25547.20250602 | the Workshop on Windows, through Avalonia (OpenGL over Direct3D) | in the Workshop's Windows download only | BSD-3-Clause (below) | yes (permissive) |
@@ -49,15 +50,15 @@ GPL-3.0-or-later, like the rest of the repository. `rewrite/packaging/MakeIcons.
 
 ## Code reused from the Darklands Restoration project
 
-The launcher (`rewrite/src/WW.Launcher`, including its drawing code, and its SDL host files), the W&W Workshop (`rewrite/src/WW.Workshop` and
+The launcher (`rewrite/src/WW.Launcher`, including its drawing code, and its SDL host files), the Deep7 Workshop (`rewrite/src/WW.Workshop` and
 `rewrite/src/WW.Workshop.Text`, from Darklands Restoration's `Darklands.Workshop` and `Darklands.Workshop.Text`) and two test files are adapted from the Darklands Restoration project, which is the same author's own work (Arkana Mechanika Studios) and
 licensed GPL-3.0-or-later there, the same licence as here: `rewrite/tests/WW.Architecture.Tests/Dependencies.cs` (the IL scanner of member and
 type uses) and `rewrite/tests/WW.Architecture.Tests/ArchitectureRulesTests.cs` (the "known exceptions only shrink" check, the I/O and clock rule) among the tests.
 `PROVENANCE.md` lists each copied file and what was changed.
 
-## Avalonia (the W&W Workshop)
+## Avalonia (the Deep7 Workshop)
 
-The W&W Workshop (`rewrite/src/WW.Workshop`, a download of its own beside the game, not the game) is built on Avalonia 11.3 (`Avalonia`,
+The Deep7 Workshop (`rewrite/src/WW.Workshop`, a download of its own beside the game, not the game) is built on Avalonia 11.3 (`Avalonia`,
 `Avalonia.Desktop`, `Avalonia.Themes.Fluent`), as Darklands Restoration's Workshop is, under the MIT License: Copyright (c) AvaloniaUI OÜ and
 the Avalonia contributors, https://github.com/AvaloniaUI/Avalonia. Avalonia brings SkiaSharp (Copyright (c) 2015-2016 Xamarin, Inc., Copyright
 (c) 2017-2018 Microsoft Corporation, https://github.com/mono/SkiaSharp) and HarfBuzzSharp (the same project), MicroCom.Runtime
@@ -117,7 +118,7 @@ ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## AvaloniaEdit, Inter and Lucide (the W&W Workshop)
+## AvaloniaEdit, Inter and Lucide (the Deep7 Workshop)
 
 The Workshop's translation box is built on AvaloniaEdit 11.3 (`Avalonia.AvaloniaEdit`, a port of AvalonEdit), as Darklands Restoration's is, under
 the MIT License (its text is above, under Avalonia): Copyright (c) The AvaloniaUI Project; AvalonEdit Copyright (c) AlphaSierraPapa for the SharpDevelop
@@ -426,6 +427,38 @@ states MIT; checked complete and verbatim against that file on 2026-12-03).
 MIT License
 
 Copyright (c) 2018 Mark Heath, Andrew Ward & Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## LiteNetLib (MIT)
+
+`rewrite/src/WW.Net` uses the NuGet package `LiteNetLib` 2.1.5 (a reliable UDP library, https://github.com/RevenantX/LiteNetLib, commit aa6d03e5) for the
+multiplayer session's connections, its LAN discovery and its reliable messages. It has no dependencies and brings no native code. Nothing is committed (the
+package is restored by `dotnet build`). Its licence follows (the repository's LICENSE.txt at that commit,
+https://raw.githubusercontent.com/RevenantX/LiteNetLib/aa6d03e548b8d23308905431be6f2273a5c0f363/LICENSE.txt; the package states MIT; checked complete and
+verbatim against that file on 2026-12-13).
+
+```text
+MIT License
+
+Copyright (c) 2025 Ruslan Pyrch
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

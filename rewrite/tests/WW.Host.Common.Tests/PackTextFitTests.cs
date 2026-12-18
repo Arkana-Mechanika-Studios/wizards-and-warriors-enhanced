@@ -97,6 +97,45 @@ public sealed class PackTextFitTests
     }
 
     /// <summary>
+    /// v18h: a tight style's centred line too wide for its box (the main menu's MULTI-PLAYER CONNECT, 217 pixels of the original's font on a 206-pixel
+    /// button) is set with its glyphs closer, down to touching, in the original's lettering and the smoothed one, and narrowed when still too wide: whole,
+    /// inside its box; the same line without the style is cut as before, and a line that fits is drawn as before.
+    /// </summary>
+    [Fact]
+    public void ATightLineTooWideIsSetCloserNotCut()
+    {
+        const string Closer = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";   // 26 letters: 208 pixels at the font's spacing, 182 touching, in a box of 200
+        var tight = Style("Centre") with { Tight = true };
+        foreach (var mode in new[] { TextMode.Original, TextMode.HdOriginal })
+        {
+            foreach (var text in new[] { Closer, LongEnglish })
+            {
+                var (writer, canvas, picture, place) = Writer(mode, 2, null);
+                writer.Text(canvas, place, tight, text, Box);
+                var line = Assert.Single(writer.Written!);
+                Assert.Equal(text, line.Shown);
+                var (left, right) = Ink(picture);
+                var (x0, _, x1, _) = place.ToCanvas(Box.Left, Box.Top, Box.Right + 1, Box.Bottom + 1);
+                var edge = mode == TextMode.Original ? 0 : 2;
+                Assert.True(left >= x0 - edge && right <= x1 + edge, $"{mode} {text}: ink {left}..{right} outside the box {x0}..{x1}");
+                if (text == Closer)
+                {
+                    // touching, not narrowed: each glyph its own width, centred
+                    Assert.Equal(Closer.Length * GlyphWidth * 2, line.Rect.X1 - line.Rect.X0);
+                }
+            }
+            var (plain, plainCanvas, _, plainPlace) = Writer(mode, 2, null);
+            plain.Text(plainCanvas, plainPlace, Style("Centre"), Closer, Box);
+            Assert.True(Assert.Single(plain.Written!).Shown.Length < Closer.Length);
+            var (fits, fitsCanvas, fitsPicture, fitsPlace) = Writer(mode, 2, null);
+            var (same, sameCanvas, samePicture, _) = Writer(mode, 2, null);
+            fits.Text(fitsCanvas, fitsPlace, tight, "START THE GAME", Box);
+            same.Text(sameCanvas, fitsPlace, Style("Centre"), "START THE GAME", Box);
+            Assert.Equal(samePicture.Rgba, fitsPicture.Rgba);
+        }
+    }
+
+    /// <summary>
     /// The Workshop's preview (<see cref="LanguagePreview"/>) draws a line wider than its box narrowed into the box as the game does, in the original's
     /// lettering and HD, and still measures its full width (the detail panel's warning); a line within its box is drawn and measured as before.
     /// </summary>

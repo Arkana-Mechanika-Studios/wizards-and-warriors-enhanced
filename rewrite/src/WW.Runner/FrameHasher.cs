@@ -71,6 +71,74 @@ public static class FrameHasher
         return h.Value;
     }
 
+    /// <summary>Session recordings also compare the screen and party each player saw in town.</summary>
+    // new: keep the original Hash stable for single play and version 5 session recordings.
+    public static ulong SessionHash(in FrameOutput frame)
+    {
+        var hash = Hash(frame);
+        if (frame.Screen.Kind == ScreenKind.None && !frame.Party.Given)
+        {
+            return hash;
+        }
+        var h = new Fnv1a64();
+        AddScreen(ref h, frame.Screen);
+        AddParty(ref h, frame.Party);
+        return Combine(hash, h.Value);
+    }
+
+    private static void AddScreen(ref Fnv1a64 h, in ScreenFrame screen)
+    {
+        h.Add((int)screen.Kind);
+        h.Add(screen.PictureSet);
+        h.Add(screen.Picture);
+        h.Add(screen.WideColumns);
+        h.Add(screen.ElementCount);
+        foreach (var element in screen.ElementSpan)
+        {
+            h.Add(element.Command);
+            h.Add(element.Argument);
+            h.Add(element.Left);
+            h.Add(element.Top);
+            h.Add(element.Right);
+            h.Add(element.Bottom);
+            h.Add((int)element.Kind);
+            h.Add(element.Pressed);
+            h.Add(element.Variant);
+            AddText(ref h, screen.TextOf(element));
+        }
+    }
+
+    private static void AddParty(ref Fnv1a64 h, in ScreenParty party)
+    {
+        h.Add(party.Given ? 1 : 0);
+        h.Add(party.Count);
+        foreach (var member in party.MemberSpan)
+        {
+            AddText(ref h, party.NameOf(member));
+            h.Add(member.Portrait);
+            h.Add(member.DeadPortrait);
+            h.Add(member.HitPoints);
+            h.Add(member.MostHitPoints);
+            h.Add(member.SecondBar);
+            h.Add(member.MostSecondBar);
+            h.Add(member.Role);
+            h.Add(member.Armour);
+            h.Add(member.Jewel);
+            h.Add(member.LifeIcon);
+            h.Add(member.LevelUp);
+            h.Add(member.Steered);
+        }
+    }
+
+    private static void AddText(ref Fnv1a64 h, ReadOnlySpan<char> text)
+    {
+        h.Add(text.Length);
+        foreach (var c in text)
+        {
+            h.Add((uint)c);
+        }
+    }
+
     /// <summary>The start value of a combined hash over many frames (the FNV-1a 64 offset basis).</summary>
     public const ulong CombinedStart = 14695981039346656037UL;
 

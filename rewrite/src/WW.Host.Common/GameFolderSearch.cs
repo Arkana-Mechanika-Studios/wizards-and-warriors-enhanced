@@ -4,7 +4,7 @@ namespace WW.Host.Common;
 
 /// <summary>
 /// The launcher's game-folder search on this machine (<see cref="GameFolders"/> with the launcher's probes: the files, the registry, the drives, the
-/// Linux places), for a program beside the game that needs the player's game folder too (the W&amp;W Workshop).
+/// Linux places), for a program beside the game that needs the player's game folder too (the Deep7 Workshop).
 /// </summary>
 // new: not in the original; the launcher's search (LauncherHost.Probes) offered outside the game
 public static class GameFolderSearch

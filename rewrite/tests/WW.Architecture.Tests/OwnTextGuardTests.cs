@@ -14,8 +14,15 @@ namespace WW.Architecture.Tests;
 // new: no original counterpart; Darklands Restoration's VisibleTextReportTests, made a failing guard
 public sealed partial class OwnTextGuardTests
 {
-    // the sources that draw our own words (from rewrite/src)
-    private static readonly string[] Scanned = ["WW.Launcher", "WW.Runner/Menus", "WW.Runner/Mods", "WW.Core/Items/PouchLines.cs", "WW.Host.Common/MenuHost*.cs", "WW.Host.Common/LauncherHost.cs"];
+    // the sources that draw our own words (from rewrite/src); since 1.2.0 (v18a) also the multiplayer (the network's side, a player's window, the
+    // session's seats, rooms and drops in the walk) and the movies with their subtitles
+    private static readonly string[] Scanned =
+    [
+        "WW.Launcher", "WW.Runner/Menus", "WW.Runner/Mods", "WW.Core/Items/PouchLines.cs", "WW.Host.Common/MenuHost*.cs", "WW.Host.Common/LauncherHost.cs",
+        "WW.Net", "WW.Host.Common/Net*.cs", "WW.Runner/Walk/WalkGame.Away.cs", "WW.Runner/Walk/WalkGame.Seats.cs", "WW.Runner/Walk/WalkGame.Room.cs",
+        "WW.Runner/Walk/WalkGame.Towns.cs", "WW.Runner/Walk/WalkSeat.cs", "WW.Core/Composition/WalkWorld.Players.cs", "WW.Core/Composition/WalkWorld.Entering.cs",
+        "WW.Host.Common/MovieRun.cs", "WW.Runner/Movies", "WW.Host.Common/Ui/MoviePainter.cs", "WW.Host.Common/Ui/Text/SubtitleLayout.cs",
+    ];
 
     // a line whose literals go to the log, a fault or a check, not to the player's screen
     [GeneratedRegex(@"Console\.|[Rr]eport(\?\.Invoke)?\(|\bproblems\b|missing\.Add\(|throw |Exception\(|Fault|\.Note\(|nameof\(|texts\.Add\(\(")]
@@ -83,6 +90,10 @@ public sealed partial class OwnTextGuardTests
     [Fact]
     public void TheGuardSeesANewSentence()
     {
+        // the multiplayer's and the movies' sources are scanned (v18a: what 1.2.0 added draws only keyed words)
+        Assert.Contains("WW.Net", Scanned);
+        Assert.Contains("WW.Host.Common/Net*.cs", Scanned);
+        Assert.Contains("WW.Host.Common/Ui/Text/SubtitleLayout.cs", Scanned);
         Assert.Matches(Words(), "Press any key to go on");
         Assert.Matches(Words(), "Continue");
         Assert.DoesNotMatch(Words(), "settings.row.windowSize.name");

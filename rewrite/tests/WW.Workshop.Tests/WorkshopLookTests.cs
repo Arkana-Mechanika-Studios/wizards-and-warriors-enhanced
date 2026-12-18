@@ -134,6 +134,7 @@ public sealed class WorkshopLookTests : IDisposable
         Assert.Contains($"1 of {total.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)}", words);
         Assert.Contains("last opened", words);
         Assert.Contains("Wizards & Warriors", words);
+        Assert.Contains("Deep7 Workshop", window.Title, StringComparison.Ordinal);
         Assert.Contains(StartPage.Versions(), words);
         Assert.StartsWith("1 pack · looking in", window.Start.Searched, StringComparison.Ordinal);
 

@@ -16,6 +16,9 @@ public sealed class WalkPartyEntrySeams(WalkLevel level, ObjectWorld world, Crea
 {
     private readonly WalkObjectSpaceSeams _space = new(level, drawnHeight ?? (_ => 0f));
 
+    // When regrouping, reject a free spot on the other side of a wall or closed door.
+    internal Func<Vec3, bool>? InSight { get; init; }
+
     /// <inheritdoc/>
     public IGround Ground => ground;
 
@@ -25,7 +28,8 @@ public sealed class WalkPartyEntrySeams(WalkLevel level, ObjectWorld world, Crea
 
     /// <inheritdoc/>
     // orig: ObjectSpaceOK_ (genenc.c); C# (ObjectSpace)
-    public bool SpaceFree(Vec3 at, float margin, int interior) => ObjectSpace.IsFree(at, margin, interior, world.Grid, creatures, _space);
+    public bool SpaceFree(Vec3 at, float margin, int interior) =>
+        ObjectSpace.IsFree(at, margin, interior, world.Grid, creatures, _space) && (InSight is null || InSight(at));
 
     /// <inheritdoc/>
     public float ModelLift(int member) => world.CreatureObjects[member].ModelLift;

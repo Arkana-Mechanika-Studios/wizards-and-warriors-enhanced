@@ -27,6 +27,8 @@ public sealed class BinkFile : IDisposable
     private const int HeadBytes = 44;
     private const uint Signature = 0x694B4942;      // "BIKi"
     private const int MaxTracks = 256;
+    private const int MostFrames = 1 << 22;          // the most frames a head may give (a day and a half at 30 a second)
+    private const int MostSide = 4096;               // the widest or highest picture a head may give (the game's are 320 x 240)
     private const ushort DctSound = 0x1000;
     private const ushort StereoSound = 0x2000;
     private const ushort SixteenBitSound = 0x4000;
@@ -94,10 +96,17 @@ public sealed class BinkFile : IDisposable
     private static BinkFile ReadHead(Stream stream, string what)
     {
         Span<byte> head = stackalloc byte[HeadBytes];
-        Fill(stream, head, what);
+        // the signature first: a file of another kind is named as such, however short it is
+        Fill(stream, head[..4], what);
+        if (Refusal(head) is { } why)
+        {
+            throw new ContentFormatException($"{what}: {why}");
+        }
+        Fill(stream, head[4..], what);
         var (frames, flags, trackCount) = (BinaryPrimitives.ReadInt32LittleEndian(head[8..]), BinaryPrimitives.ReadUInt32LittleEndian(head[36..]),
             BinaryPrimitives.ReadInt32LittleEndian(head[40..]));
-        if (BinaryPrimitives.ReadUInt32LittleEndian(head) != Signature || flags != 0 || frames <= 0 || trackCount is < 0 or > MaxTracks)
+        if (flags != 0 || frames is <= 0 or > MostFrames || trackCount is < 0 or > MaxTracks || Bad(head[20..], MostSide) || Bad(head[24..], MostSide)
+            || Bad(head[28..], int.MaxValue) || Bad(head[32..], int.MaxValue))
         {
             throw new ContentFormatException($"{what}: not a Bink 1 revision i movie without alpha or scaling (flags {flags:X}, {frames} frames)");
         }
@@ -124,8 +133,39 @@ public sealed class BinkFile : IDisposable
                 throw new ContentFormatException($"{what}: frame {i} starts before frame {i - 1}");
             }
         }
+        // a file cut short (a copy that stopped): refused at once, so a run plays another movie rather than one that breaks off
+        if (stream.CanSeek && stream.Length < (offsets[frames] & ~1u))
+        {
+            throw new ContentFormatException($"{what}: the file is cut short ({stream.Length} of its {offsets[frames] & ~1u} bytes)");
+        }
         return new BinkFile(stream, what, head, tracks, offsets);
     }
+
+    /// <summary>
+    /// Why the head <paramref name="head"/> (the file's first bytes) is no movie this reader plays, or null: Bink 2, another revision of Bink 1 (b to h, k:
+    /// codings the game's player and this reader do not decode), or no Bink file at all.
+    /// </summary>
+    // new: the public Bink container description's signatures ("BIK" and a revision letter; "KB2" and one for Bink 2)
+    public static string? Refusal(ReadOnlySpan<byte> head)
+    {
+        if (head.Length < 4)
+        {
+            return "the file is too short for a Bink movie's head";
+        }
+        if (BinaryPrimitives.ReadUInt32LittleEndian(head) == Signature)
+        {
+            return null;
+        }
+        var revision = char.IsAsciiLetterOrDigit((char)head[3]) ? ((char)head[3]).ToString() : "?";
+        return head[0] == 'B' && head[1] == 'I' && head[2] == 'K'
+            ? $"a Bink 1 movie of revision {revision}: only revision i (the kind of the game's own movies) is read; save it again as revision i"
+            : head[0] == 'K' && head[1] == 'B' && head[2] == '2'
+            ? "a Bink 2 movie: only Bink 1 revision i (the kind of the game's own movies) is read"
+            : "not a Bink movie (it does not start with BIK)";
+    }
+
+    // a size or a rate of the head that cannot be: zero, negative, or past the most
+    private static bool Bad(ReadOnlySpan<byte> value, int most) => BinaryPrimitives.ReadInt32LittleEndian(value) is var n && (n <= 0 || n > most);
 
     /// <summary>True if the frame needs no earlier frame's picture.</summary>
     public bool IsKeyFrame(int frame) => (_offsets[frame] & 1) != 0;

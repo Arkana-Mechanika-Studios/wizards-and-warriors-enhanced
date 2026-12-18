@@ -13,7 +13,7 @@ namespace WW.Host.Common;
 /// <param name="DrawEvery">Draw every N-th frame (0 never).</param>
 /// <param name="Times">The frame times measured (<c>--profile</c>), or null.</param>
 /// <param name="PressEvery">The stand-in player of <c>--press-every N</c>, 0 none.</param>
-/// <param name="StartView">The debug camera's view the window starts in (GPU only).</param>
+/// <param name="StartView">The initial view. Only the debug views require the GPU.</param>
 /// <param name="DebugViews">The debug camera's keys work.</param>
 /// <param name="TacticalPick">A click in a tactical view picks in that view.</param>
 /// <param name="ProfileCsv">The file the profile writes every frame to (<c>--profile-csv</c>), or null.</param>
@@ -59,9 +59,10 @@ internal sealed partial class WalkSession : IDisposable
 
     /// <summary>
     /// A walk of <paramref name="game"/> in <paramref name="window"/>, drawn by <paramref name="drawing"/> (which the session disposes), its sound requests played by
-    /// <paramref name="sound"/> (the host's; none: silent).
+    /// <paramref name="sound"/> (the host's; none: silent); <paramref name="main"/> plays its frames on the game thread (none: the game's own; a session's host:
+    /// each frame the session's, every seat's).
     /// </summary>
-    public WalkSession(IHostWindow window, IWalkDrawing drawing, WalkGame game, WalkWindowOptions options, IGameSound? sound = null)
+    public WalkSession(IHostWindow window, IWalkDrawing drawing, WalkGame game, WalkWindowOptions options, IGameSound? sound = null, GameMain? main = null)
     {
         _window = window;
         _sound = sound;
@@ -69,10 +70,11 @@ internal sealed partial class WalkSession : IDisposable
         _game = game;
         (_drawnModels, _drawnBsps, _drawnFiles) = (game.ModelNames, game.BspNames, game.Files);
         _options = options;
-        _runner = new GameRunner(game.Main);
+        _runner = new GameRunner(main ?? game.Main);
         _clock = new FrameClock(FrameClock.RefreshMs(window.RefreshRate, drawing.WaitsForRefresh));
         InScreen = game.Town is not null;
-        _startMode = drawing.DrawsDebugViews ? options.StartView : CameraMode.Party;   // --camera: the window starts in that debug camera
+        _follow = new FollowCamera(options.StartView);
+        _startMode = drawing.DrawsDebugViews && !_follow.Enabled ? options.StartView : CameraMode.Party;
         Console.WriteLine($"drawing with the {drawing.Name}" + (options.Times is null ? "" : $"; the display refreshes at {window.RefreshRate:F0} Hz"));
     }
 
@@ -106,6 +108,9 @@ internal sealed partial class WalkSession : IDisposable
         (_drawnModels, _drawnBsps, _drawnFiles) = (_game.ModelNames, _game.BspNames, _game.Files);
         Drawing.Dispose();
         Drawing = make(_drawnModels, _drawnBsps);
+        _walk.Reset();
+        _follow.Reset();
+        _pick = ScenePick.None;
     }
 
     /// <summary>The frames played.</summary>
@@ -138,19 +143,25 @@ internal sealed partial class WalkSession : IDisposable
     public bool DebugViews { get; set; } = true;
 
     /// <summary>Plays one frame and draws it; false when the walk ended (the frame limit, or the game's end).</summary>
-    public bool Step()
+    public bool Step() => _played < _options.MaxFrames && PlayedAndDrawn();
+
+    /// <summary>
+    /// Plays one frame with no input of the window's (no key, no click, the pointer off the picture) and keeps it to be drawn under a layer of the host's
+    /// (<see cref="DrawUnder"/>): a session's world behind the host's menus, which do not pause it (D29); false when the walk ended.
+    /// </summary>
+    // new: R6 of the design note (a session's menus do not pause everyone)
+    public bool StepQuiet() => _played < _options.MaxFrames && QuietStep();
+
+    // a frame played and drawn, with the window's input
+    private bool PlayedAndDrawn()
     {
-        if (_played >= _options.MaxFrames)
-        {
-            return false;
-        }
         var times = _options.Times;
         var window = _window;
         // the keys are read right before the frame that uses them: a key pressed during the last frame moves this one
         times?.BeginFrame();
-        if (window.TakeCameraKey() is { } mode && _party is { } at && Drawing.DrawsDebugViews && (DebugViews || mode == CameraMode.Party))
+        if (window.TakeCameraKey() is { } mode && !InScreen)
         {
-            _camera.Select(mode, at);
+            SelectCamera(mode);
         }
         var scripted = _options.Scripted;
         var held = scripted ? WalkButtons.None : window.HeldWalkButtons() | Pressed(_options.PressEvery, _played);
@@ -166,6 +177,7 @@ internal sealed partial class WalkSession : IDisposable
         if (!scripted)
         {
             held |= pressed;
+            RefreshWorldPick();
         }
         if (window.TakeKeyDownNsAgo() is { } ago)
         {
@@ -185,6 +197,7 @@ internal sealed partial class WalkSession : IDisposable
         var input = scripted ? Scripted(elapsed) : new FrameInput(_played, elapsed, (ushort)held, (short)screenX, (short)screenY, _pick) { Pointer = window.TakePointer() | (InScreen ? window.TakeWheelButtons() : PointerButtons.None),
             PickSource = _pickSource, Typed = TypedKeys.Of(typed), MouseMoveX = moveX, MouseMoveY = moveY, HotKey = window.TakeHotKey(), SafeModeOverride = window.SafeModeOverrideHeld(), Commands = window.TakeCommands(_camera.TakesWalkKeys),
             WideColumns = (short)(Drawing.Skin?.WideRoom ?? 0) };                 // the columns the town's hub may widen by in this window
+        input = WalkInput(input);
         var output = Advance(input);
         KeepFrame(output, scripted);
         _sound?.Play(output.Sounds, output.Music);
@@ -199,22 +212,21 @@ internal sealed partial class WalkSession : IDisposable
         {
             // a 2D screen, drawn from its layout in this host's own way
             // a town screen's party comes with its frame; the world's screens show the world's last panels
-            Drawing.Members = output.Party.Given ? TownPanels.Of(output.Party) : Runner.Screens.ScreenValues.Panels(_game);
+            Drawing.Members = output.Party.Given ? Runner.Screens.TownPanels.Of(output.Party) : Runner.Screens.ScreenValues.Panels(_game);
             Drawing.Values = ScreenValues(elapsed);
             SavePicture(output);
             Drawing.Scene = output.Scene;                                    // the sheet's view of the world and the left box's body
             Drawing.Screen(output.Screen, window.MousePixel);
             _pick = ScenePick.None;
+            _pickSource = PickSource.Classic;
+            _walk.Reset();
+            _follow.Reset();
         }
         else if (_options.DrawEvery > 0 && _played % _options.DrawEvery == 0)
         {
-            (_party, Drawing.Scene) = (ViewPoint.Of(output.Scene.Camera), output.Scene);   // the scene: the options book's view of the world behind it
-            StartCamera();
-            var view = _camera.View(_party.Value, window.HeldCameraKeys(), elapsed / 1000f, window.TakeWheel());
-            _pickSource = _camera.IsTactical && Drawing.DrawsDebugViews && TacticalPick ? PickSource.Tactical : PickSource.Classic;
-            var overlay = Files is null ? _game.LastOverlay : (_models ??= new Runner.Screens.ScreenModels(Files)).WithBody(_game.LastOverlay, _game);
-            _lastWorld = (overlay, view, _camera.Label);
-            _pick = Drawing.World(output.Scene, overlay, view, _camera.Label, window.MousePixel, pickInView: _pickSource == PickSource.Tactical);
+            PrepareWorld(output.Scene, elapsed, quiet: false);
+            (_drawnCursor, _drawnPixels) = (window.MousePixel, window.Pixels);
+            _pick = Drawing.World(output.Scene, _lastWorld.Overlay, _lastWorld.View, _lastWorld.Label, window.MousePixel, pickInView: _pickSource == PickSource.Tactical);
         }
         Measured(input.ElapsedMilliseconds, output);
         CollectAfterLoad(output.Scene.Spoke);
@@ -234,8 +246,9 @@ internal sealed partial class WalkSession : IDisposable
     // (8.17, fixed in both modes)
     private void KeepFrame(FrameOutput output, bool scripted)
     {
-        (InScreen, LastScreen, Talking, _screenTakesEscape) = (output.Screen.Kind != ScreenKind.None, output.Screen, _game.Talking, _game.ScreenTakesEscape);
+        (InScreen, LastScreen, Talking, _screenTakesEscape) = (output.Screen.Kind != ScreenKind.None, output.Screen, _game.Talking, _game.HostScreenTakesEscape);
         _window.HoldPointer(!scripted && !output.Ended && !InScreen && _game.LookHoldsCursor);
+        if (InScreen || output.Ended) _window.EnableOrbit(false);
     }
 
     // the game's frame for an input: the input is noted for the recording before the game is given it (a frame that fails is in the tape), the output's hash after
@@ -253,14 +266,20 @@ internal sealed partial class WalkSession : IDisposable
     // frame's time) or the walk's left box's member, dressed
     private Runner.Walk.PanelValues ScreenValues(uint elapsed)
     {
-        var values = Runner.Screens.ScreenValues.Of(_game);
-        if (_game.AtHome && _game.Home is { } home)
+        if (OwnTown() is { } home)
         {
             _models ??= new Runner.Screens.ScreenModels(home.Files);
-            return values with { Models = _models.Of(home, elapsed) };
+            return Runner.Screens.ScreenValues.Town(home) with { Models = _models.Of(home, elapsed) };
         }
+        var values = Runner.Screens.ScreenValues.Of(_game);
         return WalkModels() is { } models ? values with { Models = models } : values;
     }
+
+    // the town this window's player is in: single play's home town, or a session host's own town (its seat's: the session's start from the game room puts
+    // it there, D4); null in the world
+    // new: v17b found the session host's inn drawn without its members (the world's values were drawn over the town's screen)
+    private Runner.Screens.TownGame? OwnTown() =>
+        _game.AtHome ? _game.Home : _game.HostTown;
 
     // the walk's left box's 3D picture (the member dressed), when the game folder is known
     private IReadOnlyDictionary<string, Runner.Screens.ScreenModel>? WalkModels()
@@ -385,6 +404,7 @@ internal sealed partial class WalkSession : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _window.EnableOrbit(false);
         _window.HoldPointer(false);                 // the menus get a free pointer back
         _runner.Dispose();
         Drawing.Dispose();

@@ -121,10 +121,10 @@ public sealed class ItemRequests(PartyControls controls, PartyMotion motion, Cre
     // orig: NetMsg_HITSW_, ProcMsgHITSW_, ProcMsgHITSWACK_ (network.c); as the original behaves
     // C: a BSP entity's tag (the top bit) is not examined; the acknowledgement's empty-slot test reads the slot the message carried, -1 in the mode it reads
     // C: only when the ready mode is still the use-item mode
-    public void HitSwitch(int member, int tag)
+    public void HitSwitch(int member, int tag, int? keySlot = null)
     {
         Send(member);
-        var slot = controls.Modes[member] == PartyControls.UseItemMode ? controls.Data[member] : NoSlot;
+        var slot = keySlot ?? (controls.Modes[member] == PartyControls.UseItemMode ? controls.Data[member] : NoSlot);
         var level = 0;
         var kind = NoTrap;
         if ((tag & EntityBit) == 0)

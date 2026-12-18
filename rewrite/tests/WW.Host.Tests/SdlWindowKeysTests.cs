@@ -53,6 +53,41 @@ public sealed unsafe class SdlWindowKeysTests
         Assert.Equal("QuIc!2\"_ \b\r\u001b", Typed(window));
     }
 
+    /// <summary>
+    /// v18h: more keys than a frame carries (<see cref="WW.HostApi.TypedKeys.Most"/>) come over the next calls, none lost (v18g: a chat line typed by a
+    /// script stopped at 16 characters, the rest dropped by the frame's keys).
+    /// </summary>
+    [Fact]
+    public void KeysPastAFramesComeInTheNextFrames()
+    {
+        using var window = Open();
+        const string Line = "hello all and good morning";
+        foreach (var c in Line)
+        {
+            Key(c == ' ' ? SDL_Scancode.SDL_SCANCODE_SPACE : SDL_Scancode.SDL_SCANCODE_A + (c - 'a'), (SDL_Keycode)c);
+        }
+        var first = Typed(window);
+        Assert.Equal(WW.HostApi.TypedKeys.Most, first.Length);
+        Assert.Equal(Line, first + window.TakeTyped() + window.TakeTyped());
+    }
+
+    /// <summary>
+    /// v18h: a key the player's layout makes a sign types that sign, a letter its letter: on a French keyboard the comma sits at a US M's place and the M at
+    /// the US semicolon's, and a chat's "all, ready" typed "allm ready" (v18g); the digits' row stays by place.
+    /// </summary>
+    [Fact]
+    public void ASignTypesAsTheLayoutGivesIt()
+    {
+        using var window = Open();
+        Key(SDL_Scancode.SDL_SCANCODE_M, (SDL_Keycode)',');
+        Key(SDL_Scancode.SDL_SCANCODE_SEMICOLON, SDL_Keycode.SDLK_M);
+        Key(SDL_Scancode.SDL_SCANCODE_COMMA, (SDL_Keycode)';');
+        Key(SDL_Scancode.SDL_SCANCODE_SLASH, (SDL_Keycode)'!');
+        Key(SDL_Scancode.SDL_SCANCODE_1, (SDL_Keycode)'&');
+        Key(SDL_Scancode.SDL_SCANCODE_PERIOD, SDL_Keycode.SDLK_PERIOD);
+        Assert.Equal(",m;!1.", Typed(window));
+    }
+
     /// <summary>Keys the original's table does not have (the arrows, a function key, the numpad's 7) type nothing.</summary>
     [Fact]
     public void KeysOutsideTheTableTypeNothing()
@@ -129,6 +164,72 @@ public sealed unsafe class SdlWindowKeysTests
         Move(30, 11, 10, 1);
         Assert.True(window.PollEvents());
         Assert.Equal(30, window.MouseX);
+    }
+
+    /// <summary>
+    /// A right-click look (v18e, issue #4: "the cursor jumps at random positions"): while the look holds the pointer, a button pressed or let go is reported by SDL
+    /// at its hidden pointer, which wanders with the hand; the pointer stays where the hold took it all the same, the buttons still count, and when the hold
+    /// ends the pointer is where it was before the look, with no motion event needed to put it back.
+    /// </summary>
+    [Fact]
+    public void ARightClickLookLeavesThePointerWhereItWas()
+    {
+        using var window = Open();
+        Move(20, 10, 0, 0);
+        Assert.True(window.PollEvents());
+        window.HoldPointer(true);
+        Move(40, 30, 90, 70);                          // the hand moves: SDL's hidden pointer wanders, the look turns
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, 1, 55f, 41f);
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, 3, 61f, 47f);
+        Assert.True(window.PollEvents());
+        Assert.Equal((20, 10), (window.MouseX, window.MouseY));
+        Assert.True(window.TakeClick());
+        Assert.True(window.TakeRightClick());
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP, 3, 63f, 47f);
+        Assert.True(window.PollEvents());
+        window.HoldPointer(false);
+        Assert.Equal((20, 10), (window.MouseX, window.MouseY));
+        Assert.True(window.PollEvents());
+        Assert.Equal((20, 10), (window.MouseX, window.MouseY));
+    }
+
+    [Fact]
+    public void MiddleDragBelongsOnlyToTheStrategicCameraAndIsConsumedOnce()
+    {
+        using var window = Open();
+        Move(20, 10, 0, 0);
+        Assert.True(window.PollEvents());
+        window.EnableOrbit(true);
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, 2, 20, 10);
+        Assert.True(window.PollEvents());
+        Move(44, 13, 24, 3);
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP, 2, 44, 13);
+        Assert.True(window.PollEvents());
+        var drag = window.HeldCameraKeys();
+        Assert.Equal(24, drag.OrbitPixels);
+        Assert.False(drag.Recenter);
+        Assert.Equal(0, window.HeldCameraKeys().OrbitPixels);
+        Assert.Equal((20, 10), (window.MouseX, window.MouseY));
+        Assert.Equal(((short)0, (short)0), window.TakeMouseMotion());
+        Assert.Equal(WW.HostApi.PointerButtons.None, window.TakePointer());
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, 2, 20, 10);
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP, 2, 20, 10);
+        Assert.True(window.PollEvents());
+        Assert.True(window.HeldCameraKeys().Recenter);
+        Assert.False(window.HeldCameraKeys().Recenter);
+        window.EnableOrbit(false);
+        Button(SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, 2, 20, 10);
+        Move(24, 11, 4, 1);
+        Assert.True(window.PollEvents());
+        Assert.Equal(((short)4, (short)1), window.TakeMouseMotion());
+    }
+
+    private static void Button(SDL_EventType type, byte button, float x, float y)
+    {
+        var e = new SDL_Event();
+        e.button.type = type;
+        (e.button.button, e.button.down, e.button.x, e.button.y) = (button, type == SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN, x, y);
+        Assert.True(SDL3.SDL_PushEvent(&e));
     }
 
     private static void Move(float x, float y, float dx, float dy)

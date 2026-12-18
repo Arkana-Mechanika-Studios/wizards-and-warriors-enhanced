@@ -35,6 +35,7 @@ public sealed partial class WalkGame
     /// <summary>A game over a loaded start.</summary>
     public WalkGame(WalkStart start)
     {
+        _seat = _seats[0];
         _start = start.Game;
         _walkStart = Noticed(start);
         UseWorld(Built(new WalkWorld(start.Game, start.Level), start), start);
@@ -46,10 +47,9 @@ public sealed partial class WalkGame
     private void UseWorld(WalkWorld world, WalkStart start)
     {
         _world = world;
-        _interface = null;
-        _sheet = null;
+        _seats.ForEach(s => s.WorldChanged());
         _deadAtStart = [.. Enumerable.Range(0, world.Creatures.Count).Where(s => world.Creatures[s].DeathState != 0)];
-        _scene = new WalkScene(world, start);
+        _scene = SceneForLevel(start);
         ShareTheExtras();
     }
 
@@ -68,6 +68,7 @@ public sealed partial class WalkGame
         {
             TownAsked.Add("no room for the party at the entry");
         }
+        _worldEntry = entry;
         UseWorld(_world, start);
     }
 
@@ -247,9 +248,13 @@ public sealed partial class WalkGame
         {
             return SaveLoadFrame(screen, input);
         }
-        if (_question is { } question)
+        if (_seat.Question is { } question)
         {
             return QuestionFrame(question, input);
+        }
+        if (_seat.Graves is { } graves)
+        {
+            return GravesFrame(graves, input);         // a session: the leader's member wiped out, the world runs on
         }
         if (_home is { } home && _atHome)
         {
@@ -259,27 +264,13 @@ public sealed partial class WalkGame
         {
             return TownFrame(town, input);
         }
-        if (_sheet is { } sheet)
+        if (!_loadWaits && _seat.Sheet is { } sheet)
         {
-            return sheet.Rising is { } rise ? RisingFrame(sheet, rise, input) : SheetFrame(sheet, input);
+            return SheetFrame(sheet, input);
         }
         AttachMap();
-        var output = _loadWaits ? new FrameOutput(input.FrameNumber, 0, WalkCursor, _scene.Build(_clockMs)) : WorldFrame(input);
-        // an event (ENTERTOWN) or Call of Home asked to leave the level for a town: the next frame is the hub's first turn
-        if (LeaveAsked() is { } deed)
-        {
-            if (_home is not null)
-            {
-                ReturnHome(deed.TownNumber, TownReturn.EnterTownState);
-                deed.GameState = (int)GameStage.TownHub;
-            }
-            else if (_walkStart.Town is { } content)
-            {
-                PutMapAway();
-                EnterTown(content, deed);
-            }
-        }
-        return ChangeSegmentIfAsked(output);
+        var output = _loadWaits ? new FrameOutput(input.FrameNumber, 0, WalkCursor, SceneOf(_scene)) : WorldFrame(input);
+        return FinishWorldFrame(output);
     }
 
     // the town between adventures, for a walk that came from it (a new game's) or a game loaded with the town's records; null for a replay's walk
@@ -306,9 +297,6 @@ public sealed partial class WalkGame
         }
     }
 
-    // the segment a level is entered from: the working files' (where the party left it, else the loaded save's), else none (the level's starting segment)
-    private LevelSegment? SegmentOf(int spoke) => Folder.Segment(spoke) is { } bytes ? SegmentReader.Parse(bytes) : null;
-
     /// <summary>The party is in the town (<see cref="Home"/>) between adventures.</summary>
     public bool AtHome => _atHome;
 
@@ -326,22 +314,12 @@ public sealed partial class WalkGame
     // set-up (WalkWorld.EnterFromTown)
     private void LeaveHome(TownGame home, int spoke, EntryPlace entry)
     {
-        var before = _world;
         // the clock, the world states and the NPCs' mind bits and status as the working files' world data has them (Deep6Spoke_'s LoadWorldGameData_)
-        var placed = NewGameWorld.Start(home.Files, home.Party, home.Roster, spoke, Folder.WorldClock, home.Random.Seed, SegmentOf(spoke), Folder.WorldStates,
-            Folder.MindBits, Folder.Portals, Folder.NpcStatus);
+        var placed = NewGameWorld.FromTown(home, spoke, Folder, home.Random.Seed);
         home.Leave();
         _atHome = false;
-        _walkStart = placed;
-        _start = placed.Game with { GameRules = before.GameRules };      // the town's way back into the world keeps the game's rules
-        _levelSegment = placed.Save?.Segment;
-        var world = Built(NewWorld(_start with { FollowsAnotherWorld = true }, placed.Level), placed);
-        if (!world.EnterFromTown(entry))
-        {
-            TownAsked.Add("no room for the party at the entry");
-        }
-        KeepAndStart(world, before);
-        UseWorld(world, placed);
+        UseWorld(BuildTownEntry(placed, entry), placed);
+        _worldEntry = entry;
         WorldEntered?.Invoke(_world);
     }
 
@@ -450,6 +428,7 @@ public sealed partial class WalkGame
         world.Simulation.Clock.SetSeconds(before.Simulation.Clock.Seconds);
         KeepAndStart(world, before);
         UseWorld(world, placed);
+        _worldEntry = entry;
         WorldEntered?.Invoke(_world);
     }
 
@@ -493,7 +472,7 @@ public sealed partial class WalkGame
         var buttons = (WalkButtons)input.PressedButtons;
         // gTargetId: what the host's last picture had under the cursor; in a replay, what the original's picture had (a recorded seam)
         var target = RecordedPick is { } recorded ? recorded(input.FrameNumber) : _scene.TagOf(input.PickedObjectId);
-        _pointerTarget = target;                   // the pointer's picture is chosen by it (drawing only)
+        _seat.PointerTarget = target;                   // the pointer's picture is chosen by it (drawing only)
         // the Ctrl keys' override, held: the message pump's key events set and clear it (Cmd_SafeModeOverride_, Cmd_NoSafeModeOverride_)
         _world.Controls.SafeModeOverride = input.SafeModeOverride;
         if (Interface.Screen.Arrows.Tilting is not null)
@@ -517,29 +496,8 @@ public sealed partial class WalkGame
         var overlay = Overlay();
         var hash = Hash(input, overlay);
         LastOverlay = overlay;
-        return new FrameOutput(input.FrameNumber, hash, WalkCursor, _scene.Build(_clockMs));
+        return new FrameOutput(input.FrameNumber, hash, WalkCursor, SceneOf(_scene));
     }
-
-    // the name of the item the member readied (the use-item ready mode's slot), or empty; the kind's name, as the save's own item names are not read
-    private string ReadiedItem(int slot)
-    {
-        if (_world.ReadyModes[slot] == WalkClicks.SpellReadyMode)
-        {
-            // the readied spell (gPCReadyData is its table row; its name is string 9000 + id - 1, as LoadStrings_ fills gSpellData)
-            var row = _world.ReadyData[slot];
-            return row >= 0 && row < _start.Spells.Count && _start.Texts is { } texts ? $"spell {texts.Strings.Text(SpellNames + _start.Spells[row].Id - 1)}" : $"spell row {row}";
-        }
-        if (_world.ReadyModes[slot] is not (ModeBalls.UseMode or ModeBalls.UseAllMode) || _world.Inventory.Members[slot] is not { } member
-            || (uint)_world.ReadyData[slot] >= (uint)member.Items.Length)
-        {
-            return string.Empty;
-        }
-        var kind = member.Items[_world.ReadyData[slot]].Id;
-        return _start.Texts?.KindNames is { } names && kind < names.Count ? names[kind] : $"item {kind}";
-    }
-
-    /// <summary>The last frame's overlay: a host reads it after the frame, while the game waits for the next input.</summary>
-    public WalkOverlay LastOverlay { get; private set; } = WalkOverlay.Empty;
 
     /// <summary>What the host draws over the scene: the dialog window's shown lines and each member's hit points, read from the C# state.</summary>
     // new: the values of the original's dialog window, portraits and interface, for the host's skin
@@ -551,7 +509,7 @@ public sealed partial class WalkGame
             var c = _world.Creatures[slot];
             var name = names is not null && slot < names.Count && names[slot] is { } n ? n : $"member {slot}";
             var record = _world.Inventory.Members[slot];
-            var panel = new MemberPanel(name, c.HitPoints, c.MaxHitPoints, _world.ReadyModes[slot] == WalkClicks.FightReadyMode, slot == _world.Steered, ReadiedItem(slot))
+            var panel = new MemberPanel(name, c.HitPoints, c.MaxHitPoints, _world.ReadyModes[slot] == WalkClicks.FightReadyMode, slot == SeatSteered, ReadiedItem(slot))
             {
                 Portrait = record?.Portrait ?? -1, Mana = record is null ? 0 : Enumerable.Range(0, record.Mana.Length).Sum(s => (int)record.Mana[s]),
                 MaxMana = record?.MaxMana.Sum(m => m) ?? 0,
@@ -570,8 +528,9 @@ public sealed partial class WalkGame
                 Selected = e.Command == (int)WorldCommand.Mode && e.Argument == selected,
                 // the special ball shows the steered member's own operation (SetSpecOpIcon_: gSpecOpBall[gPCSpecOpMode])
                 Variant = e.Command == (int)WorldCommand.Mode && e.Argument == SpecialBall ? Interface.Modes.SpecialOperation[steered] : e.Variant,
-            })], Pointer = WorldPointer().ToString(), Values = Values.Parchment(steered, Interface.Screen.OffView ? 0 : _pointerTarget, Interface.Screen.Trap, RosterTag()),
-            DialogWindow = Interface.Screen.DialogSize };
+            })], Pointer = WorldPointer().ToString(), Values = Values.Parchment(steered, Interface.Screen.OffView ? 0 : _seat.PointerTarget, Interface.Screen.Trap, RosterTag()),
+            DialogWindow = Interface.Screen.DialogSize, AutomaticTurnFrom = Interface.AutomaticTurnFrom,
+            CanStrike = CanStrike(steered), CanResumeFight = Interface.Screen.Talk is { CanResumeFight: true } };
     }
 
     // the mode ball of the special operation; the values the panels show, kept for the damage numbers (a load makes the world anew: so are they)
@@ -585,14 +544,11 @@ public sealed partial class WalkGame
         {
             if (_values is null || _valuesWorld != _world)
             {
-                (_values, _valuesWorld) = (new WorldValues(_world, _start, m => Interface.Modes.SpecialOperation[m]) { Map = (_walkStart.MapFile, _walkStart.MapPictures), Rising = m => _sheet?.Rising is { } r && r.Member == m ? r.Record : null }, _world);
+                (_values, _valuesWorld) = (new WorldValues(_world, _start, m => Interface.Modes.SpecialOperation[m]) { Map = (_walkStart.MapFile, _walkStart.MapPictures), Rising = m => _seat.Sheet?.Rising is { } r && r.Member == m ? r.Record : null }, _world);
             }
             return _values;
         }
     }
-
-    // the frame's target, for the pointer's picture; the pointer as DrawTargetName_ chooses it (MovementLoop_ clears the target outside the view)
-    private uint _pointerTarget;
 
     // the pointer of the turn: the cursor and the buttons the host reports; the use button is a left click
     private static ScreenPointer PointerOf(FrameInput input, WalkButtons buttons)
@@ -606,7 +562,7 @@ public sealed partial class WalkGame
     }
 
     /// <summary>The world screen's interface: the party panel, the options bar, the mode balls and the dialog window's buttons.</summary>
-    public WalkInterface Interface => _interface ??= Interfaced(new WalkInterface(_world, _start, new ClassicWorldLayout(_start.Texts?.PanelFont ?? WW.Core.Text.FontMetrics.None, _start.Texts?.NewWordFont))
+    public WalkInterface Interface => _seat.Interface ??= Interfaced(new WalkInterface(_world, _start, new ClassicWorldLayout(_start.Texts?.PanelFont ?? WW.Core.Text.FontMetrics.None, _start.Texts?.NewWordFont))
     {
         SheetOpened = OpenSheet, Options = new GameOptions(this),
     });
@@ -614,9 +570,8 @@ public sealed partial class WalkGame
     // the world's mouse look stops on the interface's fields (ProcessMouseIO_'s one field loop)
     private WalkInterface Interfaced(WalkInterface ui)
     {
-        _world.InterfaceFieldAt = (x, y) => ui.Screen.Layout.FieldAt(x, y);
         ui.PointerFacts = new WalkPointerFacts(_world, _start.Spells, ui.Modes);
-        return ui;
+        return Seated(ui);
     }
 
     // ---- the save/load screen, the questions, the load of a save ----
@@ -628,7 +583,7 @@ public sealed partial class WalkGame
     public SaveLoadScreen? SaveLoad => _saveLoad;
 
     /// <summary>The yes/no question while it is open over the world, else null.</summary>
-    public ButtonRequest? Question => _question;
+    public ButtonRequest? Question => _seat.Question;
 
     /// <summary>Called when a save's game is loaded through the load screen: the world is a new object (a replay hooks it again); null in a game.</summary>
     // new: an observer, no work of the original's
@@ -638,10 +593,7 @@ public sealed partial class WalkGame
     private int _homeTown;
     private SaveLoadScreen? _saveLoad;
     private Action<SaveLoadScreen>? _saveLoadClosed;
-    private ButtonRequest? _question;
-    private Action<int>? _answered;
     private readonly SaveLoadState _saveState = new();
-    private readonly ScreenFrameBuffer _requestFrame = new();
 
     private SaveLoadTexts Texts => _start.Texts is { } t ? SaveLoadTexts.From(t.Strings) : new SaveLoadTexts("", "", "", ["", "", "", ""], [.. Enumerable.Repeat("", 12)]);
 
@@ -661,7 +613,7 @@ public sealed partial class WalkGame
     // new: the host's menu into the game's own save/load screen (SaveRestore_Display_, sr_game.c)
     public bool OpenSaveLoadScreen(bool restore)
     {
-        if (_saveLoad is not null || _question is not null || _sheet is not null || (!restore && !CanSave))
+        if (_saveLoad is not null || _seat.Question is not null || _seat.Sheet is not null || (!restore && !CanSave) || _world.InSession)
         {
             return false;
         }
@@ -700,26 +652,10 @@ public sealed partial class WalkGame
         }
         var (kind, set, layout) = screen.Question is { } q ? (ScreenKind.Request, 0, q.Layout) : screen.Description is { } d
             ? (ScreenKind.Request, ClassicRequestLayout.TextFrameSet, d.Layout) : (ScreenKind.SaveLoad, screen.Restore ? 1 : 0, screen.Layout);
-        return new FrameOutput(input.FrameNumber, 0, WalkCursor, InWorld ? _scene.Build(_clockMs) : default)
+        return new FrameOutput(input.FrameNumber, 0, WalkCursor, InWorld ? SceneOf(_scene) : default)
         {
-            Screen = _requestFrame.Frame(kind, set, screen.State.Slot, layout.Elements),
+            Screen = _seat.RequestFrame.Frame(kind, set, screen.State.Slot, layout.Elements),
         };
-    }
-
-    // one turn of the question over the world (the world stands still behind it)
-    private FrameOutput QuestionFrame(ButtonRequest question, FrameInput input)
-    {
-        // its turn pumps (CheckW95Msg_): the world's clock runs on while the world stands still
-        _world.Pump((int)input.ElapsedMilliseconds);
-        question.Turn(PointerOf(input, (WalkButtons)input.PressedButtons), (int)input.ElapsedMilliseconds);
-        if (question.Closed)
-        {
-            _question = null;
-            var then = _answered;
-            _answered = null;
-            then?.Invoke(question.Answer);
-        }
-        return new FrameOutput(input.FrameNumber, 0, WalkCursor, _scene.Build(_clockMs)) { Screen = _requestFrame.Frame(ScreenKind.Request, 0, 0, question.Layout.Elements) };
     }
 
     // a save's bytes become the game: the walk started again from them, as the original's Deep6Spoke_ loads gSaveName (RestoreCurrentGame_ and the level's load)
@@ -740,7 +676,7 @@ public sealed partial class WalkGame
         _start = loaded.Game with { RandomSeed = seed, FollowsAnotherWorld = true };
         var world = Built(NewWorld(_start, loaded.Level), _walkStart);
         _levelSegment = loaded.Save?.Segment ?? save.Segment;
-        _written = null;
+        (_written, _worldEntry) = (null, null);
         _atHome = false;
         if (_home is not null)
         {
@@ -759,24 +695,28 @@ public sealed partial class WalkGame
     private TownScreen Hub(TownContent content, int town) =>
         new(content, town, _townView!, new WalkTownParty(_world, _start, Folder.Files.Warship != 0), sounds: Sounds) { Requests = (q, yes) => new GameOptions(this).Ask(q, a => yes(a != 0)) };
 
-    private WalkInterface? _interface;
-    private WalkSheet? _sheet;
-    private readonly ScreenFrameBuffer _sheetFrame = new();
-    private Action? _sheetClosed;
 
     /// <summary>The member's sheet while it is open, null in the world.</summary>
-    public WalkSheet? Sheet => _sheet;
+    public WalkSheet? Sheet => _seat.Sheet;
 
-    /// <summary>Closes the sheet without playing it: a replay's seam where the session's status frames end in a book not ported; a game never calls it.</summary>
-    // new: a replay seam, no work of the original's
+    /// <summary>Ends the visit to the sheet and resumes the action that opened it.</summary>
+    // new: the end of a book's turns, also used to finish a replay's status frames
     public void CloseSheet()
     {
-        if (_sheet is not null)
+        if (_seat.Sheet is { } sheet)
         {
-            _sheet = null;
-            var closed = _sheetClosed;
-            _sheetClosed = null;
-            closed?.Invoke();
+            _seat.Sheet = null;
+            var closed = _seat.SheetClosed;
+            _seat.SheetClosed = null;
+            // The spells tab can be reached from any book. Use the actual selection regardless of which button opened the sheet.
+            if (_world.InSession && sheet.Sheet.Current is SpellBook { Chosen: int row } book)
+            {
+                Interface.Modes.ReadyChosenSpell(book.Member, row);
+            }
+            else
+            {
+                closed?.Invoke();
+            }
         }
     }
 
@@ -797,7 +737,7 @@ public sealed partial class WalkGame
     {
         _clockMs += input.ElapsedMilliseconds;
         WithMusic(input.ElapsedMilliseconds, () => _world.StatusTurn((int)input.ElapsedMilliseconds, Interface.Screen.Steered));
-        return new FrameOutput(input.FrameNumber, 0, WalkCursor, _scene.Build(_clockMs));
+        return new FrameOutput(input.FrameNumber, 0, WalkCursor, SceneOf(_scene));
     }
 
     /// <summary>
@@ -818,36 +758,8 @@ public sealed partial class WalkGame
     // orig: PCStatusSwitchBox_ (pcstatus.c); modal in the original, inside MovementLoop_'s turn
     private void OpenSheet(int member, int book, Action? closed)
     {
-        _sheet = new WalkSheet(_world, _start, new ClassicSheetLayout(_start.Texts?.SpellMask, _start.Texts?.PanelFont ?? WW.Core.Text.FontMetrics.None), member, (SheetBook)book, JournalSetupOf(), LevelUpRulesOf) { Warning = text => new GameOptions(this).Ask(text, _ => { }) };
-        _sheetClosed = closed;
-    }
-
-    // one turn of the open book: the world frame behind the sheet, then the book's turn
-    // orig: PCInventory_ (pcinvent.c) and the other books: ShowWorldView_ (D6PCStatusProcessSpoke_) before ProcessMouseIO_
-    private FrameOutput SheetFrame(WalkSheet sheet, FrameInput input)
-    {
-        _clockMs += input.ElapsedMilliseconds;
-        _world.StatusTurn((int)input.ElapsedMilliseconds, sheet.Sheet.Current.Member);
-        GiveMapKeys(sheet, input);
-        sheet.Sheet.Turn(PointerOf(input, (WalkButtons)input.PressedButtons), (int)input.ElapsedMilliseconds);
-        if (sheet.Sheet.Closed)
-        {
-            CloseSheet();
-        }
-        var h = new Fnv1a64();
-        h.Add(input.FrameNumber);
-        var book = sheet.Sheet.Current;
-        h.Add((uint)book.Book);
-        h.Add((uint)book.Member);
-        foreach (var e in book.Layout.Fields)
-        {
-            h.Add((uint)e.Argument);
-        }
-        // the sheet as a 2D screen; ShowWorldView_'s window: the scene is the sheet's camera's world frame, the host draws it in the box of the page's top right
-        return new FrameOutput(input.FrameNumber, h.Value, WalkCursor, _scene.Build(_clockMs))
-        {
-            Screen = _sheetFrame.Frame(ScreenKind.MemberSheet, (int)book.Book, book.Member, book.Shown.Elements),
-        };
+        _seat.Sheet = new WalkSheet(_world, _start, new ClassicSheetLayout(_start.Texts?.SpellMask, _start.Texts?.PanelFont ?? WW.Core.Text.FontMetrics.None), member, (SheetBook)book, JournalSetupOf(), LevelUpRulesOf) { Warning = text => new GameOptions(this).Ask(text, _ => { }) };
+        _seat.SheetClosed = closed;
     }
 
     private static MovementKeys Keys(WalkButtons b) => new(

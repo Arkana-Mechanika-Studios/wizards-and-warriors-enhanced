@@ -37,13 +37,13 @@ public sealed partial class WalkWorld : ISimulationChains
     private readonly WalkLevel _level;
     private readonly WorldClip _clip;
     private readonly TerrainRegistry _registry;
-    private readonly PartySteering _steering;
+    private PartySteering _steering;
     private readonly MarchingOrder _marching;
-    private readonly ViewCamera _viewCamera;
+    private ViewCamera _viewCamera;
     private readonly WalkPartySeams _partySeams;
     private readonly CreatureTable _roster = new();
     private readonly NpcTimers _npcTimers;
-    private readonly SteeringVectors _vectors = new();
+    private SteeringVectors _vectors = new();
     private readonly GameRandom _random;
     private readonly WorldMover _mover;
     private readonly CreatureDecisions _decisions;
@@ -54,10 +54,14 @@ public sealed partial class WalkWorld : ISimulationChains
     private readonly SpellWorld _spellWorld;           // the safe mode is set on it (UseOptions)
     private readonly RiderSwap _riders;                // SwapRider_, over the deed seams' riding answers
     private int _frameMs;
-    private readonly NetRole _net = new(MultiPlayer: false, Controller: true);
+    private NetRole _net = new(MultiPlayer: false, Controller: true);
     private readonly WalkSpeechDriver _speechDriver;
     private PartyFrame _partyFrame;
     private ViewFrame _viewFrame;
+    // the members' records the target search reads, and each member's banner group as the start held it (the missiles' own-group test): a member a session's
+    // player brings in later is added to both (WalkWorld.Entering)
+    private readonly TargetFacts _targetFacts = new();
+    private readonly Dictionary<int, int> _memberGroups = [];
 
     /// <summary>Starts a game: places the party and builds the frame's machinery.</summary>
     /// <remarks>
@@ -96,7 +100,7 @@ public sealed partial class WalkWorld : ISimulationChains
         var moveSeams = new WalkMoveSeams(_level, World, _clip, collider, party, level, _registry, turning, () => Simulation!.WavePhase) { SeatRiders = SeatRiders, GameRules = start.GameRules };
         _mover = new WorldMover(moveSeams) { GameRules = start.GameRules };
         _partySeams = new WalkPartySeams(_level, moveSeams, _mover, animations) { Ships = new ShipTurning(_roster, World, new WalkShipSeams(World, moveSeams.TurningMover, _mover.PushList, () => Items?.ObjectExtensions)) };
-        _steering = new PartySteering(World, party, Motion, Body, _partySeams);
+        _steering = new PartySteering(World, party, Motion, Body, _partySeams) { GameRules = start.GameRules };
         _marching = new MarchingOrder(World, Motion, _partySeams);
         _npcTimers = new NpcTimers(_roster, World);
         _viewCamera = new ViewCamera(World, Motion, TrigTables.Game, _clip, _level, _partySeams);
@@ -122,10 +126,11 @@ public sealed partial class WalkWorld : ISimulationChains
         _creatureSeams = new WalkCreatureSeams(_roster, World, _level, level, moveSeams, _mover, _clip, creatureTurning, turning, leaves, animations, _random, sounds) { GameRules = start.GameRules };
         // the steered member turns to its locked target as the creatures turn (MonsterRotate_)
         _partySeams.Rotate = moveSeams.Rotate = (slot, heading) => creatureTurning.Rotate(slot, heading, _frameMs, (int)Simulation.UpdateFrequency, Steered);
-        var targetFacts = new TargetFacts();
+        var targetFacts = _targetFacts;
         foreach (var member in start.Members)
         {
             targetFacts.Members[member.Slot] = member.Record;
+            _memberGroups[member.Slot] = member.Group;
         }
         var targets = new TargetSearch(World, _creatureSeams, _random, targetFacts);
         // the frame's march order step (gMarchOrder: the target search and FindATarget_ read it); the load's tail runs it first
@@ -134,7 +139,7 @@ public sealed partial class WalkWorld : ISimulationChains
         _creatureSeams.Targets = targets;
         _creatureSeams.Walker = new CreatureWalker(World, paths, targets, _creatureSeams, _random);
         // the turns call the C# fight (FightTurnSeams, as the oracle's wiring), and the members run their real turn
-        var memberSeams = new WalkMemberSeams(_creatureSeams, Motion, m => _marching.March(m, _partyFrame), () => Clicks, m => Events?.MemberMoved(m), animations, () => _upkeep ??= UpkeepOf(start, party), Simulation);
+        var memberSeams = _memberSeams = new WalkMemberSeams(_creatureSeams, Motion, m => _marching.March(m, _partyFrame), () => Clicks, m => Events?.MemberMoved(m), animations, () => _upkeep ??= UpkeepOf(start, party), Simulation);
         var turnSeams = TurnSeams = new FightTurnSeams(memberSeams, () => Fight!, () => Deeds!);
         _decisions = new CreatureDecisions(_roster, World, _random, turnSeams);
         _creatureTurn = new CreatureTurn(_roster, World, Motion, _decisions, creatureTurning, _random, turnSeams) { GameRules = start.GameRules };
@@ -169,9 +174,8 @@ public sealed partial class WalkWorld : ISimulationChains
         // the level's objects is ObjectCollider's. The thrown weapon's return is ItemDeeds' too, reached through WalkMissileSeams.ReturnItem: MissileParts cannot be
         // given the item deeds, which are built after the fight's deeds (their inventory needs FightDeeds.Spells and Weapons)
         ItemObjects = new WalkItemObjects(start, items, World, _registry, _level, _mover, _roster, ItemSweep, _random);
-        var groups = start.Members.ToDictionary(m => m.Slot, m => (int)m.Group);
         var missileSeams = new WalkMissileSeams(World, _registry, _level, ItemObjects, _creatureSeams.LevelLine, () => Items!.World, () => Items!.Deeds,
-            m => groups.GetValueOrDefault(m), () => Messages?.MissileShown(), Animations);
+            m => _memberGroups.GetValueOrDefault(m), () => Messages?.MissileShown(), Animations);
         // the fight's deeds get the spells' helpers (SpellEffects over the creatures' search), so a landing spell does its damage in the C#
         var spellSeams = SpellSeams = new WalkSpellEffectSeams(reports, sounds) { Creatures = _roster, Minds = new Scripts.MindReading(_roster, _random, new WalkMindSeams(() => Messages)) };
         // and the line helpers' seams, with the summoning over the walk's world (a summoned creature is made by MakeCreature);
@@ -443,7 +447,6 @@ public sealed partial class WalkWorld : ISimulationChains
     // a creature's chest, three quarters of its height above its place (as init_chain_lightning_ aims its forks)
     private static Vec3 Chest(Creature c) => c.Position with { Y = c.Position.Y + c.Height * 0.75f };
 
-
     // where an item dropped falls from: the member's place, raised by its model's height (model +0x6A0, the body's ModelLift) when lifted
     // orig: NetMsg_DROPITEM_ (network.c); its callers' place (the sheet's drop: Y 2,080.5 + 832.5, then DropItemInTheWorld_'s 256, in session 17)
     private Vec3 DropPlace(int member, bool lifted)
@@ -475,10 +478,10 @@ public sealed partial class WalkWorld : ISimulationChains
     public PartyMotion Motion { get; } = new();
 
     /// <summary>The steered member's body.</summary>
-    public BodyInertia Body { get; } = new();
+    public BodyInertia Body { get; private set; } = new();
 
     /// <summary>The view.</summary>
-    public CameraState Camera { get; } = new();
+    public CameraState Camera { get; private set; } = new();
 
     /// <summary>The props' fires.</summary>
     public WalkPropEmitters PropFires { get; }
@@ -525,7 +528,7 @@ public sealed partial class WalkWorld : ISimulationChains
     public IReadOnlyList<int> FoliageKinds { get; private set; } = [];
 
     /// <summary>The creatures made while the walk runs (summoned), by slot; the scene draws them.</summary>
-    public IReadOnlyCollection<int> MadeCreatures => Load.MadeCreatures;
+    public IReadOnlySet<int> MadeCreatures => Load.MadeCreatures;
 
     /// <summary>The level's load: the party, the creatures and the placed objects (a scene's props are placed through it).</summary>
     public LevelLoad Load { get; }
@@ -543,15 +546,7 @@ public sealed partial class WalkWorld : ISimulationChains
     /// <param name="pointer">The cursor and the buttons of this turn (the mouse's look).</param>
     public void Turn(MovementKeys keys, int frameMs, uint pick, Screens.ScreenPointer pointer = default)
     {
-        _frameMs = frameMs;
-        var seconds = (float)(frameMs / MsPerSecond);
-        var clock = new FrameClock(frameMs, frameMs / ThrottleBase, seconds);
-        Simulation.Clock.PumpTick(frameMs, RunningStatusFlag, _net);
-        _partySeams.Physics = new PhysicsFrame(seconds, Gravity, SwimSink, JumpVelocity, DesignPace: true);
-        _creatureSeams.Physics = _partySeams.Physics;
-        _partyFrame = new PartyFrame(clock, Simulation.Ramping, EncounterState.Distance, _start.Spoke, Time.PhaseMultiplier, keys.Run, _start.OwnCamera, Steered);
-        _viewFrame = new ViewFrame(seconds, keys.Run, _start.OwnCamera, SmartCamera: true);
-        Published = Simulation.MovementTurn(new WorldFrameInput(frameMs, seconds, pick, Steered, _net, SoundsOff: false), new FrameView(Camera, CameraMan, IsMain: true));
+        var clock = WorldTurn(frameMs, pick, keys.Run);
         // the frame's draw holds the cursor for a look (DrawTargetName_), then ProcessMouseIO_'s world half puts the look's turn in the move
         // vectors and its walking flags beside the keys'; ProcessKeyboardIO_ -> ViewCam_Walking_ adds the keys' for the next turn
         Mouse.AfterDraw(Interface.PointerRules.NamedTarget(pick, slot => _roster[slot].Type?.KindFlags ?? 0, slot => (Clicks as ITargetActionSeams)?.Prop(slot), EntityNamed));
@@ -574,7 +569,8 @@ public sealed partial class WalkWorld : ISimulationChains
     {
         // D6ProcessMoveIO_ reads gMonstersRamping after CheckFightRamp_ (MovementLoop_'s first call) set it this frame; the frame's facts
         // were taken before it, so a fight's first ramped step came one frame late
-        _steering.ProcessMoveInput(member, _vectors, _partyFrame with { Ramping = Simulation.Ramping });
+        _steering.ProcessMoveInput(member, HoldATalker(member, _vectors), _partyFrame with { Ramping = Simulation.Ramping });
+        SteerTheOtherPlayers();          // a session: each other player's member by its own keys (WalkWorld.Players)
         // the point the original's state trace writes its line (the entry of D6ProcessSpoke_, after D6ProcessMoveIO_)
         FrameStarting?.Invoke();
     }
@@ -696,7 +692,7 @@ public sealed partial class WalkWorld : ISimulationChains
 
     /// <summary>A member's queued deed is dropped, every member's for -1 (member 4's second order of frame 3,236 ended so).</summary>
     // orig: ClearActionQ_ (d6spoke.c); C# (PartyMotion.ClearActions) over the party
-    public void ClearActions(int member) => Motion.ClearActions(member, World.Party, _roster);
+    public void ClearActions(int member) => Motion.ClearActions(member, InSession ? [.. World.Party.Where(m => _roster[m].Player == LocalPlayerInPlace)] : World.Party, _roster);
 
     // SetPCAOP_: action 1 is the steered member's walk; gPCCombatID's tag bits (its top byte): 0x20 a creature, 0x48 an item or a prop
 
@@ -809,7 +805,7 @@ public sealed partial class WalkWorld : ISimulationChains
     {
         var frame = TurnFacts();
         _creatureSeams.Frame = frame;
-        _memberTurn.Run(member, ticks, new MemberFrame(frame, OwnedHere: true, ReadyModes, [Steered]));
+        _memberTurn.Run(member, ticks, new MemberFrame(frame, OwnedHere: true, ReadyModes, Players?.Steered ?? [Steered]));
     }
 
     /// <inheritdoc />

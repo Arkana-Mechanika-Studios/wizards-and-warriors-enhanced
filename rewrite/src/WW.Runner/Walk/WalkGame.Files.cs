@@ -186,8 +186,11 @@ public sealed partial class WalkGame
     // orig: PCLevelUp_ (pccreate.c); PCLevelUpDelay_ and the dialogs run the world's status frame (ShowWorldView_) each turn
     private FrameOutput RisingFrame(WalkSheet sheet, Core.Screens.LevelUpScreen rise, FrameInput input)
     {
-        _clockMs += input.ElapsedMilliseconds;
-        if (!Rules.IsOn(Core.RuleSets.RuleSwitches.WorldPausesForLevelUp))
+        if (_seat.Leads)
+        {
+            _clockMs += input.ElapsedMilliseconds;
+        }
+        if (_seat.Leads && !Rules.IsOn(Core.RuleSets.RuleSwitches.WorldPausesForLevelUp))
         {
             // PCLevelUpDelay_ shows the world view (ShowWorldView_), which runs the world; Fixed (8.11b): the world waits while the level-up is open
             _world.StatusTurn((int)input.ElapsedMilliseconds, rise.Member);
@@ -206,9 +209,9 @@ public sealed partial class WalkGame
         var h = new Fnv1a64();
         h.Add(input.FrameNumber);
         h.Add((uint)rise.Page);
-        return new FrameOutput(input.FrameNumber, h.Value, 1, _scene.Build(_clockMs))
+        return new FrameOutput(input.FrameNumber, h.Value, 1, SeatScene())
         {
-            Screen = _sheetFrame.Frame(ScreenKind.MemberSheet, (int)rise.Page, rise.Member, [.. sheet.Panel(rise.Member, rise.Page), .. Screens.LevelUpValues.Elements(rise)]),
+            Screen = _seat.SheetFrame.Frame(ScreenKind.MemberSheet, (int)rise.Page, rise.Member, [.. sheet.Panel(rise.Member, rise.Page), .. Screens.LevelUpValues.Elements(rise)]),
         };
     }
 
@@ -252,7 +255,8 @@ public sealed partial class WalkGame
     /// The game can be saved now: the party is in the world (the original's save option is the world's: ExecSystemOption_; the town's hub
     /// offers only the load) and a save folder is given.
     /// </summary>
-    public bool CanSave => SaveFolder is not null && InWorld;
+    // C: a network game has no save or load (the options' save and load are taken away in multiplayer): none in a session (D9 of the design note)
+    public bool CanSave => SaveFolder is not null && InWorld && !_world.InSession;
 
     // a life state's text, as the save's summary copies it (statusstr: string 2100 + n of D6STRING)
     // orig: _statusstr (pccreate.c): the string table's 2100 + n

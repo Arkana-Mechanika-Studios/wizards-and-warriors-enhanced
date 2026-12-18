@@ -19,7 +19,7 @@ internal static class ReplayHost
         var savePath = option("--save") ?? throw new ArgumentException("--save FILE is required (the save the session was recorded from)");
         var gamePath = option("--game") ?? throw new ArgumentException("--game DIR is required");
         var frames = int.TryParse(option("--frames"), out var n) ? n : int.MaxValue;
-        // --creature-records FILE: raw creature records (680 bytes each, by slot) for the bytes no C# type holds (the oracle's mon.bin): a recorded seam, replay.md section 4
+        // --creature-records FILE: raw creature records (680 bytes each, by slot) for the bytes no C# type holds (the oracle's mon.bin; replay.md section 4)
         var records = option("--creature-records") is { } recordsPath ? File.ReadAllBytes(recordsPath) : null;
         // the latest baseline the folder has (the third counts the draws, the second has the frame length column); --baseline FILE names one
         var trace = option("--baseline") ?? RecordedSession.TraceFileIn(name => File.Exists(Path.Combine(folder, name)));
@@ -32,8 +32,7 @@ internal static class ReplayHost
         var saveBytes = File.ReadAllBytes(savePath);
         var saves = new MemorySaveFolder(new Dictionary<int, byte[]> { [0] = saveBytes }, DateTime.Now);
         var replay = SessionReplay.FromSave(session, saveBytes, new WalkHost.GameFolderFiles(gamePath), records, screens, saves);
-        // the original's mouse motion (a recorded seam: the platform's input), where the folder has it
-        replay.Mouse = RecordedMouse.Parse(File.Exists(Path.Combine(folder, RecordedMouse.File)) ? File.ReadAllLines(Path.Combine(folder, RecordedMouse.File)) : null);
+        using var hashes = Hooked(replay, folder, option("--hashes"));
         // --dumps DIR: the original's creature records and graphic objects at frames (mon_<frame>.bin, obj_<frame>.bin, trace.c D6PLAT_TRACE_DUMP); the fields that differ are listed
         if (option("--dumps") is { } dumps)
         {
@@ -50,6 +49,7 @@ internal static class ReplayHost
         }
         replay.Run(frames, stopWhenAllDiffer: !Environment.GetCommandLineArgs().Contains("--all"));
         Console.Write(replay.Summary());
+        Checks(replay);
         foreach (var (slot, field, theirs, mine) in replay.FirstLineDifferences)
         {
             Console.WriteLine($"  first line, creature {slot}: {field} original {theirs:x8}, product {mine:x8}");
@@ -93,6 +93,54 @@ internal static class ReplayHost
     }
 
     private const int DumpLines = 200;
+
+    // the creature checks' findings (--check-creatures), when asked
+    private static void Checks(SessionReplay replay)
+    {
+        if (replay.Game.CreatureDrawProblems is not { } checks)
+        {
+            return;
+        }
+        Console.WriteLine($"creature draws checked: {replay.Game.CreatureSlotsRemade} slots made again, {checks.Count} problems");
+        foreach (var problem in checks.Take(DumpLines))
+        {
+            Console.WriteLine($"  {problem}");
+        }
+    }
+
+    // the original's mouse motion (a recorded seam: the platform's input), where the folder has it; the creature checks; the hash list's writer (below), null without --hashes
+    private static StreamWriter? Hooked(SessionReplay replay, string folder, string? hashes)
+    {
+        // --check-creatures: every scene built is checked, each creature drawn once with its current kind's model (issue #4); the problems are printed at the end
+        replay.Game.CreatureDrawProblems = Environment.GetCommandLineArgs().Contains("--check-creatures") ? [] : null;
+        replay.Mouse = RecordedMouse.Parse(File.Exists(Path.Combine(folder, RecordedMouse.File)) ? File.ReadAllLines(Path.Combine(folder, RecordedMouse.File)) : null);
+        return Hashes(hashes, replay);
+    }
+
+    // --hashes FILE: per line "frame stateHash frameHash" (the state columns' hash and the last world frame's FrameHasher hash): a run compared with another
+    // platform's or with a build before a change; null without the option
+    private static StreamWriter? Hashes(string? path, SessionReplay replay)
+    {
+        if (path is null)
+        {
+            return null;
+        }
+        var hashes = new StreamWriter(path);
+        replay.LinePlayed = (frame, state) => hashes.WriteLine($"{frame} {StateHash(state):X16} {WW.Runner.FrameHasher.Hash(replay.LastOutput):X16}");
+        return hashes;
+    }
+
+    // the 64-bit FNV-1a hash of the state columns' texts (each character's 16 bits as two bytes), each column closed by a zero character
+    private static ulong StateHash(IReadOnlyList<string> state)
+    {
+        var h = WW.Runner.FrameHasher.CombinedStart;
+        foreach (var c in state.SelectMany(column => column.Append('\0')))
+        {
+            h = (h ^ (byte)c) * 1099511628211UL;
+            h = (h ^ (byte)(c >> 8)) * 1099511628211UL;
+        }
+        return h;
+    }
 
     // the dumps of one kind in a folder (<kind>_<frame>.bin), by frame
     private static Dictionary<int, byte[]> Dumps(string folder, string kind) => Directory.GetFiles(folder, kind + "_*.bin")

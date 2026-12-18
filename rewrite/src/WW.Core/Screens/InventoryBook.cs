@@ -38,6 +38,7 @@ public sealed partial class InventoryBook : ISheetBook, IItemDragSeams
     private ItemBox? _box;
     private ScreenLayout _page = ScreenLayout.Empty;
     private readonly PartyMember _record;
+    private PartyMember?[] _portraitsAtPickup = [];
     private (int X, int Y) _heldOffset;
     private bool _newEquipment;
     private bool _robed;
@@ -78,6 +79,72 @@ public sealed partial class InventoryBook : ISheetBook, IItemDragSeams
 
     /// <summary>The held item (<c>selectInvItem</c>).</summary>
     public InventoryItem Held => _drag.Held;
+
+    /// <summary>Put the item under the pointer back before a session discards this page and saves its owner.</summary>
+    public void ReturnHeldItem()
+    {
+        var slot = HeldSlot;
+        if (slot == ItemDrag.None)
+        {
+            return;
+        }
+        if (OriginPouch is { } pouch)
+        {
+            Put(pouch, -1, -1);
+        }
+        if (HeldSlot != ItemDrag.None)
+        {
+            RestoreSlot(slot);
+        }
+        _record.Gold = Inventory.GoldIn(_record);
+        _record.Carried = (short)_items.Inventory.Load(_record);
+    }
+
+    private InventoryItem? OriginPouch =>
+        HeldSlot == OpenPack.Slot && PouchRules.Takes(_items.Kinds[Held.Id]) ? ShownPouch : null;
+
+    private bool CanReequip(int slot) => slot >= FirstWorn && _record.Items[slot].Id == 0 &&
+        _items.Equipment.MayWear(_record, slot, slot, Held.Id) == 0;
+
+    /// <summary>Can Quit put away this item without leaving anything on the ground?</summary>
+    public bool CanReturnHeldItem()
+    {
+        if (HeldSlot == ItemDrag.None || CanReequip(HeldSlot) ||
+            (OriginPouch is not null && PouchRules.FreeCell(PouchGrid(), Icon(Held.Id)) >= 0))
+        {
+            return true;
+        }
+        // Try the real space and stack rules on a copy. No member number means no drops or notifications.
+        var copy = new PartyMember();
+        for (var slot = 0; slot < copy.Items.Length; slot++)
+        {
+            copy.Items[slot].CopyFrom(_record.Items[slot]);
+        }
+        return _items.Inventory.Give(copy, Inventory.None, Held.Id, ItemSource.Handed, Held.Copy(), out _) != Inventory.None;
+    }
+
+    private void RestoreSlot(int slot)
+    {
+        var original = _record.Items[slot];
+        if (CanReequip(slot))
+        {
+            _drag.Release(original);
+            _items.Equipment.Wear(_record);
+            return;
+        }
+        // Another player may have filled the vacated cells or added coins to the empty gold stack.
+        var inventory = _items.Inventory;
+        var size = Icon(Held.Id);
+        inventory.BuildGrid(_record);
+        if (slot < PackGrid.Cells && original.Id == 0 && inventory.Grid.Fits(slot, size.Width, size.Height))
+        {
+            _drag.Release(original);
+            return;
+        }
+        var item = new InventoryItem();
+        _drag.Release(item);
+        inventory.Give(_record, Member, item.Id, ItemSource.Handed, item, out _);
+    }
 
     /// <summary>An inner pack is open (<c>gINVType</c>) and its slot (<c>gOpenPackSlot</c>).</summary>
     public (bool Open, int Slot) OpenPack { get; private set; } = (false, -1);
@@ -168,7 +235,8 @@ public sealed partial class InventoryBook : ISheetBook, IItemDragSeams
             case SheetCommand.Member when pointer.Clicked:
                 var to = _party.Member(pick.Argument);
                 var receiver = _party.Record(to);
-                if (receiver.Group == _record.Group)
+                // A departure can move someone else into the clicked row, even reusing the same party slot.
+                if (receiver.Group == _record.Group && ReferenceEquals(receiver, _portraitsAtPickup.ElementAtOrDefault(pick.Argument)))
                 {
                     _drag.Give(_record, receiver, to, statusScreen: true);
                 }
@@ -272,7 +340,19 @@ public sealed partial class InventoryBook : ISheetBook, IItemDragSeams
     // ---- IItemDragSeams: the pointer, the pack and the redraws are this screen's ----
 
     /// <inheritdoc/>
-    public void HoldPointer(int slot, int kind) => _heldOffset = _layout.HeldOffset(_items.Icons[_items.Kinds[kind].Icon]);
+    public void HoldPointer(int slot, int kind)
+    {
+        _heldOffset = _layout.HeldOffset(_items.Icons[_items.Kinds[kind].Icon]);
+        _portraitsAtPickup = new PartyMember?[_party.Count];
+        for (var row = 0; row < _portraitsAtPickup.Length; row++)
+        {
+            var member = _party.Member(row);
+            if (_party.InPlay(member))
+            {
+                _portraitsAtPickup[row] = _party.Record(member);
+            }
+        }
+    }
 
     /// <inheritdoc/>
     public void ReleasePointer() => _heldOffset = (0, 0);

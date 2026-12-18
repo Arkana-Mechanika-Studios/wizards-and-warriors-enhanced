@@ -49,7 +49,7 @@ public enum NpcChoiceKind
 /// </summary>
 // new: the composition of WW.Core.Scripts' NPC talk over the started world
 // orig: NpcUpdate_, LoadNPC_ (npc.c); their walk halves
-public sealed class WalkNpcTalk
+public sealed partial class WalkNpcTalk
 {
     // orig: LoadNPC_ (npc.c); the farewell reach it writes at record +0xEC (10,240)
     private const int LoadedByeRange = 10240, LoadedGreetRange = 4096;
@@ -85,7 +85,6 @@ public sealed class WalkNpcTalk
         Dialogue = new DialogueTalk(party, states, book.NpcStatus) { GameRules = start.GameRules };
         Npc = new NpcTalk(Dialogue, table, world, party, book.ExperienceOwed);
         Npc.PartyOrder.AddRange(start.PartySlots);
-        TradeList = new WalkTradeList(table, Npc, inventory.Kinds);
         Seams = seams;
         Lexicon = start.Lexicon;
         Acts = new NpcActs(Npc, seams);
@@ -118,7 +117,7 @@ public sealed class WalkNpcTalk
     public NpcTalk Npc { get; }
 
     /// <summary>The trade's list while a member is in the shop mode.</summary>
-    public WalkTradeList TradeList { get; }
+    public WalkTradeList TradeList => TradeListFor(_steered());
 
     /// <summary>The NPC machine.</summary>
     public NpcMachine Machine { get; }
@@ -158,7 +157,7 @@ public sealed class WalkNpcTalk
 
     /// <summary>A member's turn ended: the NPCs in play greet it when it is the steered member and within their greeting reach.</summary>
     // orig: MonsterUpdatePC_ (monster.c); its call of NpcRadiusMove_; C# (NpcReach.Greetings), single play: the steered member is player 0's
-    public void MemberMoved(int member) => Reach.Greetings(member, _active, [_steered()], authority: true);
+    public void MemberMoved(int member) => Reach.Greetings(member, _active, ReachSeams.Players?.Steered ?? [_steered()], authority: true);
 
     /// <summary>The frame's end: the NPCs say goodbye to the members who walked beyond their farewell reach; a reply owed to such an NPC is given up.</summary>
     // orig: MonsterUpdate_ (monster.c); its call of CheckNpcBye_
@@ -189,11 +188,23 @@ public sealed class WalkNpcTalk
     /// mode's list is <see cref="TradeList"/>.</summary>
     public (int Npc, int Member)? Trading { get; internal set; }
 
-    /// <summary>The question waiting for an answer, null none (its lock is <see cref="NpcMessages.Replies"/>).</summary>
-    public NpcReplies? Replies => Asked is { } a && Messages.Replies[a.Member].Waiting != 0 && Messages.Replies[a.Member].Npc == a.Npc ? a : null;
+    /// <summary>The question awaiting the steered member's answer, if its reply is still locked.</summary>
+    public NpcReplies? Replies
+    {
+        get
+        {
+            var member = _steered();
+            if ((uint)member >= Asked.Length || Asked[member] is not { } question)
+            {
+                return null;
+            }
+            var reply = Messages.Replies[member];
+            return reply.Waiting != 0 && reply.Npc == question.Npc ? question : null;
+        }
+    }
 
-    // the last question locked, with its answers' texts (WalkNpcTalkSeams.LockReply)
-    internal NpcReplies? Asked { get; set; }
+    // Two players can have different questions on screen at the same time.
+    internal NpcReplies?[] Asked { get; } = new NpcReplies?[Party.Size];
 
     /// <summary>The trades done (bought, sold, given), for the hosts' reports.</summary>
     public int Trades { get; internal set; }
@@ -400,7 +411,9 @@ public sealed class WalkNpcTalk
     }
 
     private const int NoNpc = -1, MostTalkActs = 15;
-    private const float TalkingRange = 16384f, NearRange = 6144f;
+    private const float TalkingRange = 16384f;
+    /// <summary>Distance for starting a conversation with a nearby NPC.</summary>
+    public const float NearRange = 6144f;
 
     // the NPC nearest the member that talks with it (within 16,384), else the nearest of the others (within 6,144)
     private int NearestToTalk(int member)
@@ -455,32 +468,11 @@ public sealed class WalkNpcTalk
             lexicon.Typed.Clear();
             lexicon.Typed.AddRange(text);
         }
-        MemberSpeaks(member, text);
+        var line = MemberSpeaks(member, text);
+        // a network game: the line goes to every other player too ("NAME: words...")
+        // orig: PCChatMsg_ (npc.c) -> NetMsg_CHATMSG_, ProcMsgCHATMSG_ (network.c): DisplayLocalMsg_ on each other machine
+        ChatToOthers?.Invoke(member, line);
     }
-
-    /// <summary>
-    /// A member's own line goes to the dialog window: "name: " in the member's colour (10) with its words' first letters capitals, the text in colour 1,
-    /// "..." unless the text ends in a full stop, a question mark or an exclamation mark.
-    /// </summary>
-    // orig: PCLocalMsg_ (npc.c); as the original behaves: SetDialogStringColor_ 10, MyName_, ": ", SetDialogStringColor_ 1, UpperCaseName_ of that, the text,
-    // then DisplayLocalMsg_(line, -1, member, 0, 0, -1, 0, 0)
-    public void MemberSpeaks(int member, byte[] text)
-    {
-        var prefix = new List<byte> { NameColour };
-        prefix.AddRange(System.Text.Encoding.Latin1.GetBytes(_name(member)));
-        prefix.AddRange(": "u8.ToArray());
-        prefix.Add(TextColour);
-        var named = prefix.ToArray();
-        Capitalise(named);
-        byte[] line = [.. named, .. text];
-        if (line.Length > 0 && line[^1] is not ((byte)'.' or (byte)'?' or (byte)'!'))
-        {
-            line = [.. line, .. "..."u8];
-        }
-        Local.Display(line, NoNpc, member, 0, 0, -1, 0, 0);
-    }
-
-    private const byte NameColour = 10, TextColour = 1;
 
     /// <summary>The first letter of each word made a capital, in place: a word starts after any character but a letter or an apostrophe.</summary>
     // orig: UpperCaseName_ (langutil.c); C# (NpcReplyText.UpperCaseName: one rule for the member's said line and its answer)
@@ -548,11 +540,17 @@ public sealed class WalkNpcTalk
     // with Anim_Ready_ again; the list is then scrolled by 0
     public void TradeEntry(int member, int npc, int tradeByte, int item)
     {
-        if (item < 0)
+        if (item < 0 || member < 0)
         {
             return;
         }
-        if (member >= 0 && npc != NoNpc && _table[npc].InUse != 0 && _table[member].Action is CreatureAction.Ready or CreatureAction.Walking
+        var offers = TradeListFor(member);
+        if (Npc.MultiPlayer && !offers.StillShown(member, npc, tradeByte, item))
+        {
+            offers.Scroll(member, 0);
+            return;
+        }
+        if (npc != NoNpc && _table[npc].InUse != 0 && _table[member].Action is CreatureAction.Ready or CreatureAction.Walking
             && _table[npc].Npc is not null)
         {
             var set = Animations?.ReadyAnimation(member, DealSequence) ?? 0;
@@ -565,7 +563,7 @@ public sealed class WalkNpcTalk
                 sets.PlayAnimation(member, set, sets.ReadyAnimation(member, DealSequence), -1, -1);
             }
         }
-        TradeList.Scroll(member, 0);
+        offers.Scroll(member, 0);
     }
 
     private const int DealSequence = 0x2F;

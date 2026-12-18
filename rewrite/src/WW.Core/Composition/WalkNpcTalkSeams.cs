@@ -160,7 +160,7 @@ public sealed class WalkNpcTalkSeams(WalkNpcTalk talk) : INpcTalkSeams
             var number = at >= 0 && at + 1 < code.Length ? (short)(code[at] | code[at + 1] << 8) : response + i;
             texts[i] = mind is not null && number >= 0 && number < mind.Script.Strings.Count ? Latin1(mind.Script.Strings[number]) : $"(answer {i + 1})";
         }
-        talk.Asked = new NpcReplies(npc, member, resume, response, texts);
+        talk.Asked[member] = new NpcReplies(npc, member, resume, response, texts);
     }
 
     /// <inheritdoc/>
@@ -185,7 +185,9 @@ public sealed class WalkNpcTalkSeams(WalkNpcTalk talk) : INpcTalkSeams
 
     /// <inheritdoc/>
     // orig: NetMsg_NPCADIOS_ (network.c): ProcMsgNPCADIOS_'s C# (NpcLocalMessages.Adios)
-    public void Adios(int npc, int member) => talk.Local.Adios(npc, member);
+    // C: applied here, then sent to the member's player when it is another's; on one host the owner's machine applies it once (the reply's release
+    // C: and its dialog window's end are that machine's)
+    public void Adios(int npc, int member) => (talk.Local.ToOwner ?? ((_, act) => act()))(member, () => talk.Local.Adios(npc, member));
 
     internal static string Latin1(byte[] text)
     {

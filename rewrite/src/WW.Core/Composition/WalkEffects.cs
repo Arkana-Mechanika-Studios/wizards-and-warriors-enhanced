@@ -109,6 +109,27 @@ public sealed class WalkEffects
     /// <summary>The world's and presentation's answers, with what each effect shows.</summary>
     public WalkEffectSeams Seams { get; }
 
+    // A departing member's slot can be reused before the next simulation tick.
+    internal void ForgetMember(int member)
+    {
+        for (var slot = 0; slot < EffectTable.Slots; slot++)
+        {
+            if (Table[slot] is { } e && (e.Owner == member || (e.Target == member && (e.Flags & AttackQueue.EffectAtSceneObject) == 0)))
+            {
+                Frame.End(slot);
+            }
+        }
+        foreach (var trail in Trails.All)
+        {
+            if (trail.Owner == member || (trail.Victim == member && (trail.Flags & EffectFlags.EndsAtTargetPlane) == 0))
+            {
+                trail.InUse = false;
+            }
+        }
+        Storms.ForgetMember(member);
+        Accumulation.ForgetMember(member);
+    }
+
     /// <summary>
     /// The frame's step of the effects: its length set, then every live effect animated, landed and ended. Single play runs the rules. On a frame shorter than
     /// the design frame the step waits until a design frame's time has passed and is then made once with that time (<see cref="Events.EventWorld.ShortFrame"/>).

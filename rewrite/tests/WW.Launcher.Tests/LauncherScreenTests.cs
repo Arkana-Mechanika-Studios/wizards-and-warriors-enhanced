@@ -187,6 +187,11 @@ public sealed class LauncherScreenTests
         Assert.Equal(RowPlace.Advanced, rows[^1].Place);
         Assert.Equal(SettingRows.Of(0), rows.Take(rows.Count - 1));
         Assert.Equal(rows[0].Help, string.Join(" ", screen.NoticeLines));                       // the row in focus
+        // the page scrolls (more rows than its room): the wheel turned towards the player to its end, the focus kept on a row shown
+        Send(screen, canvas, new WheelTurned(-20));
+        Assert.Contains(screen.Focus.Index, screen.ShownRows);
+        Assert.NotEqual(rows.Count - 1, screen.Focus.Index);
+        Assert.Equal(rows[screen.Focus.Index].Help, string.Join(" ", screen.NoticeLines));
         var gpu = screen.Area(Kind.Row, rows.Count - 1);
         Send(screen, canvas, new PointerMoved(gpu.X + 4, gpu.Y + (gpu.Height / 2)));
         Assert.Equal(rows[^1].Help, string.Join(" ", screen.NoticeLines));                     // the row under the pointer
@@ -195,7 +200,7 @@ public sealed class LauncherScreenTests
         foreach (var page in LauncherModel.Pages.Where(p => p != LauncherModel.FilesPage))
         {
             Send(screen, canvas, new PointerMoved(0, 0));
-            while (screen.Page != page)
+            while (screen.Page != page || screen.Focus != (Kind.Row, 0))
             {
                 Send(screen, canvas, Key(LauncherKey.Tab));
             }
@@ -369,7 +374,7 @@ public sealed class LauncherScreenTests
             Assert.True(canvas.Pixels.Distinct().Count() > 50, $"{page}: little is drawn");   // text, plates and the background
             foreach (var kind in new[] { Kind.Tab, Kind.Row, Kind.Play, Kind.Quit })
             {
-                for (var i = 0; i < (kind == Kind.Row ? screen.RowCount : kind == Kind.Tab ? LauncherModel.Pages.Count : 1); i++)
+                foreach (var i in kind == Kind.Row ? screen.ShownRows : Enumerable.Range(0, kind == Kind.Tab ? LauncherModel.Pages.Count : 1))
                 {
                     var area = screen.Area(kind, i);
                     Assert.True(area.X >= 0 && area.Y >= 0 && area.Right <= width && area.Bottom <= height, $"{page} {kind} {i} {area} outside {width}x{height}");
@@ -391,7 +396,7 @@ public sealed class LauncherScreenTests
         var (screen, _, _, canvas) = Open(many);
         foreach (var _ in LauncherModel.Pages)
         {
-            var rows = Enumerable.Range(0, screen.RowCount).Select(i => screen.Area(Kind.Row, i)).ToList();
+            var rows = screen.ShownRows.Select(i => screen.Area(Kind.Row, i)).ToList();
             for (var i = 1; i < rows.Count; i++)
             {
                 Assert.True(rows[i].Y >= rows[i - 1].Bottom, $"{screen.Page}: row {i} overlaps row {i - 1}");
@@ -414,7 +419,7 @@ public sealed class LauncherScreenTests
         var (screen, _, _, canvas) = Open(surface: new ScriptedSurface(width, height));
         foreach (var _ in LauncherModel.Pages)
         {
-            for (var i = 0; i < screen.RowCount; i++)
+            foreach (var i in screen.ShownRows)
             {
                 var band = screen.Area(Kind.Row, i);
                 foreach (var part in new[] { Part.Previous, Part.Next })

@@ -1,3 +1,4 @@
+using WW.Runner.Assets;
 using WW.Runner.Menus;
 using WW.Runner.Mods;
 
@@ -28,6 +29,19 @@ internal sealed partial class MenuHost
         Packs.ModPacks.RefuseClashes(mods, settings.Packs);
         return (language, mods, Languages.LanguageChoice.Installed(catalog), catalog);
     }
+
+    /// <summary>
+    /// The game's files with the look mods the settings tick (<see cref="ModShelf.Looks"/>: pictures only), which every screen draws with, from the main menu
+    /// on, whether or not a game exists (the main menu, creation, the inn, the load screen; a game's own files play them too). No rule mod: a game's rules are
+    /// its own.
+    /// </summary>
+    // new: v14c (issue #1: a look mod showed nothing on the creation screens, drawn over the plain game files)
+    private IGameFiles LookFiles => ModdedGameFiles.Over(GameFiles, _mods).Playing(_mods.Looks(_settings.Packs.Mods));
+
+    // the settings the games are played with: a scripted run's keep the original's mouse (GameSettings.ForScriptedRun) and, of the packs, only the look mods
+    // the settings tick among those its --packs DIR holds (pictures: no hash of the rules changes with them; v14c); the file keeps the player's
+    private GameSettings Played(GameSettings settings) => !_scripted ? settings
+        : settings.ForScriptedRun() with { Packs = new PackSettings { Mods = [.. _mods.Looks(settings.Packs.Mods).Select(m => m.Id)] } };
 
     // the packs read for this run (the mods' packs, by which the recording names the mods played)
     private readonly Packs.PackCatalog _catalog;

@@ -1,4 +1,4 @@
-### Written by the W&W Workshop's text editor (docs/TRANSLATING.md).
+### Written by the Deep7 Workshop's text editor (docs/TRANSLATING.md).
 ### This program's own words, translated: share them freely.
 
 # ww:menus.main.continue
@@ -57,6 +57,9 @@ ww-settings-page-sound = Son
 
 # ww:settings.row.language.name
 ww-settings-row-language-name = Langue
+
+# ww:settings.row.subtitles.name · the settings' Display page (the game's settings menu and the launcher), a row's name under the Language row
+ww-settings-row-subtitles-name = Sous-titres des films
 
 # ww:menus.notice.cannotStart · $arg0: a text ({0})
 ww-menus-notice-cannotstart = Impossible de démarrer : { $arg0 }

@@ -32,12 +32,29 @@ public sealed class StormFrame(EffectTable effects, StormAiming aiming, StormRai
             }
             if (!RunFamily(r, seconds))
             {
-                r.InUse = 0;
-                effects.StormCount--;
+                End(r);
             }
             r.Age2 = (float)((double)seconds + r.Age2);
             r.Age = (float)((double)seconds + r.Age);
         }
+    }
+
+    // Explosion rings have no caster or target. Their records retain whatever numbers the preceding storm used.
+    internal void ForgetMember(int member)
+    {
+        foreach (var storm in effects.Storms)
+        {
+            if (storm.InUse != 0 && storm.Kind != 71 && (storm.Owner == member || storm.Target == member))
+            {
+                End(storm);
+            }
+        }
+    }
+
+    private void End(StormRecord storm)
+    {
+        storm.InUse = 0;
+        effects.StormCount--;
     }
 
     // a record's family: whether the record stays in use

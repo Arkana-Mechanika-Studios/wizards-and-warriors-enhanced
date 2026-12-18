@@ -119,14 +119,26 @@ public sealed class MoviePlayerTests
             Assert.Contains("not in the game folder", missing);
             File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), new byte[100]);
             Assert.Null(MoviePlayer.Intro(new FolderGameFiles(folder), out var wrong));
-            Assert.Contains("not a Bink 1 revision i movie", wrong);
+            Assert.Contains("not a Bink movie", wrong);
+            // another revision of Bink 1, and Bink 2, are refused by name (only revision i, the game's own kind, is read)
+            File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), [(byte)'B', (byte)'I', (byte)'K', (byte)'h', .. new byte[96]]);
+            Assert.Null(MoviePlayer.Intro(new FolderGameFiles(folder), out var older));
+            Assert.Contains("revision h", older);
+            File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), [(byte)'K', (byte)'B', (byte)'2', (byte)'j', .. new byte[96]]);
+            Assert.Null(MoviePlayer.Intro(new FolderGameFiles(folder), out var bink2));
+            Assert.Contains("Bink 2", bink2);
             if (Files() is { } files)
             {
                 File.WriteAllBytes(Path.Combine(folder, BinkTables.PlayerFile), files.Read(BinkTables.PlayerFile));
-                // the real intro cut after its first frames, the second frame's bytes overwritten: the movie shows its first frame and ends where it breaks
                 using var real = files.Open(MoviePlayer.IntroFile);
-                var bytes = new byte[40_000];
+                var bytes = new byte[200_000];
                 real.ReadExactly(bytes);
+                // the real intro cut after its first frames: refused at once, as a cut copy is
+                File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), bytes);
+                Assert.Null(MoviePlayer.Intro(new FolderGameFiles(folder), out var cut));
+                Assert.Contains("cut short", cut);
+                // its head made to say four frames, the second frame's bytes overwritten: the movie shows its first frame and ends where it breaks
+                BitConverter.TryWriteBytes(bytes.AsSpan(8), 4);
                 var second = (int)(BitConverter.ToUInt32(bytes, 44 + 12 + 4) & ~1u);
                 bytes.AsSpan(second + 4, 80).Fill(0xA7);
                 File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), bytes);
@@ -161,8 +173,9 @@ public sealed class MoviePlayerTests
         {
             using (var real = files.Open(MoviePlayer.IntroFile))
             {
-                var bytes = new byte[40_000];
+                var bytes = new byte[200_000];
                 real.ReadExactly(bytes);
+                BitConverter.TryWriteBytes(bytes.AsSpan(8), 4);        // the head made to say four frames: a whole movie of them
                 File.WriteAllBytes(Path.Combine(folder, MoviePlayer.IntroFile), bytes);
             }
             var copy = new FolderGameFiles(folder);

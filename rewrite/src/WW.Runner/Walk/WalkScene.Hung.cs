@@ -31,7 +31,7 @@ public sealed unsafe partial class WalkScene
             // a helmet whose record the body keeps is fitted to the head (Attachment_DrawModified_); the rest sit at their places
             var fit = part == CreatureAttachments.HeadPlace && body.HelmData is { } helm ? _helmFit(helm.Model, helm.Helm) : SceneFit.None;
             _objects[count++] = new SceneObject(new SceneObjectId(_hungIdBase + parent.Value * HungPartsPerBody + part), SceneObjectKind.Item, model, Vec3(child.Position),
-                Matrix(child.Orientation), 0, 0, body.Visible != 0, body.Light, 0, parent, part, Fit: fit);
+                Matrix(child.Orientation), 0, 0, parent.Value < _partyCount ? Shown(parent.Value, body) : Seen(body), body.Light, 0, parent, part, Fit: fit);
         }
         return count;
     }

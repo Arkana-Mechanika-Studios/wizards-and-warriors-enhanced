@@ -84,14 +84,14 @@ internal sealed unsafe class SkyPass
     /// </summary>
     public (Vector4 Sun, Vector4 Moon, Vector4 Rows) For(in SceneFrame scene, in ViewPoint view, float up, int clock)
     {
-        if (_pictures is not var (sun, moon) || scene.InteriorBspId >= 0 || scene.Spoke is not (0 or 3 or 11))
+        if (_pictures is not var (sun, moon) || !SkyDirections.HasSun(scene))
         {
             return (Vector4.Zero, Vector4.Zero, Rows(view, up, 0));
         }
         var ground = _assets.Horizon(scene.Spoke)?.Steady(new SceneVec3(view.Eye.X, view.Eye.Y, view.Eye.Z), Heading(view));
         // the band's rows first: the sun and the moon stand over its horizon
         var rows = Rows(view, up, TreesOf(scene.Spoke)?.Rows ?? 0, ground);
-        return (Place(Sun(clock), view, up, sun.Height, rows.X), Place(Moon(clock), view, up, moon.Height, rows.X), rows);
+        return (Place(SkyDirections.Sun(clock), view, up, sun.Height, rows.X), Place(SkyDirections.Moon(clock), view, up, moon.Height, rows.X), rows);
     }
 
     private TreeLayer? TreesOf(int spoke) => _trees.GetValueOrDefault(spoke);
@@ -185,19 +185,6 @@ internal sealed unsafe class SkyPass
     // D6GetHorizon_: the tree drop's top is its rows and its top's above the horizon's row less 24; the star clip 78 rows above that (h * 78 / 374)
     private const int DropBelowHorizon = 24, StarClipAboveTrees = 78;
 
-    /// <summary>The sun's direction at a time of day (hhmm): a turn of the x-y plane, overhead at noon.</summary>
-    // orig: SetSunPosition_, SpaceSphericalVector_ (stars.c); angle (160 * (minutes - 720) / 360 + 1280) % 1024 at elevation 0
-    public static Vector3 Sun(int clock) => OnTurn(((160 * ((60 * (clock / 100)) + (clock % 100) - 720) / 360) + 1280) % Turn);
-
-    /// <summary>The moon's direction at a time of day (hhmm): its own faster turn, overhead at midnight.</summary>
-    // orig: SetMoonPosition_ (stars.c): minutes before noon count as the next day's; angle (160 * (minutes - 1440) / 240 + 1280) % 1024
-    public static Vector3 Moon(int clock)
-    {
-        var minutes = (60 * (clock / 100)) + (clock % 100);
-        minutes += minutes < 720 ? 1440 : 0;
-        return OnTurn(((160 * (minutes - 1440) / 240) + 1280) % Turn);
-    }
-
     /// <summary>
     /// A body's place for the sky shader: x, y its middle as the camera's right and up tangents, z its picture's half size in tangents (its rows of a 374-row
     /// view, scaled as the view is), w 1 when it is in front of the camera. Across: the body's direction projected, as the world is (it keeps its place
@@ -245,7 +232,4 @@ internal sealed unsafe class SkyPass
         var horizon = Vector3.Dot(level, view.Up) / Vector3.Dot(level, view.Forward);
         return new Vector4(horizon, rowsPerTangent, treeDropRows - DropBelowHorizon + StarClipAboveTrees, 0);
     }
-
-    // SpaceSphericalVector_(0, angle, r): (cos angle, sin angle, 0), the turn in steps of 1/1024
-    private static Vector3 OnTurn(int angle) => new(MathF.Cos(angle * MathF.Tau / Turn), MathF.Sin(angle * MathF.Tau / Turn), 0);
 }

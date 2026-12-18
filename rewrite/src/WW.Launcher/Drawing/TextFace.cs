@@ -29,7 +29,24 @@ internal sealed unsafe class TrueTypeFont : IDisposable
     /// <summary>The characters drawn from <see cref="Lender"/>.</summary>
     public string BorrowedCharacters { get; init; } = "";
 
+    /// <summary>
+    /// For a face of capitals and small capitals (Cinzel: its lowercase places hold small capitals), the font whose capitals draw the letters this one lacks
+    /// (Cyrillic, Greek) in the same style: a capital as a capital, a small letter as its capital at this font's small capitals' height; or null.
+    /// </summary>
+    // new: v14e (issue #1: the tabs and the Play button fell back to the plain text face in mixed case in a Cyrillic pack)
+    public TrueTypeFont? SmallCapitalsLender { get; init; }
+
     public bool Has(int codepoint) => StbTrueType.stbtt_FindGlyphIndex(Info, codepoint) != 0;
+
+    /// <summary>The top of a character's outline above the baseline, in font units (0 when the font lacks it).</summary>
+    public int Top(char c)
+    {
+        int x0, y0, x1, y1;
+        return StbTrueType.stbtt_GetCodepointBox(Info, c, &x0, &y0, &x1, &y1) != 0 ? y1 : 0;
+    }
+
+    /// <summary>The font units in an em.</summary>
+    public float UnitsPerEm => 1 / StbTrueType.stbtt_ScaleForMappingEmToPixels(Info, 1);
 
     public void Dispose()
     {
@@ -54,6 +71,7 @@ internal sealed unsafe class TextFace
     private readonly float _pixelsPerEm;
     private readonly float _across;
     private TextFace? _lender;
+    private readonly (TextFace Capitals, TextFace Small)? _smallCapitals;
     private readonly Dictionary<int, Glyph> _glyphs = [];
     private readonly Dictionary<int, TextFace> _narrowed = [];
 
@@ -73,6 +91,12 @@ internal sealed unsafe class TextFace
         StbTrueType.stbtt_GetFontVMetrics(font.Info, &ascent, &descent, &gap);
         Ascent = (int)Math.Round(ascent * _scale);
         LineHeight = (int)Math.Round((ascent - descent + gap) * _scale);
+        if (font.SmallCapitalsLender is { } lender)
+        {
+            // the lender's capitals as tall as this font's capitals (H), and as tall as its small capitals (x) for the small letters, narrowed as this face is
+            var em = pixelsPerEm / font.UnitsPerEm * lender.UnitsPerEm / lender.Top('H');
+            _smallCapitals = (new TextFace(lender, em * font.Top('H'), null, across), new TextFace(lender, em * font.Top('x'), null, across));
+        }
     }
 
     /// <summary>Pixels from a line's top to its baseline.</summary>
@@ -154,8 +178,8 @@ internal sealed unsafe class TextFace
     {
         for (var i = 0; i < text.Length; i++)
         {
-            var (face, glyph) = Of(text[i]);
-            var top = y + Ascent + glyph.OffsetY + (face == this ? 0 : Ascent - face.Ascent);
+            var (_, glyph) = Of(text[i]);
+            var top = y + Ascent + glyph.OffsetY;      // every glyph on this face's baseline, a fallback's and a small capital's too
             for (var gy = 0; gy < glyph.Height; gy++)
             {
                 for (var gx = 0; gx < glyph.Width; gx++)
@@ -189,6 +213,12 @@ internal sealed unsafe class TextFace
         {
             _lender ??= new TextFace(lender, _pixelsPerEm, null, _across);
             return _lender.Of(c);
+        }
+        if (_smallCapitals is { } caps && !_font.Has(c) && c != ' ' && caps.Capitals._font.Has(c))
+        {
+            // a letter this face of capitals and small capitals lacks: the lender's capital, at the small capitals' height for a small letter
+            var capital = char.ToUpperInvariant(c);
+            return capital != c && caps.Capitals._font.Has(capital) ? caps.Small.Of(capital) : caps.Capitals.Of(c);
         }
         if (!_font.Has(c) && c != ' ' && _fallback is not null)
         {

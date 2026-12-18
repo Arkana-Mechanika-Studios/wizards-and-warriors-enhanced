@@ -291,10 +291,8 @@ public sealed class WalkItemsInWorld : ITrapSeams, IItemDeedSeams, IExperienceSe
     public int LocalPlayer => _party[Steered]?.Player ?? 0;
 
     /// <inheritdoc/>
-    /// <remarks>Single play: never reached.</remarks>
-    public void SendGift(int member, int kind, Receipt how, InventoryItem? instance)
-    {
-    }
+    /// <remarks>Single play: never reached; a session: the receiver's owner's machine takes it (ProcMsgGIVEITEMTOPC_ there).</remarks>
+    public void SendGift(int member, int kind, Receipt how, InventoryItem? instance) => ToOwner?.Invoke(member, () => Deeds.Receive(member, kind, how, instance));
 
     /// <inheritdoc/>
     public float PhaseMultiplier => _fight.Rules.PhaseMultiplier;
@@ -370,21 +368,26 @@ public sealed class WalkItemsInWorld : ITrapSeams, IItemDeedSeams, IExperienceSe
     // ---- IExperienceSeams ----
 
     /// <inheritdoc/>
-    /// <remarks>Single play: one player.</remarks>
-    public int PlayerIndex(int player) => 0;
+    /// <remarks>Single play: one player; a session: the player's place (<see cref="SessionPlayers"/>).</remarks>
+    public int PlayerIndex(int player) => Players?.IndexOf(player) ?? 0;
+
+    /// <summary>A multiplayer session's players, set when the session starts; null in single play.</summary>
+    public SessionPlayers? Players { get; set; }
 
     /// <inheritdoc/>
     /// <remarks>Single play: the one player is in the world.</remarks>
     public bool LocalPlayerInWorld() => true;
 
     /// <inheritdoc/>
-    /// <remarks>Single play: never reached.</remarks>
-    public void SendAward(int member, int amount)
-    {
-    }
+    /// <remarks>Single play: never reached (every member is the one player's); a session: the owner's machine takes it (WalkWorld.AtOwner).</remarks>
+    public void SendAward(int member, int amount) => ToOwner?.Invoke(member, () => Experience.Tell(member, amount));
+
+    /// <summary>A multiplayer session runs a message at a member's owner's machine (WalkWorld.AtOwner); null in single play.</summary>
+    public Action<int, Action>? ToOwner { get; set; }
 
     /// <inheritdoc/>
-    public void AwardLine(int member, int amount) => Note(member, "Award", amount, AwardText?.Invoke(member, amount) ?? string.Empty);
+    // C: the line is the member's owner's machine's own (a session: that player's window only)
+    public void AwardLine(int member, int amount) => (ToOwner ?? ((_, act) => act()))(member, () => Note(member, "Award", amount, AwardText?.Invoke(member, amount) ?? string.Empty));
 
     // ---- IItemRequestSeams ----
 

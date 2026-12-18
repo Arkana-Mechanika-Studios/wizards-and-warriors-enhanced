@@ -32,6 +32,9 @@ internal interface IHostBackend : IDisposable
     /// </summary>
     IWalkDrawing PictureDrawing(DisplaySettings display, Func<string, string?> option, WalkGame game, SceneAssets assets, int width, int height);
 
+    /// <summary>A drawing without a window and without a game's models (a movie's pictures, <c>--play-movie --shot-at</c>): the GPU renderer as above, else the software renderer.</summary>
+    IWalkDrawing PictureDrawing(DisplaySettings display, SceneAssets assets, int width, int height);
+
     /// <summary>The sound device and the sounds of the game folder, or silence when <paramref name="mute"/> or where a script or a test runs.</summary>
     IGameSound OpenSound(IGameFiles files, SoundSettings settings, bool mute);
 
@@ -53,8 +56,13 @@ internal interface IHostBackend : IDisposable
     /// <summary>The check <c>--profile-tour</c>: the tour's screens shown in the window for N frames each and timed (<c>TourProfile</c>).</summary>
     void ProfileTour(GameSettings settings, MenuLayout layout, string? skin, string? save, string[] tour, int framesEach, string? csv, string[] only);
 
-    /// <summary>The check <c>--menu-pictures</c>: each screen of the tour drawn into a PNG file of the folder, without a window; <paramref name="gpu"/>: by the GPU renderer.</summary>
-    void TourPictures(GameSettings settings, MenuLayout layout, string folder, string? skin, string? save, string[] tour, bool gpu);
+    /// <summary>
+    /// The check <c>--menu-pictures</c>: each screen of the tour drawn into a PNG file of the folder, without a window, over <paramref name="files"/> (the
+    /// settings' game folder with their look mods); <paramref name="gpu"/>: by the GPU renderer; <paramref name="words"/>: the settings' language pack and our
+    /// own menus' words in it (null: English).
+    /// </summary>
+    void TourPictures(GameSettings settings, IGameFiles files, MenuLayout layout, string folder, string? skin, string? save, string[] tour, bool gpu,
+        TourWords? words = null);
 
     /// <summary>The check <c>--pick-compare</c>: the GPU's pick against the software renderer's (<c>PickComparison</c>). A host without a GPU renderer says so.</summary>
     void ComparePicks(WalkGame game, SceneAssets assets, Func<uint, FrameInput> script, uint frames);

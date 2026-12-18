@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\src\WW.Core\WW.Core.csproj" />
     <ProjectReference Include="..\..\src\WW.Content\WW.Content.csproj" />
     <ProjectReference Include="..\..\src\WW.Runner\WW.Runner.csproj" />
+    <ProjectReference Include="..\..\src\WW.Net\WW.Net.csproj" />
     <ProjectReference Include="..\..\src\WW.Recording\WW.Recording.csproj" />
     <ProjectReference Include="..\..\src\WW.Host.Headless\WW.Host.Headless.csproj" />
     <ProjectReference Include="..\..\src\WW.Host.Common\WW.Host.Common.csproj" />

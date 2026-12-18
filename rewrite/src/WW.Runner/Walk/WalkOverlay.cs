@@ -45,6 +45,15 @@ public sealed record WalkOverlay(IReadOnlyList<string> Lines, IReadOnlyList<Memb
 
     /// <summary>The dialog window's size (<c>gDialogYSizeIndex</c>: 0 the four lines, 2 the trap screen's six narrow lines in its panel).</summary>
     public int DialogWindow { get; init; }
+
+    /// <summary>The game passed control from this recovering member, or -1 for no automatic handover.</summary>
+    public int AutomaticTurnFrom { get; init; } = -1;
+
+    /// <summary>The steered member can start a fresh weapon action this turn.</summary>
+    public bool CanStrike { get; init; }
+
+    /// <summary>Idle Talk can accept a strategic walk or a checked attack.</summary>
+    public bool CanResumeFight { get; init; }
 }
 
 /// <summary>

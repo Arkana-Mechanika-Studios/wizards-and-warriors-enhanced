@@ -320,17 +320,6 @@ public sealed partial class Inventory(ItemMaker maker, Equipment equipment, IRea
         }
     }
 
-    // a unique item stacks only on an equal unique one; any other only on a stack that is not unique
-    private static bool Stacks(InventoryItem stack, InventoryItem? handed)
-    {
-        var handedUnique = handed is not null && (handed.Flags & InventoryItem.Unique) != 0;
-        if ((stack.Flags & InventoryItem.Unique) == 0)
-        {
-            return !handedUnique;
-        }
-        return handedUnique && stack.SameMake(handed!);
-    }
-
     // orig: GiveItemToPC_ (townsmit.c); its gold branch, as the original behaves
     // C: the stacks are always kind 50; a drop that finds no room is told the caller's kind (any kind of the gold type)
     private int GiveGold(PartyMember member, int memberNumber, int kind, ItemSource source, int amount, out int gold)
@@ -377,36 +366,6 @@ public sealed partial class Inventory(ItemMaker maker, Equipment equipment, IRea
                 member.Gold += gold;
                 return slot;
             }
-        }
-    }
-
-    /// <summary>Gathers into a slot's stack every other pack stack of its kind (from slot 1 on), by the rule below.</summary>
-    public void GroupStacks(PartyMember member, int slot) => GroupStacks(member.Items[slot], member.Items.Take(PackSlots).Skip(1));
-
-    /// <summary>Gathers into a stack every other stack of its kind among records (the pack's from slot 1 on, or a pouch's items, switch 2.2.4): a unique
-    /// stack takes only equal unique ones, any other only stacks that are not unique. Each one gathered is emptied; one identified makes all identified.</summary>
-    // orig: GroupAllItem_ (pcinvent.c); as the original behaves; C: the search starts at slot 1, so slot 0 is never gathered into another
-    public void GroupStacks(InventoryItem into, IEnumerable<InventoryItem> others)
-    {
-        var kind = into.Id;
-        if (kind == 0 || (Kind(kind).Flags & ItemKind.Stacks) == 0)
-        {
-            return;
-        }
-        foreach (var it in others)
-        {
-            var unique = (it.Flags & InventoryItem.Unique) != 0;
-            var matches = (into.Flags & InventoryItem.Unique) != 0 ? unique && into.SameMake(it) : !unique;
-            if (ReferenceEquals(it, into) || it.Id != kind || !matches)
-            {
-                continue;
-            }
-            if ((it.Flags & InventoryItem.Identified) != 0)
-            {
-                into.Flags |= InventoryItem.Identified;
-            }
-            into.Charges += it.Charges;
-            it.Id = 0;
         }
     }
 

@@ -43,6 +43,11 @@ public static class NewGameWorld
         return clock.Seconds;
     }
 
+    // At a multiplayer gate the incoming party belongs to the player, but the world always belongs to the host.
+    internal static WalkStart FromTown(TownGame town, int spoke, WorkingFiles world, uint seed) =>
+        Start(town.Files, town.Party, town.Roster, spoke, world.WorldClock, seed, world.ReadSegment(spoke),
+            world.WorldStates, world.MindBits, world.Portals, world.NpcStatus, world.UseInstalledSegments);
+
     /// <summary>
     /// The walk's start of a party entering level <paramref name="spoke"/> from the town: the party's members in its order, made as from the town; the level
     /// from <paramref name="segment"/> where the party left it before, else from its starting segment, else from its own files; the world states, the NPCs'
@@ -50,7 +55,7 @@ public static class NewGameWorld
     /// </summary>
     /// <exception cref="ContentFormatException">The level has no outdoor map.</exception>
     public static WalkStart Start(IGameFiles files, TownParty party, RosterFile roster, int spoke, uint clockSeconds, uint seed, LevelSegment? segment = null,
-        byte[]? worldStates = null, uint[]? mindBits = null, WW.Core.Fight.PortalState? portals = null, short[]? npcStatus = null)
+        byte[]? worldStates = null, uint[]? mindBits = null, WW.Core.Fight.PortalState? portals = null, short[]? npcStatus = null, bool useInstalledSegments = true)
     {
         if (!CanEnter(files, spoke))
         {
@@ -60,7 +65,7 @@ public static class NewGameWorld
         var places = Enumerable.Range(0, members.Count).ToArray();
         var save = new SaveGame("", "", spoke, places, new int[Members], 0, 0, new Vec3[Members], false, clockSeconds, members)
         {
-            Segment = segment ?? (files.Exists(SegmentFile(spoke)) ? SegmentReader.Parse(files.Read(SegmentFile(spoke))) : null),
+            Segment = segment ?? (useInstalledSegments && files.Exists(SegmentFile(spoke)) ? SegmentReader.Parse(files.Read(SegmentFile(spoke))) : null),
             WorldStates = worldStates ?? new byte[WorldStateBytes],
             // orig: InitSpoke_ (d6spoke.c); SetPCReadyMode_ with 21, 0, 1 for each member
             ReadyModes = [.. Enumerable.Repeat(TalkReadyMode, Members)],

@@ -57,6 +57,49 @@ internal sealed partial class WorkshopWindow
         return null;
     }
 
+    // the game's pictures with words: the pack's own ones, and the game's written into it to start from (v18a)
+    private async Task Pictures()
+    {
+        if (_editor is null)
+        {
+            return;
+        }
+        await new PicturesDialog(_editor.Project, GameFiles(), _game is not null, Reveal).Ask(this);
+    }
+
+    // the narrated movies' subtitles: started from the timing template, their words written, a cue watched in the game (v18a)
+    private async Task SubtitlesOfMovies()
+    {
+        if (_editor is null)
+        {
+            return;
+        }
+        await new SubtitlesDialog(_editor.Project, GameFiles(), _game is not null, WatchMovie).Ask(this);
+    }
+
+    // the game's program showing a movie from a time with the open pack (its subtitles); what to say
+    private string? WatchMovie(string movie, int ms)
+    {
+        if (_editor is null || !_places.HasProgram)
+        {
+            return $"The game's program ({GamePlay.ProgramFile}) is not found: choose its folder (… › Play in game asks for it).";
+        }
+        var program = _places.GameProgram;
+        var start = new System.Diagnostics.ProcessStartInfo(program) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(program) ?? "" };
+        foreach (var argument in PackExtras.MovieArguments(_editor.Project.Folder, movie, ms, _game))
+        {
+            start.ArgumentList.Add(argument);
+        }
+        try
+        {
+            return _startProcess(start) ? $"The game shows {movie} from {WW.Localization.Subtitles.Shown(ms)} (a key or a click ends it)." : "The game did not start.";
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            return "The game did not start: " + e.Message;
+        }
+    }
+
     // the open pack's pixel fonts: built from the game's fonts, their charts shown
     private async Task FontPack()
     {

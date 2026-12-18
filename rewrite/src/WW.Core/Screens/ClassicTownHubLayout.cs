@@ -92,13 +92,13 @@ public sealed class ClassicTownHubLayout(TownHubPictures pictures, ITownMap map,
         }
         Option(e, hub, 0, TownCommand.ExitGame, 0, "exit");
         Option(e, hub, 1, TownCommand.GameOptions, OptionsValue, "options");
-        Option(e, hub, 2, TownCommand.LoadGame, LoadValue, "load");
+        Option(e, hub, 2, TownCommand.LoadGame, hub.MultiPlayer ? -1 : LoadValue, hub.MultiPlayer ? "" : "load");
         if (party.Count > 0)
         {
             e.Add(new((int)TownCommand.MemberSheet, SheetBall, ScreenArea.OfPicture(SheetX, SheetY, pictures.SheetBall), ScreenElementKind.Button, "sheet"));
             e.Add(new((int)TownCommand.PoolGold, PoolBall, ScreenArea.OfPicture(PoolX, PoolY, pictures.PoolBall), ScreenElementKind.Button, "gold"));
         }
-        else
+        else if (!hub.MultiPlayer)
         {
             // no party yet: the two other towns
             var first = hub.Town == 0 ? 1 : 0;

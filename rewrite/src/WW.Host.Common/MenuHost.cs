@@ -52,6 +52,8 @@ internal sealed partial class MenuHost : IDisposable
         Settings,
         Loading,
         NewGame,
+        Multiplayer,
+        Players,
         Done,
     }
 
@@ -84,7 +86,8 @@ internal sealed partial class MenuHost : IDisposable
     /// picture size; <paramref name="endWithWalk"/>: the program ends when its first walk ends (a command line's <c>--walk</c>), else it goes back to the main menu.
     /// </summary>
     public MenuHost(IHostBackend backend, GameSettings settings, string settingsPath, (int Width, int Height) picture, bool endWithWalk, MenuLayout layout, string? menuScript,
-        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0, string? languagePack = null, string? packsFolder = null)
+        string? skinFile = null, bool plainMenus = false, string? clickScript = null, int playthrough = 0, string? languagePack = null, string? packsFolder = null,
+        bool multiplayerMenu = false)
     {
         _settings = settings;
         _skinFile = skinFile;
@@ -94,29 +97,31 @@ internal sealed partial class MenuHost : IDisposable
         _frames = new MenuFrames(new MenuScreens(layout));
         _scriptedMenus = ParseMenuScript(menuScript);
         _scripted = menuScript is not null || clickScript is not null || playthrough > 0;
+        // MULTI-PLAYER CONNECT on the main menus; a scripted run's menus stay as before (their pictures' hashes) unless it asks for it (--mp-menu)
+        _multiplayerMenu = !_scripted || multiplayerMenu;
         // the player's translation of our own words, beside the settings; never in a scripted run (recordings and tours stay the same on every machine)
         _translation = _scripted ? Ui.Translation.None
             : Ui.Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? "", Ui.Translation.FileName), Console.WriteLine);
         (_language, _mods, _languages, _catalog) = PacksOf(settings, settingsPath, languagePack, packsFolder);
-        _texts = _language is { } language ? _translation.Texts.Over(language.OwnWords, language.Said) : _translation.Texts;
+        _texts = _language is { } language ? _translation.Texts.Over(language.OwnWords, language.Said, language.Ours) : _translation.Texts;
         var display = settings.Display;
         var gpuAsked = display.Renderer != "cpu";
         _backend = backend;
-        _window = backend.OpenWindow("Wizards & Warriors", display, forGpu: gpuAsked);
+        _window = backend.OpenWindow(ProductVersion.Name, display, forGpu: gpuAsked);
         _window.EscapeQuits = false;
         _window.BindKeys(settings.Keys);
         if (gpuAsked && backend.StartGpu(_window, display) is { } why)
         {
             Console.WriteLine($"no GPU renderer: {why}; the software renderer draws");
         }
-        _menuDrawing = Drawing(GameFiles, [], [], clock: null);
+        _menuDrawing = Drawing(LookFiles, [], [], clock: null);       // the look mods the settings tick, from the main menu on (v14c)
         // a scripted run is the same on every run: each turn of the screens is one design frame and the clock's seed is fixed (the walk's scripts give
         // their frames fixed times too), so a script's turns fall on the same screens whatever the machine's speed
         _turnClock = _scripted ? ScriptedClock() : new FrameClock(FrameClock.RefreshMs(_window.RefreshRate, _menuDrawing.WaitsForRefresh), longest: LongestTurnMs);
         _sound = backend.OpenSound(GameFiles, settings.Sound, Environment.GetCommandLineArgs().Contains("--no-sound"));
         _music = MusicSession.Of(GameFiles);
         _introOff = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(_settingsPath)) ?? ".", IntroOffName);
-        _front = plainMenus || !Directory.Exists(settings.Paths.GameFolder) ? null : FrontScreen.Open(GameFiles);
+        _front = plainMenus || !Directory.Exists(settings.Paths.GameFolder) ? null : FrontScreen.Open(GameFiles, multiplayer: _multiplayerMenu);
         _mode = _front is null ? Mode.MainMenu : Mode.Logo;
         _flow = new ProgramFlow(ModdedGameFiles.Over(GameFiles, _mods), _recorder.Folder(new DirectorySaveFolder(SaveFolder, WorkFolder)),
             _recorder.Clock(_scripted ? () => ScriptedSeed : () => (uint)Environment.TickCount), _front)
@@ -156,28 +161,14 @@ internal sealed partial class MenuHost : IDisposable
     private string WorkFolder => GameFolders.GameFolderIn(_settings.Paths.GameFolder, LauncherHost.Probes) is { } game && GameFolders.IsInside(SaveFolder, game)
         ? SettingsFile.DefaultSaveFolder(_settingsPath) : SaveFolder;
 
-    /// <summary>A drawing for a game's models (or none, for the menus), on the host's device: the GPU renderer, else the software renderer.</summary>
-    public IWalkDrawing Drawing(IGameFiles files, IReadOnlyList<string> modelNames, IReadOnlyList<string> bspNames, int? clock)
+    /// <summary>Open a local walk or host a multiplayer session. Command-line overrides apply to the first level.</summary>
+    public WalkSession Play(WalkGame game, WalkWindowOptions options, GameMain? main = null, IGameFiles? initialFiles = null, int? clock = null)
     {
-        var assets = new SceneAssets(files = _language?.Over(files) ?? files);   // the language pack's pictures over the game's and the mods' (drawn only)
-        var drawing = _backend.WindowDrawing(_window, assets, modelNames, bspNames, _picture, _settings.Display.Gamma, clock);
-        // the interface drawn with the skin, the game's pointer instead of the system's when the skin has one
-        InterfaceSkin.Attach(drawing, files, _skinFile, _settings.Display, _scripted ? ScriptedEffectsMs : null, _translation, _language);   // the player's tooltip names
-        InterfaceSkin.Apply(drawing.Skin, _settings);              // the tooltips and the help cursors
-        if (drawing.Skin is { } skin)
-        {
-            (skin.Effects, skin.Texts) = (true, _texts);            // the original's wipes and fades in the window; our words (the bars' help lines)
-        }
-        _window.SystemCursor(drawing.Skin is not { DrawsPointer: true });
-        return drawing;
-    }
+        // Use the same session mode on the first map and after every change of level or mods.
+        IWalkDrawing Level(IReadOnlyList<string> models, IReadOnlyList<string> bsps, IGameFiles? files = null, int? time = null) =>
+            Drawing(files ?? game.Files ?? LookFiles, models, bsps, time, main);
 
-    // the pointer on the 640 x 480 screen, through the drawing's placement of it
-    private (int X, int Y) Pointer(IWalkDrawing drawing) => drawing.ToScreen(_window.MousePixel.X, _window.MousePixel.Y, _window.Pixels);
-
-    /// <summary>Starts with a walk already made (a command line's <c>--walk</c>): the window plays it at once.</summary>
-    public void Play(WalkGame game, IWalkDrawing drawing, WalkWindowOptions options)
-    {
+        var drawing = Level(game.ModelNames, game.BspNames, initialFiles, clock);
         if (!ReferenceEquals(_flow.Walk, game))
         {
             _recorder.FromElsewhere("a walk made by the command line");
@@ -185,22 +176,14 @@ internal sealed partial class MenuHost : IDisposable
         _flow.Play(game);
         game.Music = _music;
         WalkBegan(game);
-        _session = new WalkSession(_window, drawing, game, options, _sound)
+        _session = new WalkSession(_window, drawing, game, options, _sound, main)
         {
             Recorder = _recorder,
-            TacticalPick = _settings.Camera.TacticalPick, DebugViews = _settings.Camera.DebugViews, Files = game.Files ?? GameFiles,
-            Redraw = (models, bsps) => Drawing(game.Files ?? GameFiles, models, bsps, clock: null),     // the game's files: its mods' pictures and models
+            TacticalPick = _settings.Camera.TacticalPick, DebugViews = _settings.Camera.DebugViews, Files = game.Files ?? LookFiles,
+            Redraw = (models, bsps) => Level(models, bsps),
         };
         _mode = Mode.Playing;
-    }
-
-    // a turn of the host's own screens: the music waits as the walk behind the menu would, or as the original's front end does (outside the world); a new
-    // game's screens' sounds play; the device is kept fed
-    private void HostSoundTurn()
-    {
-        var ms = _musicClock.Next();
-        var sounds = _options?.TakeSounds() ?? (_flow.NewGame is { } game ? game.TakeSounds() : _front?.TakeSounds() ?? default);       // the screens' clicks
-        _sound.Play(sounds, _session is { } session ? session.Game.MusicTurn(ms) : _music.Turn(ms));
+        return _session;
     }
 
     // one frame of the walk; the menu key opens the in-game menu over the world (in a 2D screen of the game or in the talk that reads it, it is theirs: a typed
@@ -215,6 +198,11 @@ internal sealed partial class MenuHost : IDisposable
         }
         if (MenuAsked() && !session.TakesEscape)
         {
+            if (HostsASession)
+            {
+                OpenSessionMenu(session);                       // a session's: the world runs on (R6, D29)
+                return;
+            }
             if (session.InScreen)
             {
                 OpenSettings();                                 // the town: no save or load there, and its own red cross quits
@@ -255,9 +243,18 @@ internal sealed partial class MenuHost : IDisposable
     // one turn of a list menu or the settings: the keys, a click, then the picture
     private void MenuTurn()
     {
+        if (!WorldBehindTheMenus())
+        {
+            return;
+        }
         var keys = _window.TakeMenuKeys().Concat(_scriptedKeys.Count > 0 ? [_scriptedKeys.Dequeue()] : []).ToList();
         var pointer = Pointer(MenuDrawing);
         (MenuCommand Command, int Argument)? click = _window.TakeClick() ? _frames.Pick(pointer.X, pointer.Y) : null;
+        if (_mode == Mode.Players)
+        {
+            PlayersTurn(keys, click);
+            return;
+        }
         if (_mode == Mode.Settings)
         {
             HoverSettings(pointer);
@@ -274,24 +271,11 @@ internal sealed partial class MenuHost : IDisposable
         }
         if (_mode is Mode.MainMenu or Mode.GameMenu or Mode.Settings)
         {
-            ShowMenu(_mode == Mode.Settings ? _frames.Frame(_settingsMenu!) : _frames.Frame(_list), _mode switch { Mode.Settings => "settings", Mode.GameMenu => "in-game menu", _ => "plain main menu" });
+            ShowMenu(_mode == Mode.Settings ? _frames.Frame(_settingsMenu!) : _frames.Frame(_list), _mode switch { Mode.Settings => "settings", Mode.GameMenu => "in-game menu", _ => "plain main menu" },
+                HostsASession && _mode == Mode.GameMenu ? ListMenu.SessionTips(_texts) : null);
             Rest();
         }
     }
-
-    // the pointer moved over the settings: the row under it gives the line under the rows its explanation (a row's label, value or step buttons)
-    private void HoverSettings((int X, int Y) pointer)
-    {
-        if (_settingsPointer == pointer)
-        {
-            return;
-        }
-        _settingsPointer = pointer;
-        var (command, argument) = _frames.Pick(pointer.X, pointer.Y);
-        _settingsMenu!.Hover(command is MenuCommand.Row or MenuCommand.Increase or MenuCommand.Decrease ? argument : null);
-    }
-
-    private (int X, int Y)? _settingsPointer;
 
     // the settings: a key row takes the next key's name; else the keys and a click are the menu's
     private void SettingsTurn(List<MenuKey> keys, (MenuCommand Command, int Argument)? click)
@@ -347,6 +331,11 @@ internal sealed partial class MenuHost : IDisposable
             case MenuCommand.Load:
                 Follow(() => _flow.OpenLoad());
                 break;
+            case MenuCommand.Save or MenuCommand.SaveAndQuit when HostsASession && _net!.InCampaign:
+                var save = _net.SaveCampaign();
+                _list.Notice = save.Notice;
+                if (save.Saved && command == MenuCommand.SaveAndQuit) LeaveHostedSession(savedCampaign: true);
+                break;
             case MenuCommand.Save when _session is { } session:
                 _recorder.Note("save-screen");
                 session.Game.OpenSaveLoadScreen(restore: false);
@@ -358,9 +347,18 @@ internal sealed partial class MenuHost : IDisposable
             case MenuCommand.Resume:
                 Resume();
                 break;
+            case MenuCommand.MainMenu when HostsASession:
+                LeaveHostedSession();
+                break;
             case MenuCommand.MainMenu:
                 EndWalk();
                 BackToMenu();
+                break;
+            case MenuCommand.Multiplayer:
+                OpenMultiplayer();
+                break;
+            case MenuCommand.Players when HostsASession:
+                OpenPlayers();
                 break;
             case MenuCommand.Quit:
                 Enter(Mode.Done);
@@ -490,7 +488,7 @@ internal sealed partial class MenuHost : IDisposable
         var game = _flow.Walk!;
         game.ShowsLoading = true;
         var options = new WalkWindowOptions(uint.MaxValue, _playthrough is not null, _ => NextPlaythroughInput(), 1, null, 0, CameraOf(_settings.Camera.StartView));
-        Play(game, Drawing(game.Files ?? GameFiles, game.ModelNames, game.BspNames, clock: null), options);
+        Play(game, options);
         _window.ForgetInput();
     }
 
@@ -524,14 +522,12 @@ internal sealed partial class MenuHost : IDisposable
             session.TacticalPick = settings.Camera.TacticalPick;
             session.DebugViews = settings.Camera.DebugViews;
             _recorder.SettingsChanged(RecordedSettings());
-            _flow.Settings.ApplyTo(session.Game);
+            if (_net?.CampaignOptions is { } room) settings.ApplyTo(session.Game, room);
+            else _flow.Settings.ApplyTo(session.Game);
         }
         Console.WriteLine($"settings: written to {_settingsPath}" + (atRestart.Count > 0 ? $"; at the next start: {string.Join(", ", atRestart)}" : ""));
         _list = _session is null ? MainList() : _list;
     }
-
-    // the settings the games are played with: a scripted run's keep the original's mouse (GameSettings.ForScriptedRun); the file keeps the player's
-    private GameSettings Played(GameSettings settings) => _scripted ? settings.ForScriptedRun() : settings;
 
     private void Resume()
     {
@@ -557,22 +553,15 @@ internal sealed partial class MenuHost : IDisposable
             return;
         }
         _recorder.Note("walk-ended");
+        _worldBehind = false;
         _pausedUnder = null;
+        EndSession();
         _flow.WalkEnded();
+        SayNetwork();
         _session.Report();
         _session.Dispose();
         _session = null;
         _sound.Silence();
-    }
-
-    // the main menu as things stand: a save to continue, a starting save, a game folder
-    private ListMenu MainList()
-    {
-        var hasGame = Directory.Exists(_settings.Paths.GameFolder);
-        var menu = ListMenu.Main(canContinue: hasGame && _flow.Folder.Newest() is not null,
-            canStartNew: hasGame, canLoad: hasGame, _texts);
-        menu.Notice = hasGame ? "" : _texts["menus.notice.noGameFolder"];
-        return menu;
     }
 
     /// <summary>The debug camera's view of a settings name.</summary>
@@ -580,6 +569,8 @@ internal sealed partial class MenuHost : IDisposable
     {
         "overhead" => CameraMode.Overhead,
         "behind" => CameraMode.Behind,
+        "follow" => CameraMode.Follow,
+        "strategic" => CameraMode.Strategic,
         _ => CameraMode.Party,
     };
 
@@ -589,6 +580,7 @@ internal sealed partial class MenuHost : IDisposable
     {
         WriteUntranslated();
         EndWalk();
+        EndSession();
         _flow.End();
         _menuDrawing.Dispose();
         _backend.Dispose();

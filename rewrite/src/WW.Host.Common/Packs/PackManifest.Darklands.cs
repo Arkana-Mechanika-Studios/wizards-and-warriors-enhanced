@@ -35,7 +35,8 @@ public sealed partial record PackManifest
         var game = Optional(root, "game", problems) ?? Optional(root, "base", problems) ?? "";
         var capabilities = root.TryGetProperty("capabilities", out _) ? PackCapabilities.Read(root, PackKind.Language, file, problems)
             : [.. PackCapabilities.Known.Where(c => c.Kinds.Contains(PackKind.Language) && (files ?? []).Any(c.Holds)).Select(c => c.Name)];
-        if (game.Length > 0 && Newer(game, programVersion))
+        // a pack made by a build that already has a later version's texts (TextHistory.BaseFor) is no newer than it
+        if (game.Length > 0 && Newer(game, Languages.TextHistory.BaseFor(programVersion)))
         {
             problems.Add(new(false, $"made for version {game} of the program; this is {programVersion}: some of it may not apply"));
         }

@@ -1,26 +1,26 @@
 # Methods over 80 lines and files over 600 lines in rewrite/src, with their length today (HygieneTests.LongMethodsAndFilesOnlyShrink).
 # An entry may only go down: lower it when the method or file shrinks, remove it when it is under the limit.
-file WW.Core/Composition/WalkWorld.cs 821
+file WW.Core/Composition/WalkWorld.cs 817
 file WW.Core/Creatures/CreatureTurn.cs 653
-file WW.Core/Events/EventInstructions.cs 987
-file WW.Core/Fight/AttackQueue.cs 769
+file WW.Core/Events/EventInstructions.cs 986
+file WW.Core/Fight/AttackQueue.cs 734
 file WW.Core/Fight/BlowLanding.cs 1095
 file WW.Core/Fight/SpellCollide.cs 1099
 file WW.Core/Fight/SpellEffects.cs 694
-file WW.Core/Items/Inventory.cs 703
+file WW.Core/Items/Inventory.cs 662
 file WW.Core/Items/Traps.cs 603
 file WW.Core/Missiles/MissileFlight.cs 618
 file WW.Core/Physics/WorldMover.cs 794
 file WW.Core/Physics/WorldObject.cs 722
 file WW.Core/Scripts/GuildMachine.cs 732
-file WW.Core/Scripts/NpcMachine.cs 1105
+file WW.Core/Scripts/NpcMachine.cs 1104
 file WW.Core/SpellAnimation/MovingEffects.cs 684
 file WW.Core/Walking/CreatureWalker.cs 656
 file WW.Core/Walking/PathFinder.cs 1020
-file WW.Host.Sdl/Gpu/GpuRenderer.cs 734
+file WW.Host.Sdl/Gpu/GpuRenderer.cs 656
 file WW.Runner/Replay/SessionReplay.cs 646
-file WW.Runner/Screens/TownGame.cs 646
-file WW.Runner/Walk/WalkGame.cs 856
+file WW.Runner/Screens/TownGame.cs 625
+file WW.Runner/Walk/WalkGame.cs 768
 method WW.Content/Records/ItemDatabase.cs ItemDatabase.Decode 108
 method WW.Content/Records/MonsterDatabase.cs MonsterDatabase.Decode 131
 method WW.Core/Atmosphere/Sky.cs Sky.SkyColors 143
@@ -34,8 +34,8 @@ method WW.Core/Creatures/PartyMemberTurn.cs PartyMemberTurn.RunQueuedDeed 100
 method WW.Core/Encounters/Fauna.cs Fauna.Spawn 86
 method WW.Core/Encounters/RandomEncounters.cs RandomEncounters.Generate 92
 method WW.Core/Events/EventInstructions.cs EventInstructions.Blessing 104
-method WW.Core/Events/EventMachine.cs .EventMachine 321
-method WW.Core/Events/EventMachine.cs .Run 119
+method WW.Core/Events/EventMachine.cs .EventMachine 320
+method WW.Core/Events/EventMachine.cs .Run 118
 method WW.Core/Events/SwitchHits.cs SwitchHits.Hit 82
 method WW.Core/Fight/BlowLanding.cs BlowLanding.Land 384
 method WW.Core/Fight/BlowLanding.cs struct.LandMissile 264
@@ -70,7 +70,6 @@ method WW.Core/Text/DialogQueue.cs DialogQueue.Check 95
 method WW.Core/Text/FightText.cs FightText.Effect 94
 method WW.Core/Walking/CreatureWalker.cs CreatureWalker.OrderedStep 90
 method WW.Core/Walking/PathFinder.cs PathFinder.Inside 142
-method WW.Host.Common/WalkLoop.cs WalkLoop.Run 90
-method WW.Host.Common/WalkSession.cs WalkSession.Step 82
+method WW.Host.Common/WalkLoop.cs WalkLoop.Run 89
 method WW.Runner/Replay/SessionReplay.cs SessionReplay.Run 84
 method WW.Runner/Walk/LevelLoader.cs LevelLoader.Load 82

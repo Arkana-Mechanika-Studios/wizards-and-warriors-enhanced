@@ -25,12 +25,13 @@ public sealed class SkinTests
         foreach (var (key, source) in Skin.Classic.Pictures)
         {
             // a numbered key is asked for the numbers the screens give it: the portraits of the user's party, the bar's ramp 1 to 5, the three towns
-            // a mana ball is asked for its rows (1 to 33), the spell page's grey for each school's bit
+            // a mana ball is asked for its rows (1 to 33), the spell page's grey for each school's bit; the game room's start towns 0 to 2 (ICTOWN0U.BMP ...)
             int[] numbers = source.Bottom ? [1, 33] : source.MaskFile.Length > 0 ? [1, 2, 4, 8, 16, 32, 63]
-                : !source.File.Contains('{', StringComparison.Ordinal) ? [0] : source.Movie ? [1, 2, 3] : key == "portrait" ? [0, 8, 9, 12, 13] : [1, 2, 3, 4, 5];
+                : !source.File.Contains('{', StringComparison.Ordinal) ? [0] : source.Movie ? [1, 2, 3] : key == "portrait" ? [0, 8, 9, 12, 13]
+                : key.StartsWith("mp.town.", StringComparison.Ordinal) ? [0, 1, 2] : [1, 2, 3, 4, 5];
             foreach (var number in numbers)
             {
-                Assert.NotNull(pictures.Picture(key, number, frame: 63));
+                Assert.True(pictures.Picture(key, number, frame: 63) is not null, $"the picture {key} {number} ({source.File}) does not resolve");
             }
         }
         foreach (var key in Skin.Classic.Fonts.Keys)

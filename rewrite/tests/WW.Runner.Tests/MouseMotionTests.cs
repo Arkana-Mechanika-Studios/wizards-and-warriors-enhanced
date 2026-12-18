@@ -34,7 +34,7 @@ public sealed class MouseMotionTests
 
     /// <summary>
     /// The up-down motion tilts the view one way, the other way with the inversion (ours), further at a higher sensitivity; the settings a scripted run plays
-    /// with (<see cref="GameSettings.ForScriptedRun"/>) tilt as the original does, whatever the player chose.
+    /// with (<see cref="GameSettings.ForScriptedRun"/>) tilt and turn as the original does (its filter too), whatever the player chose.
     /// </summary>
     [Fact]
     public void TheInversionTurnsTheTiltAndAScriptedRunKeepsTheOriginals()
@@ -49,9 +49,12 @@ public sealed class MouseMotionTests
         Assert.NotEqual(0f, plain);
         Assert.True(Math.Sign(inverted) == -Math.Sign(plain), $"the inversion tilts the other way: {inverted} against {plain}");
         Assert.True(Math.Abs(faster) > Math.Abs(plain), $"twice the sensitivity tilts further: {faster} against {plain}");
+        // a scripted run: the original's sensitivity, no inversion, and the original's filter (rounded, averaged, small turns dropped)
         var player = new GameSettings { Mouse = new MouseSettings { Sensitivity = 3f, InvertUpDown = true } };
-        Assert.Equal(plain, Tilted(start, player.ForScriptedRun().Mouse, UpDown));
-        Assert.Equal(Turned(start, new MouseSettings(), Sideways), Turned(start, player.ForScriptedRun().Mouse, Sideways));
+        var original = new GameSettings().ForScriptedRun().Mouse;
+        Assert.Equal(Tilted(start, original, UpDown), Tilted(start, player.ForScriptedRun().Mouse, UpDown));
+        Assert.Equal(Turned(start, original, Sideways), Turned(start, player.ForScriptedRun().Mouse, Sideways));
+        Assert.Equal(Turned(start, null, Sideways), Turned(start, original, Sideways));       // a game without settings: the original's look
     }
 
     [Fact]

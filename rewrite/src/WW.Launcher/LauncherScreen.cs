@@ -6,7 +6,8 @@ namespace WW.Launcher;
 /// <summary>
 /// The launcher's screen: pages as tabs, the rows of the page, and the Play and Quit buttons. Keyboard: Up and Down choose a row, Left and Right (or Enter) change it,
 /// Tab and Shift+Tab change the page, Enter on a folder edits it (typed, pasted with Ctrl+V or dropped on the window), Escape quits. Mouse: a tab, a ‹ or ›, a value,
-/// Browse… or a button is clicked. A row the command line fixes is shown with its flag and cannot be changed.
+/// Browse… or a button is clicked. A row the command line fixes is shown with its flag and cannot be changed. A page with more rows than its room shows scrolls
+/// (the keys and the wheel; the row in focus is always shown; a scroll mark beside the rows), its rows never squeezed below their letters' height.
 /// </summary>
 internal sealed partial class LauncherScreen
 {
@@ -63,6 +64,10 @@ internal sealed partial class LauncherScreen
     private string? _message;
     private bool _messageIsProblem;
     private (Kind Kind, int Index, Part Part) _hover;
+    private int _scroll;                                // the first row slot the page shows
+
+    /// <summary>The slot of a page's "Advanced" heading among its rows.</summary>
+    private const int AdvancedSlot = -1;
 
     /// <summary>Starts on the Files page, at Play when the game can start, else at the game folder; the reason's problem is the first message.</summary>
     public LauncherScreen(LauncherModel model, LauncherContext context, ILauncherSurface surface)
@@ -125,6 +130,9 @@ internal sealed partial class LauncherScreen
                 return Pressed(press.X, press.Y);
             case PointerReleased released:
                 return Released(released.X, released.Y);
+            case WheelTurned wheel:
+                Scroll(-wheel.Steps);
+                return null;
             case TextTyped typed when _editing:
                 _editText = (_editFresh ? "" : _editText) + typed.Text;
                 _editFresh = false;
@@ -310,6 +318,69 @@ internal sealed partial class LauncherScreen
         _page = page;
         _focus = (Kind.Row, 0);
         _message = null;
+        _scroll = 0;
+    }
+
+    /// <summary>The first row slot shown (the page's rows and its heading, from the top): 0 unless the page scrolls.</summary>
+    public int ScrollTop => _scroll;
+
+    /// <summary>
+    /// The page's row slots (each row's index, <see cref="AdvancedSlot"/> for the "Advanced" heading before the first launcher-only row), the height of a
+    /// slot and how many show (design pixels). The rows share the room down to the label face's line with a little air (its ascent and descent: the
+    /// tallest accented capital and the deepest descender of any language's text, Й and у); more rows than that room holds show as many as fit, and the
+    /// page scrolls.
+    /// </summary>
+    // new: v14e (issue #1: the Display page's 12 and 13 rows squeezed, a Cyrillic row's descenders touched the next)
+    private (List<int> Slots, int Height, int Shown) SlotLayout()
+    {
+        if (Page == LauncherModel.FilesPage)
+        {
+            return ([.. Enumerable.Range(0, RowCount)], SettingsRow, RowCount);    // three tall rows and one: they always fit
+        }
+        var rows = _model.RowsOn(Page);
+        var advancedAt = rows.ToList().FindIndex(r => r.Place == RowPlace.Advanced);
+        List<int> slots = [.. Enumerable.Range(0, RowCount).SelectMany(i => i == advancedAt ? new[] { AdvancedSlot, i } : [i])];
+        var room = RowsBottom - RowsTop;
+        var least = FaceAt(Assets.Strong, LabelSize).LineHeight + 4;
+        var height = Math.Min(SettingsRow, room / Math.Max(1, slots.Count));
+        if (height >= least)
+        {
+            return (slots, height, slots.Count);
+        }
+        var shown = Math.Max(1, room / least);
+        return (slots, room / shown, shown);
+    }
+
+    // the scroll keeps the row in focus shown (the heading over it too, when it is the page's first launcher-only row), within the page's slots
+    private void KeepFocusInView()
+    {
+        var (slots, _, shown) = SlotLayout();
+        var at = _focus.Kind == Kind.Row ? slots.IndexOf(_focus.Index) : -1;
+        if (at >= 0 && at < _scroll)
+        {
+            _scroll = at > 0 && slots[at - 1] == AdvancedSlot ? at - 1 : at;
+        }
+        else if (at >= _scroll + shown)
+        {
+            _scroll = at - shown + 1;
+        }
+        _scroll = Math.Clamp(_scroll, 0, Math.Max(0, slots.Count - shown));
+    }
+
+    // the wheel scrolls the rows by a slot a step; the focus stays on a row shown (the nearest one when the scroll took it out of sight)
+    private void Scroll(int step)
+    {
+        var (slots, _, shown) = SlotLayout();
+        _scroll = Math.Clamp(_scroll + step, 0, Math.Max(0, slots.Count - shown));
+        if (_focus.Kind != Kind.Row || _editing)
+        {
+            return;
+        }
+        var visible = slots.Skip(_scroll).Take(shown).Where(r => r != AdvancedSlot).ToList();
+        if (visible.Count > 0 && !visible.Contains(_focus.Index))
+        {
+            _focus = (Kind.Row, _focus.Index < visible[0] ? visible[0] : visible[^1]);
+        }
     }
 
     // Up and Down go through the page's rows, then Play, then Save and quit

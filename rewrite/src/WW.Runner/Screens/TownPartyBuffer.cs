@@ -27,25 +27,40 @@ public sealed unsafe class TownPartyBuffer
     private readonly char[] _names = GC.AllocateArray<char>(TownParty.Size * PartyMember.NameBytes, pinned: true);
 
     /// <summary>The panels of the town's party, in its places, each member's portrait read from its whole record in the roster.</summary>
-    public ScreenParty Party(TownParty party, RosterFile roster)
+    public ScreenParty Party(TownParty party, RosterFile roster) =>
+        Rows([.. Enumerable.Range(0, party.Count).Select(place => party.Member(place)).Select(slot => party.Records[slot]!)
+            .Select((m, place) => new PartyRow(m, m.NameText, LevelLoader.PortraitOf(roster.RecordOf(m)), m.HitPoints, m.MaxHitPoints, party.Member(place) == party.Steered))]);
+
+    /// <summary>The panels of <paramref name="rows"/>, in their order (a session's party: every player's member, v18i).</summary>
+    public ScreenParty Rows(IReadOnlyList<PartyRow> rows)
     {
         var used = 0;
-        for (var place = 0; place < party.Count; place++)
+        var count = Math.Min(rows.Count, _members.Length);
+        for (var place = 0; place < count; place++)
         {
-            var slot = party.Member(place);
-            var m = party.Records[slot]!;
-            var name = m.NameText.AsSpan(0, Math.Min(m.NameText.Length, _names.Length - used));
+            var (m, text, portrait, hitPoints, mostHitPoints, steered) = rows[place];
+            var name = text.AsSpan(0, Math.Min(text.Length, _names.Length - used));
             name.CopyTo(_names.AsSpan(used));
             var life = m.Petrified;
-            _members[place] = new ScreenMember(used, name.Length, LevelLoader.PortraitOf(roster.RecordOf(m)),
-                life >= Dead ? WorldValues.DeadPortrait(m) : -1, m.HitPoints, m.MaxHitPoints, Stamina(m), Stamina(m), m.ClassCode, m.ArmorClass, m.Group,
-                life is > 0 and <= LastLifeIcon ? life : 0, m.Experience >= m.NextLevelExperience && m.NextLevelExperience > 0, slot == party.Steered);
+            _members[place] = new ScreenMember(used, name.Length, portrait, life >= Dead ? WorldValues.DeadPortrait(m) : -1, hitPoints, mostHitPoints,
+                Stamina(m), Stamina(m), m.ClassCode, m.ArmorClass, m.Group, life is > 0 and <= LastLifeIcon ? life : 0,
+                m.Experience >= m.NextLevelExperience && m.NextLevelExperience > 0, steered);
             used += name.Length;
         }
         fixed (ScreenMember* first = _members)
         fixed (char* chars = _names)
         {
-            return new ScreenParty(first, party.Count, chars, used);
+            return new ScreenParty(first, count, chars, used);
         }
     }
 }
+
+/// <summary>A member's panel in a party's column: its record, its name, its portrait's number, its hit points now and at most, and whether its player steers it.</summary>
+/// <param name="Member">The member's record (its role, armour, group, life, experience).</param>
+/// <param name="Name">Its name as shown (a member in the world: the walk's name of it).</param>
+/// <param name="Portrait">Its portrait's number (<c>portrait/PCHEADnn</c>).</param>
+/// <param name="HitPoints">Its hit points now (a member in the world: its creature's).</param>
+/// <param name="MostHitPoints">Its largest hit points.</param>
+/// <param name="Steered">The player whose column it is steers it.</param>
+// new: one row of TownPartyBuffer.Rows (a town's party, or a session's every member, v18i)
+public readonly record struct PartyRow(PartyMember Member, string Name, int Portrait, int HitPoints, int MostHitPoints, bool Steered);

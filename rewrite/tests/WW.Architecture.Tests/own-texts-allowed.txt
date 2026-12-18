@@ -13,9 +13,9 @@ WW.Runner/Menus/GpuDrivers.cs | Vulkan
 WW.Runner/Menus/SettingRows.cs | The GPU renderer, or the software renderer (for testing).
 WW.Runner/Menus/SettingRows.cs | Camera
 WW.Runner/Menus/SettingRows.cs | Start view
-WW.Runner/Menus/SettingRows.cs | The debug camera's view the window starts in (for testing).
+WW.Runner/Menus/SettingRows.cs | Start in first person, an experimental view or a debug view.
 WW.Runner/Menus/SettingRows.cs | Debug views
-WW.Runner/Menus/SettingRows.cs | The debug camera's keys F8 to F10 (F7 back) work (for testing).
+WW.Runner/Menus/SettingRows.cs | Enable the debug camera keys F8, Shift+F9 and F10.
 WW.Runner/Menus/SettingRows.cs | Tactical pick
 WW.Runner/Menus/SettingRows.cs | A click in the debug camera's overhead or behind view picks there (for testing).
 WW.Runner/Menus/SettingRows.cs | Up-down dead zone
@@ -25,6 +25,8 @@ WW.Runner/Menus/SettingRows.cs | The small up-down motion that is ignored: 0 (th
 # the screens' names for the log, the marks and the recording (tool texts)
 WW.Host.Common/MenuHost.FrontEnd.cs | front end
 WW.Host.Common/MenuHost.FrontEnd.cs | front end (fading)
+WW.Host.Common/MenuHost.Session.cs | player list
+WW.Host.Common/MenuHost.Session.cs | kick question
 WW.Host.Common/MenuHost.Options.cs | options book
 WW.Host.Common/MenuHost.cs | in-game menu
 WW.Host.Common/MenuHost.cs | plain main menu
@@ -38,8 +40,51 @@ WW.Host.Common/MenuHost.Options.cs | card driver
 WW.Host.Common/MenuHost.Marks.cs | *
 WW.Host.Common/MenuHost.Report.cs | *
 WW.Host.Common/MenuHost.Paused.cs |  (screen hash {hash:X16})
-# the window's title: the program's name
-WW.Host.Common/MenuHost.Start.cs | Wizards & Warriors Enhanced
 # why the saves are not kept in the game's folder, for the log line
 WW.Host.Common/LauncherHost.cs | there is no game folder
 WW.Host.Common/LauncherHost.cs | {OriginalSaves(game)} cannot be written
+# the run's last line in the console (single play never loads the network): a log line, not drawn
+WW.Host.Common/MenuHost.Multiplayer.cs | network: not loaded
+# v18a: the multiplayer's and the movies' sources (scanned since 1.2.0). The translator's notes of our multiplayer texts (the template's comments, not drawn)
+WW.Runner/Menus/MultiplayerWords.cs | the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line)
+WW.Runner/Menus/MultiplayerWords.cs | a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most)
+# the English of 5061 when a walk has no game texts (the tests); a game's walk shows its string table's (a language pack's words over it)
+WW.Runner/Walk/WalkGame.Away.cs | Dropping %s from the session!
+# what a town asked that the session does not give, for the log (TownAsked)
+WW.Runner/Walk/WalkGame.Towns.cs | no room for the party at the entry
+# the host's log line of a refusal (and the refused message's line for the --mp-join tool); the player's menus say why in their own words (mp.refused.*)
+WW.Net/NetHost.cs | the host plays build {_rules.Build}, the player {player.Build}
+WW.Net/NetHost.cs | the host plays {_rules.Rules}, the player {player.Rules}
+WW.Net/NetHost.cs | the host plays the rule mods [{string.Join(
+WW.Net/NetHost.cs | , _rules.RuleMods)}], the player has [{string.Join(
+WW.Net/NetHost.cs | the session has its {MostPlayers} players
+WW.Net/NetHost.cs | the password is not the session's
+WW.Net/NetHost.cs | the host banned the player from the session
+# the room's name of a host made without the menus (the tests' and the --mp-host tool's)
+WW.Net/NetHost.cs | Host
+# Fixed domain in the signed challenge. The same bytes must be used in every language.
+WW.Net/CampaignProof.cs | Deep7 campaign login 1
+# Internal campaign log only. The menus use the localized refusal and mp.key.failed.
+WW.Net/NetHost.Identity.cs | Campaign identity verification failed.
+WW.Net/NetHost.Identity.cs | Campaign identity replacement failed.
+# the build's metadata key (not words)
+WW.Net/Messages.cs | Commit
+# --mp-join, a command option for testing: its default player name and its refusal box (the menus' join speaks the player's words: mp.refused.*)
+WW.Host.Common/NetPlay.cs | 5046 Network Error: {refused.Line}
+# --play-movie's console lines (a tool's output)
+WW.Host.Common/MovieRun.cs |  (the setting turns them off)
+WW.Host.Common/MovieRun.cs | , no subtitle
+# a movie that cannot be played, for the log and the pack check (the game's movie plays instead)
+WW.Runner/Movies/MoviePlayer.cs | *
+WW.Runner/Movies/MoviePlayer.Check.cs | *
+# why a movie's sound could not be read for the subtitle timing template (the template's tool line and the Workshop's note; v18a)
+WW.Runner/Movies/MovieLoudness.cs | *
+# the translators' note shared by the game room's tooltips (v18d): written into the template's comments, never drawn
+WW.Runner/Menus/MultiplayerWords.cs | a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px)
+# the translators' notes shared by the player list's cells and the session menus' tooltips (v19b): written into the template's comments, never drawn
+WW.Runner/Menus/MultiplayerWords.cs | the host's player list, a cell of a player's row (one line, about 130 px)
+WW.Runner/Menus/MultiplayerWords.cs | a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px)
+# the joining player's log lines (v19c): the log, never drawn
+WW.Net/GuestLog.cs | *
+WW.Net/NetGuest.cs | *
+WW.Net/SessionFlow.cs | session: joining {session.Name} at {session.Address}:{session.Port} (host {session.Controller})

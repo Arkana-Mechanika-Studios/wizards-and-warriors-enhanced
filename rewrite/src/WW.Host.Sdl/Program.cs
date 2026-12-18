@@ -26,10 +26,19 @@ using WW.Runner.Assets;
 //   --check-language-pack DIR|ZIP  --check-pack, then a language pack's texts against the game's English [--game DIR]
 //   --translator-template DIR  write the game's English (from the game folder: --game DIR or the settings') as a pack to translate, keys and boxes in comments
 //   --pseudo-language-pack DIR  write the pseudo-language's pack (qps) from the game's English, to test a layout
+//   --subtitle-template intro|ending1|ending2 FILE  write a narrated movie's subtitle timing template (its phrases' times, no text) from the game folder's movie
 //   --make-font-pack DIR [--scripts latin]  build a language pack's accented Latin letters in the look of the game's own fonts (from the game folder's) into DIR
 //   --convert-keyboard-translation DIR [--letters FILE] [--translation-json FILE] [--language ru] --out DIR  an old keyboard-coded translation as a language pack
 //   --language-pack ID|DIR|ZIP  draw the texts in that language pack (else the setting packs.language)
+//   --play-movie intro|ending1|ending2|ending3 [--from TIME] [--shot-at TIME FILE]...  play one movie with the language pack (its movie and its
+//                 subtitles) and end; with --shot-at no window: the pictures at those times into PNG files
 //   --convert-ludmeister DIR [--game DIR] [--out DIR]  write the mod pack of the player's copy of Ludmeister's mod v1.1
+//   --mp-join ADDRESS  a player's window in a multiplayer session (R4; NetPlay.cs): --game DIR --port P --name NAME
+//                 --roster FILE --rules LINE; with the main menu's MULTI-PLAYER CONNECT (R5) the only ways the network is loaded
+//   --input-script FILE  the window's input from a script, a step a line "MS ACTION ARGS" by the wall's time (WindowScript.cs): move/click/rclick/hold/release X Y,
+//                 down/up/press KEY, type TEXT, mark NAME (a log line for a tool that takes the window's picture); the file is followed as it grows
+//                 (a line added later with a time passed, e.g. 0, is given at once); with --no-launcher
+//   --mp-menu     a scripted run's main menus offer MULTI-PLAYER CONNECT too (a player's always do; a script's do not, so that their pictures stay the same)
 //   --gpu-driver  vulkan or direct3d12 (the GPU renderer's; default Vulkan where it runs, else SDL's choice)
 //   (none of --scene, --walk, --prototype) the main menu: continue, new game (STAND-IN(-): a starting save), load, settings, quit; [--settings FILE]
 //                 [--game DIR] [--saves DIR] [--new-game FILE] [--menu-layout FILE] [--menu-pictures DIR] (the menus drawn to PNG files) and the display flags
@@ -45,6 +54,15 @@ ConsoleWindow.Connect(ownWindow: args.Contains("--log-window"));
 SdlLibrary.Use();
 var arguments = args;
 string? Option(string name) => Array.IndexOf(arguments, name) is var at and >= 0 && at + 1 < arguments.Length ? arguments[at + 1] : null;
+
+// --input-script FILE: the first window's input from a script by the wall's time (WindowScript; the two-copy multiplayer check)
+var inputScript = Option("--input-script") is { } scriptPath ? WW.Host.Common.WindowScript.Following(Path.GetFullPath(scriptPath)) : null;
+WW.Host.Common.WindowScript? TakeScript()
+{
+    var script = inputScript;
+    inputScript = null;
+    return script;
+}
 
 // --version prints the product's name and version (ProductVersion.cs) and ends; nothing else starts
 if (arguments.Contains("--version"))
@@ -73,6 +91,14 @@ if ((Option("--translator-template") ?? Option("--pseudo-language-pack")) is { }
     Environment.ExitCode = WW.Host.Common.Languages.LanguageTools.Template(templateFolder, GameTexts(), Option("--translator-template") is null, Console.Out);
     return;
 }
+// --subtitle-template MOVIE FILE writes a narrated movie's timing template (SubtitleTemplate: cues with times and no text) for a pack's subtitles/MOVIE.srt;
+// exit code 0 written, 2 not (rewrite/packaging/the project's design notes)
+if (Option("--subtitle-template") is { } subtitleMovie)
+{
+    Environment.ExitCode = WW.Host.Common.Languages.SubtitleTemplate.Run(subtitleMovie, arguments.SkipWhile(a => a != "--subtitle-template").Skip(2).FirstOrDefault(),
+        GameTexts(), Console.Out);
+    return;
+}
 // --make-font-pack DIR builds the pack's pixel fonts (accented Latin) from the game folder's fonts (a Greek, Cyrillic, Chinese, Japanese or Korean pack, or
 // --scripts naming only greek or cyrillic, refused with a sentence: drawn in HD); exit code 0 built, 2 not (rewrite/packaging/the project's design notes)
 if (Option("--make-font-pack") is { } fontPack)
@@ -98,6 +124,13 @@ if (Option("--convert-ludmeister") is { } modFolder)
         Console.Out);
     return;
 }
+// --play-movie NAME: one movie with the chosen language pack, in a window, or (--shot-at) its pictures into PNG files; nothing else starts (MovieRun)
+if (Option("--play-movie") is not null)
+{
+    using var movieBackend = new SdlBackend();
+    Environment.ExitCode = MovieRun.Run(movieBackend, Option, arguments);
+    return;
+}
 if (arguments.Contains("--list-packs"))
 {
     Environment.ExitCode = WW.Host.Common.Packs.PackCheck.List(WW.Host.Common.Packs.PackCatalog.Roots(AppContext.BaseDirectory, SettingsFile.PlaceOf(Option).Path),
@@ -111,6 +144,13 @@ if (Option("--gpu-driver") is { } driver)
     SDL.SDL3.SDL_SetHint(SDL.SDL3.SDL_HINT_GPU_DRIVER, driver);
 }
 
+// --mp-join ADDRESS: a player's window in a session, drawing the host's frames (NetPlay); nothing else starts
+if (Option("--mp-join") is not null)
+{
+    using var netBackend = new SdlBackend();
+    Environment.ExitCode = WW.Host.Common.NetPlay.Join(netBackend, Option, arguments);
+    return;
+}
 var size = (Option("--size") ?? "640x480").Split('x').Select(int.Parse).ToArray();
 var (PictureWidth, PictureHeight) = (size[0], size[1]);
 if (arguments.Contains("--prototype"))
@@ -144,7 +184,7 @@ if (arguments.Contains("--walk"))
 // without a scene (nor --walk, --prototype) the program starts at the main menu (MenuHost.cs: the settings file, the flags over it)
 if (Option("--scene") is not { } scenePath)
 {
-    MenuHost.Start(() => new SdlBackend(), Option, arguments);
+    MenuHost.Start(() => new SdlBackend { Scripts = TakeScript }, Option, arguments);
     return;
 }
 var gamePath = Option("--game") ?? throw new ArgumentException("--game DIR is required");
@@ -184,7 +224,7 @@ var frames = int.TryParse(Option("--max"), out var max) ? Math.Min(max, replay.F
 var drawEvery = int.TryParse(Option("--draw-every"), out var every) ? every : 1;
 var combined = FrameHasher.CombinedStart;
 using var hashes = Option("--hashes") is { } hashPath ? new StreamWriter(hashPath) : null;
-using var window = new SdlWindow("Wizards & Warriors scene viewer", PictureWidth, PictureHeight);
+using var window = new SdlWindow($"{ProductVersion.Name} scene viewer", PictureWidth, PictureHeight);
 for (uint frame = 0; frame < frames; frame++)
 {
     var output = replay.Advance(new FrameInput(frame, 16, 0, 0, 0, -1));

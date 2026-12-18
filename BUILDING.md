@@ -1,4 +1,4 @@
-# Building Wizards & Warriors Enhanced
+# Building Deep7
 
 ## What you need
 
@@ -52,15 +52,29 @@ every option.
 powershell -File rewrite\package.ps1
 ```
 
-It publishes the SDL host self-contained for win-x64 (the .NET runtime, `SDL3.dll` and the compiled shaders inside), puts the small launcher program beside it (`Wizards & Warriors Enhanced Launcher.exe`, built from `rewrite/src/WW.Host.Launcher`
-for the .NET Framework every Windows has: it only starts `WizardsAndWarriorsEnhanced.exe --setup`), adds `LICENSE`,
-`THIRD-PARTY-NOTICES.md`, `CHANGELOG.md` and the player's `README.txt`, zips it as
-`build\package\WizardsAndWarriorsEnhanced-<version>-win-x64.zip`, then unpacks the zip and checks that the program starts (`--version`,
-then its front end for a few frames on SDL's dummy video driver, then the launcher program, which must start the game program with `--setup`). The version is `Version` in `rewrite/Directory.Build.props`.
+The script builds the Windows and Linux game and Workshop downloads in a private staging folder.
+It publishes the archives and their SHA-256 files under `build\package\`. Set `WW_BUILD_DIR` to use
+a separate build root. Use `-NoWorkshop` to skip the editor and `-NoLinux` to skip both Linux downloads.
+The download names use `Product` and `Version` from `rewrite/Directory.Build.props`. For 1.2 the four names start
+with `Deep7-1.2.0-` or `Deep7-Workshop-1.2.0-`. The executables and profile folders keep their earlier names.
+
+The Windows ZIP contains the game with the .NET runtime and compiled shaders inside the executable.
+`SDL3.dll` and `Wizards & Warriors Enhanced Launcher.exe` sit beside it. The download includes the
+licences, player guides and `CHANGELOG.md` as `RELEASE_NOTES.md`. The script unpacks a fresh copy,
+checks `--version`, runs the front end for 120 frames with SDL's dummy video driver and checks the
+launcher starts the game with `--setup`.
+
+Existing extracted folders stay untouched. Extract a new download into its own folder to test it.
+If publication fails, the script tries to restore the previous archives and checksums. If a lock
+prevents recovery, keep the staging folder named in the warning. Close any program using the
+downloads and verify each checksum before distributing files.
+
+Run `powershell -File rewrite\packaging\Test-PublishArchives.ps1` on Windows to check rollback
+and retry with small disposable files. This test needs no game data.
 
 ### The Linux x64 release
 
-The same script then builds `build\package\WizardsAndWarriorsEnhanced-<version>-linux-x64.tar.gz` (with its `.sha256`), on Windows; `-NoLinux`
+The same script then builds `build\package\Deep7-<version>-linux-x64.tar.gz` (with its `.sha256`), on Windows; `-NoLinux`
 leaves it out. It publishes the SDL host for linux-x64 (`rewrite/src/WW.Host.Sdl/Properties/PublishProfiles/linux-x64.pubxml`: self-contained,
 one file) as `WizardsAndWarriorsEnhanced`, with `libSDL3.so.0`, the launcher script `WizardsAndWarriorsEnhanced-Launcher` and
 `install-desktop-entries` (`rewrite/packaging/linux`) beside it and the same licence, notices and documents, and packs it with

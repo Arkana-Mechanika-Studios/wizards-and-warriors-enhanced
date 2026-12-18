@@ -192,7 +192,7 @@ public sealed class PackTests : IDisposable
         var output = new StringWriter();
         Assert.Equal(PackCheck.Clean, PackCheck.Run(clean, Version, output));
         Assert.Equal([
-            $"Checking {clean} with Wizards & Warriors Enhanced 1.1.0 (pack format 1)",
+            $"Checking {clean} with Deep7 1.1.0 (pack format 1)",
             "mod \"Ludmeister mod\" by Jeff Ludwig: id ludmeister, version 1.1, made for 1.1, uses data, rules",
             "Usable: no problem found.",
         ], output.ToString().TrimEnd().Split(Environment.NewLine));

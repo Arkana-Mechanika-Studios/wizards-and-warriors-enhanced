@@ -92,6 +92,13 @@ public sealed class PackFiles
     }
 
     /// <summary>
+    /// A file of the pack as a stream that seeks (a movie, read a frame at a time): a folder pack's file read as it is used; a zip's entry, which cannot seek,
+    /// read whole into memory, freed when the stream is closed.
+    /// </summary>
+    public Stream OpenRead(string file) => IsZip ? new MemoryStream(Read(file), writable: false)
+        : File.OpenRead(Path.Combine(_path, Files.First(f => string.Equals(f, file, StringComparison.OrdinalIgnoreCase))));
+
+    /// <summary>
     /// The SHA-256 of the pack's content, lower-case hex: each file's path from the top, its length and its bytes, in the paths' ordinal order. The same pack
     /// as a folder or a zip (of its files or of its folder) has the same hash; a recording names its packs by it.
     /// </summary>

@@ -43,7 +43,10 @@ internal static class MarkViewer
             Console.WriteLine(refusal);
             return 3;
         }
-        var files = packs.Files;
+        // the look mods the settings file ticks (--packs DIR's, else those installed) play over the replay as over the player's game: the load keeps them beside
+        // the save's own mods (ModsAtLoad) and the picture draws them; no hash changes with them (v14c)
+        var settingsPath = SettingsFile.PathOf(option);
+        var files = packs.Files.Playing(Packs.ModPacks.Looks(SettingsFile.Read(settingsPath).Packs, settingsPath, option("--packs"), game));
         using var reached = MarkReplay.Run(report.Recording, report.Marks, files, int.Parse(option("--mark") ?? "1", System.Globalization.CultureInfo.InvariantCulture));
         Console.WriteLine(reached.Message);
         if (!reached.Frame.Reached)
@@ -68,7 +71,7 @@ internal static class MarkViewer
     public static IReadOnlyList<Seen> Look(MarkReplay.Reached reached, IGameFiles files, Framebuffer picture)
     {
         var (game, scene, mark) = (reached.Frame.Game!, reached.Frame.Output.Scene, reached.Mark);
-        new SceneRenderer(new SceneAssets(files), game.ModelNames, game.BspNames).Render(scene, picture);
+        new SceneRenderer(new SceneAssets(game.Files ?? files), game.ModelNames, game.BspNames).Render(scene, picture);    // the game's mods' pictures and models
         var seen = new List<Seen>();
         foreach (var spot in mark.Spots)
         {

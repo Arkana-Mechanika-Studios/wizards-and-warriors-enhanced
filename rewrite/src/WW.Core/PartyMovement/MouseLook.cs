@@ -13,11 +13,14 @@ namespace WW.Core.PartyMovement;
 /// <param name="Sensitivity">Ours (the host's settings): a factor on the motion where the original scales it (the turn's 0.8, the step's 8.0, the
 /// steady mode's 0.7); 1 is the original's.</param>
 /// <param name="InvertUpDown">Ours: the up-down motion's sign turned before the dead zone; false is the original's.</param>
+/// <param name="Direct">Ours: the motion turns (or steps) at once and in proportion, every pixel alike: no rounding, no averaging with the last motions, no
+/// small turn dropped, so a hand's motion turns the view as far at any frame rate and stops when the hand stops. False is the original's filter, which a
+/// replay of the original's input and a scripted run keep.</param>
 // DIVERGENCE(option): DeadZone: the GOG edition patches the two steps of ProcessMouseIO_ (+0x1E1, +0x1F1) to lea eax,[edx]
 // orig: _g_mouse_X_axis, _g_mouse_Y_axis (config.c), _gMouseConfigType, _gMouseLeftOnLook
 // orig: _g_ncMouseFlag, _mfilter_value (mouse.c)
 public sealed record MouseOptions(int TurnsWithX = 0, int TurnsWithY = 0, int ButtonUse = 0, int LeftOnLook = 2, int Steady = 0, float Smoothing = 2f, int DeadZone = 4,
-    float Sensitivity = 1f, bool InvertUpDown = false)
+    float Sensitivity = 1f, bool InvertUpDown = false, bool Direct = false)
 {
     /// <summary>The options of the GOG edition, the user's game: the original's values with the up-down dead zone removed.</summary>
     public static MouseOptions Gog { get; } = new(DeadZone: 0);
@@ -64,6 +67,10 @@ public sealed class MouseLook(MouseOptions options, WorldViewArea view)
 
     private const int History = 8;                       // pmouse: eight entries of three floats
     private const double TurnScale = 0.8, StepScale = 8.0, SteadyScale = 0.7, Least = 0.7;
+
+    // new: the direct look's share over the original's scales: the original's filter, at its 30 frames a second, rounds each frame's turn up and runs on
+    // for a few frames after the hand stops, turning a half-second motion about 15% further than its scale says
+    private const double DirectGain = 1.15;
     private const float Half = 0.5f;
     private const int ShortDialogBottom = 0x121;
     private const int Arrows = 6, ArrowHold = 100;       // the move arrows: look left, forward, look right, step left, back, step right
@@ -74,6 +81,9 @@ public sealed class MouseLook(MouseOptions options, WorldViewArea view)
     private bool _walks;
     private MouseKeys _keys;
     private MovementKeys _held;
+
+    /// <summary>The options it looks with.</summary>
+    public MouseOptions Options => options;
 
     /// <summary>The look holds the cursor (<c>gMouseFreeze</c>).</summary>
     public bool Frozen { get; private set; }
@@ -200,9 +210,14 @@ public sealed class MouseLook(MouseOptions options, WorldViewArea view)
             SteadyTurn = (float)(mx * SteadyScale * options.Sensitivity + SteadyTurn);
             mx = my = 0;
         }
+        if (options.Direct)
+        {
+            Direct(mx, UpDownAxis == 0 ? WithoutDeadZone(my) : my, turnScale * DirectGain, stepScale * DirectGain, v);
+            return;
+        }
         if (UpDownAxis == 0)
         {
-            my = my > 0 ? (my - options.DeadZone < 0 ? 0 : my - options.DeadZone) : my < 0 ? (my + options.DeadZone > 0 ? 0 : my + options.DeadZone) : 0;
+            my = WithoutDeadZone(my);
             v.Turn = v.Turn with { X = AwayFromZero((float)(my * turnScale)) };
         }
         else
@@ -243,6 +258,33 @@ public sealed class MouseLook(MouseOptions options, WorldViewArea view)
         {
             _history[_oldest] = (tilt, turn);
             _oldest = (_oldest + 1) % smoothing;
+        }
+    }
+
+    // the up-down motion less the dead zone, towards 0
+    // orig: ProcessMouseIO_ (mouse.c); its two steps of 4 (the GOG edition's 0)
+    private int WithoutDeadZone(int my) =>
+        my > 0 ? (my - options.DeadZone < 0 ? 0 : my - options.DeadZone) : my < 0 ? (my + options.DeadZone > 0 ? 0 : my + options.DeadZone) : 0;
+
+    // the direct look (MouseOptions.Direct): each axis's turn or step the motion times its scale, as it is; the history is not kept (nothing runs on)
+    // new: ours, in place of the original's rounding, averaging and drop
+    private void Direct(int mx, int my, double turnScale, double stepScale, SteeringVectors v)
+    {
+        if (UpDownAxis == 0)
+        {
+            v.Turn = v.Turn with { X = (float)(my * turnScale) };
+        }
+        else
+        {
+            v.Step = v.Step with { Z = Forward || _keys.Back || _held.Back ? v.Step.Z : (float)(-my * stepScale) };
+        }
+        if (options.TurnsWithX == 0)
+        {
+            v.Turn = v.Turn with { Y = (float)(mx * turnScale) };
+        }
+        else
+        {
+            v.Step = v.Step with { X = _keys.StepRight || _keys.StepLeft || _held.MoveRight || _held.MoveLeft ? v.Step.X : (float)(mx * stepScale) };
         }
     }
 

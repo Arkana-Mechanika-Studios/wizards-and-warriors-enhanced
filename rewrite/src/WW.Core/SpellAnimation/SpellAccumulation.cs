@@ -317,6 +317,18 @@ public sealed class SpellAccumulation(CreatureTable creatures, ObjectWorld world
         }
     }
 
+    // Pending damage belongs to the original caster and victim, even when a new character takes the same slot.
+    internal void ForgetMember(int member)
+    {
+        for (var i = Count - 1; i >= 0; i--)
+        {
+            if (Records[i].Owner == member || Records[i].Target == member)
+            {
+                Remove(i);
+            }
+        }
+    }
+
     // orig: CheckSpellAccum_ (combat.c); a record's end: the later records move down one
     private void Remove(int index)
     {

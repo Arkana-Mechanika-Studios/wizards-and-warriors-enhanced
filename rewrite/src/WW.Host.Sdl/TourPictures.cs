@@ -17,16 +17,21 @@ internal static class TourPictures
     // --menu-pictures: every screen of the tour (ScreenTour) drawn by the screens' painter into PNG files (the software canvas: the GPU's canvas draws the
     // same elements), and what each element got into elements.tsv (the screens' check); with --gpu-pictures through our GPU renderer without a window (the
     // town's 3D pictures: the keepers, the members' models). With a game folder: creation; with a roster in the save folder (--saves) the town; with
-    // --save FILE the world from that save; --tour GROUP,... only those groups of the tour (menus, creation, town, world)
-    public static void Draw(GameSettings settings, MenuLayout layout, string folder, string? skinFile, string? worldSave, string[] groups, bool gpu = false)
+    // --save FILE the world from that save; --tour GROUP,... only those groups of the tour (menus, creation, town, world); over files, the settings' game folder
+    // with the look mods they tick (ModPacks.LookFiles, v14c: the pictures show what the player sees), in the settings' language pack (its letters and
+    // pictures) and our words in it (v14e: the sweep of a pack's menus)
+    public static void Draw(GameSettings settings, IGameFiles files, MenuLayout layout, string folder, string? skinFile, string? worldSave, string[] groups, bool gpu = false,
+        TourWords? words = null)
     {
+        var language = words?.Language;
+        files = language?.Over(files) ?? files;
         Directory.CreateDirectory(folder);
         var picture = new Framebuffer(settings.Display.Width, settings.Display.Height);
-        using var drawing = gpu ? GpuPictures(settings, skinFile) : null;
+        using var drawing = gpu ? GpuPictures(settings, files, skinFile) : null;
         // our menus' own skin (the classic skin's Menu screen), the game's fonts from the settings' game folder; --skin plain: the plain drawing
         var report = new List<DrawnElement>();
         var skin = skinFile == InterfaceSkin.Plain ? null : new SkinPainter(new SkinPictures(skinFile is null ? Skin.Classic : Skin.Load(skinFile, Skin.Classic),
-            new Runner.Assets.InterfaceAssets(new DirectoryGameFiles(settings.Paths.GameFolder)))) { Scaling = InterfaceSkin.ScalingOf(settings.Display.UiScaling), TextMode = InterfaceSkin.TextModeOf(settings.Display.Text), TooltipDelayMs = 0, Report = report,
+            new Runner.Assets.InterfaceAssets(files) { AddedGlyphs = language?.Glyphs })) { Language = language, Scaling = InterfaceSkin.ScalingOf(settings.Display.UiScaling), TextMode = InterfaceSkin.TextModeOf(settings.Display.Text), TooltipDelayMs = 0, Report = report,
             WideTown = settings.Display.TownView == "edges", BlurredBands = settings.Display.SideBands == "blurred", AmberStamina = InterfaceSkin.AmberStaminaOf(settings.Display) };
         // the pointer on the 640 x 480 screen at its window pixel (a 2D screen is centred; the world's panels are anchored, its pictures are drawn as the screen)
         var screen = new UiPlacement(picture.Width, picture.Height, 1, InterfaceSkin.ScalingOf(settings.Display.UiScaling), []);
@@ -68,7 +73,7 @@ internal static class TourPictures
             }
         }
         // the world's GPU pictures come from --walk --save FILE --ui-pictures DIR (a drawing made for the level); this drawing has no level
-        SaveAll(Stops(settings, layout, drawing is null ? worldSave : null, groups, wide));
+        SaveAll(Stops(settings, files, layout, drawing is null ? worldSave : null, groups, wide, words, skin is not null ? skin.BookTextWidth : null));
         File.WriteAllLines(Path.Combine(folder, "elements.tsv"), lines);
         Console.WriteLine($"elements: {lines.Count}, gaps: {lines.Count(l => l.Contains("	Plain	") || l.Contains("	Blank	") || l.Contains("	PictureMissing	"))}");
     }
@@ -78,21 +83,25 @@ internal static class TourPictures
         .Select(town => ScreenTour.TownStop(open, $"town-hub-{town + 1}", t => t.OpenHub(town), null, 1, 1)).OfType<TourStop>();
 
     /// <summary>
-    /// The tour's stops of the asked groups (all when none is asked: menus, front, creation, town, world): with a game folder creation and the front end; with a roster in
+    /// The tour's stops of the asked groups (all when none is asked: menus, front, creation, multiplayer, town, world): with a game folder creation and the front end; with a roster in
     /// the save folder the town (each town's hub first, <paramref name="wide"/> columns wider than 640 with the panels at the edges); with <paramref name="worldSave"/>
-    /// the world from that save, its fight and the level-up fixtures beside it (the skill page scrolled too, also alone as the group "scrolled").
+    /// the world from that save, its fight and the level-up fixtures beside it (the skill page scrolled too, also alone as the group "scrolled"); over
+    /// <paramref name="files"/>, the settings' game folder (with the look mods they tick, for the pictures); our menus and the book's page of ours in
+    /// <paramref name="words"/> (null: English), that page laid out by <paramref name="bookWidth"/> with a pack (as ScreenTour.Options says).
     /// </summary>
-    public static IEnumerable<TourStop> Stops(GameSettings settings, MenuLayout layout, string? worldSave, string[] groups, int wide = 0)
+    public static IEnumerable<TourStop> Stops(GameSettings settings, IGameFiles files, MenuLayout layout, string? worldSave, string[] groups, int wide = 0,
+        TourWords? words = null, Func<string, int>? bookWidth = null)
     {
         bool Wanted(string group) => groups.Length == 0 || groups.Contains(group);
-        var stops = Wanted("menus") ? ScreenTour.Menus(settings, layout) : [];
+        var stops = Wanted("menus") ? ScreenTour.Menus(settings, layout, words) : [];
         if (!Directory.Exists(settings.Paths.GameFolder))
         {
             return stops;
         }
-        var files = new DirectoryGameFiles(settings.Paths.GameFolder);
-        stops = stops.Concat(Wanted("front") ? ScreenTour.Front(files).Concat(ScreenTour.Options(files)) : []);
+        stops = stops.Concat(Wanted("front") ? ScreenTour.Front(files).Concat(ScreenTour.Options(files, words, bookWidth)) : []);
         stops = stops.Concat(Wanted("creation") ? ScreenTour.Creation(files) : []);
+        // the multiplayer's screens (v18a), the game's strings and our words in the pack's
+        stops = stops.Concat(Wanted("multiplayer") ? ScreenTour.Multiplayer(files, words, layout) : []);
         var rosterFile = Path.Combine(settings.Paths.SaveFolder, Runner.Flow.ProgramFlow.RosterName);
         if (Wanted("town") && settings.Paths.SaveFolder.Length > 0 && File.Exists(rosterFile))
         {
@@ -147,7 +156,7 @@ internal static class TourPictures
     }
 
     // a GPU drawing without a window for --gpu-pictures, with the settings' skin; null (and why on the console) without a GPU device
-    private static unsafe GpuDrawing? GpuPictures(GameSettings settings, string? skinFile)
+    private static unsafe GpuDrawing? GpuPictures(GameSettings settings, IGameFiles files, string? skinFile)
     {
         SDL.SDL3.SDL_Init(SDL.SDL_InitFlags.SDL_INIT_VIDEO);
         if (GpuDevice.TryCreate(null, settings.Display.Msaa, true, out var why) is not { } device)
@@ -155,7 +164,6 @@ internal static class TourPictures
             Console.WriteLine($"no GPU device ({why}): the pictures are drawn in software");
             return null;
         }
-        var files = new DirectoryGameFiles(settings.Paths.GameFolder);
         var drawing = new GpuDrawing(device, new SceneAssets(files), [], [], settings.Display.Width, settings.Display.Height, settings.Display.Gamma);
         InterfaceSkin.Attach(drawing, files, skinFile, settings.Display);
         InterfaceSkin.Apply(drawing.Skin as SkinPainter, settings);

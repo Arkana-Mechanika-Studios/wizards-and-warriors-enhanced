@@ -35,6 +35,10 @@ public sealed class EventMachine(EventWorld w, IBspEntrance? translation = null,
             var at = pc;
             var op = c.Word(pc) & ~QueuedBit;
             pc += 4;
+            if (who == EventQueue.Departed && EventOp.NeedsActor(op))
+            {
+                return;
+            }
             switch (op)
             {
                 case EventOp.End:
@@ -73,31 +77,26 @@ public sealed class EventMachine(EventWorld w, IBspEntrance? translation = null,
                     w.States[Operand(data, ref pc)] ^= 1;
                     break;
                 case EventOp.SetSwitch:
-                    {
-                        var sw = Operand(data, ref pc);
-                        HitLinkSwitch(-1, sw, Operand(data, ref pc));
-                        break;
-                    }
                 case EventOp.ToggleSwitch:
                     {
                         var sw = Operand(data, ref pc);
-                        HitLinkSwitch(-1, sw, w.Switches[sw].On ^ 1);
+                        var state = op == EventOp.SetSwitch ? Operand(data, ref pc) : w.Switches[sw].On ^ 1;
+                        HitLinkSwitch(-1, sw, state);
                         break;
                     }
                 case EventOp.EnableTrigger:
-                    w.Triggers[Operand(data, ref pc)].Armed = 1;
-                    break;
+                    {
+                        var trigger = w.Triggers[Operand(data, ref pc)];
+                        trigger.Armed = w.MultiPlayer && trigger.OneShot == 2 ? PerPlayer : (byte)1;
+                        break;
+                    }
                 case EventOp.DisableTrigger:
                     w.Triggers[Operand(data, ref pc)].Armed = 0;
                     break;
                 case EventOp.EnableBound:
                     {
                         var b = w.BoundAreas[Operand(data, ref pc)];
-                        b.Armed = 1;
-                        if (b.OneShot == 2)
-                        {
-                            b.Armed = PerPlayer;
-                        }
+                        b.Armed = b.OneShot == 2 ? PerPlayer : (byte)1;
                         break;
                     }
                 case EventOp.DisableBound:
@@ -299,7 +298,7 @@ public sealed class EventMachine(EventWorld w, IBspEntrance? translation = null,
         {
             trig.Armed = (byte)EventChecks.DisableForPlayer(w, who, trig.OneShot, trig.Armed);
         }
-        else if (trig.OneShot != 0)
+        else if (who != EventQueue.Departed && trig.OneShot != 0)
         {
             trig.Armed = 0;
         }

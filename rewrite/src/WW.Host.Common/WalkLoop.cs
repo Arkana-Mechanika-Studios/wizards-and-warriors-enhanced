@@ -14,11 +14,11 @@ namespace WW.Host.Common;
 /// (our GPU renderer, or the software renderer: <see cref="IWalkDrawing"/>). With <c>--png</c> no window is opened: the scripted walk is
 /// played and the asked frames are drawn to files.
 /// Keys: W S or the up and down arrows walk, A D step, the left and right arrows turn, Page Up and Page Down look, Shift runs, Space jumps (the settings' key map), Escape opens the in-game menu; the left
-/// mouse button acts on what is under the cursor (a lever, a gate's switch). The debug camera (GPU only): F8 free, F9 overhead, F10 behind and above, F7 or the
+/// mouse button acts on what is under the cursor (a lever, a gate's switch). The debug camera (GPU only): F8 free, Shift+F9 overhead, F10 behind and above, F7 or the
 /// mode's own key back to the party's view (<see cref="DebugCamera"/>).
 /// Drawing: <c>--renderer cpu</c> the software renderer (default gpu, with the software renderer when no GPU device can be made); <c>--msaa N</c> samples a pixel
 /// (default 4); <c>--vsync off</c>; <c>--fullscreen</c>; <c>--size WxH</c> (default 1280x720 on the GPU, 640x480 in software); <c>--gamma G</c> (default 1).
-/// Pictures: <c>--png FRAME FILE</c> (repeatable) draws frames of the scripted walk, or with <c>--idle</c> of a party standing still; <c>--camera overhead|behind</c> draws
+/// Pictures: <c>--png FRAME FILE</c> (repeatable) draws frames of the scripted walk, or with <c>--idle</c> of a party standing still; <c>--camera follow</c> uses third person. <c>--camera overhead|behind</c> draws
 /// them from the debug camera (in the window: starts in it). <c>--bench</c> with <c>--frames N</c>: draws N frames of the scripted walk without a window and prints the drawing's times.
 /// Checks: <c>--tactical-pick overhead|behind</c> (the tactical pick on the nearest creature, item and door, and what their clicks do), <c>--pick-compare N</c>.
 /// Settings: <c>--settings FILE</c> reads a settings file (the flags win over it); <c>--menu-layout FILE</c> a menu layout; <c>--menu-keys FRAME:KEY,...;...</c>
@@ -110,7 +110,6 @@ internal static class WalkLoop
         {
             using var drawing = InterfaceSkin.Attach(backend.PictureDrawing(settings.Display, option, game, assets, width, height), files, option("--skin"), settings.Display);
             Console.WriteLine($"drawing with the {drawing.Name}");
-            var camera = new DebugCamera();
             if (bench)
             {
                 Bench(game, drawing, script, uint.Parse(option("--frames") ?? "300"));
@@ -166,7 +165,7 @@ internal static class WalkLoop
         using var host = new MenuHost(backend, settings, SettingsFile.PathOf(option), size, endWithWalk: true, SettingsFile.ReadLayout(option("--menu-layout")), option("--menu-keys"),
             option("--skin"), plainMenus: true);
         // --clock HHMM: the air drawn at that time of day (a look only: the game's clock is the game's)
-        host.Play(game, host.Drawing(files, game.ModelNames, game.BspNames, int.TryParse(option("--clock"), out var clock) ? clock : null), options);
+        host.Play(game, options, initialFiles: files, clock: int.TryParse(option("--clock"), out var clock) ? clock : null);
         host.Run();
     }
 
@@ -177,6 +176,7 @@ internal static class WalkLoop
         (short X, short Y)? pointer = Environment.GetCommandLineArgs().SkipWhile(a => a != "--pointer").Skip(1).FirstOrDefault()?.Split(',') is { Length: 2 } at
             ? (short.Parse(at[0], System.Globalization.CultureInfo.InvariantCulture), short.Parse(at[1], System.Globalization.CultureInfo.InvariantCulture)) : null;
         var camera = new DebugCamera();
+        var follow = new FollowCamera(mode);
         var combined = FrameHasher.CombinedStart;
         for (uint frame = 0; frame <= last; frame++)
         {
@@ -194,15 +194,19 @@ internal static class WalkLoop
                     continue;
                 }
                 var party = ViewPoint.Of(output.Scene.Camera);
-                if (camera.Mode != mode)
+                if (!follow.Enabled && camera.Mode != mode)
                 {
                     camera.Select(mode, party);
                 }
+                var overlay = models.WithBody(game.LastOverlay, game);
+                var view = follow.Enabled
+                    ? follow.View(output.Scene, overlay, drawing.CameraSpace, default, WalkScript.FrameMs / 1000f, 0, game.SoloPoseFrame)
+                    : camera.View(party, default, 0f, 0f);
                 // --sweep FROM,COUNT,STEP: the frame drawn COUNT times, the view turned by FROM, FROM + STEP, ... 1,024ths of a turn (NAME-nn.png), to see
                 // what moves, steps or pops while the view turns
                 foreach (var (turn, path) in Sweep(png.Path, "--sweep", unswept: true))
                 {
-                    drawing.World(output.Scene, models.WithBody(game.LastOverlay, game), camera.View(party, default, 0f, 0f).Turned(turn), camera.Label, cursor: null);   // the box's member dressed
+                    drawing.World(output.Scene, overlay, view.Turned(turn), camera.Label, cursor: null);   // the box's member dressed
                     Save(drawing, path);
                 }
                 // --tilt FROM,COUNT,STEP[,TURN]: the same with the view tipped up by those 1,024ths, first turned by TURN (NAME-tilt-nn.png)
@@ -210,7 +214,7 @@ internal static class WalkLoop
                     System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var t) ? t : 0f;
                 foreach (var (tilt, path) in Sweep(png.Path, "--tilt", unswept: false))
                 {
-                    drawing.World(output.Scene, models.WithBody(game.LastOverlay, game), camera.View(party, default, 0f, 0f).Turned(tiltTurn).Tilted(tilt), camera.Label, cursor: null);
+                    drawing.World(output.Scene, overlay, view.Turned(tiltTurn).Tilted(tilt), camera.Label, cursor: null);
                     Save(drawing, path);
                 }
                 var eye = output.Scene.Camera.Position;

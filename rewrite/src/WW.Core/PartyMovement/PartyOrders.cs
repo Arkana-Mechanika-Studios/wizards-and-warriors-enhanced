@@ -256,6 +256,7 @@ public sealed class PartyOrders(ObjectWorld world, PartyMotion state, IOrderSeam
     private void Give(int member, OrderType type, uint target)
     {
         state.OrderType[member] = (short)type;
+        state.SwitchKey[member] = 0;
         state.OrderTarget[member] = target;
         state.OrderSpoke[member] = 0;
         AimAt(member);
@@ -405,7 +406,7 @@ public sealed class PartyOrders(ObjectWorld world, PartyMotion state, IOrderSeam
             case OrderType.Take:
             {
                 if (Thing(target) is null) { Clear(member); return; }
-                var reach = X87.Chop(mine + ReachNear + ReachChest);
+                var reach = ObjectReach(member, OrderType.Take, 0);
                 var tool = facts.Spoke == LongToolSpoke && seams.Prop(Index(target)).Number == LongToolProp && facts.ReadyMode == LongToolReady
                     && seams.ItemInSlot(member, facts.ReadyData) == LongToolItem;
                 if (tool)
@@ -418,24 +419,24 @@ public sealed class PartyOrders(ObjectWorld world, PartyMotion state, IOrderSeam
             case OrderType.Chest:
             {
                 if (Thing(target) is not { } chest) { Clear(member); return; }
-                DoOrWalk(member, InTouch(member, target, X87.Chop(mine + chest.ModelRadius + ReachChest), false), OrderDeed.Inspect, target, 0);
+                DoOrWalk(member, InTouch(member, target, ObjectReach(member, type, chest.ModelRadius), false), OrderDeed.Inspect, target, 0);
                 return;
             }
             case OrderType.Switch:
             {
                 if (Thing(target) is not { } lever) { Clear(member); return; }
-                var reach = X87.Chop(AtLeastPropReach(X87.Chop(lever.ModelRadius)) + mine + ReachNear);
+                var reach = ObjectReach(member, type, lever.ModelRadius);
                 if (facts.Spoke == SpecialSwitchSpoke && target == seams.SpecialSwitchTag())
                 {
                     reach = X87.Chop(reach + ReachLong);
                 }
-                DoOrWalk(member, InTouch(member, target, reach, false), OrderDeed.HitSwitch, target, 0);
+                DoOrWalk(member, InTouch(member, target, reach, false), OrderDeed.HitSwitch, target, state.SwitchKey[member]);
                 return;
             }
             case OrderType.Smash or OrderType.Fountain:
             {
                 if (Thing(target) is not { } prop) { Clear(member); return; }
-                var reach = X87.Chop(AtLeastPropReach(X87.Chop(prop.ModelRadius)) + mine + (type == OrderType.Smash ? ReachNear : ReachFountain));
+                var reach = ObjectReach(member, type, prop.ModelRadius);
                 DoOrWalk(member, InTouch(member, target, reach, false), type == OrderType.Smash ? OrderDeed.Smash : OrderDeed.Fountain, target, 0);
                 return;
             }
@@ -509,6 +510,18 @@ public sealed class PartyOrders(ObjectWorld world, PartyMotion state, IOrderSeam
         {
             Clear(member);
         }
+    }
+
+    // Normal reach without a special tool or a scripted extension.
+    internal int ObjectReach(int member, OrderType type, float radius)
+    {
+        var mine = (double)Member(member).ModelRadius;
+        return type switch
+        {
+            OrderType.Take => X87.Chop(mine + ReachNear + ReachChest),
+            OrderType.Chest => X87.Chop(mine + radius + ReachChest),
+            _ => X87.Chop(AtLeastPropReach(X87.Chop(radius)) + mine + (type == OrderType.Fountain ? ReachFountain : ReachNear)),
+        };
     }
 
     private void DoOrWalk(int member, bool there, OrderDeed deed, uint target, int extra)

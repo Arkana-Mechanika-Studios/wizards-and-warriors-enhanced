@@ -79,7 +79,7 @@ internal interface IHostWindow : IDisposable
     /// <summary>Whether the left button went down since the last call.</summary>
     bool TakeClick();
 
-    /// <summary>The debug camera's mode key that went down since the last call, or null.</summary>
+    /// <summary>The camera key that went down since the last call, or null.</summary>
     CameraMode? TakeCameraKey();
 
     /// <summary>The mode hot key that went down since the last call, or <see cref="WalkHotKey.None"/>.</summary>
@@ -102,7 +102,13 @@ internal interface IHostWindow : IDisposable
     /// <summary>The debug camera's keys held now.</summary>
     CameraKeys HeldCameraKeys();
 
-    /// <summary>The keys typed since the last call, as the game's key codes.</summary>
+    /// <summary>Route middle-button drags to the local strategic camera while its world is visible.</summary>
+    void EnableOrbit(bool enabled);
+
+    /// <summary>
+    /// The keys typed since the last call, as the game's key codes: at most a frame's (<see cref="WW.HostApi.TypedKeys.Most"/>), the rest kept for the next
+    /// calls.
+    /// </summary>
     string TakeTyped();
 
     /// <summary>

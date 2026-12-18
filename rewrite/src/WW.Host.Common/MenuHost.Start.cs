@@ -134,7 +134,7 @@ internal sealed partial class MenuHost
             // one backend for this attempt: the launcher's window, then the host's (which disposes it)
             using var backend = newBackend();
             var settings = LauncherHost.Prepare(path, SettingsFile.Read(path), option, arguments, problem, place.Notice,
-                () => backend.OpenLauncher("Wizards & Warriors Enhanced"), backend.ShiftHeld);
+                () => backend.OpenLauncher(ProductVersion.Name), backend.ShiftHeld);
             if (settings is null)
             {
                 return;
@@ -156,7 +156,7 @@ internal sealed partial class MenuHost
                 host = new MenuHost(backend, settings, path, (settings.Display.Width, settings.Display.Height), endWithWalk: false, layout, option("--menu-keys"), option("--skin"),
                     plainMenus: arguments.Contains("--plain-menus"), clickScript: option("--menu-clicks"),
                     playthrough: arguments.Contains("--playthrough") ? int.TryParse(option("--playthrough-members"), out var members) ? members : 6 : 0,
-                    languagePack: option("--language-pack"), packsFolder: option("--packs"))
+                    languagePack: option("--language-pack"), packsFolder: option("--packs"), multiplayerMenu: arguments.Contains("--mp-menu"))
                 {
                     Times = arguments.Contains("--profile") ? new FrameTimes() : null,
                     ReportAt = option("--report-at") is { } at && uint.TryParse(at.TrimStart('t'), out var reportAt) ? (reportAt, at.StartsWith('t')) : null,
@@ -201,7 +201,14 @@ internal sealed partial class MenuHost
         }
         if (option("--menu-pictures") is { } folder)
         {
-            backend.TourPictures(settings, layout, folder, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], gpu: arguments.Contains("--gpu-pictures"));
+            // the settings' look mods drawn too (from --packs DIR when named), so the pictures show what the player sees (v14c)
+            var files = Packs.ModPacks.LookFiles(new DirectoryGameFiles(settings.Paths.GameFolder), settings.Packs, path, option("--packs"),
+                Directory.Exists(settings.Paths.GameFolder));
+            // and the settings' language pack (--language-pack wins), our words in it over the player's translation, as the menus show them (v14e)
+            var language = Languages.LanguageChoice.Load(option("--language-pack") ?? settings.Packs.Language, path, files, Console.WriteLine);
+            var translation = Ui.Translation.Read(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)) ?? "", Ui.Translation.FileName), Console.WriteLine).Texts;
+            backend.TourPictures(settings, files, layout, folder, option("--skin"), option("--save"), option("--tour")?.Split(',') ?? [], gpu: arguments.Contains("--gpu-pictures"),
+                language is null ? null : new TourWords(language, translation.Over(language.OwnWords, language.Said, language.Ours)));
             return true;
         }
         // --launcher-pictures DIR [--launcher-size WIDTHxHEIGHT]: the launcher's pages drawn to PNG files (1280x720 unless sized), without a window

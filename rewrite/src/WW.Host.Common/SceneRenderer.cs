@@ -8,12 +8,15 @@ namespace WW.Host.Common;
 /// <summary>
 /// Draws one <see cref="SceneFrame"/> into a <see cref="Framebuffer"/>: sky colour, terrain chunks near the camera, the buildings placed in the
 /// world, then every object as a textured model posed at the frame it is told (attached objects at their parent's attachment slot), with its sprites (tree crowns, bushes)
-/// as camera-facing squares; the spell effects' sprites; a moved door or lift of a building where the scene puts it. No fog, no shadows, no water or walls: the registered limits of this viewer.
+/// as camera-facing squares; the spell effects' sprites; a moved door or lift of a building where the scene puts it. Water blends over the scene last.
 /// </summary>
 // orig: D6ProcessSpoke_ (d6spoke.c) draw half; Terrain_Draw_, Model_Draw_, Attachment_Draw_
 // the last three (terrain.c, model.c) are what this stands in for
 public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> modelNames, IReadOnlyList<string> bspNames)
 {
+    internal CameraSpace CameraSpace { get; } = new(assets, modelNames, bspNames);
+    internal int? Clock { get; init; }
+
     private const float TerrainDrawTiles = 48f;
     private const float BuildingDrawDistance = 70000f;
     private const int ShadeRows = 32;
@@ -22,19 +25,44 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
     private static readonly SceneMatrix Identity = new(1, 0, 0, 0, 1, 0, 0, 0, 1);
     private readonly int[] _squareIndices = [0, 1, 2, 0, 2, 3];
     private readonly TriangleRasterizer _rasterizer = new();
+    private readonly List<PlacedBatch> _water = [];
+    private MeshBatch? _waveTile;
     private readonly float[] _square = new float[4 * MeshBatch.Stride];
 
     /// <summary>Draws the frame.</summary>
-    public void Render(in SceneFrame scene, Framebuffer target)
+    public void Render(in SceneFrame scene, Framebuffer target) => Render(scene, target, null);
+
+    internal void Render(in SceneFrame scene, Framebuffer target, FollowSubject? subject)
     {
         target.Clear(0, 0, 0);                      // sky colour is not in the scene data yet (scene-files.md)
+        _rasterizer.Room = subject?.Strategy?.Room;
+        _rasterizer.FilterScenery = subject?.Strategy is not null;
         var view = ViewTransform.For(scene.Camera, target.Width, target.Height);
-        DrawTerrain(scene, target, view);
+        if (_rasterizer.Room?.HasBuildingFloor != true)
+        {
+            DrawTerrain(scene, target, view);
+        }
+        _water.Clear();
         foreach (var placement in scene.PlacementSpan)
         {
-            DrawBuilding(placement, scene.Spoke, scene.ModelSpan, scene.Camera.Position, target, view);
+            DrawBuilding(placement, scene, target, view);
         }
-        DrawObjects(scene, target, view);
+        _rasterizer.FilterScenery = false;
+        DrawObjects(scene, target, view, subject);
+        if (_water.Count > 0 || (scene.InteriorBspId < 0 && !scene.Water.TileSpan.IsEmpty))
+        {
+            assets.AdvanceWater(scene.TimeMs);
+            _rasterizer.CurrentPick = ScenePick.None;
+            foreach (var face in _water)
+            {
+                _rasterizer.Draw(target, view, face);
+            }
+            if (scene.InteriorBspId < 0)
+            {
+                DrawWaves(scene, target, view);
+            }
+        }
+        _rasterizer.FinishCeiling(target);
     }
 
     private void DrawTerrain(in SceneFrame scene, Framebuffer target, in ViewTransform view)
@@ -64,12 +92,13 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
     }
 
     // A building's faces at its origin, model by model (each its own pick); a model the scene lists as moved (a door, a lift) is drawn turned and shifted as it says.
-    private void DrawBuilding(SceneBspPlacement placement, int spoke, ReadOnlySpan<SceneBspModel> moved, SceneVec3 eye, Framebuffer target, in ViewTransform view)
+    private void DrawBuilding(SceneBspPlacement placement, in SceneFrame scene, Framebuffer target, in ViewTransform view)
     {
+        var eye = scene.Camera.Position;
         // distance from the eye to the building's ground box (x, z), 0 when the eye is over it
         var dx = Math.Max(Math.Max(placement.MinX - eye.X, eye.X - placement.MaxX), 0f);
         var dz = Math.Max(Math.Max(placement.MinZ - eye.Z, eye.Z - placement.MaxZ), 0f);
-        if (((dx * dx) + (dz * dz)) > BuildingDrawDistance * BuildingDrawDistance
+        if ((placement.BspId != scene.InteriorBspId && dx * dx + dz * dz > BuildingDrawDistance * BuildingDrawDistance)
             || assets.Building(bspNames[placement.BspId]) is not { } building)
         {
             return;
@@ -77,7 +106,7 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
         for (var model = 0; model < building.ModelBatches.Count; model++)
         {
             var (rotation, offset) = (Identity, placement.Origin);
-            foreach (var m in moved)
+            foreach (var m in scene.ModelSpan)
             {
                 if (m.BspId == placement.BspId && m.Model == model)
                 {
@@ -87,24 +116,83 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
             _rasterizer.CurrentPick = ScenePick.BspModel(placement.BspId, model);
             foreach (var batch in building.ModelBatches[model])
             {
-                _rasterizer.Draw(target, view, new PlacedBatch(batch, rotation, offset, 1f));
+                var placed = new PlacedBatch(batch, rotation, offset, 1f);
+                if ((batch.Style & MeshStyle.Translucent) != 0)
+                {
+                    // Draw through the water to the floor and any submerged objects first.
+                    if (scene.InteriorBspId >= 0 || !WaterTiles.InteriorOnly(batch, model, scene.Water, offset))
+                    {
+                        _water.Add(placed);
+                    }
+                }
+                else
+                {
+                    _rasterizer.Draw(target, view, placed);
+                }
             }
         }
         // the faces drawn as terrain, laid with the tiles (in world units)
         _rasterizer.CurrentPick = ScenePick.None;
-        foreach (var batch in assets.Floor(spoke, bspNames[placement.BspId], placement.Origin))
+        foreach (var batch in assets.Floor(scene.Spoke, bspNames[placement.BspId], placement.Origin))
         {
             _rasterizer.Draw(target, view, new PlacedBatch(batch, Identity, new SceneVec3(0, 0, 0), 1f));
         }
     }
 
-    private void DrawObjects(in SceneFrame scene, Framebuffer target, in ViewTransform view)
+    private void DrawWaves(in SceneFrame scene, Framebuffer target, in ViewTransform view)
     {
-        var placed = new Dictionary<SceneObjectId, (SceneMatrix Rotation, SceneVec3 Offset, int ModelId, int Frame)>();
-        foreach (var o in scene.ObjectSpan)
+        var quad = _waveTile ??= WaterTiles.Quad(assets.Water);
+        var tile = new PlacedBatch(quad, Identity, default, 1f);
+        var x = (int)(scene.Camera.Position.X / TerrainMesh.TileSize);
+        var z = (int)(scene.Camera.Position.Z / TerrainMesh.TileSize);
+        var reach = (int)TerrainDrawTiles;
+        for (var row = Math.Max(0, z - reach); row < Math.Min(scene.Water.Height, z + reach); row++)
         {
+            for (var col = Math.Max(0, x - reach); col < Math.Min(scene.Water.Width, x + reach); col++)
+            {
+                if (WaterTiles.Fill(scene.Water, col, row, quad.Vertices))
+                {
+                    WaterTiles.ApplyWaves(quad.Vertices, scene.Atmosphere.WavePhase);
+                    _rasterizer.Draw(target, view, tile);
+                }
+            }
+        }
+    }
+
+    // Draw the local member's ring last on the stone so it stays gold
+    // at a crossing. Then draw all actors over the projections.
+    private void DrawIndoorProjections(in SceneFrame scene, Framebuffer target, in ViewTransform view, FollowSubject? subject)
+    {
+        (SceneObject Body, SceneVec3? Motion)? selected = null;
+        foreach (ref readonly var obj in scene.ObjectSpan)
+        {
+            if (obj.Kind != SceneObjectKind.Creature || (uint)obj.Id.Value >= scene.PartyCount ||
+                subject?.Strategy?.Hides(obj) == true) continue;
+            var member = FollowSubject.ForDrawing(obj, scene.PartyCount, subject, out var local);
+            var motion = assets.MemberMotion(member, scene.PartyCount, modelNames, following: local);
+            if (local) selected = (member, motion);
+            else DrawProjection(scene, member, subject, target, view, motion);
+        }
+        if (selected is { } own) DrawProjection(scene, own.Body, subject, target, view, own.Motion);
+    }
+
+    private void DrawObjects(in SceneFrame scene, Framebuffer target, in ViewTransform view, FollowSubject? subject)
+    {
+        var indoor = subject?.Strategy?.Room?.HasBuildingFloor == true;
+        if (indoor) DrawIndoorProjections(scene, target, view, subject);
+        var placed = new Dictionary<SceneObjectId, (SceneMatrix Rotation, SceneVec3 Offset, int ModelId, int Frame)>();
+        var canopy = subject?.Strategy is { Room: null } focus
+            ? Vector3.Distance(focus.Eye, Gpu.ViewPoint.Of(scene.Camera).Eye) * focus.Amount : 0;
+        foreach (ref readonly var obj in scene.ObjectSpan)
+        {
+            if (subject?.Strategy?.Hides(obj) == true)
+            {
+                continue;
+            }
+            var o = FollowSubject.ForDrawing(obj, scene.PartyCount, subject, out var local);
+            var motion = assets.MemberMotion(o, scene.PartyCount, modelNames, following: local);
             var rotation = o.Orientation;
-            var offset = o.Position;
+            var offset = motion is { } move ? Add(o.Position, Transform(move, rotation)) : o.Position;
             if (!o.Parent.IsNone && placed.TryGetValue(o.Parent, out var parent) && (uint)parent.ModelId < (uint)modelNames.Count
                 && assets.AttachPoint(modelNames[parent.ModelId], o.AttachPoint, parent.Frame) is { } point)
             {
@@ -114,26 +202,44 @@ public sealed class SceneRenderer(SceneAssets assets, IReadOnlyList<string> mode
                 offset = Add(Transform(slot.Offset, parent.Rotation), parent.Offset);
             }
             placed[o.Id] = (rotation, offset, o.ModelId, o.Frame);
-            if (!o.Visible)
+            if (!o.Visible || (uint)o.ModelId >= modelNames.Count)
             {
                 continue;
             }
-            _rasterizer.CurrentPick = ScenePick.Object(o.Id);
+            _rasterizer.CurrentPick = local ? ScenePick.None : ScenePick.Object(o.Id);
+            // The game can lower the eye to the feet at a step. Keep the whole controlled body and its gear.
+            _rasterizer.Room = local ? null : subject?.Strategy?.Room;
             // orig: Part_Draw_ (model.c); the face's row, a negative light its own fixed row (SpriteLight.Level, not faded: per-pixel colouring)
             var light = SpriteLight.Level(o.Light, o.PointLight, o.FullyLit, 0f, 0f, 0f, perPixel: true, held: scene.Atmosphere.SpriteLightHeld);
             var brightness = (light + 1) / (float)ShadeRows;
-            foreach (var batch in assets.PosedModel(modelNames[o.ModelId], o.Frame, o.TexturePhases, o.HiddenGroups, keep: true))
+            _rasterizer.TreeDepth = o.IsTree ? canopy : 0;
+            foreach (var batch in assets.PosedModel(modelNames[o.ModelId], o.Frame, o.TexturePhases, o.HiddenGroups, keep: true, member: motion.HasValue))
             {
                 _rasterizer.Draw(target, view, new PlacedBatch(batch, rotation, offset, brightness));
             }
+            _rasterizer.CutCanopy = _rasterizer.TreeDepth > 0;
             foreach (var sprite in assets.PosedSprites(modelNames[o.ModelId], o.Frame, o.TexturePhases, o.HiddenGroups, apart: true))
             {
                 DrawSprite(sprite, rotation, offset, o.Light + o.PointLight, o.FullyLit, scene.Atmosphere, target, view);
             }
             DrawCrown(o, rotation, offset, scene, target, view);
+            // A sequoia also draws a separate upright sprite. It needs
+            // the same filtering but keeps its original click mask.
+            _rasterizer.CutCanopy = false;
             DrawFloated(o, rotation, offset, scene, target, view);
+            _rasterizer.TreeDepth = 0;
+            _rasterizer.Room = subject?.Strategy?.Room;
+            if (subject.HasValue && !indoor) DrawProjection(scene, o, subject, target, view, motion);
         }
         DrawEffectSprites(scene, target, view);
+    }
+
+    private void DrawProjection(in SceneFrame scene, in SceneObject body, FollowSubject? subject,
+        Framebuffer target, in ViewTransform view, SceneVec3? motion)
+    {
+        if (CameraSpace.Shadow(scene, body, motion, Clock, subject) is not { } shadow) return;
+        _rasterizer.CurrentPick = ScenePick.None;
+        _rasterizer.Draw(target, view, new PlacedBatch(shadow, Identity, body.Position, 1f));
     }
 
     // A tree standing on a drawn tile (its light negative: RenderTile_ lights it from its tile) adds its model's crown, moved towards the eye and left out when too

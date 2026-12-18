@@ -64,16 +64,17 @@ public sealed class TurnOrder
     /// <param name="steered">The steered member (<c>gPCaop</c>).</param>
     /// <param name="count">The party's size (<c>gPartyN</c>).</param>
     /// <param name="creatures">The creature table (the members' records are its first slots).</param>
+    /// <param name="local">Whether a member is the local player's (a session's seat steers only its own); null: every member is (single play).</param>
     // orig: NextPCAOPNextOrder_ (d6spoke.c); as the original behaves; its call of SetPCAOP_ on the member found is the caller's
     // C: the member's player must be the local one (pc +0): single play's members are all the local player's; no test of the creature's kind
-    public int NextToSteer(int steered, int count, CreatureTable creatures)
+    public int NextToSteer(int steered, int count, CreatureTable creatures, Func<int, bool>? local = null)
     {
         for (var i = 0; i < count; i++)
         {
             var m = Next[i];
             var c = creatures[m];
             if (c.InUse != 0 && c.DeathState == 0 && c.Afflictions[Affliction.Charmed] == 0 && c.Afflictions[Affliction.Insane] == 0
-                && (c.Action is 0 or CreatureAction.Walking) && m != steered)
+                && (c.Action is 0 or CreatureAction.Walking) && m != steered && (local?.Invoke(m) ?? true))
             {
                 return m;
             }
@@ -92,13 +93,14 @@ public sealed class TurnOrder
     /// <param name="ramping">The fight ramps (<c>gMonstersRamping</c>).</param>
     /// <param name="motion">The party's motion state: its jump clock (<c>gAutoJumpClock</c>).</param>
     /// <param name="steer">Steers a member (<c>SetPCAOP_</c>) and answers the member steered then.</param>
+    /// <param name="local">Whether a member is the local player's (<see cref="NextToSteer"/>); null: every member is.</param>
     // orig: PassPCTurn_ (d6spoke.c); as the original behaves, single play's path (it clears gPCPassFlag first: the caller's); tests: WW.FunctionTests
     // C: a wait of 0xFFFFFFF0 or more does not count (the search starts there, unsigned)
-    public void Pass(int steered, IReadOnlyList<int> party, CreatureTable creatures, bool ramping, PartyMotion motion, Func<int, int> steer)
+    public void Pass(int steered, IReadOnlyList<int> party, CreatureTable creatures, bool ramping, PartyMotion motion, Func<int, int> steer, Func<int, bool>? local = null)
     {
         if (creatures[steered].Action is CreatureAction.Ready or CreatureAction.Walking)
         {
-            var next = NextToSteer(steered, party.Count, creatures);
+            var next = NextToSteer(steered, party.Count, creatures, local);
             if (next >= 0 && steer(next) != steered)
             {
                 return;

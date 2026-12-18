@@ -23,6 +23,7 @@ public sealed class ArchitectureRulesTests
     private const string Localization = "WW.Localization";
     private const string WorkshopText = "WW.Workshop.Text";
     private const string Workshop = "WW.Workshop";
+    private const string Net = "WW.Net";
 
     /// <summary>The game and its interface: nothing here knows a host, a device or the file system.</summary>
     private static readonly string[] Pure = [HostApi, Core, Content, Runner, PixelFont];
@@ -36,9 +37,10 @@ public sealed class ArchitectureRulesTests
         [Content] = [Core],
         [Runner] = [HostApi, Core, Content],
         [Recording] = [HostApi, Runner, Core], // the input recording of a problem report: locks, compression and JSON, so not in the pure layers; only hosts use it; Core for the inspect box's facts (InspectFacts reads the world's records, read only)
-        [Headless] = [HostApi, Runner, Recording, Common], // hosts see only the host interface, the runner and the recording; Common for the files a game folder and its packs give (a report's replay reads the mods as the game does)
+        [Net] = [HostApi, Runner], // the multiplayer's network: sockets and threads (LiteNetLib); the frames and the seats it sends are the runner's; only the hosts reference it, and only a session's options reach it
+        [Headless] = [HostApi, Runner, Recording, Common, Net], // hosts see only the host interface, the runner and the recording; Common for the files a game folder and its packs give (a report's replay reads the mods as the game does)
         [Localization] = [], // the language packs' texts (Fluent through Linguini, the draw side's overlay): no layer of the game's logic references it, so a pack changes only what is drawn
-        [Common] = [HostApi, Runner, Recording, Launcher, PixelFont, Localization], // what every host shares: the interface, the software renderer, settings, report and log; no window library
+        [Common] = [HostApi, Runner, Recording, Launcher, PixelFont, Localization, Net], // what every host shares: the interface, the software renderer, settings, report and log; no window library
         [Sdl] = [HostApi, Runner, Recording, Common, Launcher, PixelFont],
         [Launcher] = [Runner], // the launcher knows the settings (WW.Runner) and nothing of a window, a device or the game's files
         [WorkshopText] = [Runner, Common, Localization], // the Workshop's text editor without its window: a pack's texts over the game's English, the program's check and drawing
@@ -100,6 +102,25 @@ public sealed class ArchitectureRulesTests
             Assert.DoesNotContain(WorkshopText, References(name));
         }
         Assert.DoesNotContain(Workshop, References(WorkshopText));
+    }
+
+    /// <summary>
+    /// Single play never loads the network: in the hosts only the session's own types use a type of <c>WW.Net</c> or of
+    /// LiteNetLib (the command line's <c>MultiplayerHost</c>, the player's window <c>NetPlay</c>, the menus' <c>NetMenus</c>), and no signature another type calls names one, so the
+    /// runtime loads them only when a session's option runs.
+    /// </summary>
+    [Fact]
+    public void OnlyASessionsTypesUseTheNetwork()
+    {
+        string[] sessionTypes = ["WW.Host.Headless.MultiplayerHost", "WW.Host.Common.NetMenus", "WW.Host.Common.NetPlay"];
+        var users = new[] { Headless, Common, Sdl }
+            .SelectMany(Dependencies.Uses)
+            .Where(u => u.Target.Assembly.GetName().Name is Net or "LiteNetLib")
+            .Select(u => Dependencies.Outermost(u.Owner).FullName!)
+            .Distinct()
+            .Order()
+            .ToArray();
+        Assert.Equal(sessionTypes.Order(), users);
     }
 
     /// <summary>Platform and host types stay out of the pure layers: only the allowed framework assemblies are referenced.</summary>

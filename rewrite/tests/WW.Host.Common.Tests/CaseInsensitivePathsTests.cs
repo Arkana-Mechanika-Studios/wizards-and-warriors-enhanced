@@ -152,7 +152,7 @@ public sealed class CaseInsensitivePathsTests
         {
             var saves = new DirectorySaveFolder(Path.Combine(folder, "save"), Path.Combine(folder, "work"), CaseSensitive(folder));
             Assert.Equal([7], saves.Read(3));
-            Assert.Equal(3, saves.Newest());
+            Assert.Equal(3, WW.Runner.Flow.PlayerFolders.Newest(saves));
             saves.Write(3, [8, 9]);
             Assert.Equal([8, 9], File.ReadAllBytes(Path.Combine(folder, "SAVE", "GAME03.SAV")));
             Assert.Equal(new[] { "GAME03.SAV" }, Directory.GetFiles(Path.Combine(folder, "SAVE")).Select(f => Path.GetFileName(f)).ToArray());

@@ -489,7 +489,7 @@ public sealed partial class WorldValues(WalkWorld world, StartingGame start, Fun
     }
 
     // an item kind's name, as the sheet names it (WalkSheet)
-    private string NameOf(int kind) => start.Texts?.KindNames is { } names && kind < names.Count ? names[kind] : "";
+    private string NameOf(int kind) => start.Texts?.KindNames is { } names && (uint)kind < (uint)names.Count ? names[kind] : "";
 
     private ItemKind? Kind(int id) => (uint)id < (uint)start.ItemKinds.Count ? start.ItemKinds[id] : null;
 

@@ -18,6 +18,10 @@ internal static class OwnTexts
     public static IEnumerable<(string Key, string English)> English() =>
         MenuTexts.EnglishTable.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => (MenuTexts.PackKey(p.Key), p.Value));
 
+    /// <summary>The translator's note of a text of ours by its pack key (where it shows, its arguments: <see cref="MenuTexts.NoteTable"/>), or null.</summary>
+    public static string? Note(string packKey) =>
+        packKey.StartsWith(MenuTexts.PackPrefix, StringComparison.Ordinal) ? MenuTexts.NoteTable.GetValueOrDefault(packKey[MenuTexts.PackPrefix.Length..]) : null;
+
     /// <summary>
     /// The ones the draw side recognises by their English (<see cref="TextOverlay"/>: a text of ours drawn in English is put in the pack's words where it is
     /// drawn, and is not a text no key reached): every one but the key names and the texts of fewer than two letters (a drawn "A", "1" or "&lt;" is not taken
@@ -60,7 +64,8 @@ internal static class OwnTexts
             report($"text: the language pack {pack.Path} is not used: {why ?? "it is not a language pack"}");
             return null;
         }
-        var texts = LanguagePack.Load(language, manifest.Name, files.Files.Select(f => (f, (Func<string>)(() => Encoding.UTF8.GetString(files.Read(f))))));
+        var texts = LanguagePack.Load(language, manifest.Name, files.Files.Select(f => (f, (Func<string>)(() => Encoding.UTF8.GetString(files.Read(f))))),
+            manifest.Capabilities.Contains("text"));
         foreach (var problem in texts.Problems)
         {
             report($"text: {manifest.Id}: {problem}");
@@ -73,5 +78,5 @@ internal static class OwnTexts
     /// translator of our words starts from. A test keeps the file in the repository equal to it.
     /// </summary>
     public static string Ftl() =>
-        TranslatorTemplate.Files(English(), "en", "English", ProductVersion.Text)[LanguagePack.TextFolder("en") + TranslatorTemplate.OwnFile];
+        TranslatorTemplate.Files(English(), "en", "English", ProductVersion.Text, notes: Note)[LanguagePack.TextFolder("en") + TranslatorTemplate.OwnFile];
 }

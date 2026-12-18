@@ -22,7 +22,7 @@ internal static class TourProfile
     public static unsafe void Run(GameSettings settings, MenuLayout layout, string? skinFile, string? worldSave, string[] groups, int framesEach, string? csv, string[] only)
     {
         var display = settings.Display;
-        using var window = new SdlWindow("Wizards & Warriors: profile", display.Width, display.Height, forGpu: true, display.Fullscreen);
+        using var window = new SdlWindow($"{ProductVersion.Name}: profile", display.Width, display.Height, forGpu: true, display.Fullscreen);
         using var gpu = GpuDevice.TryCreate(window.Handle, display.Msaa, display.Vsync, out var why) ?? throw new InvalidOperationException("no GPU device: " + why);
         var files = new DirectoryGameFiles(settings.Paths.GameFolder);
         window.SystemCursor(false);
@@ -34,7 +34,7 @@ internal static class TourProfile
         var times = new FrameTimes();
         var clock = new FrameClock(FrameClock.RefreshMs(window.RefreshRate, drawing.WaitsForRefresh));
         var lines = new List<string> { FrameTimes.SummaryHeader };
-        foreach (var start in TourPictures.Stops(settings, layout, worldSave, groups).Where(s => only.Length == 0 || only.Contains(s.Name)))
+        foreach (var start in TourPictures.Stops(settings, files, layout, worldSave, groups).Where(s => only.Length == 0 || only.Contains(s.Name)))
         {
             var from = times.Frames.Count;
             var stop = start;

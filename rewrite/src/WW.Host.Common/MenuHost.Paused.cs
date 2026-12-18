@@ -119,6 +119,20 @@ internal sealed partial class MenuHost
         Enter(Mode.Settings);
     }
 
+    // the pointer moved over the settings: the row under it gives the line under the rows its explanation (a row's label, value or step buttons)
+    private void HoverSettings((int X, int Y) pointer)
+    {
+        if (_settingsPointer == pointer)
+        {
+            return;
+        }
+        _settingsPointer = pointer;
+        var (command, argument) = _frames.Pick(pointer.X, pointer.Y);
+        _settingsMenu!.Hover(command is MenuCommand.Row or MenuCommand.Increase or MenuCommand.Decrease ? argument : null);
+    }
+
+    private (int X, int Y)? _settingsPointer;
+
     // the settings close (Back, Escape or their key again): the screen under them is drawn again as it was, and its mode goes on where it stopped (the walk's
     // clock and the screens' turn clock restarted, so the time they were open does not count)
     private void CloseSettings()
@@ -168,16 +182,22 @@ internal sealed partial class MenuHost
     }
 
     // a menu of ours over the paused picture (dimmed under it), or alone where nothing was paused (the plain main menu)
-    private void ShowMenu(in ScreenFrame frame, string name)
+    private void ShowMenu(in ScreenFrame frame, string name, IReadOnlyDictionary<string, string>? tips = null)
     {
         if (_pausedUnder is null)
         {
             Show(_session?.Drawing ?? _menuDrawing, frame, name, _window.MousePixel);
             return;
         }
-        var (shown, skin, cursor) = (frame, _pausedUnder.Drawing.Skin, _window.MousePixel);
-        _menuLayer = skin is null ? canvas => ScreenPainter.Paint(shown, canvas) : canvas => skin.MenuOver(shown, canvas, cursor);
+        _menuLayer = MenuLayer(_pausedUnder.Drawing.Skin, frame, tips);
         DrawUnder(_menuLayer);
+    }
+
+    // a menu's layer over a picture: the skin's menu over it, dimmed (with the menu's tooltips, R6), or the plain painter's
+    private Action<ICanvas> MenuLayer(Ui.SkinPainter? skin, ScreenFrame shown, IReadOnlyDictionary<string, string>? tips)
+    {
+        var (cursor, values) = (_window.MousePixel, tips is { Count: > 0 } ? TipValues(tips) : null);
+        return skin is null ? canvas => ScreenPainter.Paint(shown, canvas) : canvas => skin.MenuOver(shown, canvas, cursor, values);
     }
 
     // the paused picture drawn again with a layer over it (the walk keeps its pick for its next frame), the pointer off it

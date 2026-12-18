@@ -21,7 +21,7 @@ public readonly unsafe struct SceneFrame(
     public int InteriorBspId { get; } = interiorBspId;
 
     /// <summary>The viewer.</summary>
-    public SceneCamera Camera { get; } = camera;
+    public SceneCamera Camera { get; init; } = camera;
 
     /// <summary>Sky, fog and time of day.</summary>
     public SceneAtmosphere Atmosphere { get; } = atmosphere;
@@ -46,6 +46,15 @@ public readonly unsafe struct SceneFrame(
 
     /// <summary>The moved BSP models as a span (valid until the next frame is produced).</summary>
     public ReadOnlySpan<SceneBspModel> ModelSpan => Models == null ? default : new ReadOnlySpan<SceneBspModel>(Models, ModelCount);
+
+    /// <summary>Nearby doors and lifts with a known means of passage.</summary>
+    public ScenePassage* Passages { get; init; }
+
+    /// <summary>Number of entries in the passage list.</summary>
+    public int PassageCount { get; init; }
+
+    /// <summary>Passages in the displayed frame. Valid until the next update.</summary>
+    public ReadOnlySpan<ScenePassage> PassageSpan => new(Passages, PassageCount);
 
     /// <summary>The objects as a span (valid until the next frame is produced).</summary>
     public ReadOnlySpan<SceneObject> ObjectSpan => Objects == null ? default : new ReadOnlySpan<SceneObject>(Objects, ObjectCount);

@@ -41,7 +41,10 @@ public sealed class WorkshopSettingsTests : IDisposable
         Assert.Equal(Path.Combine(AppContext.BaseDirectory, "settings.json"), file);
         Assert.Null(notice);
         Assert.True(WorkshopSettings.FolderWritable(_packs.Folder("probe")));
-        Assert.False(WorkshopSettings.FolderWritable(Path.Combine(Path.GetTempPath(), "ww-no-such", "nul:")));
+
+        var existingFile = _packs.Folder("occupied");
+        File.WriteAllText(existingFile, "");
+        Assert.False(WorkshopSettings.FolderWritable(existingFile));
     }
 
     [Fact]

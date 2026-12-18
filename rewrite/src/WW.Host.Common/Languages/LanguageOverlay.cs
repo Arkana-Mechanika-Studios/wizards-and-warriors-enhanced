@@ -48,8 +48,17 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
     /// </summary>
     public IReadOnlyDictionary<string, Func<byte[]>> Pictures { get; init; } = new Dictionary<string, Func<byte[]>>();
 
+    /// <summary>The pack's subtitles and movies (its <c>subtitles/</c> and <c>movies/</c>). None: the game's movies, no subtitles.</summary>
+    public PackMovies Movies { get; init; } = PackMovies.None;
+
     /// <summary>The game files <paramref name="files"/> as the drawing reads them with this pack: its pictures laid over theirs (themselves when it has none).</summary>
     public IGameFiles Over(IGameFiles files) => Pictures.Count == 0 ? files : files.WithPictures(Pictures);
+
+    /// <summary>
+    /// The pack's words for a line of the game's English (<see cref="TextOverlay.Try"/>), or null: for a screen that cuts or fills a game's text
+    /// before drawing it, so the drawing's overlay would no longer know it (the multiplayer's, v18a).
+    /// </summary>
+    public string? GameWords(string english) => Overlay.Try(english);
 
     /// <summary>The talk's typed keywords in the pack's words (<see cref="Typed"/>): the host's line, given to the game in English.</summary>
     public TalkTyping Talk { get; init; } = new(TypedWords.None);
@@ -70,6 +79,19 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
     public void Said(string text)
     {
         if (_said.Count < MostSaid && _said.Add(text))
+        {
+            Overlay.Drawn(text);
+        }
+    }
+
+    /// <summary>
+    /// A text of ours in English where the pack has no words for it (<see cref="Runner.Menus.MenuTexts.Kept"/>): drawn as it is, never as the original behaves against the
+    /// game's texts (a pattern's or a part's), unless it is a game's whole text as it is (the game's own "OK" elsewhere keeps its translation).
+    /// </summary>
+    // new: v18a (a refusal's line of ours, untranslated, showed "the host" and a pack's "plays")
+    public void Ours(string text)
+    {
+        if (_said.Count < MostSaid && !Overlay.IsWholeEnglish(text) && _said.Add(text))
         {
             Overlay.Drawn(text);
         }
@@ -162,6 +184,7 @@ internal sealed record LanguageOverlay(Pack Pack, LanguagePack Texts, TextOverla
             Tooltips = TooltipKeys.Translated(texts.Localizer),
             OwnWords = OwnTexts.Translated(texts.Localizer),
             Pictures = manifest.Capabilities.Contains("textures") ? ReadPictures(packFiles, report) : new Dictionary<string, Func<byte[]>>(),
+            Movies = PackMovies.Read(packFiles, manifest, report),
         };
     }
 

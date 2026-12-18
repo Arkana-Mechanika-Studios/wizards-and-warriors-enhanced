@@ -6,28 +6,28 @@ detail is in [LOCALISATION.md](LOCALISATION.md).
 ## What you need
 
 * **Wizards & Warriors itself**, the English version. Your translation is built on your own copy of the game: the
-  English comes from it, and nothing of the game comes with Enhanced.
-* **Wizards & Warriors Enhanced, 1.1 or later.** It plays your translation.
-* **The W&W Workshop** (below), or **a text editor** that saves UTF-8, such as Notepad, Notepad++ or VS Code.
+  English comes from it, and nothing of the game comes with Deep7.
+* **Deep7.** It plays your translation.
+* **The Deep7 Workshop** (below), or **a text editor** that saves UTF-8, such as Notepad, Notepad++ or VS Code.
 
-The W&W Workshop is the translators' editor: it shows the English beside your words, draws each text as the game draws
+The Deep7 Workshop is the translators' editor: it shows the English beside your words, draws each text as the game draws
 it, checks the pack and plays it in the game. You can also write a pack by hand in plain text files (steps 1 to 6 below);
 both make the same pack, and you can switch between them at any time.
 
-## The W&W Workshop
+## The Deep7 Workshop
 
 The Workshop's page, with pictures of what it does, is WORKSHOP.md, in the [docs folder of the project's page](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/tree/main/docs).
 
-The Workshop is a download of its own, beside the game's: `WizardsAndWarriorsEnhanced-Workshop-<version>-win-x64.zip`
-(or `-linux-x64.tar.gz`). Unzip it into Enhanced's folder, so that the `Workshop` folder lies beside
-`WizardsAndWarriorsEnhanced.exe`, and start `Workshop\WizardsAndWarriorsWorkshop`. It needs Enhanced 1.1 or later.
+The Workshop is a download of its own, beside the game's: `Deep7-Workshop-<version>-win-x64.zip`
+(or `-linux-x64.tar.gz`). Unzip it into Deep7's folder, so that the `Workshop` folder lies beside
+`WizardsAndWarriorsEnhanced.exe`, and start `Workshop\WizardsAndWarriorsWorkshop`. It needs Deep7 or Wizards & Warriors Enhanced 1.1 or later.
 
 **The start page** lists your packs (those in `packs\languages\` and those you opened lately) and the sample shelf.
 Each pack is a row: its language, its name and folder, how many of the game's texts it translates ("N of M"), and when it
 was changed or last opened; click it to open it, or press Enter to open the last one. *Filter packs* narrows the list.
 *New pack* (Ctrl+N) asks for the language, the name players see and your name, and makes the pack in `packs\languages\`, where the
 game finds it. *Open folder…* (Ctrl+O) opens a pack kept anywhere else. The Workshop finds your game as the launcher does;
-*… › Game folder* chooses another. Without a game folder it shows Enhanced's own words only: a notice at the top of the
+*… › Game folder* chooses another. Without a game folder it shows Deep7's own words only: a notice at the top of the
 start page and of the editor says so, and its *Choose the game folder…* button (the same as *… › Game folder…*) reads the
 open pack again with the game's texts.
 
@@ -42,13 +42,13 @@ shares them. Only when that folder cannot be written (a copy under Program Files
 start page says so. The start page lists the packs in the game's `packs\languages` and the ones you opened from elsewhere; those carry
 a note ("opened from elsewhere"), and a right-click on one offers *Remove from list* (the pack's files stay where they are).
 
-**The sample shelf** holds three small packs (German, French, Russian) of Enhanced's own words: the main menu, the pause
+**The sample shelf** holds three small packs (German, French, Russian) of Deep7's own words: the main menu, the pause
 menu and the settings' pages. *Play* starts the game with one; *Start from this sample* copies it into `packs\languages\` as your
 own pack. The samples hold none of the game's texts: those come from your own copy of the game.
 
 **The editor.** The left column lists the texts by part: *Game texts* (the string table, the narration, the members' lines,
 the lexicon), *NPCs* (each person's lines and keywords, under the first words they say), *Guildmasters* (each under their
-name), *Names* (items, monsters, people, props), *Our words* (Enhanced's menus, settings, launcher and tooltips) and
+name), *Names* (items, monsters, people, props), *Our words* (Deep7's menus, settings, launcher and tooltips) and
 *Screens* (the texts by the screen they were seen on). Each section's heading folds and unfolds it and says how many of
 its texts are done; the editor opens with only the current text's section unfolded, so every heading shows. Each group
 says how many of its texts are done. While you search, each heading also says how many texts it holds that the search
@@ -104,15 +104,49 @@ folder, so players need not build them; without it each player builds them from 
 letters the game's fonts lack offers *Build a matching font* as it is made. Greek and Cyrillic are always drawn in HD
 text, and Chinese, Japanese and Korean cannot be built either: the Workshop says so, and offers no font (step 5).
 
+## New in 1.2.0 for translators
+
+1.2.0 adds multiplayer and movie subtitles. A pack made for 1.1 keeps working: what it does not translate shows in
+English. This is what is new to translate:
+
+* **154 multiplayer texts** (`ww:mp.`) cover the wizard, room, chat, session menus,
+  player list, shared saves, inn stays and key recovery. Keep the filename pattern
+  `rescue-...-{ $arg0 }.txt` intact. The argument is the public check shown in the lobby.
+* **Two camera warnings** (`ww:menus.notice.followCamera` and `ww:menus.notice.strategicCamera`)
+  must fit on one line. Keep the experimental warning and the F7 shortcut in both.
+* **Two settings texts** describe Movie subtitles on the Display page
+  (`ww:settings.row.subtitles.name` and `.help`). Two request box tooltips use
+  `ww:tooltip/Request/Left#1` and `ww:tooltip/Request/Right#1`.
+
+* **43 of the game's own strings that 1.2.0 shows for the first time:** the multiplayer screens' titles, help texts,
+  notices and options (`str:5021` to `str:6112`), the player list's title (`str:8512` "Current Players"), and the
+  experience line "... Earns N Exp" (`str:3513`). A
+  keyboard-coded translation converted from the original game often has them already.
+* **Two pictures with words:** the "Multiplayer" lettering over the multiplayer screens (`MPC.BMP`, as
+  `textures/mpc.png`) and the game room's "Not Ready" (`NOTREADY.BMP`, as `textures/notready.png`). See "Translated
+  pictures".
+* **Movie subtitles** for the intro and the two spoken endings. The Workshop, or `--subtitle-template`, writes a timing
+  template for each one: the cue times, no words. See "Subtitles and videos".
+
+**In the Workshop.** Open a pack made for an older version, and its row on the start page says how many texts are new
+since then ("71 new since 1.1"). Its editor shows a first section, *New since 1.1*: the new texts by group
+(Multiplayer, Subtitles, the string table). The filter **New** lists them too, and each one is marked *new in 1.2.0*. The
+bar's **Pictures** and **Subtitles** buttons open the pictures and the movies (below). The version a pack was made for
+is the `"base"` in its `pack.json`. Once every new text has your words, the next save sets it to the current version
+and the marks go away. A pack with no `"base"` counts as made for 1.1.
+
+By hand: `--translator-template` writes the new texts with the others; their comments name the place, and the keys
+above are the list.
+
 ## 1. Write the template
 
-Open a terminal in Enhanced's folder and run:
+Open a terminal in Deep7's folder and run:
 
 ```
 WizardsAndWarriorsEnhanced --translator-template packs\languages\de
 ```
 
-Enhanced finds the game where the launcher found it; `--game DIR` names another folder. This makes a pack of the game's
+Deep7 finds the game where the launcher found it; `--game DIR` names another folder. This makes a pack of the game's
 English in `packs\languages\de`:
 
 * `pack.json`;
@@ -140,7 +174,7 @@ Open the `.ftl` files and change the words after each `=`. Keep these as they ar
 A text you have not translated (or deleted) stays English, so you can translate a little at a time. Start with
 `strings.ftl` (the menus and the requests) and `names.ftl`.
 
-`ww.ftl` holds Enhanced's own words: its menus, settings, launcher, key names and notices. Its comment names the key;
+`ww.ftl` holds Deep7's own words: its menus, settings, launcher, key names and notices. Its comment names the key;
 `{ $arg0 }` is a value put in, as above. These words are ours, so you can share their translation freely. A key's name
 you leave out (`ww-keys-key-f1 = F1`) keeps its name. The options book's key list has its own key names in the
 original's style (`ww-book-key-keypad-8 = NUMPAD8`).
@@ -214,13 +248,54 @@ load and save screens' titles, the Yes, No and OK buttons, and others. Your pack
 the picture under `textures/`, named by the game's file without its ending (`textures/config/cfg_gfx.png` for
 `config/cfg_gfx.bmp`). It is drawn in place of the game's while your pack is the chosen language, also over a mod's
 picture of that name. Start from the game's own picture so it keeps its size and its see-through parts, and check the
-pack (step 4): it reads every picture. LOCALISATION.md, "Translated pictures", says more.
+pack (step 4): it reads every picture. In the Workshop, **Pictures** lists every picture with words that the game
+shows, with where it shows. *Start from the game's picture* writes your game's own one into the pack, ready to paint
+over. 1.2.0 adds two of them: the "Multiplayer" lettering (`textures/mpc.png`) and "Not Ready" (`textures/notready.png`). LOCALISATION.md, "Translated pictures", says more.
+
+## Subtitles and videos
+
+Your pack can put subtitles over the game's movies, and carry movies of its own.
+
+**Subtitles.** Write one SubRip file (`.srt`, UTF-8) per movie into the pack's `subtitles\` folder: `intro.srt` for the
+intro, `ending1.srt` and `ending2.srt` for the two narrated endings (`ending3.srt` if you want lines over the silent
+third). Each cue is a number, a times line, its lines and a blank line:
+
+```
+1
+00:00:04,200 --> 00:00:07,500
+A lantern burns in the dark hall,
+and the night is long.
+```
+
+**The timing template.** You do not have to time the cues yourself. In the Workshop, **Subtitles** › *Start from the
+timing template* writes `subtitles/intro.srt` (or `ending1.srt`, `ending2.srt`). It holds one cue per spoken phrase,
+with its times read from your own game's movie, and **no words**. Write each cue's words as you hear the narration. The
+▶ beside a cue saves, then plays the movie in the game from that cue with your subtitles. Without the Workshop,
+`WizardsAndWarriorsEnhanced --subtitle-template intro subtitles\intro.srt --game YOUR-GAME-FOLDER` writes the same
+file. A cue you leave empty shows nothing, and the check warns about it: delete it, or move its times in a subtitle
+editor if a phrase is split in the wrong place.
+
+Or time the lines in Subtitle Edit, Aegisub or VLC while the movie plays (the game's movies are `movie\intro.bik` and
+`movie\book.bik` in your game folder; the endings are `book.bik`'s sound tracks 0 and 1), and save as SubRip. Then see
+them in the game: `WizardsAndWarriorsEnhanced --play-movie intro --language-pack YOUR-PACK-FOLDER` plays the intro with
+your subtitles (`--from 1:05` starts there; any key ends it), and `--shot-at 1:05 shot.png` writes the picture at that
+time instead. The lines are drawn in HD text over a dark band at the foot of the picture; keep a cue to one or two lines.
+The game's English is the narration you hear, so a translation of it, or an English transcript, is the game's text:
+share such a pack only with players who own the game.
+
+**Videos.** A dubbed movie goes into the pack's `movies\` folder under the game's name: `movies\intro.bik`, or
+`movies\book.bik` for the endings (its sound track 0 is the first ending's, track 1 the second's). It must be a Bink 1
+movie of revision `i`, as the game's are; the check names any other kind. A pack with an intro is about 100 MB: share
+the videos as a second zip that unzips into the same folder, and zip `.bik` files without compression.
+
+Check the pack (step 4): it reads every subtitle file and decodes every frame of each movie. LOCALISATION.md, "Subtitles
+and videos", says more.
 
 ## Converting an old keyboard-coded translation
 
 Some old translations of the original game kept its English letter codes and redrew its fonts instead: the Russian one
 writes "а" as `f`, "Г" as `U` and so on (the keys of a Russian keyboard), and its fonts draw the glyph of `f` as "а".
-Enhanced reads real letters, so such a translation shows as Latin gibberish. The converter turns it into a language pack:
+Deep7 reads real letters, so such a translation shows as Latin gibberish. The converter turns it into a language pack:
 
 ```
 WizardsAndWarriorsEnhanced --convert-keyboard-translation C:\old-translation --letters letters.txt --out packs\languages\ru
@@ -241,7 +316,7 @@ WizardsAndWarriorsEnhanced --convert-keyboard-translation C:\old-translation --l
   wrong, correct it and convert again with `--letters`.
 * **`--language`** gives the pack's language (`ru` unless you say otherwise).
 
-The pack holds every text the translation changed, in real letters under Enhanced's keys, and the keywords as words
+The pack holds every text the translation changed, in real letters under Deep7's keys, and the keywords as words
 the player types. It has no pixel fonts: its letters are drawn in HD text (Cyrillic and Greek always are), as the
 command and `CONVERTED.txt` say. The translation's redrawn fonts are read only to guess the letters a table leaves out.
 A text the translation left in English stays out, so it shows the game's English. A letter code written right between two digits, as the `x` of a size

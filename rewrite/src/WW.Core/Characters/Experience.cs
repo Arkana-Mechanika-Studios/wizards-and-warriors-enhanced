@@ -63,20 +63,24 @@ public sealed class Experience(CreatureTable table, Party party, KillBook book, 
     {
         for (var n = 0; n < Party.Size; n++)
         {
-            var owed = book.ExperienceOwed[n];
-            if (owed == 0)
-            {
-                continue;
-            }
-            var c = table[n];
-            if (c.InUse != 0 && c.DeathState == 0)
-            {
-                var member = party[n]!;
-                member.Experience += owed;
-                book.PanelStale[n] = true;
-                Tell(n, owed);
-            }
-            book.ExperienceOwed[n] = 0;
+            Award(n);
+        }
+    }
+
+    /// <summary>Settle one member's share, including when a player leaves before the next frame.</summary>
+    public void Award(int member)
+    {
+        var owed = book.ExperienceOwed[member];
+        if (owed == 0)
+        {
+            return;
+        }
+        book.ExperienceOwed[member] = 0;
+        if (table[member] is { InUse: not 0, DeathState: DeathStates.Alive })
+        {
+            party[member]!.Experience += owed;
+            book.PanelStale[member] = true;
+            Tell(member, owed);
         }
     }
 

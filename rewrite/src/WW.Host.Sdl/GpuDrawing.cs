@@ -1,4 +1,3 @@
-using WW.Fonts;
 using WW.Host.Sdl.Gpu;
 using WW.HostApi;
 using WW.Runner.Assets;
@@ -37,6 +36,11 @@ internal sealed class GpuDrawing : IWalkDrawing
 
     /// <inheritdoc />
     public bool DrawsDebugViews => true;
+
+    /// <inheritdoc />
+    public CameraSpace CameraSpace => _renderer.CameraSpace;
+
+    private ViewPoint? _pickView;
 
     /// <inheritdoc />
     public void SetGamma(float gamma) => Gamma = gamma;
@@ -88,6 +92,7 @@ internal sealed class GpuDrawing : IWalkDrawing
         var (width, height) = Size();
         var canvas = _renderer.Canvas;
         canvas.Begin(width, height);
+        WalkDestination.Draw(canvas, view);
         _renderer.BodyObject = Skin is null ? -1 : overlay.Members.FirstOrDefault(m => m.Steered)?.Slot ?? -1;      // the left box's body
         if (Skin is { } skin)
         {
@@ -97,21 +102,23 @@ internal sealed class GpuDrawing : IWalkDrawing
         {
             OverlayPainter.Paint(overlay, canvas);
         }
-        if (label.Length > 0)
-        {
-            // the debug camera's line, top right (the party panel is top left, the dialog window at the bottom)
-            var left = canvas.Width - (label.Length * PixelFont.Advance) - 8;
-            canvas.Shade(left - 4, 0, (label.Length * PixelFont.Advance) + 12, 14, (12, 12, 20));
-            canvas.Write(label, left, 4, (240, 200, 60));
-        }
+        CameraCaption.Draw(canvas, view.Subject, label, Skin);
         Over?.Invoke(canvas);
+        _pickView = pickInView ? view : null;
         if (_toWindow)
         {
             _shownWorld = (scene, view);
-            return _renderer.DrawToWindow(scene, world: true, view, cursor, pickInView ? view : null);
+            return _renderer.DrawToWindow(scene, world: true, view, cursor, _pickView);
         }
         Picture = (width, height, _renderer.DrawToPicture(scene, world: true, view, width, height, KeepPictures));
         return ScenePick.None;
+    }
+
+    /// <inheritdoc />
+    public int PickAt((int X, int Y) cursor)
+    {
+        var (width, height) = Size();
+        return width > 0 && height > 0 ? _renderer.Pick(Scene, width, height, cursor, _pickView) : ScenePick.None;
     }
 
     /// <inheritdoc />
@@ -130,16 +137,37 @@ internal sealed class GpuDrawing : IWalkDrawing
         var canvas = _renderer.Canvas;
         canvas.Begin(width, height);
         _renderer.BodyObject = Skin is null ? -1 : Members.FirstOrDefault(m => m.Steered)?.Slot ?? -1;      // the left box's body under the screen
+        var overTheWorld = false;
         if (Skin is { } skin)
         {
+            skin.WorldUnder = Scene.ObjectCount > 0;               // a request over the world: the world's view under it (v19c)
             skin.Screen(screen, canvas, canvas.Scale, cursor is { } at ? (at.X / (float)canvas.Scale, at.Y / (float)canvas.Scale) : null, Members, Values);
+            overTheWorld = skin.OverTheWorld;
         }
         else
         {
             ScreenPainter.Paint(screen, canvas);
         }
         Over?.Invoke(canvas);
+        if (overTheWorld)
+        {
+            ShowOverTheWorld(width, height);
+            return;
+        }
         ShowCanvas(width, height);
+    }
+
+    // the canvas over the world's view of the scene (a request over the world), to the window or into the picture
+    private void ShowOverTheWorld(int width, int height)
+    {
+        var view = ViewPoint.Of(Scene.Camera);
+        if (_toWindow)
+        {
+            _shownWorld = (Scene, view);
+            _renderer.DrawToWindow(Scene, world: true, view, cursor: null);
+            return;
+        }
+        Picture = (width, height, _renderer.DrawToPicture(Scene, world: true, view, width, height, KeepPictures));
     }
 
     /// <inheritdoc />
@@ -163,11 +191,11 @@ internal sealed class GpuDrawing : IWalkDrawing
     }
 
     /// <inheritdoc />
-    public void Movie(TextureImage picture)
+    public void Movie(TextureImage picture, MovieCaption? caption = null)
     {
         var (width, height) = Size();
         _renderer.Canvas.Begin(width, height);
-        MoviePainter.Paint(_renderer.Canvas, _renderer.Canvas.Scale, picture, Skin?.Scaling ?? UiScaling.Sharp);
+        MoviePainter.Paint(_renderer.Canvas, _renderer.Canvas.Scale, picture, Skin?.Scaling ?? UiScaling.Sharp, caption);
         Over?.Invoke(_renderer.Canvas);
         ShowCanvas(width, height);
     }

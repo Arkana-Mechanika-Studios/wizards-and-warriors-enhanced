@@ -106,7 +106,7 @@ public sealed class Inn
     private readonly IInnSeams _seams;
     private readonly InnTexts _texts;
     private readonly Inventory _inventory;
-    private readonly int _town, _player;
+    private readonly int _town, _player, _room;
     private readonly SoundCues? _sounds;
 
     /// <summary>The inn of town <paramref name="town"/> over the roster, for the party of this machine's player <paramref name="player"/>.</summary>
@@ -120,10 +120,13 @@ public sealed class Inn
     /// <param name="player">This machine's player (<c>gLocalPlayer</c>): written in a record that joins.</param>
     /// <param name="revertOffered">The revert ball is offered (<c>gInnRecallFlag</c>: the game folder has the archive).</param>
     /// <param name="sounds">Where the interface sounds go; none for an inn without sound.</param>
+    /// <param name="multiPlayer">A network game (<c>gMultiPlayer</c>): the party has room for one member, the player's one character.</param>
     // orig: Deep6TownInn_ (pccreate.c); its set-up before the loop: gCreateFlag 1 but with a full roster or outside the village
     public Inn(IRoster roster, TownParty party, IInnLayout layout, IInnSeams seams, InnTexts texts, Inventory inventory, int town, int player, bool revertOffered,
-        SoundCues? sounds = null)
+        SoundCues? sounds = null, bool multiPlayer = false)
     {
+        // orig: Deep6TownInn_ (pccreate.c); the room test of a roster click: 1 when gMultiPlayer, else 6
+        _room = multiPlayer ? 1 : TownParty.Size;
         _sounds = sounds;
         _roster = roster;
         Party = party;
@@ -274,7 +277,7 @@ public sealed class Inn
             case Remove when Party.Count > 0:
                 Wait(Remove);
                 break;
-            case Revert:
+            case Revert when RevertOffered:
                 Open(done => _seams.Ask(_texts.RevertWarning, false, _ => _seams.Ask(_texts.RevertQuestion, true, yes =>
                 {
                     if (yes == 1)
@@ -350,7 +353,7 @@ public sealed class Inn
         }
     }
 
-    // a roster member joins: at the inn and in this town, and the party has room
+    // a roster member joins: at the inn and in this town, and the party has room (six members; one in a network game: each player plays one character)
     // orig: Deep6TownInn_ (pccreate.c); as the original behaves: rosterVal 2, the header written, the record read, its group byte 0 and
     // its player this machine's
     private void Join(int rosterSlot)
@@ -359,7 +362,7 @@ public sealed class Inn
         {
             return;
         }
-        if (Party.Count >= TownParty.Size)
+        if (Party.Count >= _room)
         {
             // orig: Deep6TownInn_ (pccreate.c); sfxHandle[22] when a member that can join finds the party full
             _sounds?.Play(InterfaceSounds.Refuse);

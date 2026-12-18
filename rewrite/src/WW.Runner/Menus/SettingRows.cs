@@ -206,6 +206,13 @@ public static class SettingRows
             Help = "How the interface's letters are drawn: sharp HD letters, or the game's own.",
             Restore = (e, f) => e with { Display = e.Display with { Text = f.Display.Text } },
         },
+        // the language pack's movie subtitles, after the language (WithLanguage puts that row before this); read when a movie starts
+        new("Display", "Movie subtitles", (s, t) => OnOff(s.Packs.Subtitles, t), (s, _) => s with { Packs = s.Packs with { Subtitles = !s.Packs.Subtitles } })
+        {
+            Id = "subtitles",
+            Help = "Subtitles over the movies, where the language pack has them.",
+            Restore = (e, f) => e with { Packs = e.Packs with { Subtitles = f.Packs.Subtitles } },
+        },
         // the town's view and the sides beside a 4:3 screen, live
         new("Display", "Town view", (s, t) => t[$"settings.value.townView.{s.Display.TownView}"],
             (s, d) => InterfaceLooks.Settle(s with { Display = s.Display with { TownView = Next(DisplaySettings.TownViews, s.Display.TownView, d) } }))
@@ -244,14 +251,14 @@ public static class SettingRows
         new("Camera", "Start view", (s, _) => s.Camera.StartView, (s, d) => s with { Camera = s.Camera with { StartView = Next(CameraSettings.Views, s.Camera.StartView, d) } })
         {
             Id = "startView",
-            Help = "The debug camera's view the window starts in (for testing).",
+            Help = "Start in first person, an experimental view or a debug view.",
             Place = RowPlace.Hidden,
             Restore = (e, f) => e with { Camera = e.Camera with { StartView = f.Camera.StartView } },
         },
         new("Camera", "Debug views", (s, t) => OnOff(s.Camera.DebugViews, t), (s, _) => s with { Camera = s.Camera with { DebugViews = !s.Camera.DebugViews } })
         {
             Id = "debugViews",
-            Help = "The debug camera's keys F8 to F10 (F7 back) work (for testing).",
+            Help = "Enable the debug camera keys F8, Shift+F9 and F10.",
             Place = RowPlace.Hidden,
             Restore = (e, f) => e with { Camera = e.Camera with { DebugViews = f.Camera.DebugViews } },
         },

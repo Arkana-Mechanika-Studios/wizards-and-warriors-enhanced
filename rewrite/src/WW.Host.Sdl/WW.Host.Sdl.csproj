@@ -58,6 +58,7 @@
     <WWShader Include="Shaders\world.hlsl" Entry="VSMain" Profile="vs_6_0" />
     <WWShader Include="Shaders\world.hlsl" Entry="VSWater" Profile="vs_6_0" />
     <WWShader Include="Shaders\world.hlsl" Entry="PSMain" Profile="ps_6_0" />
+    <WWShader Include="Shaders\world.hlsl" Entry="PSRoom" Profile="ps_6_0" />
     <WWShader Include="Shaders\world.hlsl" Entry="PSWater" Profile="ps_6_0" />
     <WWShader Include="Shaders\world.hlsl" Entry="PSPick" Profile="ps_6_0" />
     <WWShader Include="Shaders\sky.hlsl" Entry="VSSky" Profile="vs_6_0" />

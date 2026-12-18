@@ -24,6 +24,10 @@ public sealed class ScriptWait
 
     /// <summary>The milliseconds left (+6).</summary>
     public int MsLeft;
+
+    // new: a multiplayer NPC can pause a quest gift before it updates the world.
+    // Kept only in the live session, like the action that supplied it.
+    internal int Gift;
 }
 
 /// <summary>

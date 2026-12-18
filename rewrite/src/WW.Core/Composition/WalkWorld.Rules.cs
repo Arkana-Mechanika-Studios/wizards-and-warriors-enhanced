@@ -29,6 +29,9 @@ public sealed partial class WalkWorld
         npcSeams.ChangeShown = (kind, who, value) => Messages?.Say.NpcChange(kind, who, value);
         npcSeams.Casting = () => Deeds!.Casting;
         npcSeams.PoisonShown = who => Messages?.Send(Messages.Say.Event(WW.Core.Events.EventLine.PoisonLine, who, 0));
+        // the kill book's player is this machine's: single play's one player, so an award is told here (Experience.Tell's line); a session's front sets its own
+        // orig: InitPlayers_ (deep6.c): gLocalPlayer = 1
+        Fight.Book.LocalPlayer = LocalPlayer;
     }
 
     // the frame's steps (SetMonsterGraphObject_ among them), kept for the change of form's body
@@ -57,7 +60,7 @@ public sealed partial class WalkWorld
         lineSeams.Members = party;
         lineSeams.Forms = Forms = new WalkPolymorphSeams(_roster, World, _clearSeams, m => Inventory.Members[m], _start.ItemKinds, _start.MemberModelOf)
         {
-            Dismount = (rider, mount) => Deeds.Bookkeeping.Dismount(rider, mount, endWalk: false, forced: true), Redress = Dress, Follow = _frameSteps.SyncCreatureObject,
+            Dismount = (rider, mount) => Deeds.Bookkeeping.Dismount(rider, mount, endWalk: false, forced: true), Redress = Dress, Follow = _frameSteps.SyncCreatureObject, EndEnchantments = m => Deeds.Enchantments.RemoveAll(m),
             GameRules = _start.GameRules,
         };
         lineSeams.Teleports = Events is { } events
@@ -94,7 +97,7 @@ public sealed partial class WalkWorld
         start.Held.InspectLevels.ToArray().CopyTo(Controls.InspectLevel, 0);
         start.Held.InspectTraps.ToArray().CopyTo(Controls.InspectTrap, 0);
         FightSeams.ItemList = () => Items!.World;
-        ItemChanges = new ItemChanges(Inventory.Kinds, start.SpellPlaces, _roster, Party, Inventory.Maker, Deeds.Spells, Fight.Book, new WalkItemChangeSeams(Controls, () => Steered));
+        ItemChanges = new ItemChanges(Inventory.Kinds, start.SpellPlaces, _roster, Party, Inventory.Maker, Deeds.Spells, Fight.Book, new WalkItemChangeSeams(Controls, () => Steered, () => LocalPlayerInPlace));
         if (Events is { } events)
         {
             events.DeedState.SeedOccupied(start.Spoke, start.Events!.Occupied);

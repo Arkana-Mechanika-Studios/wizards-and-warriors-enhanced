@@ -74,6 +74,31 @@ public sealed class StackDivisionTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ClosingLeavesTheSlotsIntactWhenTheCombinedStackNoLongerFits(bool cancel)
+    {
+        var (box, member, _) = Open();
+        member.Items[0].Charges = Inventory.StackLimit;
+        box.Turn(new(cancel ? 391 : 354, 320, Click), 100);
+        Assert.Equal(Inventory.StackLimit, member.Items[0].Charges);
+        Assert.Equal(1, member.Items[1].Id);
+        Assert.Equal(5, member.Items[1].Charges);
+    }
+
+    [Fact]
+    public void CancellingDoesNotEraseAnItemThatHasReplacedTheCopy()
+    {
+        var (box, member, _) = Open();
+        member.Items[1].Id = Inventory.GoldKind;
+        member.Items[1].Charges = 93;
+        box.Turn(new(391, 320, Click), 100);
+        Assert.Equal(6, member.Items[0].Charges);
+        Assert.Equal(Inventory.GoldKind, member.Items[1].Id);
+        Assert.Equal(93, member.Items[1].Charges);
+    }
+
+    [Theory]
     [InlineData(-500, 0, 11)]
     [InlineData(900, 71, 0)]
     public void DragClampsAtEitherEndAndKeepsTheOriginalSlot(int mouse, int thumb, int left)
@@ -85,6 +110,7 @@ public sealed class StackDivisionTests
         Assert.Equal((thumb, left), (box.Division!.Thumb, box.Division.Left));
         box.Turn(new(354, 320, Click), 1);
         Assert.Equal((11, 0), (member.Items[0].Charges, (int)member.Items[1].Id));
+        Assert.Equal(11 - left, member.Items[1].Charges);
     }
 
     [Fact]

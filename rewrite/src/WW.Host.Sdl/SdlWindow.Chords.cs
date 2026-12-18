@@ -3,7 +3,8 @@ using WW.Runner.Menus;
 
 namespace WW.Host.Sdl;
 
-// new: the program's own chord keys as the window takes them: the settings key (Alt-T) and the interface look key (Ctrl-F9) of the key map, on every screen
+// new: the program's own chord keys as the window takes them: the settings key (Alt-T) and the interface look key (Ctrl-F9) of the key map, on every screen;
+// and (v18h) the sign keys typed as the player's layout gives them
 internal sealed unsafe partial class SdlWindow
 {
     // the key map's settings key or interface look key, taken before any screen sees it: the original binds no Alt chord and nothing from F7 to F12
@@ -48,5 +49,21 @@ internal sealed unsafe partial class SdlWindow
         var asked = _lookAsked;
         _lookAsked = false;
         return asked;
+    }
+
+    // new: v18h; a key of the letters' or the signs' places whose layout makes it a sign (not a letter or a digit) types that sign (the layout's own key,
+    // Shift's as the layout shifts it), not the US key's at its place: a French keyboard's comma sits where a US M is, and typed 'm' (v18g's chat); the
+    // digits' row and the numpad stay by place; 0: by place
+    private static byte LayoutSign(in SDL_KeyboardEvent key, bool shift)
+    {
+        if (key.scancode is not (>= SDL_Scancode.SDL_SCANCODE_A and <= SDL_Scancode.SDL_SCANCODE_Z or >= SDL_Scancode.SDL_SCANCODE_MINUS and <= SDL_Scancode.SDL_SCANCODE_SLASH
+            or SDL_Scancode.SDL_SCANCODE_NONUSBACKSLASH))
+        {
+            return 0;
+        }
+        // shifted: the layout's shifted key, when SDL's key map knows one (one that gives the unshifted key for both leaves it to the place)
+        var sign = (uint)(shift ? SDL3.SDL_GetKeyFromScancode(key.scancode, SDL_Keymod.SDL_KMOD_SHIFT, true) : key.key);
+        var plain = shift && sign == (uint)SDL3.SDL_GetKeyFromScancode(key.scancode, SDL_Keymod.SDL_KMOD_NONE, true);
+        return !plain && sign is > ' ' and <= '~' && !char.IsLetterOrDigit((char)sign) ? (byte)sign : (byte)0;
     }
 }

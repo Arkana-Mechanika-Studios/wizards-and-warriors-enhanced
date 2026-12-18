@@ -170,6 +170,26 @@ public static class ModPacks
     }
 
     /// <summary>
+    /// The look mods the settings tick (<see cref="ModShelf.Looks"/>: pictures only), for the tools that draw screens without the menus (the picture tour, the
+    /// replays' pictures): of the packs folders <paramref name="packsFolder"/> when named (<c>--packs DIR</c>, as a scripted run; a replay's may list several), else of those installed
+    /// beside the program and the settings file. A tool so draws what the player sees, the look mods included.
+    /// </summary>
+    // new: v14c (issue #1: the picture tour loaded no mod, so it could not show whether a look mod drew)
+    public static IReadOnlyList<InstalledMod> Looks(WW.Runner.Menus.PackSettings chosen, string settingsFile, string? packsFolder, IGameFiles? game)
+    {
+        var roots = packsFolder is not null ? packsFolder.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries) : PackCatalog.Roots(AppContext.BaseDirectory, settingsFile);
+        return Shelf(PackCatalog.Find(roots, ProductVersion.Text)).Checked(game).Looks(chosen.Mods);
+    }
+
+    /// <summary>
+    /// The game folder <paramref name="game"/> with the settings' look mods (<see cref="Looks"/>) played over it, and no other mod on its shelf (a tool's
+    /// save then plays none of the mods it names, as over the plain folder); <paramref name="gameExists"/>: the folder holds a game, which the mods' models are
+    /// checked against.
+    /// </summary>
+    public static IGameFiles LookFiles(IGameFiles game, WW.Runner.Menus.PackSettings chosen, string settingsFile, string? packsFolder, bool gameExists) =>
+        ModdedGameFiles.Over(game, ModShelf.None).Playing(Looks(chosen, settingsFile, packsFolder, gameExists ? game : null));
+
+    /// <summary>
     /// The game does not start with mods for new games that clash (two of them change one field or parameter): the reason names the mods and the fields
     ///.
     /// </summary>

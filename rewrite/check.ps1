@@ -45,7 +45,7 @@ if ($Only) {
 }
 
 # -Quick: the slow tests are left out
-$filter = if ($Quick) { @('--filter', 'Speed!=Slow') } else { @ }
+$filter = if ($Quick) { @('--filter', 'Speed!=Slow') } else { @() }
 
 dotnet build $sln -nologo -v q -nodeReuse:false
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

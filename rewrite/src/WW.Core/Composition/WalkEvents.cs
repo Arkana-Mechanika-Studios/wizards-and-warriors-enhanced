@@ -25,7 +25,6 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
     private readonly CreatureDecisions _decisions;
     private readonly DoorMover _mover;
     private readonly PartyTargets _targets;
-    private readonly IReadOnlyDictionary<int, StartingMember> _members;
     private readonly EventMachine _machine;
     private readonly EventChecks _checks;
     private readonly SwitchHits _switches;
@@ -47,13 +46,12 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
         _nav = nav;
         _navIds = game.Nav is { } n ? n.Interiors.ToDictionary(i => i.Key, i => i.Value.Ids) : new Dictionary<int, IReadOnlyDictionary<int, int>>();
         _decisions = decisions;
-        _members = game.Members.ToDictionary(m => m.Slot);
         _mover = new DoorMover(TrigTables.Game, hulls, this);
         _targets = new PartyTargets(creatures, this, random);
         World = new EventWorld(start.Code, new WorldStates(start.WorldStates, game.Spoke), creatures, world, start.Ids, this)
         {
             Triggers = start.Triggers, BoundAreas = start.BoundAreas, Specials = start.Specials, Switches = start.Switches,
-            Party = [.. game.PartySlots], Steered = game.Steered, CameraMan = game.CameraMan,
+            Party = world.Party, Steered = game.Steered, CameraMan = game.CameraMan,
         };
         World.PlayerIds[0] = LocalPlayer;
         World.PlayerSteered[0] = game.Steered;
@@ -157,7 +155,11 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
         _mover.KeepsFraction = World.ShortFrame;
         World.UpdateRate = updateRate;
         World.TimeOfDay = timeOfDay;
-        World.PlayerSteered[0] = World.Steered;                 // MonsterUpdate_ sets the local player's steered member each frame
+        // In a session the front in view can belong to a guest while the host is in town.
+        if (!World.MultiPlayer)
+        {
+            World.PlayerSteered[0] = World.Steered;
+        }
         _checks.Frame();
     }
 
@@ -334,9 +336,17 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
     // orig: PlayerIndex_ (deep6.c): the player id's place in gPlayerIds; the member's id is its record's first word
     public int PlayerOf(int member)
     {
-        var id = _members.TryGetValue(member, out var m) ? m.Player : 0;
-        var i = Array.IndexOf(World.PlayerIds, id);
-        return i;
+        if ((uint)member >= Party.Size || _party[member] is not { } record)
+        {
+            return -1;
+        }
+        // A saved "once per player" bit belongs to a session seat. Entry order can
+        // change at the next gate, especially if the host joined the guest outside.
+        if (!World.MultiPlayer)
+        {
+            return 0;
+        }
+        return record.Player is >= 1 and <= Party.Size ? record.Player - 1 : -1;
     }
 
     /// <inheritdoc/>
@@ -344,7 +354,7 @@ public sealed class WalkEvents : IEventSeams, IEntityPushSeams, IPartyRoster, IS
     public int MemberHasItem(int member, int item) => Inventory.Find(member, item);
 
     /// <inheritdoc/>
-    public int LifeState(int slot) => _members.TryGetValue(slot, out var m) ? m.DeathState : 0;
+    public int LifeState(int slot) => World.Creatures[slot].DeathState;
 
     /// <summary>The party's march order by creature slot (<c>gMarchOrder</c>: the frame's <see cref="Creatures.MarchOrder"/> writes it).</summary>
     public IReadOnlyList<int> MarchPlaces { get; init; } = [];

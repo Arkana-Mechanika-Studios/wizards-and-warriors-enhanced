@@ -86,6 +86,21 @@ public static class TranslationPictures
         return new Found(placed, notPlaced, same, other);
     }
 
+    /// <summary>
+    /// The game's own picture <paramref name="file"/> (<c>config/cfg_gfx.bmp</c>) as a pack's <c>textures/NAME.png</c> to start a translated picture from: its
+    /// pixels as the interface loads them, see-through where the classic skin's masked load makes them; null when the game has no such 24-bit bitmap.
+    /// </summary>
+    public static byte[]? GamePng(IGameFiles game, string file)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (!game.Exists(file))
+        {
+            return null;
+        }
+        var mask = Masks().FirstOrDefault(m => m.File.IsMatch(file)).Mask;
+        return InterfaceAssets.TrueColourPicture(game.Read(file), file, mask) is { } image ? PngWriter.EncodeRgba(image.Width, image.Height, image.Rgba.ToArray()) : null;
+    }
+
     // whether a file's bytes differ from the game's of its path (another length, else read)
     private static bool Differs(string full, IGameFiles game, string file)
     {

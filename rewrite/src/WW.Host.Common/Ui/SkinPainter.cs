@@ -93,13 +93,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         _writer.Speakers(overlay.Values);
         var skin = pictures.Skin.Screen(Name);
         var place = Place(canvas, pixelsPerCanvas, Name, skin);
-        if (place.Border >= 1)
-        {
-            // integer scaling leaves rows above and below the panels: a border in the screen's background, the 3D view between
-            var (border, background) = ((int)MathF.Ceiling(place.Border), Colours.Of(skin.Background));
-            canvas.Fill(0, 0, canvas.Width - 1, border - 1, background);
-            canvas.Fill(0, canvas.Height - border, canvas.Width - 1, canvas.Height - 1, background);
-        }
+        Borders(canvas, place, Colours.Of(skin.Background));
         Backdrop(canvas, place, [.. skin.Backdrop, .. skin.DialogBackdrops.GetValueOrDefault(overlay.DialogWindow.ToString(CultureInfo.InvariantCulture)) ?? []]);   // + the pulled-up window's top
         LeftBox(canvas, place, skin, overlay.Members, overlay.Values);
         var at = pointer is { } p ? place.ToScreen(p.X, p.Y) : (-1, -1);
@@ -138,7 +132,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         var skin = pictures.Skin.Screen(name);
         PlayerWords(members);
         var place = Place(canvas, pixelsPerCanvas, name, skin, frame.WideColumns);
-        canvas.Clear(Colours.Of(skin.Background));
+        Background(canvas, place, frame.Kind, Colours.Of(skin.Background));
         var at = pointer is { } p ? place.ToScreen(p.X, p.Y) : (-1, -1);
         var elements = new List<Element>(frame.ElementCount);
         foreach (ref readonly var e in frame.ElementSpan)
@@ -160,7 +154,10 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         var shown = new Shown(name, frame.PictureSet, frame.Picture, elements, members, values, frame.WideColumns);
         // the screen the request opened over stays under it (MsgReqWindow_ saves the area it covers and FreeMsgReqWindow_ puts it back): a 2D screen, or the world's panels
         var beneath = frame.Kind == ScreenKind.Request ? _under ?? _lastWorld : null;
-        Bands(canvas, place, beneath ?? shown, Colours.Of(skin.Background));
+        if (!OverTheWorld)
+        {
+            Bands(canvas, place, beneath ?? shown, Colours.Of(skin.Background));
+        }
         if (beneath is not null)
         {
             Paint(canvas, place, beneath, (-1, -1));
@@ -194,8 +191,8 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         if (frame.Kind != ScreenKind.Menu && !wiping)
         {
             Hover.Lines(canvas, place, skin, elements, at, values);
-            Hover.Tooltip(canvas, place, name, _set, elements, at, values, Tooltips, TooltipDelayMs, _barTips);       // our own menus' rows need none
         }
+        Hover.Tooltip(canvas, place, name, _set, elements, at, values, Tooltips && !wiping && (frame.Kind != ScreenKind.Menu || SkinHover.HasTags(values)), TooltipDelayMs, _barTips, named: frame.Kind != ScreenKind.Menu); // menus: only their values' (the game room's, v18d)
         Fade(canvas);
         Pointer(canvas, place, pointer, values.Text(PointerValue) is { Length: > 0 } chosen ? chosen : "Point", values);
     }
@@ -229,7 +226,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
     {
         place = place.Widened(shown.Wide);                                  // the wide hub under a request or a building's wipe keeps its own width
         var (skin, values) = (pictures.Skin.Screen(shown.Name), shown.Values);
-        _painting = shown.Name;
+        (_painting, _asGiven) = (shown.Name, GivesTexts(shown));
         Back(canvas, place, shown);
         Backdrop(canvas, place, Set(skin, shown).Skip(1), shown.Name);
         if (_clip is not null)
@@ -390,6 +387,7 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         }
         else
         {
+            ShadeBox(canvas, place, rule, e, drawn);
             var fill = down && rule.DownFill.Length > 0 ? rule.DownFill : over && rule.OverFill.Length > 0 ? rule.OverFill : rule.Fill;
             if (fill.Length > 0)
             {
@@ -445,9 +443,9 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
         // the element's text from the values (named by its place), and its own texts and bars
         var text = rule.TextValue && values.Text(elementKey) is { Length: > 0 } named ? named : e.Text;
         // an item's icon (the element's own value, "Command:argument") stands for its name; a keyed picture (a skill's box) does not
-        if ((over && rule.OverText is not null ? rule.OverText : rule.Text) is { } style && text.Length + style.Cursor.Length > 0 && !(drewIcon && rule.Icon is { Value.Length: 0 }))
+        if ((e.Pressed && rule.DownText is not null ? rule.DownText : over && rule.OverText is not null ? rule.OverText : rule.Text) is { } style && text.Length + style.Cursor.Length > 0 && !(drewIcon && rule.Icon is { Value.Length: 0 }))
         {
-            _writer.Text(canvas, place, style, text, e.Box, asTyped: Languages.PlayerTexts.IsTyped(_painting, e.Command, e.Argument));
+            _writer.Text(canvas, place, style, text, e.Box, asTyped: Languages.PlayerTexts.IsTyped(_painting, e.Command, e.Argument), asGiven: _asGiven);
             drawn.Add($"text \"{text}\"");
         }
         if (!drawn.Contains("member"))
@@ -491,7 +489,6 @@ internal sealed partial class SkinPainter(SkinPictures pictures)
     public List<DrawnElement>? Report { get; set; }
 
     private string _reportScreen = "";
-
 
     // an element and what it got, into the report when one is kept
     private void Note(Element e, DrawnAs drawnAs, string detail)

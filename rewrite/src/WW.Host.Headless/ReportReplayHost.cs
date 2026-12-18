@@ -57,8 +57,18 @@ internal static class ReportReplayHost
             }
             return reached.SameGame ? 0 : 3;
         }
-        var result = ReportReplay.Run(recording, files);
+        // --check-creatures: every scene is checked, each creature drawn once with its current kind's model (issue #4)
+        var checks = Environment.GetCommandLineArgs().Contains("--check-creatures") ? new List<string>() : null;
+        var result = ReportReplay.Run(recording, files, checks);
         Console.WriteLine($"report replay: {result.Walks} walk(s), {result.Frames} frames; {result.Message}");
+        if (checks is not null)
+        {
+            Console.WriteLine($"creature draws checked: {checks.Count} problems");
+            foreach (var problem in checks.Take(200))
+            {
+                Console.WriteLine($"  {problem}");
+            }
+        }
         if (result.Failure.Length > 0)
         {
             Console.WriteLine(result.Failure);

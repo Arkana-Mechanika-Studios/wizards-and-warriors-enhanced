@@ -19,7 +19,7 @@ namespace WW.Host.Sdl.Gpu;
 /// from its front only.</param>
 /// <param name="Centre">The sphere's centre, mesh space.</param>
 /// <param name="Radius">The sphere's radius.</param>
-/// <param name="Group">Which group of the mesh it belongs to: a building's BSP model (a door moves its own), 0 elsewhere.</param>
+/// <param name="Group">A building's BSP model, or the tile group on a terrain mesh. Other meshes use zero.</param>
 // new: no original counterpart
 internal readonly record struct GpuPart(uint FirstIndex, uint IndexCount, int VertexOffset, nint Texture, nint Lightmap, MeshStyle Style, Facing Facing,
     Vector3 Centre, float Radius,

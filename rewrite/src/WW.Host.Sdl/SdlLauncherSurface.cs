@@ -17,6 +17,7 @@ internal sealed unsafe class SdlLauncherSurface : ILauncherSurface, IDisposable
     private readonly SDL_Renderer* _renderer;
     private SDL_Texture* _texture;
     private (int Width, int Height) _textureSize;
+    private float _wheel;                               // the wheel's turn not yet a whole step (a touchpad's turns are fractions)
 
     /// <summary>Opens the launcher's window (SDL is started if it is not).</summary>
     /// <exception cref="InvalidOperationException">SDL could not start or make the window; the message is SDL's.</exception>
@@ -134,6 +135,11 @@ internal sealed unsafe class SdlLauncherSurface : ILauncherSurface, IDisposable
             case SDL_EventType.SDL_EVENT_MOUSE_MOTION:
                 var (mx, my) = ToPixels(e.motion.x, e.motion.y);
                 return new PointerMoved(mx, my);
+            case SDL_EventType.SDL_EVENT_MOUSE_WHEEL:
+                _wheel += e.wheel.direction == SDL_MouseWheelDirection.SDL_MOUSEWHEEL_FLIPPED ? -e.wheel.y : e.wheel.y;
+                var steps = (int)MathF.Truncate(_wheel);
+                _wheel -= steps;
+                return steps != 0 ? new WheelTurned(steps) : null;
             case SDL_EventType.SDL_EVENT_KEY_DOWN:
                 return KeyOf(e.key.key, e.key.mod) is { } key
                     ? new KeyPressed(key, (e.key.mod & SDL_Keymod.SDL_KMOD_SHIFT) != 0, (e.key.mod & SDL_Keymod.SDL_KMOD_CTRL) != 0)

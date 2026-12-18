@@ -72,7 +72,7 @@ public sealed partial class NpcMachine
     }
 
     // the act types of the loop: struck, a member leaving, used, stolen from, given an item, given gold, a reply, talk, a resume, all gone
-    private const int LeftAct = 1, ItemUsedAct = 2, ItemGivenAct = 4, GoldGivenAct = 7, ReplyAct = 8, TalkAct = 9, ResumeAct = 10, AllGoneAct = 11;
+    private const int LeftAct = 1, ItemUsedAct = 2, GoldGivenAct = 7, ReplyAct = 8, TalkAct = 9, ResumeAct = 10, AllGoneAct = 11;
 
     // orig: NPCCodeLoop_ (npc.c); an act may hold the game this long (60,000 ms)
     private const int ActStopTime = 60000;
@@ -102,10 +102,10 @@ public sealed partial class NpcMachine
     }
 
     // orig: NPCCodeLoop_ (npc.c); the act loop: a removed act moves the ones after it down, a kept one is passed
-    private void RunActs(Creature self)
+    internal void RunActs(Creature self, int handIn = -1)
     {
         var i = 0;
-        while (i < self.NpcActionCount)
+        for (var turn = 0; i < self.NpcActionCount; turn++)
         {
             var act = self.NpcActions[i];
             _npc.StopTime = ActHold(act, _npc.StopTime);
@@ -119,7 +119,7 @@ public sealed partial class NpcMachine
             {
                 Dialogue.ActGold = act.Argument;
             }
-            if (!RunAct(act, i))
+            if (!RunAct(act, i, turn == handIn))
             {
                 i++;
                 continue;
@@ -138,12 +138,12 @@ public sealed partial class NpcMachine
 
     // orig: NPCCodeLoop_ (npc.c); one act by its type: whether it is removed
     // C: types 5, 6 and above 11 run their handler without linking (a type above 15 reads past the handlers: a fault here)
-    private bool RunAct(NpcAction act, int index)
+    private bool RunAct(NpcAction act, int index, bool handIn)
     {
         switch (act.Act)
         {
             case 0 or ItemUsedAct or 3 or ItemGivenAct or GoldGivenAct:
-                RunLinked(act.Act);
+                RunReaction(act.Act, handIn);
                 return true;
             case LeftAct:
                 _seams.PurgeWaits(_npc.Npc, Member);
@@ -157,13 +157,10 @@ public sealed partial class NpcMachine
                 }
                 return true;
             case ReplyAct:
-                _seams.ReplyChosen(Member, act.Argument + act.Extra);
-                Cursor.Pc = act.Resume;
-                Dialogue.Reply = act.Argument;
-                Run();
+                RunAnswer(act);
                 return true;
             case TalkAct:
-                if (_seams.ReplyPending(Member))
+                if (_seams.ReplyPending(Member) || ReturnToGift())
                 {
                     return true;
                 }
@@ -227,7 +224,7 @@ public sealed partial class NpcMachine
                 return;
             }
             mind.Waits.RemoveAt(0);
-            RunAt(wait.Resume);
+            ResumeTimer(wait);
             return;
         }
         if (wait.Kind == 1)
@@ -314,20 +311,22 @@ public sealed partial class NpcMachine
     private void Say()
     {
         int text = Cursor.Word();
-        _yield = true;
-        _seams.Say(text, Cursor.Pc, 0, 0);
+        _yield = !HandInLine();
+        _seams.Say(text, _yield ? Cursor.Pc : 0, 0, 0);
     }
 
     // orig: ExecuteCode_ (npc.c); L_004AA496 REPLY n, str, n answer strings: ResponseMsg_ with the first answer, resuming after the list; yields
     // C: the first answer's word is read even when n is 0
     private void Reply()
     {
+        var prompt = Cursor.Pc - 1;
         var count = Cursor.Byte();
         Dialogue.ReplyCount = count;
         Check(count > 16, "MAX_REPLY Exceeded");
         int text = Cursor.Word();
         int first = (short)(Cursor.Code[Cursor.Pc] | (Cursor.Code[Cursor.Pc + 1] << 8));
         Cursor.Pc += 2 * count;
+        RememberGiftQuestion(prompt);
         _seams.Say(text, Cursor.Pc, count, first);
         _yield = true;
     }
@@ -722,7 +721,7 @@ public sealed partial class NpcMachine
         {
             return;
         }
-        Mind.Waits.Add(new ScriptWait { Member = (short)Member, Kind = 0, Resume = (short)Cursor.Pc, MsLeft = ms });
+        Mind.Waits.Add(Timer(ms));
         _yield = true;
     }
 

@@ -10,7 +10,9 @@ namespace WW.Host.Sdl.Gpu;
 // new: no original counterpart; stands in for Terrain_Draw_ and the BSP drawing's per-frame work, done once
 internal sealed class LevelGeometry
 {
-    private readonly Dictionary<string, GpuMesh?> _buildings = new(StringComparer.OrdinalIgnoreCase);
+    // Keep outdoor tiles separate from building faces that share their textures.
+    public const int OutdoorTiles = -1;
+    private readonly GpuMesh?[] _buildings;
 
     /// <summary>Builds the level's terrain and buildings, and its water from the scene; the copies go at the next flush.</summary>
     public LevelGeometry(GpuDevice gpu, GpuUploads uploads, GpuTextures textures, SceneAssets assets, IReadOnlyList<string> bspNames, in SceneFrame scene)
@@ -22,11 +24,15 @@ internal sealed class LevelGeometry
             floors.AddRange(assets.Floor(scene.Spoke, bspNames[placement.BspId], placement.Origin));
         }
         Terrain = BuildTerrain(gpu, uploads, textures, assets.Terrain(scene.Spoke), floors);
-        foreach (var name in bspNames.Distinct(StringComparer.OrdinalIgnoreCase))
+        _buildings = new GpuMesh?[bspNames.Count];
+        foreach (var placement in scene.PlacementSpan)
         {
-            _buildings[name] = assets.Building(name) is { } building ? BuildBuilding(gpu, uploads, textures, building) : null;
+            if (assets.Building(bspNames[placement.BspId]) is { } building)
+            {
+                _buildings[placement.BspId] = BuildBuilding(gpu, uploads, textures, building, scene.Water, placement.Origin);
+            }
         }
-        Water = BuildWater(gpu, uploads, textures, scene.Water);
+        Water = BuildWater(gpu, uploads, textures, scene.Water, assets.Water);
     }
 
     /// <summary>The world segment it was built for.</summary>
@@ -38,8 +44,8 @@ internal sealed class LevelGeometry
     /// <summary>The outdoor water, null where there is none.</summary>
     public GpuMesh? Water { get; }
 
-    /// <summary>A building by name, null when one of its files is missing.</summary>
-    public GpuMesh? Building(string name) => _buildings.TryGetValue(name, out var mesh) ? mesh : null;
+    /// <summary>Each placement has its own water coverage. A missing building has no mesh.</summary>
+    public GpuMesh? Building(int id) => _buildings[id];
 
     // every chunk of the terrain, gathered by tile texture: about 166,000 triangles for spoke 0, drawn whole (the GPU culls what is off the picture); then the
     // buildings' faces drawn as terrain (SceneAssets.Floor)
@@ -58,7 +64,7 @@ internal sealed class LevelGeometry
                 {
                     foreach (var batch in terrain.Chunk(cx, cz))
                     {
-                        builder.Add(batch.Vertices, batch.Indices, (nint)textures.Of(batch.Texture), (nint)textures.White, batch.Style);
+                        builder.Add(batch.Vertices, batch.Indices, (nint)textures.Of(batch.Texture), (nint)textures.White, batch.Style, group: OutdoorTiles);
                     }
                 }
             }
@@ -71,7 +77,7 @@ internal sealed class LevelGeometry
     }
 
     // a building's faces with their lightmaps in pages; one part a BSP model, texture and page, so a moved door draws on its own
-    private static unsafe GpuMesh BuildBuilding(GpuDevice gpu, GpuUploads uploads, GpuTextures textures, BspMesh building)
+    private static unsafe GpuMesh BuildBuilding(GpuDevice gpu, GpuUploads uploads, GpuTextures textures, BspMesh building, SceneWater water, SceneVec3 origin)
     {
         var faces = building.ModelBatches.SelectMany((batches, model) => batches.Select(batch => (Model: model, Batch: batch))).ToList();
         var atlas = new LightmapAtlas([.. faces.Select(f => f.Batch.Lightmap)]);
@@ -85,40 +91,25 @@ internal sealed class LevelGeometry
             {
                 (vertices[at + 6], vertices[at + 7]) = atlas.Map(f, batch.Lightmap, vertices[at + 6], vertices[at + 7]);
             }
-            builder.Add(vertices, batch.Indices, (nint)textures.Of(batch.Texture), pages[atlas.Places[f].Page], batch.Style, group: model);
+            var style = WaterTiles.InteriorOnly(batch, model, water, origin) ? batch.Style | MeshStyle.InteriorOnly : batch.Style;
+            builder.Add(vertices, batch.Indices, (nint)textures.Of(batch.Texture), pages[atlas.Places[f].Page], style, group: model);
         }
         return builder.Build(gpu, uploads);
     }
 
     // a quad a wet tile, each corner at its wave's rest, with the wave's amplitude where the corner waves and the wave's speeds for the vertex shader (world.hlsl, VSWater)
-    private static unsafe GpuMesh? BuildWater(GpuDevice gpu, GpuUploads uploads, GpuTextures textures, SceneWater water)
+    private static unsafe GpuMesh? BuildWater(GpuDevice gpu, GpuUploads uploads, GpuTextures textures, SceneWater water, TextureImage picture)
     {
-        var tiles = water.TileSpan;
-        var waves = water.WaveSpan;
         var builder = new MeshBuilder();
-        var vertices = new float[4 * MeshBatch.Stride];
-        int[] quad = [0, 1, 2, 2, 1, 3];
+        var quad = WaterTiles.Quad(picture);
         for (var z = 0; z < water.Height; z++)
         {
             for (var x = 0; x < water.Width; x++)
             {
-                var tile = tiles[(z * water.Width) + x];
-                if (tile.Wave == 0 || tile.Wave >= waves.Length)
+                if (WaterTiles.Fill(water, x, z, quad.Vertices))
                 {
-                    continue;
+                    builder.Add(quad.Vertices, quad.Indices, (nint)textures.Of(picture), (nint)textures.White, quad.Style);
                 }
-                var wave = waves[tile.Wave];
-                for (var k = 0; k < 4; k++)
-                {
-                    var (cx, cz) = (x + (k & 1), z + (k >> 1));
-                    var corner = cx < water.Width && cz < water.Height ? tiles[(cz * water.Width) + cx] : default;
-                    var at = k * MeshBatch.Stride;
-                    (vertices[at], vertices[at + 1], vertices[at + 2]) = (cx * TerrainMesh.TileSize, wave.Rest, cz * TerrainMesh.TileSize);
-                    (vertices[at + 3], vertices[at + 4]) = (cx, cz);
-                    vertices[at + 5] = corner.CornerWaves ? wave.Amplitude : 0f;
-                    (vertices[at + 6], vertices[at + 7]) = (wave.SpeedX, wave.SpeedZ);
-                }
-                builder.Add(vertices, quad, (nint)textures.White, (nint)textures.White, MeshStyle.Translucent);
             }
         }
         return builder.IsEmpty ? null : builder.Build(gpu, uploads);

@@ -15,6 +15,11 @@ public static class LevelTreasure
 {
     private const string TreasureFile = "D6TREAS.DAT", ListFile = "D6TRLIST.DAT";
 
+    // A chest can open between visits. Capture the live lock and trap state
+    // alongside the visible prop so returning cannot roll its treasure again.
+    internal static List<SavedTrap> TrapRecords(IEnumerable<Trap> traps) =>
+        [.. traps.Select((t, i) => new SavedTrap(i, t.Kinds, t.Kind, t.State, t.Inspected, t.SetOffs, [.. t.Ratings]))];
+
     /// <summary>The level's traps: the file's records, then each saved trap's run-time fields over its record (the kinds, the kind, the state, the inspections, the set-offs, the ratings).</summary>
     // orig: InitSpokeTraps_ (traps.c)
     // orig: SegRead_EventData_ (segwrite.c); the traps' loop

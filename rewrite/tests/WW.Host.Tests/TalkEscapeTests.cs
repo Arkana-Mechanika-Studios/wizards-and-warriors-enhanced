@@ -86,6 +86,7 @@ public sealed unsafe class TalkEscapeTests
     private sealed class NoDrawing : IWalkDrawing
     {
         public string Name => "nothing";
+        public int PickAt((int X, int Y) cursor) => ScenePick.None;
         public SkinPainter? Skin { get; set; }
         public Action<ICanvas>? Over { get; set; }
         public IReadOnlyList<MemberPanel> Members { get; set; } = [];
@@ -101,7 +102,7 @@ public sealed unsafe class TalkEscapeTests
         {
         }
 
-        public void Movie(TextureImage picture)
+        public void Movie(TextureImage picture, MovieCaption? caption = null)
         {
         }
 

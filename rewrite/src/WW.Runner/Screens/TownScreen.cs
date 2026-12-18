@@ -49,11 +49,12 @@ public sealed unsafe class TownScreen : ITownHubSeams
     /// <param name="party">The party in town.</param>
     /// <param name="answer">The player's answer to a yes/no request, for a replay that has it recorded; null in a game (the request's screen is a stand-in: no).</param>
     /// <param name="sounds">Where the hub's interface sounds go; none for a replay.</param>
-    public TownScreen(TownContent content, int town, TownView view, ITownParty party, Func<string, bool>? answer = null, SoundCues? sounds = null)
+    /// <param name="multiPlayer">A network game's hub (<see cref="TownHub.MultiPlayer"/>).</param>
+    public TownScreen(TownContent content, int town, TownView view, ITownParty party, Func<string, bool>? answer = null, SoundCues? sounds = null, bool multiPlayer = false)
     {
         _answer = answer;
         _layout = new WideTownHubLayout(new ClassicTownHubLayout(content.Pictures, content.Map, content.Tables), content.Tables);
-        Hub = new TownHub(town, view, party, this, _layout, content.Texts, sounds);
+        Hub = new TownHub(town, view, party, this, _layout, content.Texts, sounds) { MultiPlayer = multiPlayer };
     }
 
     /// <summary>The hub's rules and state.</summary>

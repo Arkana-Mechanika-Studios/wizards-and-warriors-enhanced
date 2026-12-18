@@ -111,7 +111,8 @@ public sealed class FrameSteps(WalkWorld w, ObjectWorld world, TerrainRegistry r
 
     /// <inheritdoc />
     // orig: CheckDialogQueue_ (dialog.c); C# (WalkMessages.Frame), none where the game's texts are missing
-    public void CheckDialogQueue() => w.Messages?.Frame(w.FrameMs);
+    // C: each machine runs its own window's queue: in a session every player's, its front in place (WalkWorld.OnEachMachine)
+    public void CheckDialogQueue() => w.OnEachMachine(() => w.Messages?.Frame(w.FrameMs));
 
     /// <inheritdoc />
     // orig: CheckSFXQueue_ (soundefx.c); the speech queue (SpeechQueue.Check) after the driver's time passed; it is the only sound the function makes
@@ -260,7 +261,7 @@ public sealed class FrameSteps(WalkWorld w, ObjectWorld world, TerrainRegistry r
     /// <inheritdoc />
     // orig: CheckNpcMsgQueue_ (npc.c); C# (NpcMessages.Check), called at D6ProcessSpoke_'s end (after the dialog queue: a message picked here
     // starts in the next frame's CheckDialogQueue_)
-    public void NpcMessageQueue() => w.Npcs.Messages.Check();
+    public void NpcMessageQueue() => w.OnEachMachine(w.Npcs.Messages.Check);
 
     /// <inheritdoc />
     // orig: PlayAmbients_ (d6spoke.c); C# (WorldSounds.Ambients)

@@ -858,7 +858,7 @@ ww-launcher-source-usual = a usual folder
 # ww:launcher.source.winePrefix · $arg0: a text ({0})
 ww-launcher-source-wineprefix = a Wine prefix ({ $arg0 })
 # ww:launcher.subtitle · $arg0: a text ({0})
-ww-launcher-subtitle = Enhanced – setup   v{ $arg0 }
+ww-launcher-subtitle = Deep7 – setup   v{ $arg0 }
 # ww:launcher.title
 ww-launcher-title = WIZARDS & WARRIORS
 # ww:launcher.value.default · $arg0: a text ({0})
@@ -897,6 +897,8 @@ ww-menus-main-settings = Settings
 ww-menus-main-title = Wizards & Warriors
 # ww:menus.notice.cannotStart · $arg0: a text ({0})
 ww-menus-notice-cannotstart = Cannot start: { $arg0 }
+# ww:menus.notice.followCamera · short warning at the top of the third-person view, F7 returns to first person
+ww-menus-notice-followcamera = Third person | Experimental - expect bugs | F7 back
 # ww:menus.notice.loading
 ww-menus-notice-loading = Loading...
 # ww:menus.notice.lookSwitched · $arg0: a text ({0})
@@ -905,6 +907,8 @@ ww-menus-notice-lookswitched = Interface look: { $arg0 } (Ctrl-F9 switches it)
 ww-menus-notice-nogamefolder = No game folder: give one with --game DIR or in the settings file (paths.gameFolder)
 # ww:menus.notice.optionsBookOpen
 ww-menus-notice-optionsbookopen = The options book is open: its exit ball closes it first
+# ww:menus.notice.strategicCamera · short warning at the top of the strategic view, F7 returns to first person
+ww-menus-notice-strategiccamera = Strategic | Experimental - expect bugs | F7 back
 # ww:menus.paused.load
 ww-menus-paused-load = Load
 # ww:menus.paused.mainMenu
@@ -917,6 +921,314 @@ ww-menus-paused-save = Save
 ww-menus-paused-settings = Settings
 # ww:menus.paused.title
 ww-menus-paused-title = Game paused
+# ww:mp.campaign.autoDate · automatic checkpoint in the picker, $arg0 UTC date and time
+ww-mp-campaign-autodate = Auto { $arg0 }
+# ww:mp.campaign.autoFailed · automatic save failure, retry manually
+ww-mp-campaign-autofailed = Autosave failed. Check disk space and save before quitting.
+# ww:mp.campaign.autoSaved · town return confirmation, $arg0 checkpoint number
+ww-mp-campaign-autosaved = Shared checkpoint #{ $arg0 } saved automatically.
+# ww:mp.campaign.backup · recovery row, $arg0 checkpoint number, $arg1 world name
+ww-mp-campaign-backup = Recover #{ $arg0 } { $arg1 }
+# ww:mp.campaign.busy · busy host menu
+ww-mp-campaign-busy = Finish all actions and gather active players in town.
+# ww:mp.campaign.discard · leave without another save, asks for confirmation
+ww-mp-campaign-discard = Quit without saving
+# ww:mp.campaign.failed · save failure in the host menu
+ww-mp-campaign-failed = Save failed. Check disk space and the campaign folder.
+# ww:mp.campaign.group · waiting for the original group before Start
+ww-mp-campaign-group = All active players must join and be ready.
+# ww:mp.campaign.help · adventure page help
+ww-mp-campaign-help = The host saves in town and at safe level changes. Manual saves require a town hub.
+# ww:mp.campaign.import · campaign import help
+ww-mp-campaign-import = Play copies of your characters. Move campaigns/rescue-*.txt offline after joining.
+# ww:mp.campaign.inn · campaign guest menu button
+ww-mp-campaign-inn = Stay at inn
+# ww:mp.campaign.innBusy · the inn stay was refused
+ww-mp-campaign-innbusy = Finish actions and return to the town hub or inn.
+# ww:mp.campaign.innConfirm · confirm staying behind with all inventory
+ww-mp-campaign-innconfirm = Hand over quest items. Choose Stay at inn again.
+# ww:mp.campaign.innPending · waiting for the host to accept an inn stay
+ww-mp-campaign-innpending = Waiting for the host...
+# ww:mp.campaign.left · after leaving a campaign
+ww-mp-campaign-left = Campaign closed. The host keeps the last shared save.
+# ww:mp.campaign.levelDate · arrival in the picker, $arg0 UTC date and time
+ww-mp-campaign-leveldate = Level change { $arg0 }
+# ww:mp.campaign.levelFailed · failed write after a level change
+ww-mp-campaign-levelfailed = Level save failed. Check disk space and save in town.
+# ww:mp.campaign.locked · room options on resume
+ww-mp-campaign-locked = This campaign keeps its saved room settings.
+# ww:mp.campaign.manualDate · manual checkpoint in the picker, $arg0 UTC date and time
+ww-mp-campaign-manualdate = Manual { $arg0 }
+# ww:mp.campaign.missing · the campaign list skipped an unreadable save
+ww-mp-campaign-missing = Some campaigns could not be read. Check the game version and your backups.
+# ww:mp.campaign.mods · incompatible rules in the wizard
+ww-mp-campaign-mods = Shared campaigns require Classic or Fixed without rule mods.
+# ww:mp.campaign.more · cycle through the remaining campaign rows
+ww-mp-campaign-more = More campaigns
+# ww:mp.campaign.new · first campaign row
+ww-mp-campaign-new = New shared campaign
+# ww:mp.campaign.quit · campaign host quit confirmation
+ww-mp-campaign-quit = Quit again to discard progress since the last save.
+# ww:mp.campaign.recoverHost · host recovery warning before Start, $arg0 checkpoint number
+ww-mp-campaign-recoverhost = Restore checkpoint #{ $arg0 }? Later progress will be lost. Exit the room to cancel.
+# ww:mp.campaign.refused · join refusal
+ww-mp-campaign-refused = Seat unavailable. Check your profile or use Lost key in the lobby.
+# ww:mp.campaign.rejoin · session list when the host has not saved yet
+ww-mp-campaign-rejoin = Rejoin your group on this PC. No shared checkpoint yet.
+# ww:mp.campaign.resting · saved guest allowed to miss the session, $arg0 player name
+ww-mp-campaign-resting = { $arg0 } (inn)
+# ww:mp.campaign.resume · campaign list row, $arg0 checkpoint number, $arg1 world name
+ww-mp-campaign-resume = #{ $arg0 } { $arg1 }
+# ww:mp.campaign.return · session list, $arg0 checkpoint number
+ww-mp-campaign-return = Shared campaign #{ $arg0 }. Rejoin with your saved character on this PC.
+# ww:mp.campaign.rollback · recovery consent, $arg0 checkpoint number
+ww-mp-campaign-rollback = Recover checkpoint #{ $arg0 }. Choose Ready only if you agree to lose later progress.
+# ww:mp.campaign.save · campaign host menu button
+ww-mp-campaign-save = Save campaign
+# ww:mp.campaign.saveQuit · save the campaign and return to the main menu on success
+ww-mp-campaign-savequit = Save and quit
+# ww:mp.campaign.saved · status on all machines, $arg0 checkpoint number
+ww-mp-campaign-saved = Shared checkpoint #{ $arg0 } saved.
+# ww:mp.campaign.skipped · an unsafe transition cannot be saved
+ww-mp-campaign-skipped = Level save skipped. Finish actions and save in town.
+# ww:mp.campaign.stayed · an accepted stay is only durable after a checkpoint
+ww-mp-campaign-stayed = At the inn. The host must save to keep your stay.
+# ww:mp.campaign.title · adventure list and campaign page title
+ww-mp-campaign-title = Shared campaigns
+# ww:mp.campaign.unavailable · load failure in the wizard or room, keep the file name player.key
+ww-mp-campaign-unavailable = Check your campaign files and key. Use Lost key with a saved code.
+# ww:mp.campaign.unsaved · session menu before the first save
+ww-mp-campaign-unsaved = No shared checkpoint yet.
+# ww:mp.campaign.wait · host menu, $arg0 player name
+ww-mp-campaign-wait = Waiting for { $arg0 } to return to a town hub.
+# ww:mp.key.allow · approve a guest identity change
+ww-mp-key-allow = Approve
+# ww:mp.key.backup · local recovery reminder in the room
+ww-mp-key-backup = Keep this file offline
+# ww:mp.key.compare · both screens during approval, $arg0 public device check to compare by voice
+ww-mp-key-compare = Compare { $arg0 } by voice
+# ww:mp.key.deny · deny a guest identity change
+ww-mp-key-deny = Decline
+# ww:mp.key.failed · failed access update
+ww-mp-key-failed = Key replacement failed. Reopen the campaign.
+# ww:mp.key.file · lobby filename, keep rescue-...- and .txt literal, $arg0 public device check
+ww-mp-key-file = rescue-...-{ $arg0 }.txt
+# ww:mp.key.guest · guest code entry in the wizard, $arg0 world ID prefix
+ww-mp-key-guest = World { $arg0 }. Enter your private code. The host must approve.
+# ww:mp.key.host · host key warning in the wizard, $arg0 world ID prefix
+ww-mp-key-host = World { $arg0 }. Next replaces the host key. Back cancels.
+# ww:mp.key.invalid · code length warning
+ww-mp-key-invalid = Enter all 32 letters and digits from your recovery file.
+# ww:mp.key.invalidate · host approval warning
+ww-mp-key-invalidate = The old key and code will stop working.
+# ww:mp.key.lost · button beside a saved campaign or a listed session
+ww-mp-key-lost = Lost key
+# ww:mp.key.replace · host approval box, $arg0 saved player number, $arg1 saved name
+ww-mp-key-replace = Replace player { $arg0 } ({ $arg1 })?
+# ww:mp.key.title · wizard title for private code entry
+ww-mp-key-title = Recovery code
+# ww:mp.key.wait · guest sign-in with recovery proof
+ww-mp-key-wait = Waiting for host approval.
+# ww:mp.kick.reason · the reason's box of the host's question before a kick (one line, 480 px); $arg0: the reason typed so far
+ww-mp-kick-reason = Reason: { $arg0 }
+# ww:mp.kick.title · the title of the host's question before a kick (one line, 400 px); $arg0: the player's name
+ww-mp-kick-title = Kick { $arg0 }?
+# ww:mp.kick.typeReason · the line under the host's question before a kick (one line, 600 px), while no reason is typed
+ww-mp-kick-typereason = Type a reason (or none), then choose
+# ww:mp.menu.leave · a player's session menu (Escape in the world), the button that leaves the session (a button of 240 px)
+ww-mp-menu-leave = Leave the session
+# ww:mp.menu.title · the title of a session's in-game menu (Escape in the world; one line, 400 px): the host's and a player's, which do not pause the game
+ww-mp-menu-title = Session
+# ww:mp.notice.badRoster · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), when a roster cannot be read or is incomplete
+ww-mp-notice-badroster = Cannot read ROSTER.DAT or its pouch file. Check both or restore a backup.
+# ww:mp.notice.badSave · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), over the game room when the host's Start finds its chosen save cannot be loaded (a damaged or unknown file)
+ww-mp-notice-badsave = The adventure cannot be loaded. Leave the room and choose another.
+# ww:mp.notice.banned · the main menu's notice line of a kicked and banned player, back in its town (one line)
+ww-mp-notice-banned = The host has banned you from this session.
+# ww:mp.notice.cannotHost · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most); $arg0: the port's number, $arg1: the system's reason (in the system's language)
+ww-mp-notice-cannothost = Cannot host on port { $arg0 }: { $arg1 }
+# ww:mp.notice.ending · host waits for the players to save their last rosters (one line)
+ww-mp-notice-ending = Waiting for players to save...
+# ww:mp.notice.giftPending · host session menu warning on Quit during a quest hand-in (one line)
+ww-mp-notice-giftpending = Quest reward at risk. Choose Quit again to end.
+# ww:mp.notice.hostSave · main menu warning when the host cannot save local progress (one line)
+ww-mp-notice-hostsave = Session ended. Your progress could not be fully saved.
+# ww:mp.notice.kicked · the main menu's notice line of a kicked player, back in its town (one line)
+ww-mp-notice-kicked = The host has kicked you from the session.
+# ww:mp.notice.left · the main menu's notice line after the player left a session with the menu key (one line)
+ww-mp-notice-left = You left the session.
+# ww:mp.notice.ok · the OK button of a multiplayer warning (a round button of 33 px: keep it to two or three letters)
+ww-mp-notice-ok = OK
+# ww:mp.notice.packFull · host session menu warning when a held item would be lost on Quit (one line)
+ww-mp-notice-packfull = Pack full. Put away held items before Quit.
+# ww:mp.notice.pending · host's main menu warning when a guest has not confirmed the last roster (one line)
+ww-mp-notice-pending = Some players have not confirmed their saves.
+# ww:mp.notice.reason · after mp.notice.kicked or mp.notice.banned on the same notice line; $arg0: the host's reason, as the host typed it
+ww-mp-notice-reason = Reason: { $arg0 }
+# ww:mp.notice.saving · short wait after a guest chooses Leave, while the host returns the roster (one line)
+ww-mp-notice-saving = Saving your roster...
+# ww:mp.notice.unconfirmed · main menu warning when a guest leaves without receiving a final roster (one line)
+ww-mp-notice-unconfirmed = No final roster saved. Last checkpoint kept.
+# ww:mp.players.away · the host's player list, a cell of a player's row (one line, about 130 px), under mp.players.where: the player dropped or was kicked; its place is kept for its return
+ww-mp-players-away = away
+# ww:mp.players.banned · the host's player list, a cell of a player's row (one line, about 130 px), under mp.players.where: the host banned the player for the session
+ww-mp-players-banned = banned
+# ww:mp.players.character · the host's player list (its session menu's 8512 "Current Players"), a column's heading (one line, about 130 px), the characters' column
+ww-mp-players-character = Character
+# ww:mp.players.inTown · the host's player list, a cell of a player's row (one line, about 130 px), under mp.players.where: the player is in its own town (its inn, hub or a building)
+ww-mp-players-intown = in town
+# ww:mp.players.inWorld · the host's player list, a cell of a player's row (one line, about 130 px), under mp.players.where: the player is in the world
+ww-mp-players-inworld = in the world
+# ww:mp.players.inn · player list, guest staying at the inn
+ww-mp-players-inn = at inn
+# ww:mp.players.none · the host's player list, a cell of a player's row (one line, about 130 px), under mp.players.character: the player has not chosen its character at its inn yet
+ww-mp-players-none = none yet
+# ww:mp.players.ping · the host's player list (its session menu's 8512 "Current Players"), a column's heading (one line, about 130 px), the connections' round trip column
+ww-mp-players-ping = Ping
+# ww:mp.players.player · the host's player list (its session menu's 8512 "Current Players"), a column's heading (one line, about 130 px), the players' names' column (8512 "Current Players")
+ww-mp-players-player = Player
+# ww:mp.players.where · the host's player list (its session menu's 8512 "Current Players"), a column's heading (one line, about 130 px), the column that says where each player is
+ww-mp-players-where = Where
+# ww:mp.refused.banned · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player
+ww-mp-refused-banned = the host has banned you from this game
+# ww:mp.refused.build · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player; $arg0: the host's build (a version such as 1.2.0), $arg1: this program's
+ww-mp-refused-build = the host plays build { $arg0 }, this program is { $arg1 }
+# ww:mp.refused.full · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player
+ww-mp-refused-full = the game has its six players
+# ww:mp.refused.mods · a list of rule mods in mp.refused.ruleMods when the notice can name none of them (the log has them all); $arg0: how many
+ww-mp-refused-mods = { $arg0 } mods
+# ww:mp.refused.more · the last part of a list of rule mods in mp.refused.ruleMods when the notice cannot name them all (the log has them all), after the names it shows; $arg0: how many more
+ww-mp-refused-more = { $arg0 } more
+# ww:mp.refused.password · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player
+ww-mp-refused-password = the password is not the game's
+# ww:mp.refused.protocol · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player
+ww-mp-refused-protocol = the host speaks another version of the session's messages
+# ww:mp.refused.ruleMods · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player; $arg0: the host's rule mods, joined with ", " (or mp.room.none), $arg1: this program's
+ww-mp-refused-rulemods = the host plays the rule mods [{ $arg0 }], this program [{ $arg1 }]
+# ww:mp.refused.rules · a warning in the request box over the multiplayer picture (263 px a line, wrapped at spaces, about 44 letters, four lines at most), the line after 5046 "Network Error ~ NAME Unable To Join": why the host refused the player; $arg0: the rules the host plays (Classic or Fixed and its switches), $arg1: this program's
+ww-mp-refused-rules = the host plays { $arg0 }, this program { $arg1 }
+# ww:mp.room.chat · the game room's chat box, shown while nothing is typed (one line, 374 px)
+ww-mp-room-chat = Type to chat, Enter sends
+# ww:mp.room.difficulty · the game room's right column, the label left of the monsters' skull slider (one line, 90 px)
+ww-mp-room-difficulty = Monsters
+# ww:mp.room.encounters · the game room's right column, the label left of the encounters' skull slider (one line, 90 px)
+ww-mp-room-encounters = Encounters
+# ww:mp.room.host · the game room's players' panel, under the host's name where a player's 6049 Ready shows (one line, 126 px)
+ww-mp-room-host = host
+# ww:mp.room.none · the game room's rule mods line, and a refusal's lists of rule mods, when there is none (one word)
+ww-mp-room-none = none
+# ww:mp.room.original · the game room's right column, lower panel: the button of a host option that keeps the original game's way (a blank button of 83 px), under mp.room.talks and under mp.room.timePhase
+ww-mp-room-original = Original
+# ww:mp.room.protect · the game room's right column, lower panel: the button under mp.room.talks that protects a player while it talks with a character (a blank button of 83 px)
+ww-mp-room-protect = Protect
+# ww:mp.room.ruleMods · the game room's right column, a line under the rules (180 px); $arg0: the rule mods' names, joined with ", ", or mp.room.none
+ww-mp-room-rulemods = Rule mods: { $arg0 }
+# ww:mp.room.rules · the game room's right column, a line under the sliders (180 px); $arg0: the rules the game plays (Classic or Fixed and its switches)
+ww-mp-room-rules = Rules: { $arg0 }
+# ww:mp.room.safeguard · the game room's right column, the heading over the four safeguard buttons (one line, 192 px)
+ww-mp-room-safeguard = Safeguard
+# ww:mp.room.shared · the game room's right column, lower panel: the button under mp.room.timePhase that shares the time-phase among the players (a blank button of 83 px)
+ww-mp-room-shared = Shared
+# ww:mp.room.talks · the game room's right column, lower panel: the heading over the two buttons of the host's option for talks with characters (one line, 83 px)
+ww-mp-room-talks = Talks
+# ww:mp.room.timePhase · the game room's right column, lower panel: the heading over the two buttons of the host's option for the time-phase (one line, 83 px)
+ww-mp-room-timephase = Time-phase
+# ww:mp.room.town · the game room's right column, the heading over the start town's button (Valeia, every player's start; one line, 192 px)
+ww-mp-room-town = Start town
+# ww:mp.tip.ban · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on 6010 "Ban User" in the question before a kick
+ww-mp-tip-ban = Send this player back to its own town, with your reason, and refuse it until the session ends
+# ww:mp.tip.campaignLeave · ordinary campaign departure tooltip
+ww-mp-tip-campaignleave = Leave without staying at the inn. The group needs you back before it can save.
+# ww:mp.tip.cancel · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on 6028 "Cancel" in the question before a kick
+ww-mp-tip-cancel = Keep this player in the session
+# ww:mp.tip.deathmatch · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the safeguard button 6050 "Deathmatch"
+ww-mp-tip-deathmatch = Deathmatch: everything is allowed
+# ww:mp.tip.encounters · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the encounters' skull slider (mp.room.encounters)
+ww-mp-tip-encounters = How often monsters come, for every player
+# ww:mp.tip.guard · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the safeguard button 6051 "PC Guard"; $arg0: the override key's name (4325 without the colon)
+ww-mp-tip-guard = PC Guard: a player can hurt another only with the { $arg0 } key held
+# ww:mp.tip.inn · campaign inn tooltip
+ww-mp-tip-inn = At the hub or inn, let the group play and save without you. Give them any quest items they need first.
+# ww:mp.tip.kick · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on 6009 "Kick User" (the player list's row, and the question before a kick)
+ww-mp-tip-kick = Send this player back to its own town, with your reason; it may join again
+# ww:mp.tip.leave · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on mp.menu.leave
+ww-mp-tip-leave = Leave the session for the main menu; your character goes back to your roster as it is now
+# ww:mp.tip.menuResume · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on the session menu's Resume (menus.paused.resume)
+ww-mp-tip-menuresume = Back to the game; the world did not stop while this menu was open
+# ww:mp.tip.monsters · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the monsters' skull slider (mp.room.difficulty)
+ww-mp-tip-monsters = How strong the monsters are, for every player
+# ww:mp.tip.players · a tooltip over a session's in-game menu, shown when the pointer rests on its button (wrapped at spaces into lines of about 300 px), on the host's session menu's 8512 "Current Players" button
+ww-mp-tip-players = The players, their characters, where they are and their ping; you may kick a player from here
+# ww:mp.tip.protect · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the button mp.room.protect
+ww-mp-tip-protect = Protect the talker: while a player talks with a character, no creature targets or hurts its member, and the member cannot move or act until the talk ends
+# ww:mp.tip.protected · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the safeguard button 6052 "Protected"; $arg0: the override key's name (4325 without the colon)
+ww-mp-tip-protected = Protected: players cannot hurt each other, even with the { $arg0 } key held; area spells hit the party
+# ww:mp.tip.ready · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on a player's Ready box (6049)
+ww-mp-tip-ready = Tick it when you are ready: the host starts once every player is
+# ww:mp.tip.safe · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the safeguard button 6053 "Safe"; $arg0: the override key's name as the options book's 4325 "Safemode Override:" says it (without the colon)
+ww-mp-tip-safe = Safe: players cannot hurt each other; area spells spare the party; peaceful people only with the { $arg0 } key held
+# ww:mp.tip.saveQuit · host save and quit tooltip
+ww-mp-tip-savequit = Save for everyone and close the session. All active players must be at a town hub.
+# ww:mp.tip.shared · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the button mp.room.shared
+ww-mp-tip-shared = Shared time-phase: each player's time key asks for it, and it runs while every player in the world asks; the host's pause key pauses the game for everyone
+# ww:mp.tip.start · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the host's Start Game button (6006)
+ww-mp-tip-start = Start the game once every player is ready
+# ww:mp.tip.talksOriginal · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the Original button under mp.room.talks
+ww-mp-tip-talksoriginal = Original: the world runs on while a player talks with a character, and creatures may attack the talker
+# ww:mp.tip.timeOriginal · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the Original button under mp.room.timePhase
+ww-mp-tip-timeoriginal = Original: real time only, with no time-phase and no pause, as in the original's network game
+# ww:mp.tip.town · a tooltip in the game room, shown when the pointer rests on its element (wrapped at spaces into lines of about 300 px), on the start town's button and name (8750, Valeia: every player starts there)
+ww-mp-tip-town = Every player starts in the village of Valeia, at its inn
+# ww:mp.wizard.addressHelp · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the page 6103 "Enter IP Address of Host"
+ww-mp-wizard-addresshelp = Leave the box empty to look for games on this network (the LAN).
+# ww:mp.wizard.adventureTitle · the multiplayer wizard's page title over the right column (one line, about 220 px), on the host's page that chooses the adventure (after the session's name)
+ww-mp-wizard-adventuretitle = Choose the Adventure
+# ww:mp.wizard.back · the multiplayer wizard's Back button (a blank button of 83 px, under the right column)
+ww-mp-wizard-back = Back
+# ww:mp.wizard.continueSave · the host's adventure page of the multiplayer wizard, the second row of its list (a row of 184 px), shown when the host has a save: the session plays a save
+ww-mp-wizard-continuesave = Continue a save
+# ww:mp.wizard.continueSaveHelp · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the host's adventure page while Continue a save is chosen
+ww-mp-wizard-continuesavehelp = A world you saved in single play, as you left it.
+# ww:mp.wizard.locked · the multiplayer wizard's list of games (a row of 184 px); $arg0: the game's name (as its host typed it)
+ww-mp-wizard-locked = { $arg0 } (password)
+# ww:mp.wizard.newAdventure · the host's adventure page of the multiplayer wizard, the first row of its list (a row of 184 px): the session plays the game's starting world
+ww-mp-wizard-newadventure = New adventure
+# ww:mp.wizard.newAdventureHelp · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the host's adventure page while New adventure is chosen
+ww-mp-wizard-newadventurehelp = The game's starting world, as a new game begins it.
+# ww:mp.wizard.next · the multiplayer wizard's Next button (a blank button of 83 px, under the right column)
+ww-mp-wizard-next = Next
+# ww:mp.wizard.party · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the host's list of saves under the chosen save's date; $arg0: the names of the save's party, joined with ", "
+ww-mp-wizard-party = Party: { $arg0 }
+# ww:mp.wizard.passwordHost · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the host's password page
+ww-mp-wizard-passwordhost = A password the players must give to join; leave it empty for none.
+# ww:mp.wizard.passwordJoin · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the password page of a game that asks for one
+ww-mp-wizard-passwordjoin = This game asks for a password.
+# ww:mp.wizard.passwordTitle · the multiplayer wizard's page title over the right column (one line, about 220 px), on the password pages
+ww-mp-wizard-passwordtitle = Password
+# ww:mp.wizard.players · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the page 6019 "Choose Session to Join" under the chosen game; $arg0: the game's players' names, joined with ", "
+ww-mp-wizard-players = Players: { $arg0 }
+# ww:mp.wizard.savesTitle · the multiplayer wizard's page title over the right column (one line, about 220 px), on the host's list of its saves, newest first
+ww-mp-wizard-savestitle = Choose a Save
+# ww:mp.wizard.searching · the multiplayer wizard's right column, the help under the box (184 px a line, wrapped at spaces, about 28 letters a line), on the list of games while it is looked for
+ww-mp-wizard-searching = Looking for games...
+# ww:mp.world.back · the message window of every player in the world (wrapped as the game's lines), when a dropped player came back; $arg0: the player's name
+ww-mp-world-back = { $arg0 } is back in the session.
+# ww:mp.world.inn · world message, $arg0 player name
+ww-mp-world-inn = { $arg0 } is staying at the inn.
+# ww:mp.world.joined · the message window of every player in the world (wrapped as the game's lines), when a player joined late; $arg0: the player's name
+ww-mp-world-joined = { $arg0 } has joined the session.
+# ww:mp.world.kicked · the message window of every player in the world (wrapped as the game's lines), when the host kicked a player; $arg0: the player's name
+ww-mp-world-kicked = { $arg0 } was kicked from the session.
+# ww:mp.world.left · the message window of every player in the world (wrapped as the game's lines), when a player left on purpose; $arg0: the player's name
+ww-mp-world-left = { $arg0 } has left the session.
+# ww:mp.world.paused · the message window of every player in the world (wrapped as the game's lines), when the host pauses the game with its pause key (the game's "paused" card shows over every view)
+ww-mp-world-paused = The host has paused the game for everyone.
+# ww:mp.world.phaseAsks · the message window of every player in the world (wrapped as the game's lines), when a player asks for the shared time-phase with its time key; $arg0: the player's name, $arg1: how many players ask now, $arg2: how many players are in the world
+ww-mp-world-phaseasks = { $arg0 } asks for time-phase ({ $arg1 } of { $arg2 }).
+# ww:mp.world.phaseWithdraws · the message window of every player in the world (wrapped as the game's lines), when a player no longer asks for the shared time-phase; $arg0: the player's name, $arg1: how many players ask now, $arg2: how many players are in the world
+ww-mp-world-phasewithdraws = { $arg0 } no longer asks for time-phase ({ $arg1 } of { $arg2 }).
+# ww:mp.world.resumed · the message window of every player in the world (wrapped as the game's lines), when the host lifts its pause
+ww-mp-world-resumed = The host has lifted the pause.
 # ww:notice.bothRecordsUnread · $arg0: a text ({0}), $arg1: a text ({1})
 ww-notice-bothrecordsunread = The rules record of this save could not be read ({ $arg0 }; and its game record: { $arg1 }): the game plays Classic, without mods; what the game record kept (the pouches' contents, waiting skill picks, spare training rounds) is lost.
 # ww:notice.exe.part.code
@@ -1125,6 +1437,10 @@ ww-settings-row-sidewaysmotion-name = Sideways motion
 ww-settings-row-speechvolume-help = The voices' volume.
 # ww:settings.row.speechVolume.name
 ww-settings-row-speechvolume-name = Speech volume
+# ww:settings.row.subtitles.help · the settings' Display page, the help line under the rows while the Movie subtitles row is chosen (one line)
+ww-settings-row-subtitles-help = Subtitles over the movies, where the language pack has them.
+# ww:settings.row.subtitles.name · the settings' Display page (the game's settings menu and the launcher), a row's name under the Language row
+ww-settings-row-subtitles-name = Movie subtitles
 # ww:settings.row.tooltipDelay.help
 ww-settings-row-tooltipdelay-help = How long the pointer rests before a tooltip shows.
 # ww:settings.row.tooltipDelay.name

@@ -5,7 +5,7 @@ using WW.Runner.Assets;
 namespace WW.Host.Common.Languages;
 
 /// <summary>
-/// A text drawn as the game draws it, for the translators' editor (the W&amp;W Workshop): its lines in the skin's font of its box (the player's own
+/// A text drawn as the game draws it, for the translators' editor (the Deep7 Workshop): its lines in the skin's font of its box (the player's own
 /// <c>D6FNT*.FNT</c> glyphs in the original's lettering, the HD faces, a pack's own <c>hd-fonts.json</c> faces over them, in HD lettering), how wide the widest
 /// line is against the box's room, and the letters no face can draw.
 /// </summary>

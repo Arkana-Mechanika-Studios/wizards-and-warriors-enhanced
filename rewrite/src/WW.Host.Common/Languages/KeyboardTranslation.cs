@@ -257,7 +257,7 @@ public static class KeyboardTranslation
     private static void Write(string outFolder, Converted converted, TranslationPictures.Found pictures, KeyboardLetters letters, string language, string folder)
     {
         var files = TranslatorTemplate.Files(converted.Texts, language, PackName(language),
-            ProductVersion.Text, LanguageTools.Boxes());
+            TextHistory.BaseFor(ProductVersion.Text), LanguageTools.Boxes());
         foreach (var (path, text) in files)
         {
             var full = Path.Combine(outFolder, path.Replace('/', Path.DirectorySeparatorChar));

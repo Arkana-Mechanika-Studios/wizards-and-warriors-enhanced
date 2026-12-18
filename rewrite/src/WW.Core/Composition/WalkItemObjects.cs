@@ -91,7 +91,7 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
     /// <summary>Whether a slot still holds an object (a picked-up item is gone).</summary>
     public bool Exists(int slot) => Objects[slot] is not null;
 
-    /// <summary>The item kind of an object made here, even after it left the terrain objects (an arrow stuck in a body), or -1 (the scene draws it).</summary>
+    /// <summary>The item kind of an item filed here (made in play or placed by the load), even after it left the terrain objects (an arrow stuck in a body), or -1 (the scene draws it).</summary>
     public int KindOf(WorldObject body) => _kinds.TryGetValue(body, out var kind) ? kind
         : (body.ObjectTag & ~ObjectRef.IndexMask) == CreatureAttachments.HangingTag ? (int)(body.ObjectTag & ObjectRef.IndexMask) : -1;
 
@@ -119,6 +119,12 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
             ModelHeight = modelHeight,
         };
         Objects.End = slot + 1 > Objects.End ? slot + 1 : Objects.End;
+        // an item's data word is its kind (gTerrObjData), which KindOf answers for every item filed, not only those made in play: 1.1.2 named an item the
+        // load filed (a save's dropped item) by kind -1 and crashed (issue #4)
+        if (Objects.Slots[slot].IsItem)
+        {
+            _kinds[body] = data;
+        }
     }
 
     /// <summary>
@@ -172,7 +178,6 @@ public sealed class WalkItemObjects : IWorldItemSeams, IAttachedObjectSeams
         File(body, turn, kind, 0, 0f);
         var made = new MadeItem(slot, kind, body, flies ? new Missiles.MissileBody(body) : null);
         _made[slot] = made;
-        _kinds[body] = kind;
         return made;
     }
 

@@ -40,7 +40,7 @@ public sealed class WalkInventory : IInventorySeams, IKeySeams, IItemSpellSeams,
         _levels = levels;
         _table = table;
         Kinds = kinds;
-        Members = [.. Enumerable.Range(0, Party.Size).Select(i => party[i])];
+        Members = new PartySlots(party);
         Maker = new ItemMaker(kinds, dice.Roll);
         Equipment = new Equipment(Maker, icons, spells, spellRules, this);
         Inventory = new Inventory(Maker, Equipment, icons, Members, weapons, random, this);
@@ -51,7 +51,7 @@ public sealed class WalkInventory : IInventorySeams, IKeySeams, IItemSpellSeams,
     /// <summary>The item kinds the rules read.</summary>
     public IReadOnlyList<ItemKind> Kinds { get; }
 
-    /// <summary>Each member's record; null for an empty slot.</summary>
+    /// <summary>Each member's record; null for an empty slot. The party's own slots, so a member a session's player brings in later is read too.</summary>
     public IReadOnlyList<PartyMember?> Members { get; }
 
     /// <summary>Making an item of a kind, its charges and scores rolled.</summary>
@@ -206,4 +206,16 @@ public sealed class WalkInventory : IInventorySeams, IKeySeams, IItemSpellSeams,
     /// <inheritdoc/>
     /// <remarks>Single play: the one player is this machine's and in the world, so a member's readying is applied here.</remarks>
     public bool ReadiesHere(int member) => true;
+
+    // new: the party's slots as the item rules read them (gPC's six records): the party itself, not a copy of the records at the world's build
+    private sealed class PartySlots(Party party) : IReadOnlyList<PartyMember?>
+    {
+        public int Count => Party.Size;
+
+        public PartyMember? this[int index] => party[index];
+
+        public IEnumerator<PartyMember?> GetEnumerator() => Enumerable.Range(0, Party.Size).Select(i => party[i]).GetEnumerator();
+
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }

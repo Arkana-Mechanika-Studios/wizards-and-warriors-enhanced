@@ -35,8 +35,19 @@ public static class SystemOptions
     /// <param name="value">The option's value.</param>
     /// <param name="quitQuestion">"Exit The Game~Without Saving?" (string 5003).</param>
     /// <param name="seams">The screens it opens.</param>
-    public static void Run(int value, string quitQuestion, ISystemOptionSeams seams)
+    /// <param name="multiPlayer">A network game (<c>gMultiPlayer</c>): the save does nothing and the quit leaves the world for the player's town at once
+    /// (<c>gGameState</c> 14), with no save screen and no question.</param>
+    public static void Run(int value, string quitQuestion, ISystemOptionSeams seams, bool multiPlayer = false)
     {
+        // orig: ExecSystemOption_ (d6spoke.c): case 50 returns when gMultiPlayer; case 20's network branch sets gGameState 14
+        if (multiPlayer && value is Save or Quit)
+        {
+            if (value == Quit)
+            {
+                seams.LeaveGame();
+            }
+            return;
+        }
         switch (value)
         {
             case Save:

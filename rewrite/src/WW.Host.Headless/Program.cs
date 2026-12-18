@@ -16,6 +16,7 @@ using WW.Runner.Prototype;
 //                [--steer M] steers member M, [--spell ROW] readies that spell table row: a click on a creature casts it
 //                [--fight-clock FRAMES] presses the fight clock's key (the original's t): turn-based and real time switch
 //   --replay DIR the product's replay of a recorded session: --save FILE (the save it was recorded from) --game DIR [--frames N]
+//                [--hashes FILE] per line "frame stateHash frameHash", for comparing two platforms or two builds
 //                [--creature-records FILE] [--all] (play on after every column differed); prints per column the frames held and the first difference
 //   --playthrough one whole game from the main menu to the crypt and back: --game DIR [--seed S] [--saved DIR];
 //                prints each step, the set-downs, the stand-in methods reached
@@ -25,6 +26,29 @@ using WW.Runner.Prototype;
 //   --sweep DIR  the sweep of every level, NPC, spell, item, creature and building: --game DIR --save FILE [--areas level,npc,...]; writes DIR/sweep.csv
 //   --crawl FILE the differential crawl's input script for the original: --game DIR --roster FILE --building NAME
 //   --hashes     write "frame hash" per frame (FrameHasher) to this file; the last line of stdout is the combined hash
+//   --mp-replay FILE  a session's recording (sessions/*.wwmp) played again: --game DIR; prints whether every seat's hashes held
+//   --mp-v19b        with --mp-replay, use build 8's animation frames and model ids for a known v19b recording (WWMP 5)
+// a session's options are the only ones that load the network (MultiplayerHost): single play never does
+if (Environment.GetCommandLineArgs().Contains("--mp-host"))
+{
+    MultiplayerHost.Host(ArgumentAfter);
+    return;
+}
+if (Environment.GetCommandLineArgs().Contains("--mp-join"))
+{
+    MultiplayerHost.Join(ArgumentAfter);
+    return;
+}
+if (Environment.GetCommandLineArgs().Contains("--mp-find"))
+{
+    MultiplayerHost.Find(ArgumentAfter);
+    return;
+}
+if (Environment.GetCommandLineArgs().Contains("--mp-replay"))
+{
+    MultiplayerHost.Replay(ArgumentAfter);
+    return;
+}
 if (Environment.GetCommandLineArgs().Contains("--sweep"))
 {
     WW.Host.Headless.Sweep.SweepHost.Run(ArgumentAfter);

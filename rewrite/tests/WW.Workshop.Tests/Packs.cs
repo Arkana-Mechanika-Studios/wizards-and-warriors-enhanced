@@ -32,12 +32,20 @@ internal sealed class Packs : IDisposable
     /// <summary>A new folder for a pack (not made).</summary>
     public string Folder(string name = "de") => Path.Combine(_root, name);
 
-    /// <summary>A pack of <paramref name="language"/> with these files (path from its language folder, text).</summary>
-    public string Make(string language, params (string File, string Text)[] files)
+    /// <summary>
+    /// A pack of <paramref name="language"/> with these files (path from its language folder, text), made for the newest version the text history lists (no
+    /// text new to it; <see cref="MakeFor"/> an older one).
+    /// </summary>
+    public string Make(string language, params (string File, string Text)[] files) =>
+        MakeFor(WW.Host.Common.Languages.TextHistory.Versions[^1].Version, language, files);
+
+    /// <summary>A pack of <paramref name="language"/> made for the version <paramref name="version"/> (its "base"; null: none), with these files.</summary>
+    public string MakeFor(string? version, string language, params (string File, string Text)[] files)
     {
         var folder = Folder(language);
         Directory.CreateDirectory(Path.Combine(folder, "text", language));
-        File.WriteAllText(Path.Combine(folder, "pack.json"), $"{{ \"language\": \"{language}\", \"name\": \"Test {language}\" }}\n");
+        var made = version is null ? "" : $", \"base\": \"{version}\"";
+        File.WriteAllText(Path.Combine(folder, "pack.json"), $"{{ \"language\": \"{language}\", \"name\": \"Test {language}\"{made} }}\n");
         foreach (var (file, text) in files)
         {
             var path = Path.Combine(folder, "text", language, file);

@@ -34,4 +34,11 @@ public sealed class CreatureTable
 
     /// <summary>A slot's creature.</summary>
     public Creature this[int slot] => _slots[slot];
+
+    // A fallen player stays in the world for the other players to revive.
+    internal bool InSession { get; set; }
+
+    /// <summary>The members shielded while they talk with an NPC (a session's host option, D17); none in single play.</summary>
+    // new: D17 (v19a); the original's table has no such field
+    public TalkShield Shield { get; } = new();
 }

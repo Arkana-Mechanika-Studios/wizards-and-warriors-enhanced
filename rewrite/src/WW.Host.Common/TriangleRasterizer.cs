@@ -1,10 +1,13 @@
+using System.Numerics;
+using System.Runtime.CompilerServices;
+using WW.HostApi;
 using WW.Runner.Assets;
 
 namespace WW.Host.Common;
 
 /// <summary>
 /// Draws textured triangles into a <see cref="Framebuffer"/> with a depth test: perspective-correct texture and lightmap coordinates,
-/// nearest-texel sampling with repeat, triangles cut at the near plane, no back-face culling (every polygon is drawn two-sided).
+/// repeating textures, triangles cut at the near plane, no back-face culling (every polygon is drawn two-sided).
 /// A mesh batch or a triangle wholly outside the view is dropped before any pixel work. One rasteriser per picture: it keeps its work buffers.
 /// </summary>
 // new: no original counterpart; the original's draw routines are hand-written assembly spans (Part_Draw_, Terrain_Draw_)
@@ -26,6 +29,25 @@ public sealed class TriangleRasterizer
     /// at a pixel is its pick, as in the original's software path, where the last triangle that raised the depth word under the mouse set <c>gTargetId</c>.
     /// </summary>
     public int CurrentPick { get; set; } = WW.HostApi.ScenePick.None;
+    internal StrategicRoom? Room { get; set; }
+    internal bool FilterScenery { get; set; }
+    private readonly ConditionalWeakTable<TextureImage, SceneryTexture> _scenery = new();
+    private readonly ConditionalWeakTable<TextureImage, SceneryTexture> _foliage = new();
+    internal float TreeDepth { get; set; }
+    internal bool CutCanopy { get; set; }
+    private readonly List<(int Offset, byte Red, byte Green, byte Blue)> _ceiling = [];
+
+    // Draw the surviving ceiling dots last so they never write depth or intercept a click.
+    internal void FinishCeiling(Framebuffer target)
+    {
+        foreach (var dot in _ceiling)
+        {
+            target.Rgba[dot.Offset] = dot.Red;
+            target.Rgba[dot.Offset + 1] = dot.Green;
+            target.Rgba[dot.Offset + 2] = dot.Blue;
+        }
+        _ceiling.Clear();
+    }
 
     /// <summary>Draws all triangles of a placed batch.</summary>
     public void Draw(Framebuffer target, in ViewTransform view, in PlacedBatch placed)
@@ -77,13 +99,35 @@ public sealed class TriangleRasterizer
         }
         var indices = batch.Indices;
         var surface = new Surface(batch, CurrentPick);
+        if (!surface.Translucent && !surface.Blended && !surface.IndexWeighted)
+        {
+            if ((FilterScenery || TreeDepth > 0) && !surface.Masked)
+                surface.Scenery = _scenery.GetValue(batch.Texture, static texture => new SceneryTexture(texture));
+            else if (TreeDepth > 0 && surface.Masked)
+            {
+                surface.Scenery = _foliage.GetValue(batch.Texture, static texture =>
+                    new SceneryTexture(texture with { Rgba = Gpu.TextureDilation.Of(texture) }));
+                var t = Math.Clamp((TreeDepth - 8600) / 11400, 0, 1);
+                surface.LeafFilter = t * t * (3 - 2 * t);
+            }
+        }
         for (var t = 0; t + 2 < indices.Length; t += 3)
         {
             int a = indices[t], b = indices[t + 1], c = indices[t + 2];
-            if ((_outcodes[a] & _outcodes[b] & _outcodes[c]) != 0 || (surface.OneSided && BackFacing(camera, a, b, c)))
+            if ((_outcodes[a] & _outcodes[b] & _outcodes[c]) != 0)
             {
                 continue;
             }
+            if (surface.OneSided || (Room is not null && surface.Kind != RoomSurface.Other))
+            {
+                var normal = Normal(camera, a, b, c);
+                var at = a * Attributes;
+                if (surface.OneSided && Vector3.Dot(normal, new(camera[at], camera[at + 1], camera[at + 2])) > 0) continue;
+                if (Room is not null && surface.Kind != RoomSurface.Other)
+                    surface.Kind = Classify(normal, view.Axes);
+            }
+            // Lightmap U marks ring triangles in the unlit party atlas (see ShadowAtlas.AddVertex).
+            surface.Ring = surface.Blended && !surface.Masked && camera[a * Attributes + 6] == 1;
             var count = ClipNear(camera, a, b, c, _polygon);
             for (var k = 1; k + 1 < count; k++)
             {
@@ -92,16 +136,24 @@ public sealed class TriangleRasterizer
         }
     }
 
-    // Whether the eye (the camera space's origin) lies behind a triangle: against its normal, the second corner less the first crossed with the third less the first
-    // (MeshStyle.OneSided)
+    // Test against world up in camera space before clipping the triangle.
+    private static RoomSurface Classify(Vector3 normal, SceneMatrix axes)
+    {
+        var vertical = Vector3.Dot(normal, new(axes.M21, axes.M22, axes.M23));
+        var squared = normal.LengthSquared();
+        if (vertical * vertical < 0.01f * squared) return RoomSurface.Wall;
+        return vertical * vertical > 0.99f * squared ? RoomSurface.Tread : RoomSurface.Building;
+    }
+
+    // The same normal determines whether a one-sided triangle faces away from the eye.
     // orig: RenderTile_ (tnew.c); a terrain polygon is drawn when the eye is on its outer side of its plane
-    private static bool BackFacing(float[] v, int a, int b, int c)
+    private static Vector3 Normal(float[] v, int a, int b, int c)
     {
         int pa = a * Attributes, pb = b * Attributes, pc = c * Attributes;
         float ux = v[pb] - v[pa], uy = v[pb + 1] - v[pa + 1], uz = v[pb + 2] - v[pa + 2];
         float wx = v[pc] - v[pa], wy = v[pc + 1] - v[pa + 1], wz = v[pc + 2] - v[pa + 2];
         float nx = (uy * wz) - (uz * wy), ny = (uz * wx) - (ux * wz), nz = (ux * wy) - (uy * wx);
-        return (nx * v[pa]) + (ny * v[pa + 1]) + (nz * v[pa + 2]) > 0;
+        return new(nx, ny, nz);
     }
 
     // Which planes of the view (near, left, right, top, bottom) a camera-space point lies beyond; the side planes pass through the eye.
@@ -145,7 +197,7 @@ public sealed class TriangleRasterizer
     }
 
     // Walks the triangle's bounding box row by row; the barycentric weights are linear in x and y, so they step by a constant along a row.
-    private static void Fill(Framebuffer target, in ViewTransform view, in Surface surface, float[] v, int i0, int i1, int i2)
+    private void Fill(Framebuffer target, in ViewTransform view, in Surface surface, float[] v, int i0, int i1, int i2)
     {
         var p0 = Project(view, v, i0);
         var p1 = Project(view, v, i1);
@@ -164,6 +216,24 @@ public sealed class TriangleRasterizer
             return;
         }
         var inverseArea = 1f / area;
+        var texelScale = 0f;
+        if (surface.Scenery is not null)
+        {
+            // Compare the triangle's texture area to its projected area.
+            // Perspective scales that ratio by z³ at the pixel, divided
+            // by the product of the three vertex depths.
+            var a = i0 * Attributes + 3;
+            var b = i1 * Attributes + 3;
+            var c = i2 * Attributes + 3;
+            var uvArea = (v[b] - v[a]) * (v[c + 1] - v[a + 1]) - (v[c] - v[a]) * (v[b + 1] - v[a + 1]);
+            texelScale = MathF.Abs(uvArea * inverseArea) * surface.Width * surface.Height * p0.InvZ * p1.InvZ * p2.InvZ;
+        }
+        if (surface.LeafFilter > 0)
+        {
+            // Match the distant leaf filter in world.hlsl. Each step
+            // down the mip chain covers four times the texture area.
+            texelScale *= MathF.Pow(4, surface.LeafFilter);
+        }
         var step0 = (p1.Y - p2.Y) * inverseArea;        // d(w0)/dx
         var step1 = (p2.Y - p0.Y) * inverseArea;        // d(w1)/dx
         for (var y = minY; y <= maxY; y++)
@@ -179,13 +249,13 @@ public sealed class TriangleRasterizer
                 {
                     continue;
                 }
-                Shade(target, surface, row + x, p0, p1, p2, w0, w1, w2);
+                Shade(target, view, surface, row + x, p0, p1, p2, w0, w1, w2, texelScale);
             }
         }
     }
 
     // One pixel inside the triangle: depth test, texture, brightness, lightmap, blend.
-    private static void Shade(Framebuffer target, in Surface surface, int pixel, in Projected p0, in Projected p1, in Projected p2, float w0, float w1, float w2)
+    private void Shade(Framebuffer target, in ViewTransform view, in Surface surface, int pixel, in Projected p0, in Projected p1, in Projected p2, float w0, float w1, float w2, float texelScale)
     {
         var depth = target.Depth;
         var invZ = (w0 * p0.InvZ) + (w1 * p1.InvZ) + (w2 * p2.InvZ);
@@ -195,51 +265,109 @@ public sealed class TriangleRasterizer
         }
         // attributes are linear in screen space after dividing by z: undo that per pixel
         var z = 1f / invZ;
+        var light = 1f;
+        var selectable = true;
+        var backdrop = false;
+        var coverage = surface.Ring ? 1 : TreeDepth > 0 && (CutCanopy || surface.LeafFilter > 0)
+            ? FilterTree(view, pixel % target.Width, pixel / target.Width, z, surface.LeafFilter, ref texelScale)
+            : Room?.Pixel(view, pixel % target.Width, pixel / target.Width, z, surface.Kind,
+                out light, out selectable, out backdrop) ?? 1;
+        // Match PSRoom. Weight the darkest shades most strongly so even
+        // a dimly lit stair can show behind a black cut near the lens.
+        if (backdrop)
+        {
+            var offset = 2 * StrategicRoom.Radius * (1 - MathF.Sqrt(light));
+            invZ = Math.Min(1, z / 1600) / (65536 + z + offset);
+            if (invZ <= depth[pixel]) return;
+        }
+        if (coverage == 0)
+        {
+            return;
+        }
         var u = ((w0 * p0.U) + (w1 * p1.U) + (w2 * p2.U)) * z;
         var v = ((w0 * p0.V) + (w1 * p1.V) + (w2 * p2.V)) * z;
-        var tx = Wrap((int)MathF.Floor(u * surface.Width), surface.Width);
-        var ty = Wrap((int)MathF.Floor(v * surface.Height), surface.Height);
-        var texels = surface.Texels;
-        var at = ((ty * surface.Width) + tx) * 4;
-        if (surface.Masked && texels[at + 3] == 0)
-        {
-            return;
-        }
         var brightness = ((w0 * p0.Bright) + (w1 * p1.Bright) + (w2 * p2.Bright)) * z;
-        if (surface.IndexWeighted)
+        var texels = surface.Texels;
+        Vector4 colour;
+        if (surface.Scenery is { } scenery)
         {
-            var weight = texels[at + 3] - surface.Cut;
-            if (weight > 0)
+            colour = scenery.Sample(u, v, texelScale * z * z * z);
+            if (surface.Masked)
             {
-                Weigh(target.Rgba, pixel * 4, texels, at, brightness, weight / 256f);
+                DrawLeaf(target, pixel, colour, coverage, brightness);
+                // Only solid parts of the original mask intercept a click.
+                if (coverage == 1 && texels[surface.TexelOffset(u, v) + 3] != 0)
+                {
+                    depth[pixel] = invZ;
+                    target.Pick[pixel] = surface.Pick;
+                }
+                return;
             }
-            return;
         }
-        if (surface.Blended)
+        else
         {
-            Mix(target.Rgba, pixel * 4, texels, at, brightness * texels[at + 3] / 255f);
-            return;
+            var at = surface.TexelOffset(u, v);
+            if (surface.Masked && texels[at + 3] == 0) return;
+            if (surface.IndexWeighted)
+            {
+                var weight = texels[at + 3] - surface.Cut;
+                if (weight > 0) Weigh(target.Rgba, pixel * 4, texels, at, brightness, weight / 256f);
+                return;
+            }
+            if (surface.Blended)
+            {
+                Mix(target.Rgba, pixel * 4, texels, at, brightness * texels[at + 3] / 255f);
+                return;
+            }
+            colour = new Vector4(texels[at], texels[at + 1], texels[at + 2], 255);
         }
-        float red = texels[at] * brightness, green = texels[at + 1] * brightness, blue = texels[at + 2] * brightness;
+        float red = colour.X * brightness, green = colour.Y * brightness, blue = colour.Z * brightness;
         if (surface.Luxels is { } luxels)
         {
             var lu = ((w0 * p0.LightU) + (w1 * p1.LightU) + (w2 * p2.LightU)) * z;
             var lv = ((w0 * p0.LightV) + (w1 * p1.LightV) + (w2 * p2.LightV)) * z;
-            // bilinear between the four nearest luxels (a luxel's centre is half a luxel in), clamped at the edge
-            var fx = (lu * surface.LightWidth) - 0.5f;
-            var fy = (lv * surface.LightHeight) - 0.5f;
-            var x0 = (int)MathF.Floor(fx);
-            var y0 = (int)MathF.Floor(fy);
-            var ax = fx - x0;
-            var ay = fy - y0;
-            var l00 = LightAt(surface, luxels, x0, y0);
-            var l10 = LightAt(surface, luxels, x0 + 1, y0);
-            var l01 = LightAt(surface, luxels, x0, y0 + 1);
-            var l11 = LightAt(surface, luxels, x0 + 1, y0 + 1);
-            red *= Lerp(Lerp(l00.R, l10.R, ax), Lerp(l01.R, l11.R, ax), ay) / 255f;
-            green *= Lerp(Lerp(l00.G, l10.G, ax), Lerp(l01.G, l11.G, ax), ay) / 255f;
-            blue *= Lerp(Lerp(l00.B, l10.B, ax), Lerp(l01.B, l11.B, ax), ay) / 255f;
+            var shade = SampleLight(surface, luxels, lu, lv);
+            red *= shade.X;
+            green *= shade.Y;
+            blue *= shade.Z;
         }
+        WritePixel(target, surface, pixel, invZ, coverage, red * light, green * light, blue * light, selectable);
+    }
+
+    // Orbit and zoom move leaves faster near the edge of the view.
+    // Widen the texture sample there, including on upright tree sprites.
+    private float FilterTree(in ViewTransform view, int x, int y, float depth, float filter, ref float texelScale)
+    {
+        var dx = (x + 0.5f - view.CenterX) / view.FocalLength;
+        var dy = (y + 0.5f - view.CenterY) / view.FocalLength;
+        var radiusSquared = dx * dx + dy * dy;
+        texelScale *= 1 + 0.5f * filter * Math.Min(radiusSquared, 1);
+        if (!CutCanopy) return 1;
+
+        // Match CutCanopy. Only the crown opens around the party.
+        var edge = (radiusSquared - 0.12f) / 0.34f;
+        var behind = (depth / TreeDepth - 0.88f) * 5;
+        var cover = Math.Clamp(Math.Max(edge, behind), 0, 1);
+        return cover * cover * (3 - 2 * cover);
+    }
+
+    // Blend the part of the pixel occupied by leaves over the scenery.
+    // The opening around the party also fades continuously.
+    private static void DrawLeaf(Framebuffer target, int pixel, Vector4 leaf, float coverage, float brightness)
+    {
+        var amount = coverage * (leaf.W / 255f);
+        var rgba = target.Rgba;
+        var at = pixel * 4;
+        for (var c = 0; c < 3; c++)
+        {
+            var shade = Math.Min(255, leaf[c] * brightness);
+            rgba[at + c] = (byte)MathF.Round(float.Lerp(rgba[at + c], shade, amount));
+        }
+    }
+
+    private void WritePixel(Framebuffer target, in Surface surface, int pixel, float invZ, float coverage,
+        float red, float green, float blue, bool selectable)
+    {
         var rgba = target.Rgba;
         var o = pixel * 4;
         if (surface.Translucent)
@@ -249,11 +377,17 @@ public sealed class TriangleRasterizer
             rgba[o + 2] = (byte)((rgba[o + 2] + Math.Min(blue, 255f)) / 2);
             return;
         }
-        rgba[o] = (byte)Math.Min(red, 255f);
-        rgba[o + 1] = (byte)Math.Min(green, 255f);
-        rgba[o + 2] = (byte)Math.Min(blue, 255f);
-        depth[pixel] = invZ;
-        target.Pick[pixel] = surface.Pick;
+        static byte Channel(float value) => (byte)Math.Min(value, 255f);
+        if (coverage < 1)
+        {
+            _ceiling.Add((o, Channel(red), Channel(green), Channel(blue)));
+            return;
+        }
+        rgba[o] = Channel(red);
+        rgba[o + 1] = Channel(green);
+        rgba[o + 2] = Channel(blue);
+        target.Depth[pixel] = invZ;
+        target.Pick[pixel] = selectable ? surface.Pick : ScenePick.None;
     }
 
     // a glow's or a blended texel over the pixel: added at its weight, or the pixel taken toward it by its weight; the depth is not written
@@ -277,7 +411,24 @@ public sealed class TriangleRasterizer
         }
     }
 
-    private static int Wrap(int value, int size) => ((value % size) + size) % size;
+    // Interpolate the nearest four luxels, clamping at the edge of the lightmap.
+    private static Vector3 SampleLight(in Surface surface, byte[] luxels, float lu, float lv)
+    {
+        var fx = (lu * surface.LightWidth) - 0.5f;
+        var fy = (lv * surface.LightHeight) - 0.5f;
+        var x0 = (int)MathF.Floor(fx);
+        var y0 = (int)MathF.Floor(fy);
+        var ax = fx - x0;
+        var ay = fy - y0;
+        var l00 = LightAt(surface, luxels, x0, y0);
+        var l10 = LightAt(surface, luxels, x0 + 1, y0);
+        var l01 = LightAt(surface, luxels, x0, y0 + 1);
+        var l11 = LightAt(surface, luxels, x0 + 1, y0 + 1);
+        return new Vector3(
+            Lerp(Lerp(l00.R, l10.R, ax), Lerp(l01.R, l11.R, ax), ay) / 255f,
+            Lerp(Lerp(l00.G, l10.G, ax), Lerp(l01.G, l11.G, ax), ay) / 255f,
+            Lerp(Lerp(l00.B, l10.B, ax), Lerp(l01.B, l11.B, ax), ay) / 255f);
+    }
 
     private static float Lerp(float a, float b, float t) => a + ((b - a) * t);
 
@@ -288,9 +439,13 @@ public sealed class TriangleRasterizer
     }
 
     // new: no original counterpart; what the pixel loop reads of a mesh batch, taken out of it once per batch
-    private readonly struct Surface(MeshBatch batch, int pick)
+    private struct Surface(MeshBatch batch, int pick)
     {
         public readonly int Pick = pick;
+        public RoomSurface Kind = ScenePick.IsBspModel(pick) ? RoomSurface.Building : RoomSurface.Other;
+        public bool Ring;
+        public SceneryTexture? Scenery;
+        public float LeafFilter;
         public readonly byte[] Texels = batch.Texture.Rgba;
         public readonly int Width = batch.Texture.Width;
         public readonly int Height = batch.Texture.Height;
@@ -303,6 +458,13 @@ public sealed class TriangleRasterizer
         public readonly byte[]? Luxels = batch.Lightmap?.Rgba;
         public readonly int LightWidth = batch.Lightmap?.Width ?? 0;
         public readonly int LightHeight = batch.Lightmap?.Height ?? 0;
+
+        public readonly int TexelOffset(float u, float v)
+        {
+            var x = SceneryTexture.Wrap((int)MathF.Floor(u * Width), Width);
+            var y = SceneryTexture.Wrap((int)MathF.Floor(v * Height), Height);
+            return (y * Width + x) * 4;
+        }
     }
 
     // new: no original counterpart; one vertex after projection, with its attributes divided by depth

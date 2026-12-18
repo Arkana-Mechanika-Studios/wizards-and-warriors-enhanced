@@ -11,28 +11,60 @@ namespace WW.Runner.Walk;
 // new: WalkGame's segment change: an event's LOADSEGMENT carried out at the frame's end (SegmentTransfer over the walk's levels)
 public sealed partial class WalkGame
 {
+    // A town return takes priority over a loading screen for the departing player.
+    private FrameOutput FinishWorldFrame(FrameOutput output)
+    {
+        if (LeaveAsked() is { } deed)
+        {
+            LeaveForTown(deed);
+        }
+        if (_seat.InTown)
+        {
+            return output;
+        }
+        ChangeSegmentIfAsked();
+        return _loadWaits ? output with { Screen = LoadingScreen() } : output;
+    }
+
     // the world loop ends when the segment asked for is not the level's; Deep6Spoke_ then moves the party into it and starts the loop again
     // orig: CheckTerminateGameLoop_ (d6spoke.c), Deep6Spoke_ (d6spoke.c): NewSpokeSegment_ when gSegLoadSeg is not gSpokeNumber
-    // the frame's output is handed through unchanged (the change is the next frame's world)
-    private FrameOutput ChangeSegmentIfAsked(FrameOutput output)
+    private void ChangeSegmentIfAsked()
     {
+        ReturnGateUsers();
+        if (_worldSetAside)
+        {
+            return;
+        }
         if (!_atHome && _town is null && _world.Events?.DeedState is { } deed && deed.Segment.Segment != _start.Spoke && _walkStart.Reload is not null)
         {
+            if (_world.InSession)
+            {
+                var ready = QuietTravellers();
+                if (!_loadWaits) _crossingPlayers = ready;
+                else if (ready != _crossingPlayers) _crossingPlayers = 0;
+            }
             // NewSpokeSegment_ shows the loading message (MessageWindow_) and presents it before the load starts: the frame that asks shows it, the next one loads
             if (ShowsLoading && !_loadWaits)
             {
                 _loadWaits = true;
-                return output with { Screen = LoadingScreen() };
+                return;
             }
             _loadWaits = false;
-            var after = SegmentTransfer.Run(new SegmentSeams(this), _start.Spoke, _world.Steered, deed.Segment, _world.GameRules);
+            if (_world.InSession)
+            {
+                _seats.ForEach(s => s.ReturnHeldItem());
+                _world.PrepareForLevelChange();
+            }
+            var transfer = new SegmentSeams(this, deed.Segment.Bsp);
+            var after = SegmentTransfer.Run(transfer, _start.Spoke, _world.Steered, deed.Segment, _world.GameRules);
+            _world.RegroupAtArrival(transfer.Separated);
             if (_world.Events?.DeedState is { } arrived)
             {
                 arrived.Segment = after;
             }
+            ChangedLevel = _world.InSession;
             WorldEntered?.Invoke(_world);
         }
-        return output;
     }
 
     /// <summary>A segment asked for as an event's LOADSEGMENT asks it (the screens' tour: the loading message), carried out at the next frame's end.</summary>
@@ -54,7 +86,7 @@ public sealed partial class WalkGame
     // the message window: the request's box with its text and no buttons
     // orig: MessageWindow_, DrawMsgReq_ (msgreq.c)
     // spokestr 5031 in the request's box and inset, upper-cased and split at '~'
-    private HostApi.ScreenFrame LoadingScreen() => _requestFrame.Frame(ScreenKind.Request, 0, 0,
+    private HostApi.ScreenFrame LoadingScreen() => _seat.RequestFrame.Frame(ScreenKind.Request, 0, 0,
         [new Core.Screens.ScreenElement(0, 0, Core.Screens.ClassicRequestLayout.Window, Core.Screens.ScreenElementKind.Text, _start.Texts?.Strings.Text(LoadingText) ?? string.Empty)]);
 
     private const int LoadingText = 5031;
@@ -71,7 +103,7 @@ public sealed partial class WalkGame
         var save = WalkSave.Of(before, before.Steered, _walkStart.Save!, null, "", "") with
         {
             Spoke = spoke,
-            Segment = SegmentOf(spoke) ?? _walkStart.FirstSegment(spoke),
+            Segment = Folder.ReadSegment(spoke) ?? (Folder.UseInstalledSegments ? _walkStart.FirstSegment(spoke) : null),
         };
         var loaded = _walkStart.Reload!(save);
         // the loaded start's save holds the segment a level never visited was built to (LevelLoader); what the level left keeps in memory goes with it
@@ -85,7 +117,14 @@ public sealed partial class WalkGame
         _levelSegment = save.Segment;
         var world = Built(new Core.Composition.WalkWorld(_start, loaded.Level), _walkStart);
         world.KeepAcrossTheSegment(before);
+        world.KeepTheSession(before);
         UseWorld(world, _walkStart);
+        LevelTargetsChanged();
+        // a session: every player in the world moved with it, its front the new world's; the players in their towns not touched
+        _seats.ForEach(s => s.Front = s.Front is { LeftTheWorld: false } ? _world.Fronts.FirstOrDefault(f => f.Player == s.Player) : null);
+        Reseat();
+        _worldEntry = null;
+        RecordSessionRosters(includeHost: false);
     }
 
     // the level written as the party leaves it: its segment kept in the working files for the way back, and the world data
@@ -112,9 +151,11 @@ public sealed partial class WalkGame
 
     // the segment change's seams over the walk: the world's own parts are WalkWorld's (WalkWorld.Segments.cs), the levels' files and loads the game's
     // new: ISegmentTransferSeams over WalkGame
-    private sealed class SegmentSeams(WalkGame game) : ISegmentTransferSeams
+    private sealed class SegmentSeams(WalkGame game, int destination) : ISegmentTransferSeams
     {
         public CreatureTable Creatures => game._world.Creatures;
+
+        public List<int> Separated { get; } = [];
 
         /// <remarks>
         /// C: nothing to do. <c>SetCombatCamera_</c> is called once, by the segment change, with status 0, and every reference to the camera's status
@@ -157,7 +198,14 @@ public sealed partial class WalkGame
 
         public void Load(int spoke) => game.LoadSegment(spoke);
 
-        public void File(int member) => game._world.File(member);
+        public void File(int member)
+        {
+            // Wait for the others to arrive before placing a player outside the destination room.
+            if (game._world.InSession && Origin(destination) is not null && InteriorOf(member) != destination)
+                Separated.Add(member);
+            else
+                game._world.File(member);
+        }
 
         public void Dress(int member, int modelSlot) => game._world.Dress(member);
 
@@ -174,7 +222,7 @@ public sealed partial class WalkGame
     // C#: LevelArchive and SegmentWriter for the segment (as EnterTown below); TownGame.Return for ReturnParty_
     private void ReturnHome(int town, int state)
     {
-        EndEnchantments();
+        EndEnchantments(_world.World.Party);
         PutAway(leaving: true);
         if (_levelSegment is { } loaded)
         {
@@ -185,20 +233,19 @@ public sealed partial class WalkGame
         var records = PartyRecords();
         _home!.Return(records, town, state, _world.RandomSeed);
         _atHome = true;
-        _interface = null;
-        _sheet = null;
+        _seats.ForEach(s => s.WorldChanged());
     }
 
     // every member's enchantments end before its record goes to the town, so Toughen's hit points do not come home above the maximum (switch H-13, on in
     // both modes: the patched game's)
     // orig: ReturnToTown_ (d6spoke.c): PCMonsterRemove_ calls RemoveAllEnchantments_ before ReturnParty_
-    private void EndEnchantments()
+    private void EndEnchantments(IEnumerable<int> members)
     {
         if (!Rules.IsOn(Core.RuleSets.RuleSwitches.EnchantmentsEndInTown))
         {
             return;
         }
-        foreach (var member in _world.World.Party)
+        foreach (var member in members)
         {
             _world.Deeds.Enchantments.RemoveAll(member);
         }

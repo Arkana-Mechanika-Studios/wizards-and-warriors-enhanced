@@ -20,6 +20,7 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
     private SDL_Texture* _texture;
     private int _textureWidth, _textureHeight;
     private const byte LeftButton = 1;                 // SDL_BUTTON_LEFT
+    private const byte MiddleButton = 2;               // SDL_BUTTON_MIDDLE
     private const byte RightButton = 3;                // SDL_BUTTON_RIGHT
     private bool _clicked;
     private bool _leftHeld, _rightHeld, _leftWentDown, _rightWentDown;
@@ -161,86 +162,57 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
     }
 
     // the key of a canonical name is down in SDL's keyboard state
-    private bool IsHeld(string name) => _codes.TryGetValue(name, out var code) && SDL3.SDL_GetKeyboardState(null)[(int)code];
+    private bool IsHeld(string name) => _codes.TryGetValue(name, out var code) && (SDL3.SDL_GetKeyboardState(null)[(int)code] || _scriptHeld.Contains(code));
 
-    /// <summary>Reads the window's waiting events. Returns false when the user closed the window (or pressed Escape, while <see cref="EscapeQuits"/>).</summary>
-    public bool PollEvents()
+    // one event of the window (SDL's, or an input script's made as SDL's would be); false when it ends the window's loop
+    private bool HandleEvent(in SDL_Event e)
     {
-        var keepGoing = true;
-        SDL_Event e;
-        while (SDL3.SDL_PollEvent(&e))
+        if (e.type == (uint)SDL_EventType.SDL_EVENT_QUIT || (EscapeQuits && e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.key == SDL_Keycode.SDLK_ESCAPE))
         {
-            if (e.type == (uint)SDL_EventType.SDL_EVENT_QUIT || (EscapeQuits && e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.key == SDL_Keycode.SDLK_ESCAPE))
+            return false;
+        }
+        if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F12 && (e.key.mod & SDL_Keymod.SDL_KMOD_CTRL) != 0)
+        {
+            // Ctrl-F12 makes a problem report: the original binds nothing from F7 to F12 in play, and our camera keys work without Ctrl
+            _reportAsked |= !e.key.repeat;
+        }
+        else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.scancode is SDL_Scancode.SDL_SCANCODE_F11 or SDL_Scancode.SDL_SCANCODE_F10 && (e.key.mod & SDL_Keymod.SDL_KMOD_CTRL) != 0)
+        {
+            // Ctrl-F11 marks a glitch (the game pauses, the player clicks the spot and types a note); Ctrl-F10 shows or hides the inspect box. Like Ctrl-F12 they
+            // are keys the original does not bind in play (F7 to F12), taken with Ctrl so that the camera's F10 stays; they go no further
+            var fresh = !e.key.repeat;
+            _markAsked |= fresh && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F11;
+            _inspectAsked |= fresh && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F10;
+        }
+        else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && TookPauseKey(e.key))
+        {
+            // the settings key or the look key (SdlWindow.Chords.cs): it goes no further
+        }
+        else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN)
+        {
+            // the menus' keys (repeats too, so that a held arrow moves on); the key's name for a key row and the menu key
+            if (MenuKeyOf(e.key.scancode) is var menuKey and not MenuKey.None)
             {
-                keepGoing = false;
+                _menuKeys.Add(menuKey);
             }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F12 && (e.key.mod & SDL_Keymod.SDL_KMOD_CTRL) != 0)
+            Type(e.key);
+            if (!e.key.repeat)
             {
-                // Ctrl-F12 makes a problem report: the original binds nothing from F7 to F12 in play, and no key of ours (the camera's are F7 to F10); it goes no further
-                _reportAsked |= !e.key.repeat;
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && e.key.scancode is SDL_Scancode.SDL_SCANCODE_F11 or SDL_Scancode.SDL_SCANCODE_F10 && (e.key.mod & SDL_Keymod.SDL_KMOD_CTRL) != 0)
-            {
-                // Ctrl-F11 marks a glitch (the game pauses, the player clicks the spot and types a note); Ctrl-F10 shows or hides the inspect box. Like Ctrl-F12 they
-                // are keys the original does not bind in play (F7 to F12), taken with Ctrl so that the camera's F10 stays; they go no further
-                var fresh = !e.key.repeat;
-                _markAsked |= fresh && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F11;
-                _inspectAsked |= fresh && e.key.scancode == SDL_Scancode.SDL_SCANCODE_F10;
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN && TookPauseKey(e.key))
-            {
-                // the settings key or the look key (SdlWindow.Chords.cs): it goes no further
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_KEY_DOWN)
-            {
-                // the menus' keys (repeats too, so that a held arrow moves on); the key's name for a key row and the menu key
-                if (MenuKeyOf(e.key.scancode) is var menuKey and not MenuKey.None)
-                {
-                    _menuKeys.Add(menuKey);
-                }
-                Type(e.key);
-                if (!e.key.repeat)
-                {
-                    _keyName = ChordOf(e.key);
-                    _menuAsked |= _bindings.OpensMenu(NameOf(e.key.scancode));
-                    KeyDown(e);
-                }
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_TEXT_INPUT)
-            {
-                // the text the keyboard's layout and input method made of the keys (capitals, accents, any script), for the host's own tools
-                _text.Append(Utf8(e.text.text));
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_WHEEL)
-            {
-                _wheel += e.wheel.y;
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_MOTION)
-            {
-                // a held pointer stays where the hold took it (HoldPointer); only its motion counts
-                (MouseX, MouseY) = _heldAt ?? ((int)e.motion.x, (int)e.motion.y);
-                // the relative motion, kept for the frame (the look reads it as the original reads the platform's)
-                (_moveX, _moveY) = (_moveX + e.motion.xrel, _moveY + e.motion.yrel);
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == LeftButton)
-            {
-                (MouseX, MouseY) = ((int)e.button.x, (int)e.button.y);
-                _clicked = true;
-                _leftHeld = _leftWentDown = true;
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == RightButton)
-            {
-                (MouseX, MouseY) = ((int)e.button.x, (int)e.button.y);
-                _rightClicked = true;
-                _rightHeld = _rightWentDown = true;
-            }
-            else if (e.type == (uint)SDL_EventType.SDL_EVENT_MOUSE_BUTTON_UP && e.button.button is LeftButton or RightButton)
-            {
-                _leftHeld &= e.button.button != LeftButton;
-                _rightHeld &= e.button.button != RightButton;
+                _keyName = ChordOf(e.key);
+                _menuAsked |= _bindings.OpensMenu(NameOf(e.key.scancode));
+                KeyDown(e);
             }
         }
-        return keepGoing;
+        else if (e.type == (uint)SDL_EventType.SDL_EVENT_TEXT_INPUT)
+        {
+            // the text the keyboard's layout and input method made of the keys (capitals, accents, any script), for the host's own tools
+            _text.Append(Utf8(e.text.text));
+        }
+        else
+        {
+            HandlePointerEvent(e);
+        }
+        return true;
     }
 
     // SDL's zero-ended UTF-8 text as a string
@@ -260,7 +232,8 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
     private void Type(in SDL_KeyboardEvent key)
     {
         var shift = (key.mod & SDL_Keymod.SDL_KMOD_SHIFT) != 0;
-        var code = KeyStrokes.Of(VirtualKey(key, (key.mod & SDL_Keymod.SDL_KMOD_NUM) != 0), shift, (key.mod & SDL_Keymod.SDL_KMOD_CAPS) != 0);
+        var code = LayoutSign(key, shift) is var sign and > 0 ? sign
+            : KeyStrokes.Of(VirtualKey(key, (key.mod & SDL_Keymod.SDL_KMOD_NUM) != 0), shift, (key.mod & SDL_Keymod.SDL_KMOD_CAPS) != 0);
         if (code != 0 && !(key.repeat && code is (byte)KeyStrokes.Return or (byte)KeyStrokes.Escape))
         {
             _typed.Append((char)code);
@@ -324,16 +297,7 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
             _hotKey = hot;
             return;
         }
-        // the debug camera's modes: F7 the party's view, F8 free, F9 overhead, F10 behind and above. The original's key map binds F1 to F6 (the mode hot
-        // keys) and none of F7 to F12 in play (KeyboardOptions_SetDefaults_; only its debug tools, Pal2048Convert_ and MIPTest_, read F12)
-        _cameraKey = e.key.scancode switch
-        {
-            SDL_Scancode.SDL_SCANCODE_F7 => CameraMode.Party,
-            SDL_Scancode.SDL_SCANCODE_F8 => CameraMode.Free,
-            SDL_Scancode.SDL_SCANCODE_F9 => CameraMode.Overhead,
-            SDL_Scancode.SDL_SCANCODE_F10 => CameraMode.Behind,
-            _ => _cameraKey,
-        };
+        _cameraKey = CameraCommand(e.key.scancode, (e.key.mod & SDL_Keymod.SDL_KMOD_SHIFT) != 0) ?? _cameraKey;
     }
 
     // the menus' keys: the arrows, Return, Escape and Backspace (fixed, whatever the key map says)
@@ -399,6 +363,7 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
     /// <summary>The input waiting is dropped (a menu that opens or closes does not pass its keys and clicks on).</summary>
     public void ForgetInput()
     {
+        EnableOrbit(false);
         _menuKeys.Clear();
         _keyName = null;
         _markAsked = _inspectAsked = _settingsAsked = _lookAsked = false;
@@ -469,7 +434,7 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
         return clicked;
     }
 
-    /// <summary>The debug camera's mode key (F7 to F10) that went down since the last call, or null.</summary>
+    /// <summary>The camera key (F7 to F12) that went down since the last call, or null.</summary>
     public CameraMode? TakeCameraKey()
     {
         var pressed = _cameraKey;
@@ -497,22 +462,26 @@ internal sealed unsafe partial class SdlWindow : IHostWindow
     public CameraKeys HeldCameraKeys()
     {
         var keys = SDL3.SDL_GetKeyboardState(null);
-        bool Held(SDL_Scancode code) => keys[(int)code];
-        return new CameraKeys(
+        bool Held(SDL_Scancode code) => keys[(int)code] || _scriptHeld.Contains(code);
+        return TakeOrbit(new CameraKeys(
             Held(SDL_Scancode.SDL_SCANCODE_W), Held(SDL_Scancode.SDL_SCANCODE_S), Held(SDL_Scancode.SDL_SCANCODE_A), Held(SDL_Scancode.SDL_SCANCODE_D),
             Held(SDL_Scancode.SDL_SCANCODE_E), Held(SDL_Scancode.SDL_SCANCODE_Q),
             Held(SDL_Scancode.SDL_SCANCODE_LEFT), Held(SDL_Scancode.SDL_SCANCODE_RIGHT),
             Held(SDL_Scancode.SDL_SCANCODE_UP) || Held(SDL_Scancode.SDL_SCANCODE_PAGEUP), Held(SDL_Scancode.SDL_SCANCODE_DOWN) || Held(SDL_Scancode.SDL_SCANCODE_PAGEDOWN),
             Held(SDL_Scancode.SDL_SCANCODE_LSHIFT) || Held(SDL_Scancode.SDL_SCANCODE_RSHIFT),
             Held(SDL_Scancode.SDL_SCANCODE_MINUS), Held(SDL_Scancode.SDL_SCANCODE_EQUALS),
-            Held(SDL_Scancode.SDL_SCANCODE_LEFTBRACKET), Held(SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET));
+            Held(SDL_Scancode.SDL_SCANCODE_LEFTBRACKET), Held(SDL_Scancode.SDL_SCANCODE_RIGHTBRACKET)));
     }
 
-    /// <summary>The keys typed since the last call, as the game's key codes.</summary>
+    /// <summary>
+    /// The keys typed since the last call, as the game's key codes: at most a frame's (<see cref="TypedKeys.Most"/>), the rest kept for the next calls, so
+    /// that a line typed faster than the frames (a script's <c>type</c>, a paste) is not cut (v18g: chat lines stopped at 16 characters).
+    /// </summary>
     public string TakeTyped()
     {
-        var typed = _typed.ToString();
-        _typed.Clear();
+        var count = Math.Min(_typed.Length, TypedKeys.Most);
+        var typed = _typed.ToString(0, count);
+        _typed.Remove(0, count);
         return typed;
     }
 

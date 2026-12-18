@@ -18,14 +18,38 @@ public sealed record TreeDropPicture(TextureImage Image, int TopRows);
 // new: no original counterpart; stands in for the load half of Terrain_Load_, CompleteBSPFile_ and Model_Read_ for the scene viewer
 public sealed class SceneAssets(IGameFiles files)
 {
+    private PartyMotion? Party { get; set; }
+
+    /// <summary>Enable local party motion for a window drawing live multiplayer frames.</summary>
+    public static SceneAssets ForMultiplayer(IGameFiles files) => new(files) { Party = new PartyMotion(files) };
     private readonly ModelTextureAnimations _animations = new(files);
     private readonly EffectSpritePictures _effectSprites = new(files);
     private readonly PropModels _props = new(files);
     private readonly ModelGlows _glows = new(files);
+    private readonly Lazy<WaterSurface> _water = new(() => WaterSurface.Load(files));
+
+    /// <summary>The level's shared water picture, used by terrain tiles and building faces alike.</summary>
+    public TextureImage Water => _water.Value.Picture;
+
+    /// <summary>Updates the shared water picture and returns its animation step for hosts caching it on the GPU.</summary>
+    public int AdvanceWater(uint timeMs) => _water.Value.Advance(timeMs);
 
     /// <summary>The glows a model named by a scene file carries (<see cref="ModelGlows"/>): none for most.</summary>
     // orig: Model_Draw_ (model.c); its list at model +0x6F4 (Model_AlphaAttach_)
     internal IReadOnlyList<ModelGlow> Glows(string name) => _glows.Of(ModelCostume.Split(name).File);
+
+    /// <summary>The flame's location on a prop, before the screen glow is pulled towards the viewer.</summary>
+    public System.Numerics.Vector3? FlamePosition(string name, in SceneObject prop)
+    {
+        foreach (var glow in Glows(name))
+        {
+            if (glow.Picture is SceneGlow.Fire or SceneGlow.SecondFire)
+            {
+                return GlowSprite.Place(glow.Position, prop.Orientation, prop.Position);
+            }
+        }
+        return null;
+    }
 
     private readonly BuildingSight _sight = new(files);
 
@@ -39,10 +63,11 @@ public sealed class SceneAssets(IGameFiles files)
     /// <param name="eye">The eye.</param>
     /// <param name="forward">The view's forward.</param>
     /// <param name="into">Where the sprites go.</param>
+    /// <param name="hidden">Hides a light at its original position before it moves toward the camera.</param>
     public void GlowSprites(SceneFrame scene, IReadOnlyList<string> modelNames, IReadOnlyList<string> bspNames, System.Numerics.Vector3 eye,
-        System.Numerics.Vector3 forward, List<SceneSprite> into) =>
+        System.Numerics.Vector3 forward, List<SceneSprite> into, Predicate<System.Numerics.Vector3>? hidden = null) =>
         GlowSprite.Add(scene, eye, forward, id => (uint)id < (uint)modelNames.Count ? Glows(modelNames[id]) : [],
-            place => _sight.Blocked(scene, bspNames, eye, place), into);
+            place => hidden?.Invoke(place) == true || _sight.Blocked(scene, bspNames, eye, place), into);
 
     /// <summary>The picture of a spell effect's sprite (<see cref="SceneSprite"/>), or null when the game folder has none.</summary>
     // new: the sprites' pictures for a host (EffectSpritePictures)
@@ -81,11 +106,35 @@ public sealed class SceneAssets(IGameFiles files)
         return mesh;
     }
 
+    /// <summary>The local movement of a party pose, or null when the normal model lookup applies.</summary>
+    public SceneVec3? MemberMotion(in SceneObject obj, int partyCount, IReadOnlyList<string> names, bool following = false)
+    {
+        if (following)
+        {
+            Party ??= new PartyMotion(files);
+        }
+        if (Party is null || !obj.Visible || obj.Kind != SceneObjectKind.Creature || !obj.Parent.IsNone ||
+            obj.Id.Value < 0 || obj.Id.Value >= partyCount || obj.Frame <= 0 || (uint)obj.ModelId >= (uint)names.Count)
+        {
+            return null;
+        }
+        return PartyPose(names[obj.ModelId], obj.Frame)?.Offset;
+    }
+
+    private MemberPose? PartyPose(string name, int frame) =>
+        Party is not null && Model(name) is { } mesh && mesh.GeometryFrame(frame) != frame
+            ? Party.Find(name, mesh.Model, frame) : null;
+
+    /// <summary>Party poses use their own frame as a cache key. Attachments always use the requested frame.</summary>
+    public int GeometryFrame(string name, int frame, bool member = false) =>
+        member && PartyPose(name, frame) is not null ? frame : Model(name)?.GeometryFrame(frame) ?? frame;
+
     /// <summary>The mesh batches of a model at an animation frame.</summary>
     public IReadOnlyList<MeshBatch> PosedModel(string name, int frame, bool keep = true) => PosedModel(name, frame, 0, 0, keep);
 
     /// <summary>The mesh batches of a model at an animation frame, its animated textures at their phases, its hidden groups left out (<see cref="ModelMesh.Pose(int, ulong, uint, bool)"/>).</summary>
-    public IReadOnlyList<MeshBatch> PosedModel(string name, int frame, ulong texturePhases, uint hiddenGroups, bool keep) => Model(name)?.Pose(frame, texturePhases, hiddenGroups, keep) ?? [];
+    public IReadOnlyList<MeshBatch> PosedModel(string name, int frame, ulong texturePhases, uint hiddenGroups, bool keep, bool member = false) =>
+        Model(name)?.Pose(frame, texturePhases, hiddenGroups, keep, member ? PartyPose(name, frame) : null) ?? [];
 
     /// <summary>
     /// The camera-facing sprites of a model at an animation frame (tree crowns, bushes); with <paramref name="apart"/> a tree's model leaves out the crowns and a
@@ -294,6 +343,6 @@ public sealed class SceneAssets(IGameFiles files)
         return new BspMesh(
             BspLevel.Parse(files.Read(name + ".bsp")),
             TextureWadReader.Parse(files.Read(name + ".twd")),
-            (texture, image) => ModPictures.Over(files, ModAssets.WadName(texture.Name), image));
+            (texture, image) => ModPictures.Over(files, ModAssets.WadName(texture.Name), image), Water);
     }
 }

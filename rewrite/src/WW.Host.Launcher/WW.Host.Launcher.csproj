@@ -11,7 +11,7 @@
     <ApplicationIcon>../../packaging/icon/WizardsAndWarriorsEnhanced.ico</ApplicationIcon>
     <AssemblyName>Wizards &amp; Warriors Enhanced Launcher</AssemblyName>
     <RootNamespace>WW.Host.Launcher</RootNamespace>
-    <AssemblyTitle>Wizards &amp; Warriors Enhanced launcher</AssemblyTitle>
+    <AssemblyTitle>$(Product) launcher</AssemblyTitle>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>

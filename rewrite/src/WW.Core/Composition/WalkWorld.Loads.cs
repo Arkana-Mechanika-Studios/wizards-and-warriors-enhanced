@@ -124,6 +124,10 @@ public sealed partial class WalkWorld
     // orig: Deep6Spoke_ (d6spoke.c); as the original behaves: PCToCam_(gCamMan, gCamera) before the first frame; C# (ViewCamera.Update)
     private void LoadView(int member)
     {
+        if (World.Party.Count == 0)
+        {
+            return;                                 // a world set aside with nobody in it (a session's new adventure, v18d) has no view
+        }
         _loadViewMember = member;
         View(new FrameView(Camera, member, IsMain: true));
     }
@@ -226,7 +230,6 @@ public sealed partial class WalkWorld
     // AssignPartyFollow_ of gPCidx and PCToCam_
     public bool EnterFromTown(Screens.EntryPlace entry)
     {
-        const int EntryReadyWaitMs = 3000, EntryLookRange = 8, EntryLookBase = 5, MsPerSecondInt = 1000;
         var party = World.Party;
         // gLocalPlayer: the first member's player (one player)
         var player = _roster[party[0]].Player;
@@ -237,27 +240,7 @@ public sealed partial class WalkWorld
         }
         foreach (var m in party.Where(m => _roster[m].Player == player))
         {
-            // PCMonsterEntry_'s timers: the ready wait 3 s, the ready look 5 to 12 s (its draw); the review and the combat id 0
-            // orig: PCMonsterEntry_ (monster.c); as the original behaves: gPCReadyWait 3,000, gPCReadyLook (Random_(8) + 5) * 1,000
-            // C: gPlayerReview, gPCCombatID, gPCDisarmLock, gPCInspectBits, gPCInspectTrap and gPCVampireBoon are set to 0; the walk keeps none of them yet
-            Motion.ReadyWait[m] = EntryReadyWaitMs;
-            Motion.ReadyLook[m] = (_random.Next(EntryLookRange) + EntryLookBase) * MsPerSecondInt;
-            // PCMonsterEntry_ clears the creature's record: no locked target (the walk's creature starts at -1); InitPCToMonster_ sets the most air from the
-            // record's word +0x28 (ability 5) and fills it
-            // orig: GetMaxAirSupply_, RefreshAirSupply_ (pccreate.c); C# (AirSupply)
-            _roster[m].LockedTarget = 0;
-            // LoadMonsterGFX_ (before InitPCToMonster_) plays sequence 0 with nothing queued after it
-            // orig: LoadMonsterGFX_ (monster.c)
-            var c = _roster[m];
-            c.AnimSeq = 0;
-            c.AnimSeqBack = c.LaterSequences[0] = c.LaterSequences[1] = c.LaterSequences[2] = -1;
-            if (Deeds.Air is { } air && Inventory.Members[m] is { } record)
-            {
-                _roster[m].AirMax = air.Max(m, record.Abilities[AirAbility]);
-                air.Refresh(m);
-            }
-            PartyEntry.Group(m, party, _roster, Motion.Follow);
-            _roster[m].InUse = 1;
+            MemberEntry(m, party);
         }
         var seams = new WalkPartyEntrySeams(_level, World, _roster, _mover);
         if (!PartyEntry.PlaceAroundEntry(player, entry, party, _roster, Motion.CameraRotation, TrigTables.Game, seams))
@@ -277,6 +260,34 @@ public sealed partial class WalkWorld
         }
         LoadView(party[0]);
         return true;
+    }
+
+    // a member comes into play at a level's entry: its timers, no locked target, its animation and air afresh, a row joined, then in use
+    // orig: PCMonsterEntry_ (monster.c); as the original behaves, as EnterFromTown's loop and a session player's entry (ProcMsgPENTRY_) call it
+    private void MemberEntry(int m, IReadOnlyList<int> party)
+    {
+        const int EntryReadyWaitMs = 3000, EntryLookRange = 8, EntryLookBase = 5, MsPerSecondInt = 1000;
+        // PCMonsterEntry_'s timers: the ready wait 3 s, the ready look 5 to 12 s (its draw); the review and the combat id 0
+        // orig: PCMonsterEntry_ (monster.c); as the original behaves: gPCReadyWait 3,000, gPCReadyLook (Random_(8) + 5) * 1,000
+        // C: gPlayerReview, gPCCombatID, gPCDisarmLock, gPCInspectBits, gPCInspectTrap and gPCVampireBoon are set to 0; the walk keeps none of them yet
+        Motion.ReadyWait[m] = EntryReadyWaitMs;
+        Motion.ReadyLook[m] = (_random.Next(EntryLookRange) + EntryLookBase) * MsPerSecondInt;
+        // PCMonsterEntry_ clears the creature's record: no locked target (the walk's creature starts at -1); InitPCToMonster_ sets the most air from the
+        // record's word +0x28 (ability 5) and fills it
+        // orig: GetMaxAirSupply_, RefreshAirSupply_ (pccreate.c); C# (AirSupply)
+        _roster[m].LockedTarget = 0;
+        // LoadMonsterGFX_ (before InitPCToMonster_) plays sequence 0 with nothing queued after it
+        // orig: LoadMonsterGFX_ (monster.c)
+        var c = _roster[m];
+        c.AnimSeq = 0;
+        c.AnimSeqBack = c.LaterSequences[0] = c.LaterSequences[1] = c.LaterSequences[2] = -1;
+        if (Deeds.Air is { } air && Inventory.Members[m] is { } record)
+        {
+            _roster[m].AirMax = air.Max(m, record.Abilities[AirAbility]);
+            air.Refresh(m);
+        }
+        PartyEntry.Group(m, party, _roster, Motion.Follow);
+        _roster[m].InUse = 1;
     }
 
     // orig: PCSplitLanding_ (combat.c); collide_seg2world_ with no slide and a 768-unit step

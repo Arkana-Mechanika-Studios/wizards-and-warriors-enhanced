@@ -4,6 +4,31 @@ namespace WW.Core.Events;
 // orig: ExecuteEventCode_ (events.c): its jump table of 86 cases; ProcessEventQueue_ (events.c) for the queued ones
 public static class EventOp
 {
+    // new: a delayed script may still operate the level after its actor has left.
+    // Stop at the first instruction that would need that actor, including branch tests.
+    internal static bool NeedsActor(int op) => op is
+        PcBlessing or TextMessage or IfHasItem or GotoBsp or GotoBspTerrain or EnterTown or
+        MagicPool or MagicFire or IfUsingItem or DamageMember or UsedItemGone or UsedItemCharge or
+        MoveToNavTerrain or Teleport or RotateToNav or EffectAtMember or MoveToNav or Ladder or
+        SpawnMonster or ItemToItem or IfEquipped or SetQuestFlagIf;
+
+    internal const int MagicPool = 0x27;
+    internal const int MagicFire = 0x28;
+    internal const int IfUsingItem = 0x2C;
+    internal const int DamageMember = 0x2D;
+    internal const int UsedItemGone = 0x30;
+    internal const int UsedItemCharge = 0x31;
+    internal const int MoveToNavTerrain = 0x39;
+    internal const int Teleport = 0x3B;
+    internal const int RotateToNav = 0x3D;
+    internal const int EffectAtMember = 0x42;
+    internal const int MoveToNav = 0x45;
+    internal const int Ladder = 0x4A;
+    internal const int SpawnMonster = 0x4C;
+    internal const int ItemToItem = 0x50;
+    internal const int IfEquipped = 0x51;
+    internal const int SetQuestFlagIf = 0x53;
+
     /// <summary>Stops the routine.</summary>
     public const int End = 0x01;
     /// <summary>Stops the routine (the editor's second ending).</summary>

@@ -4,7 +4,7 @@ using WW.HostApi;
 
 namespace WW.Host.Common;
 
-/// <summary>Which camera the picture is drawn from (the debug camera, the user's request of 2026-11-14).</summary>
+/// <summary>The playing window's camera commands.</summary>
 // new: no original counterpart
 internal enum CameraMode
 {
@@ -19,6 +19,15 @@ internal enum CameraMode
 
     /// <summary>High behind the party, looking down at it: a tactical, isometric-like view.</summary>
     Behind,
+
+    /// <summary>Follow the controlled character. Available without the debug views.</summary>
+    Follow,
+
+    /// <summary>A high, centered view of the controlled member and nearby activity.</summary>
+    Strategic,
+
+    /// <summary>Move the follow camera to the other shoulder or the center.</summary>
+    Shoulder,
 }
 
 /// <summary>The debug camera's held keys for a frame.</summary>
@@ -39,7 +48,11 @@ internal enum CameraMode
 /// <param name="OrbitRight">Turn around the party the other way.</param>
 // new: no original counterpart
 internal readonly record struct CameraKeys(bool Forward, bool Back, bool Left, bool Right, bool Up, bool Down, bool TurnLeft, bool TurnRight, bool PitchUp, bool PitchDown, bool Fast,
-    bool Closer, bool Farther, bool OrbitLeft, bool OrbitRight);
+    bool Closer, bool Farther, bool OrbitLeft, bool OrbitRight)
+{
+    public float OrbitPixels { get; init; }
+    public bool Recenter { get; init; }
+}
 
 /// <summary>
 /// A camera of the host only, for looking at the levels and a fight from elsewhere. It changes the picture and

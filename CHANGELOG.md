@@ -1,7 +1,190 @@
 # Changelog
 
-All notable changes of Wizards & Warriors Enhanced, newest first. Versions follow [Semantic Versioning](https://semver.org/);
+Changes in Deep7 (formerly Wizards & Warriors Enhanced), newest first. Versions follow [Semantic Versioning](https://semver.org/);
 the version is set once, in `Directory.Build.props` (`Version`), and the program prints it with `--version`.
+
+## 1.2.0 (2026-12-18)
+
+**Wizards & Warriors Enhanced is now Deep7.** Look for `Deep7-1.2.0-` and `Deep7-Workshop-1.2.0-` downloads.
+The program filenames and settings locations stay the same. Back up your entire saves folder, packs and settings
+before upgrading. Extract into a fresh folder and copy any portable files across with the game closed.
+Original single-player saves still work. Shared campaigns start with a new world.
+
+**Multiplayer is experimental.** Use a trusted local network. Back up each roster and its pouch files before hosting
+or joining. Ordinary sessions update personal characters. Continuing a single-player save replaces
+the host's roster with the one from that save. See `docs/MULTIPLAYER.md`.
+
+### New
+
+- **Shared campaigns** let the same group save and resume a world together. Each player starts
+  with a copy of their characters. The host saves automatically when the group first gathers in town
+  and when all active players return to town hubs after an expedition. There is no save timer.
+  **Save campaign** and **Save and quit** require town hubs.
+  One manual backup and three rotating automatic backups can be recovered from the campaign list.
+  Campaigns require unmodified Classic or Fixed rules. All players need the same protocol 12 build.
+- **Lost key** lets a player recover their characters using a private, one-use code for that world.
+  Keep the `rescue-*.txt` file offline. A guest also needs the host's approval. Earlier checkpoints
+  respect the replacement key. Upgrade existing worlds with each player's original key first.
+- In town, a guest can choose **Stay at inn** so the others can play, save and resume without them.
+  Their character keeps their belongings and can rejoin later. Hand over any quest items first.
+  The original host can continue alone if every guest stays behind. A dropped connection still
+  blocks saving.
+- **Level change** checkpoints let a group resume on arrival in a dungeon or another map.
+  Players who stayed in town keep their places there. Check the save number after a crossing.
+  The game skips unsafe transitions. Deep7 reads older campaigns and writes version 3 in town
+  and version 4 at level changes. Back up campaigns before updating. The single-player save format is unchanged.
+
+- First person is the default in single player and multiplayer. **Third person (F11) and strategic view (F9)
+  are experimental. Expect bugs.** Press F7 to return to first person. Each player controls their own view.
+  In strategic view you can rotate, click to walk, interact with people and objects, and pursue an enemy.
+  Right-click to cancel. See the camera controls in `docs/SETTINGS.md`.
+- **Multiplayer on a LAN (experimental):** the original's unfinished multiplayer made to play, for two to six players.
+  MULTI-PLAYER CONNECT, under START THE GAME on the main menu, opens the original's wizard (TCP/IP: host, or join by the network's list or an
+  address, an optional password) and its game room (Ready, the host's options, chat, Start). The host's program runs the one world; each
+  player brings one character from their own roster, starts in their own town (new adventures begin in Valeia) and walks on their own. The host
+  chooses an ordinary session in the wizard with a new one (the game's starting world, as single play's new game makes it) or one of its saves, newest
+  first, so a host needs no save to begin. The game room's options have tooltips saying what each does (the four safeguards and the
+  *Safemode Override* key, the monsters, the encounters, Ready and Start). A dropped player gets their place back; a host lost sends every
+  player home; the host records each ordinary session (`saves/sessions`). The room's chat takes lines of up to 255 characters (the original's), wrapped
+  in its box; a refused player is told why on the line under "Unable To Join" (the host's version, rules or rule mods beside theirs, a wrong
+  password, a full game; rule mods too many for the notice's four lines are named fewer and counted, every one named in the log).
+  Continuing a save replaces the host's roster with the save's, as loading it in single play does (MULTIPLAYER.md,
+  "Rosters"). In a new adventure Gareth greets every player at their own inn's door, in their own town. The party panel shows every
+  player's character, in town too (another player's portrait is only shown); characters bump into each other, and players entering the
+  world together are set down apart. See MULTIPLAYER.md for setup, roster checkpoints and remaining limitations.
+  Two host options of ours in the game room, each *Original* by default: **Talks: Protect** (while a character talks with a person no
+  monster targets it and nothing hurts it, and it cannot move or act until the talk ends) and **Time-phase: Shared** (each player's
+  time-phase key asks for it, every player in the world is told who asks; time-phase runs only while every player in the world asks, and the
+  host's pause key pauses the game for everyone until the host lifts it).
+  **Escape leaves the game running.** In ordinary sessions the host's menu (Resume, *Current Players*, Settings, Quit) and a joining player's
+  (Resume, *Leave the session*) open over the running world. The host's **player list** shows every player's character, where they are
+  and their ping, and **kicks** a player (*Kick User*, or *Ban User* for the rest of the session) with a reason the player is shown on the
+  way back to their own town, their character sent back to their roster as when leaving. A joining player's character in the world is
+  also sent back to their roster at each level change.
+- **Player animations.** All 33 original player models now have multiplayer movement, attack,
+  spellcasting, injury and death animations. Some poses are approximate.
+- **Shared quests and conversations.** Quest events see items carried by players who join later.
+  Each player keeps their own NPC answers and merchant selection. An interrupted quest question
+  can resume in the same session. Opening a chest closes the trap screen for everyone inspecting it.
+- **Leaving and returning.** A host who tries to quit during an unfinished hand-in gets a warning.
+  Quit completes the current gift timer. Confirming Quit with an unanswered question can still cost
+  the giver the reward. Fixed pouches keep their contents across hosting, joining and single play.
+  The game rejects damaged matching pouch files. If a pack fills while someone holds an item,
+  the host can resume play and make room before ending the session. Guests see kick reasons
+  and save warnings even when the session ends before their first picture.
+- **Guest controls and sound.** Clicks use the current pointer in the displayed picture. A short wait
+  for out-of-order audio keeps delayed stops in sequence while the picture continues to update.
+  A late stop can still silence the old loop after a longer delay without interrupting a new sound.
+- **Gates and quest hand-ins.** Town gates take the players who use them. Shared triggers
+  respect their firing limits when players arrive together. A delayed event can no longer
+  target a replacement character. Disconnecting during Torin's speech keeps the quest
+  credit and the giver's reward.
+- **Combat and travel.** Monsters let go of fallen players. A party can change levels
+  while the host's rescue warning is open. An unfinished spell cannot hit someone on
+  the next map. Trading closes on arrival and completed purchases survive the trip.
+  A new character cannot inherit another player's assist on a previous map.
+- **Subtitles over the movies** (GitHub issue #1): a language pack may carry SubRip files (`subtitles/intro.srt`, `ending1.srt`,
+  `ending2.srt`, `ending3.srt`), drawn in HD text over a half-black band at the foot of the picture, on the software and the GPU canvas
+  alike, timed by the movie's own frames. They show while the pack is the chosen language; the new row *Movie subtitles* (`packs.subtitles`,
+  Display page and launcher) turns them off. No English subtitles are shipped.
+- **A language pack's own movies**: `movies/intro.bik` and `movies/book.bik` play in place of the game's while the pack is chosen, from a
+  folder or a zip (read into memory). Only Bink 1 revision `i` is read; another revision or Bink 2 is named as such. A movie that cannot be
+  opened is not played: the game's plays and the log says why.
+- **The pack check reads subtitles and movies**: a broken subtitle file, a movie of another kind or cut short, or a damaged frame (every frame
+  is decoded when the game folder is known) refuses the pack; a file of a movie the game does not have, and a `book.bik` without an ending's
+  sound track, are warnings. A pack of subtitles only (no texts) checks clean.
+- **For translators** (TRANSLATING.md, "New in 1.2.0 for translators"). The language packs cover
+  the multiplayer screens (`ww:mp.*`) and the *Movie subtitles* row, each with a note in the template saying where it shows and how much room
+  it has, and the game's own multiplayer strings, which a pack now translates on those screens too. The Deep7 Workshop shows a pack made for an
+  older version what is new since then: a count on the start page, a first section and the filter **New**. Its new **Pictures** lists the
+  game's pictures with words, the multiplayer's "Multiplayer" and "Not Ready" included, and starts a pack's own picture from the game's. Its
+  new **Subtitles** starts a movie's subtitles from a timing template (the cue times read from the player's own movie, no words; also
+  `--subtitle-template MOVIE FILE`), edits the cues' words and plays the movie from a cue. The sample packs translate the new row.
+- **`--play-movie NAME [--from TIME]`** plays one movie with the chosen pack's subtitles; **`--shot-at TIME FILE`** writes its picture at a
+  time without a window (LOCALISATION.md, "Subtitles and videos").
+
+### Changed
+
+- **The mouse turns smoothly at any frame rate** (GitHub issue #4, "the mouse feels sluggish"): the look turns the view at once and in
+  proportion to the hand's motion, every pixel alike, so a slow hand turns the view, a motion turns from its first frame, the view stops
+  when the hand stops, and the same motion turns it as far at 30, 60, 144 or 240 frames a second. The original's filter (each frame's turn
+  rounded, averaged with the last frames' and small turns dropped) was made for its 20 to 30 frames a second; at today's frame rates it
+  swallowed a slow hand and ran on after the hand stopped. At sensitivity 1 a half-second turn goes about as far as in the original. In a
+  network game the host turns each player's member with that player's own mouse settings.
+- **Fixed rules: the view stops short of straight up or down** (GitHub issue #4: "looking fully up or down, forward moves backward"):
+  under the Fixed rules (the default) looking up or down stops at about 87 degrees, so the picture never turns over and the sky does not
+  jump, and walking on the ground goes the way the party faces whatever the tilt; swimming and flying still go where the view looks. The
+  Classic rules keep the original's 102 degrees, past vertical, where forward walks backwards (FIXED.md, V-pitch).
+- **`--launcher-pictures` and `--menu-pictures` draw the settings' language pack**: the launcher's pages in its words (and the Mods page's
+  mods and the report's link), the tour's menus in the pack's words and letters, as the player sees them.
+
+### Fixed
+
+- **Learned spells and opened chests.** Saving or changing levels now keeps spells learned
+  during exploration and the current lock and trap state. Returning to an opened chest
+  keeps its existing treasure and prevents a second roll.
+
+- **Water in Toad Village** ([#5](https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/issues/5)).
+  A solid building texture showed through the waves, leaving straight edges across the pond.
+  The GPU and software renderers now use the game's animated water texture and draw the pond once.
+
+- **Multiplayer, the play test of 2026-12-15** (two players met an encounter on the road):
+  - **Creatures shown to the joining player**: a creature whose kind the level had not shown yet (an encounter on the road) was never drawn
+    in a joining player's window, so it was attacked by creatures it could not see. Every creature now shows on every player's screen.
+  - **Other players' movement.** All 33 original character models can walk, run, attack, block, cast spells,
+    react to hits and fall in multiplayer. A fallen player stays down until revived. The game recovers
+    matching poses where available and fits the remaining poses to the character's own movement tracks.
+  - **Each character once in the party panel**: under the host's "The Entire Party Has Been Wiped Out!" a joining player's character
+    waiting in its town showed in five rows; it shows once.
+  - **The world under the notice**: the host's view went black under its notice after its character died; the world now goes on showing
+    under it. Any notice or question opened over the world, in single play too, now shows the world around it, as the original
+    does, where the view was black.
+  - **Both buttons of a notice say OK**: the notice shows OK twice, as the original does, and the right one's tooltip said "No"; both say OK.
+  - **A joining player's log** now notes its session (joining, the world, the creatures it was shown, its character's death, leaving).
+  - "The Entire Party Has Been Wiped Out!" for a player whose own character died while the others live is the original's rule, and stays.
+- **A player's portrait figure stays in its frame** (multiplayer, play test 6: a long thin blade ran from a character's other hand out of the
+  arch, over the panel's border into the view): a player's window showed its character's live body in the left box, framed to what hangs on
+  it, so a side weapon worn in the other hand (a wakizashi beside a long sword) stuck out to the box's edge. It now shows the character's
+  dressed snapshot, as the host's own window and the original do.
+- **A view filled from inside a body** (multiplayer, the play test: two players' characters came into the world on the same spot, one
+  player's view filled with the other's face): a body the camera stands in, or one standing inside the camera's own character, is no longer
+  drawn in that view; bodies apart are drawn as before.
+- **Keys typed faster than the game's frames are no longer lost**: a frame takes 16 typed keys, and the keys past them were dropped (a
+  chat line typed by a script stopped at 16 characters); they now come in the next frames.
+- **Signs are typed as the keyboard's layout gives them**: a key the layout makes a sign (a comma, a full stop, `!`, `?` ...) typed the US
+  key at its place, so a French keyboard's comma typed `m`; a sign key now types the layout's sign. Letters and the digits' row type as
+  before.
+- **The original lettering: MULTI-PLAYER CONNECT is whole on its button** (it read "MULTI-PLAYER CONNEC"): the label, wider than the
+  button in the game's font, is set with its letters closer, as it fits; the other four buttons look as before. In the multiplayer's wizard
+  and game room a line too wide for its box is narrowed in its own font instead of changing to a smaller one partway down a list, and a
+  player's "host" and "Ready" are readable.
+- **The game stopped when the pointer went over an item lying in the world that a save or a level's return brought back**
+  (GitHub issue #4): such an item had no kind for the name under the pointer. It is now named as any other item.
+- **Two creatures drawn as one** (GitHub issue #4: a skeleton on a worgur, a bird on a butterfly, a skeleton inside a thief): a
+  creature of a loaded save that left play (an encounter's, a summons' or the wildlife's) and whose place a new creature then took was
+  still drawn with its old body on the new one. It was always one creature, hence "they die together". Now only the new creature is drawn.
+- **The cursor jumped after a right-click look**: letting go of the right button after turning the view could leave the pointer
+  anywhere in the window. The pointer now stays where the look took it and is there again when the look ends, in a window or full
+  screen.
+- **A picture-only mod showed nothing in party creation** (GitHub issue #1): the main menu, creation, the inn and the load screen
+  were drawn over the game's own pictures, and a ticked look mod showed only once a game was loaded or started. Ticked look mods now draw
+  on every screen, from the main menu on, a game or none; a mod with data, rules or models still waits for a game that plays it. The picture
+  tour (`--menu-pictures`) and the replays' pictures (`--walk --replay`, `--walk --report ... --png`) draw the settings' look mods too.
+- **The experience lines show again after a kill**: each member's "... Earns N Exp" line in the message window, as in
+  the original, in Classic and Fixed alike (the experience was always given; only its line was missing).
+- **The launcher's rows are no longer squeezed** (GitHub issue #1): a row is never lower than its letters need (the tallest accented capital
+  to the deepest descender), so Cyrillic descenders no longer touch the next row. A page with more rows than fit scrolls instead: Up and Down
+  keep the row in focus shown, the mouse wheel scrolls, and a gold scroll mark beside the rows shows where the page is. The Display page
+  (twelve rows and the Advanced heading) now scrolls in English too.
+- **Cyrillic and Greek keep the launcher's small capitals** (issue #1): the tabs, the headings and the Play button are drawn in Cinzel, which
+  has no Cyrillic or Greek; those letters now come from EB Garamond Bold as capitals and small capitals at Cinzel's heights (the tab and Play
+  labels), not from the plain text face in mixed case and a few pixels too low. In the HD game text, the fonts with small capitals (the shops'
+  and guilds' lists) draw a Cyrillic small letter as a small capital too (EB Garamond has small capitals for Latin and Greek only).
+- **A pack's longer button words fit** (issue #1): *Save and quit* and *Play* grow to the left for a longer word (a Russian "Save and quit" of 17 letters),
+  the notice giving them the room, and a word longer still is narrowed with a margin each side. In the game's HD text, a pack's centred line
+  narrowed to its box (a menu button, a shop's label) keeps a small margin instead of touching the box's edges. English is drawn as before.
+- **The launcher's foot line has room** (issue #1): the problem report's link and the keys' help share one line under the buttons, the help at
+  the right, clear of the window's edge.
 
 ## 1.1.2 (2026-12-12)
 

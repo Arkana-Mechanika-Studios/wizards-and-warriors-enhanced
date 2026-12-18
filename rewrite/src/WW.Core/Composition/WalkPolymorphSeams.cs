@@ -64,6 +64,20 @@ public sealed class WalkPolymorphSeams : IPolymorphSeams, IModelReplacementSeams
     // orig: RemoveMonsterModel_ (monster.c); C# (MonsterRemoval.RemoveModel), single play
     public void RemoveModel(int mon) => _removal.RemoveModel(mon, multiPlayer: false, controller: true);
 
+    /// <summary>
+    /// A member leaves play (a session's player leaving the world: the controller's <c>ProcMsgPEXIT_</c>): its enchantments end, it dismounts, its body is
+    /// detached and freed, its model freed, its slot empty, the pointer lets go of it.
+    /// </summary>
+    // orig: PCMonsterRemove_ (monster.c); C# (MonsterRemoval.RemoveMember), as the network game's controller
+    public void RemoveMember(int member) => _removal.RemoveMember(member, multiPlayer: true, controller: true);
+
+    /// <summary>A member brought into play in a slot (a session's player joining): its own model counts as loaded, as the level's load leaves a member's.</summary>
+    // orig: ProcMsgADDPC_ (network.c); PCMonsterEntry_ (monster.c): LoadMonsterGFX_ loads the member's model in its slot
+    public void MemberModelLoaded(int member) => _slots[ModelTable.MemberSlot(member)] = ++_nextHandle;
+
+    /// <summary>Every enchantment on a member ends (<see cref="RemoveMember"/>), set by the walk.</summary>
+    public Action<int>? EndEnchantments { get; set; }
+
     /// <inheritdoc/>
     // orig: ReplaceMonsterModelGFX_ (monster.c); C# (MonsterModelReplacement.Replace)
     public void ReplaceModel(int mon, int kind) => Replacement.Replace(mon, kind);
@@ -220,12 +234,14 @@ public sealed class WalkPolymorphSeams : IPolymorphSeams, IModelReplacementSeams
     public void FreeModel(uint handle) => _loaded.Remove(handle);
 
     /// <inheritdoc/>
-    /// <remarks>Never reached: only a member's removal from play ends its enchantments; a change of form keeps them.</remarks>
-    public void RemoveAllEnchantments(int member) => throw new InvalidOperationException("a change of form does not remove the member");
+    /// <remarks>Reached only by a member's removal from play (<see cref="RemoveMember"/>); a change of form keeps them.</remarks>
+    public void RemoveAllEnchantments(int member) => (EndEnchantments ?? throw new InvalidOperationException("a change of form does not remove the member"))(member);
 
     /// <inheritdoc/>
-    /// <remarks>Never reached, as <see cref="RemoveAllEnchantments"/>.</remarks>
-    public void FreePartyTalk(int member) => throw new InvalidOperationException("a change of form does not remove the member");
+    /// <remarks>C: the member's talk window (pctalk.c) is the drawing's: the walk keeps none, nothing to let go.</remarks>
+    public void FreePartyTalk(int member)
+    {
+    }
 
     /// <inheritdoc/>
     public void DeleteHoldTriggers(int mon) => _clear.DeleteHoldTriggers(mon);

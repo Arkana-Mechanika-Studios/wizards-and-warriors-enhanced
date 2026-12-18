@@ -133,8 +133,11 @@ public sealed class WalkFightSeams(CreatureTable table, ObjectWorld world, IAnim
     }
 
     /// <inheritdoc/>
-    /// <remarks>Single play: the only player is the first.</remarks>
-    public int PlayerIndex(int player) => 0;
+    /// <remarks>Single play: the only player is the first; a session: the player's place (<see cref="SessionPlayers"/>).</remarks>
+    public int PlayerIndex(int player) => Players?.IndexOf(player) ?? 0;
+
+    /// <summary>A multiplayer session's players, set when the session starts; null in single play.</summary>
+    public SessionPlayers? Players { get; set; }
 
     /// <inheritdoc/>
     /// <remarks>The thrown kind (+0xFC) is cleared, then the kind hangs in the empty hand again (<see cref="Regrow"/>: the items' rule over the hand objects).</remarks>

@@ -64,8 +64,11 @@ public sealed class WalkMemberSeams(WalkCreatureSeams creature, PartyMotion moti
     public int MoveOrdered(WalkMove move) => creature.Move(move).WallHit;
 
     /// <inheritdoc/>
-    /// <remarks>Single play: the only player.</remarks>
-    public int PlayerIndex(int member) => SinglePlayer;
+    /// <remarks>Single play: the only player; a session: the place of the member's player (<see cref="SessionPlayers"/>).</remarks>
+    public int PlayerIndex(int member) => Players?.IndexOfMember(member) ?? SinglePlayer;
+
+    /// <summary>A multiplayer session's players, set when the session starts; null in single play.</summary>
+    public SessionPlayers? Players { get; set; }
 
     /// <inheritdoc/>
     // orig: InvalidAction_ (monster.c); C# (MemberUpkeep.Invalid)

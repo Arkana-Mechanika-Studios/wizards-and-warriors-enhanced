@@ -26,6 +26,8 @@ public sealed class PartyMotion
     public Vec3[] OrderPlace { get; } = new Vec3[Members];
     /// <summary><c>gPCOrders</c> item (+3): the pack slot a give order hands over.</summary>
     public byte[] OrderItem { get; } = new byte[Members];
+    /// <summary>The key kind selected for a strategic switch order. Zero uses the ordinary readied item.</summary>
+    public short[] SwitchKey { get; } = new short[Members];
     /// <summary><c>gPartyU</c>: the member's panel is to be drawn again.</summary>
     public bool[] PanelDirty { get; } = new bool[Members];
     /// <summary><c>gPCCombatID</c>.</summary>
@@ -64,6 +66,7 @@ public sealed class PartyMotion
     public void ClearOrder(int member)
     {
         OrderType[member] = 0;
+        SwitchKey[member] = 0;
         OrderSpoke[member] = 0;
     }
 
@@ -96,6 +99,7 @@ public sealed class PartyMotion
         other.OrderTarget.CopyTo(OrderTarget, 0);
         other.OrderPlace.CopyTo(OrderPlace, 0);
         other.OrderItem.CopyTo(OrderItem, 0);
+        other.SwitchKey.CopyTo(SwitchKey, 0);
         other.PanelDirty.CopyTo(PanelDirty, 0);
         other.CombatId.CopyTo(CombatId, 0);
         for (var m = 0; m < Members; m++)

@@ -11,11 +11,11 @@ public sealed class LauncherRunTests
     [Fact]
     public void PlayReturnsTheChosenSettingsAndNothingIsWritten()
     {
-        // Tab to Display, Down three times to the vertical sync (the first row is the interface look), Right turns it off, then Down eight times to Play
-        // (the page has eleven rows: ten, and the GPU driver under "Advanced") and Enter
+        // Tab to Display, Down three times to the vertical sync (the first row is the interface look), Right turns it off, then Down nine times to Play
+        // (the page has twelve rows: eleven, and the GPU driver under "Advanced") and Enter
         var surface = new ScriptedSurface()
             .Then(Key(LauncherKey.Tab), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Down), Key(LauncherKey.Right))
-            .Then([.. Enumerable.Repeat(Key(LauncherKey.Down), 8)])
+            .Then([.. Enumerable.Repeat(Key(LauncherKey.Down), 9)])
             .Then(Key(LauncherKey.Enter));
         var result = new Launcher().Run(Machines.Context(Machines.WithGame()), surface);
         Assert.Equal(LauncherChoice.Play, result.Choice);

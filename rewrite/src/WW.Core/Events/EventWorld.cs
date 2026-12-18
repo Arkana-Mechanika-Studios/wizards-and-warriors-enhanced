@@ -82,14 +82,29 @@ public sealed class EventWorld(EventCode code, WorldStates states, CreatureTable
     public EventSwitch[] Switches { get; set; } = [new()];
 
     /// <summary>The queue.</summary>
-    public EventQueue Queue { get; } = new();
+    public EventQueue Queue { get; init; } = new();
+
+    /// <summary>Detach a departing actor while preserving the player's once-only progress.</summary>
+    internal void ForgetMember(int member)
+    {
+        Queue.ForgetMember(member);
+        var player = Seams.PlayerOf(member);
+        if (player >= 0)
+        {
+            // Mode 1 tracks who is still standing inside. A later entry is a new visit.
+            foreach (var area in BoundAreas)
+            {
+                area.Inside = (byte)(area.Inside & ~(1 << player));
+            }
+        }
+    }
 
     /// <summary>The held creatures.</summary>
     public HoldTriggers Holds { get; } = new();
 
     /// <summary>The party's creature slots in order (<c>gPartyI</c>, <c>gPartyN</c>).</summary>
     // orig: _gPartyI, _gPartyN (d6glob.c)
-    public int[] Party { get; set; } = [];
+    public IReadOnlyList<int> Party { get; set; } = [];
 
     /// <summary>The member the player steers (<c>gPCaop</c>).</summary>
     // orig: _gPCaop (d6glob.c)
@@ -97,11 +112,11 @@ public sealed class EventWorld(EventCode code, WorldStates states, CreatureTable
 
     /// <summary>Each player's id (<c>gPlayerIds</c>); 0 no player. A single player game has only player 1.</summary>
     // orig: _gPlayerIds (deep6.c)
-    public int[] PlayerIds { get; } = new int[6];
+    public int[] PlayerIds { get; internal set; } = new int[6];
 
     /// <summary>Each player's steered member (<c>gPlayerPCAop</c>).</summary>
     // orig: _gPlayerPCAop (deep6.c)
-    public int[] PlayerSteered { get; } = new int[6];
+    public int[] PlayerSteered { get; internal set; } = new int[6];
 
     /// <summary>Per member: it stands in a pool this frame (<c>PCPoolFlag</c>), set by the move code.</summary>
     // orig: _PCPoolFlag, _PCPoolTime, _PCFireFlag, _PCFireTime, _gLavaProtFlag (events.c)

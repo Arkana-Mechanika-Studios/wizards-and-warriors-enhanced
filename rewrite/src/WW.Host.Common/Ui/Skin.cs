@@ -60,13 +60,14 @@ internal sealed record Skin(string Name)
     /// the pointers file (the pointers, the tooltips, the panels' values), <c>classic-skin-town.json</c> (the town screens' values,
     /// the shipyard's and the town hall's balls), <c>classic-skin-guilds.json</c> (the guilds' role and training screens, the magic shop, the
     /// temple, the armory), <c>classic-skin-screens.json</c> (creation's pictures and texts, every screen's remaining parts),
-    /// <c>classic-skin-front.json</c> (the main menu, the credits, the options book), <c>classic-skin-trap.json</c> (the trap screen), and its names
+    /// <c>classic-skin-front.json</c> (the main menu, the credits, the options book), <c>classic-skin-trap.json</c> (the trap screen),
+    /// <c>classic-skin-multiplayer.json</c> (the multiplayer's wizard, game room and notices: the shipped MPC.BMP, the town buttons), and its names
     /// (<c>classic-names.json</c>).
     /// </summary>
     public static Skin Classic { get; } = Parse(Embedded("classic-skin.json"), "").Extend(Parse(Embedded("classic-skin-ui2.json"), ""))
         .Extend(Parse(Embedded("classic-skin-town.json"), "")).Extend(Parse(Embedded("classic-skin-ui3.json"), "")).Extend(Parse(Embedded("classic-skin-guilds.json"), ""))
         .Extend(Parse(Embedded("classic-skin-screens.json"), "")).Extend(Parse(Embedded("classic-skin-front.json"), ""))
-        .Extend(Parse(Embedded("classic-skin-trap.json"), "")) with
+        .Extend(Parse(Embedded("classic-skin-trap.json"), "")).Extend(Parse(Embedded("classic-skin-multiplayer.json"), "")) with
     {
         NameTable = ParseNames(Embedded("classic-names.json")),
     };
@@ -170,15 +171,17 @@ internal sealed record Skin(string Name)
     }
 
     /// <summary>
-    /// The tooltip's text of an element on a screen: "Command:argument", then "Command", on the screen's picture set ("Screen:set"), on the
-    /// screen and then under "*"; null for none.
+    /// The tooltip's text of an element on a screen: "Command#look" (an element shown in another of its looks: a warning's buttons both show OK), then
+    /// "Command:argument", then "Command", on the screen's picture set ("Screen:set"), on the screen and then under "*"; null for none.
     /// </summary>
-    public string? NameOf(string screen, string command, int argument, int set = -1)
+    public string? NameOf(string screen, string command, int argument, int set = -1, int variant = -1)
     {
         var exact = $"{command}:{argument.ToString(CultureInfo.InvariantCulture)}";
+        var look = variant >= 0 ? $"{command}#{variant.ToString(CultureInfo.InvariantCulture)}" : null;
         foreach (var table in new[] { $"{screen}:{set.ToString(CultureInfo.InvariantCulture)}", screen, "*" })
         {
-            if (NameTable.TryGetValue(table, out var keys) && (keys.TryGetValue(exact, out var name) || keys.TryGetValue(command, out name)))
+            if (NameTable.TryGetValue(table, out var keys)
+                && ((look is not null && keys.TryGetValue(look, out var name)) || keys.TryGetValue(exact, out name) || keys.TryGetValue(command, out name)))
             {
                 return name.Length > 0 ? name : null;
             }
@@ -370,9 +373,11 @@ internal sealed record Placed(string Picture, int X, int Y, bool Frame = false);
 /// <param name="HdSize">In HD text, a factor on the font role's size (0: 1); the original's lettering ignores it.</param>
 /// <param name="Fit">In HD text, <c>box</c>: the line's capitals centred in the element's box and its size no larger than the box's height lets the descenders
 /// stay in it (our own menus' rows); empty: placed as the original's line.</param>
+/// <param name="Tight">In the original's lettering, a line too wide for its room is set with less room between its glyphs (down to none), then narrowed,
+/// never cut (the main menu's MULTI-PLAYER CONNECT, v18h); false: cut as the original cuts.</param>
 // new: no original counterpart; a skin's data
 internal sealed record TextStyle(string Font = "", string Colour = "FFFFFF", string Align = "Left", int X = 1, int Y = -1, int Step = 0, string Small = "",
-    string Cursor = "", float HdSize = 0, string Fit = "")
+    string Cursor = "", float HdSize = 0, string Fit = "", bool Tight = false)
 {
     /// <summary>The colour as bytes.</summary>
     public (byte R, byte G, byte B) Rgb => Colours.Of(Colour);
@@ -451,6 +456,12 @@ internal sealed record ElementRule(string Command = "*", int? Argument = null, s
 
     /// <summary>How its text is written while the pointer is on it (a spell's name in the red font on creation's page), null: as <see cref="ElementRule.Text"/>.</summary>
     public TextStyle? OverText { get; init; }
+
+    /// <summary>How its text is written while it is pressed or chosen (the game room's chosen safeguard), null: as <see cref="ElementRule.Text"/>.</summary>
+    public TextStyle? DownText { get; init; }
+
+    /// <summary>Plain: the colour (hex) the element's box is darkened towards first (three parts of it to one of the picture under it), empty for none.</summary>
+    public string Shade { get; init; } = "";
 
     /// <summary>The element's look it must have (a keyword not yet heard is 1), or null for any.</summary>
     public int? Variant { get; init; }

@@ -20,15 +20,18 @@ internal interface IWalkDrawing : IDisposable
     /// <summary>
     /// Draws the world from <paramref name="view"/> with the overlay over it and the debug camera's <paramref name="label"/>; returns what is under <paramref name="cursor"/>
     /// (window pixels), or <see cref="ScenePick.None"/>: as the scene's own camera has it, or with <paramref name="pickInView"/> as <paramref name="view"/> has it (the
-    /// tactical pick, <see cref="PickSource.Tactical"/>; the software renderer draws the party's view only and always picks the classic way).
+    /// tactical pick, <see cref="PickSource.Tactical"/>, also used for the follow camera).
     /// </summary>
     int World(in SceneFrame scene, WalkOverlay overlay, in ViewPoint view, string label, (int X, int Y)? cursor, bool pickInView = false);
+
+    /// <summary>Pick again in the last world scene at a new window pixel without presenting another picture.</summary>
+    int PickAt((int X, int Y) cursor);
 
     /// <summary>Draws a 2D screen; <paramref name="cursor"/> is the pointer in window pixels (the skin's pointer and its buttons' "over" state).</summary>
     void Screen(in ScreenFrame screen, (int X, int Y)? cursor = null);
 
-    /// <summary>Draws a movie's picture of the moment over black, scaled to the window (<see cref="MoviePainter"/>).</summary>
-    void Movie(TextureImage picture);
+    /// <summary>Draws a movie's picture of the moment over black, scaled to the window, and the subtitle of the moment (null: none) over it (<see cref="MoviePainter"/>).</summary>
+    void Movie(TextureImage picture, MovieCaption? caption = null);
 
     /// <summary>
     /// The skin the interface is drawn with, or null for the plain drawing (the overlay's stand-ins and the screens' boxes). The world's
@@ -61,6 +64,13 @@ internal interface IWalkDrawing : IDisposable
     /// The world can be drawn from a view of its own (the debug cameras and the tactical pick): the GPU renderer can; the software renderer draws the party's view only.
     /// </summary>
     bool DrawsDebugViews => false;
+
+    /// <summary>Level geometry available to the local follow camera.</summary>
+    CameraSpace? CameraSpace => null;
+
+    /// <summary>The visible ground at the window pixel in the displayed strategic view.</summary>
+    System.Numerics.Vector3? GroundAt(ViewPoint view, (int X, int Y) pixel, (int Width, int Height) size) =>
+        CameraSpace?.Ground(Scene, view, pixel, size);
 
     /// <summary>The picture's gamma, live (the settings change it); the software renderer has none.</summary>
     void SetGamma(float gamma)

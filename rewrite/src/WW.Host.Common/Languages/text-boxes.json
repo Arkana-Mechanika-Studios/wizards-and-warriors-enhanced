@@ -1673,6 +1673,32 @@
       ]
     },
     {
+      "key": "str:2798",
+      "english": 42,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
       "key": "str:2801",
       "english": 27,
       "room": 200,
@@ -1844,6 +1870,22 @@
       "font": "caption",
       "args": null,
       "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1",
         "options-game",
         "settings-3-gameplay"
       ]
@@ -1869,6 +1911,18 @@
       "screens": [
         "world-fight-attacking",
         "world-fight-target"
+      ]
+    },
+    {
+      "key": "str:3624",
+      "english": 264,
+      "room": 264,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-wizard-refused",
+        "mp-wizard-refused-many"
       ]
     },
     {
@@ -1957,8 +2011,76 @@
       "font": "caption",
       "args": null,
       "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1",
         "options-game",
         "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4031",
+      "english": 25,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:4032",
+      "english": 55,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
       ]
     },
     {
@@ -1971,6 +2093,32 @@
       "screens": [
         "options-game",
         "settings-3-gameplay"
+      ]
+    },
+    {
+      "key": "str:4034",
+      "english": 68,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
       ]
     },
     {
@@ -2476,6 +2624,7 @@
       "args": null,
       "screens": [
         "front-menu",
+        "front-menu-multiplayer",
         "front-menu-pressed",
         "front-menu-start"
       ]
@@ -2489,6 +2638,7 @@
       "args": null,
       "screens": [
         "front-menu",
+        "front-menu-multiplayer",
         "front-menu-pressed",
         "front-menu-start"
       ]
@@ -2502,6 +2652,7 @@
       "args": null,
       "screens": [
         "front-menu",
+        "front-menu-multiplayer",
         "front-menu-pressed",
         "front-menu-start"
       ]
@@ -2637,6 +2788,7 @@
       "args": null,
       "screens": [
         "front-menu",
+        "front-menu-multiplayer",
         "front-menu-pressed",
         "front-menu-start"
       ]
@@ -2650,6 +2802,320 @@
       "args": null,
       "screens": [
         "creation-skills-first"
+      ]
+    },
+    {
+      "key": "str:6000",
+      "english": 62,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-connection"
+      ]
+    },
+    {
+      "key": "str:6006",
+      "english": 74,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:6007",
+      "english": 25,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:6016",
+      "english": 179,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-connection"
+      ]
+    },
+    {
+      "key": "str:6017",
+      "english": 132,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-name"
+      ]
+    },
+    {
+      "key": "str:6018",
+      "english": 166,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-host-or-join"
+      ]
+    },
+    {
+      "key": "str:6019",
+      "english": 161,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "str:6031",
+      "english": 73,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-host-password",
+        "mp-wizard-join-password"
+      ]
+    },
+    {
+      "key": "str:6049",
+      "english": 37,
+      "room": 84,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:6051",
+      "english": 66,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:6054",
+      "english": 122,
+      "room": 379,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "str:6082",
+      "english": 35,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-host-or-join"
+      ]
+    },
+    {
+      "key": "str:6083",
+      "english": 83,
+      "room": 185,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-wizard-host-or-join"
+      ]
+    },
+    {
+      "key": "str:6084",
+      "english": 34,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-host-or-join"
+      ]
+    },
+    {
+      "key": "str:6086",
+      "english": 83,
+      "room": 185,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-connecting",
+        "mp-wizard-searching"
+      ]
+    },
+    {
+      "key": "str:6092",
+      "english": 178,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-session-name"
+      ]
+    },
+    {
+      "key": "str:6093",
+      "english": 99,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1",
+        "mp-wizard-info",
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "str:6102",
+      "english": 92,
+      "room": 185,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-wizard-info",
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "str:6103",
+      "english": 181,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-address",
+        "mp-wizard-searching"
+      ]
+    },
+    {
+      "key": "str:6112",
+      "english": 33,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-wizard-sessions"
       ]
     },
     {
@@ -2868,12 +3334,13 @@
     },
     {
       "key": "str:8513",
-      "english": 127,
-      "room": 353,
+      "english": 169,
+      "room": 185,
       "windowed": false,
       "font": "request",
       "args": null,
       "screens": [
+        "mp-wizard-session-name",
         "town-hub-inn"
       ]
     },
@@ -3121,12 +3588,29 @@
     },
     {
       "key": "str:8750",
-      "english": 148,
-      "room": 425,
+      "english": 174,
+      "room": 135,
       "windowed": false,
-      "font": "dialog",
+      "font": "caption",
       "args": null,
       "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1",
+        "mp-wizard-saves",
         "town-hub",
         "town-hub-inn",
         "town-hub-quit-question"
@@ -3342,6 +3826,17 @@
         "levelup-level",
         "levelup-points",
         "sheet-tab2"
+      ]
+    },
+    {
+      "key": "talk:0/11",
+      "english": 100,
+      "room": 264,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-room-notice"
       ]
     },
     {
@@ -4558,6 +5053,479 @@
       ]
     },
     {
+      "key": "ww:mp.notice.cannotHost",
+      "english": 264,
+      "room": 264,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-cannot-host"
+      ]
+    },
+    {
+      "key": "ww:mp.room.chat",
+      "english": 199,
+      "room": 375,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.difficulty",
+      "english": 72,
+      "room": 91,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.encounters",
+      "english": 81,
+      "room": 91,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.host",
+      "english": 27,
+      "room": 127,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.original",
+      "english": 47,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.ruleMods",
+      "english": 173,
+      "room": 181,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.rules",
+      "english": 97,
+      "room": 181,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.safeguard",
+      "english": 72,
+      "room": 193,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.shared",
+      "english": 38,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.talks",
+      "english": 43,
+      "room": 84,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.timePhase",
+      "english": 59,
+      "room": 84,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.room.town",
+      "english": 83,
+      "room": 135,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-room-host",
+        "mp-room-host-ours",
+        "mp-room-player",
+        "mp-room-tip-difficulty-1",
+        "mp-room-tip-encounters-1",
+        "mp-room-tip-ready",
+        "mp-room-tip-safeguard-0",
+        "mp-room-tip-safeguard-1",
+        "mp-room-tip-safeguard-2",
+        "mp-room-tip-safeguard-3",
+        "mp-room-tip-startgame-0",
+        "mp-room-tip-starttown-0",
+        "mp-room-tip-talkoption-0",
+        "mp-room-tip-talkoption-1",
+        "mp-room-tip-timephaseoption-0",
+        "mp-room-tip-timephaseoption-1"
+      ]
+    },
+    {
+      "key": "ww:mp.tip.deathmatch",
+      "english": 192,
+      "room": 192,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "mp-room-tip-safeguard-0"
+      ]
+    },
+    {
+      "key": "ww:mp.tip.encounters",
+      "english": 247,
+      "room": 247,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "mp-room-tip-encounters-1"
+      ]
+    },
+    {
+      "key": "ww:mp.tip.monsters",
+      "english": 269,
+      "room": 269,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "mp-room-tip-difficulty-1"
+      ]
+    },
+    {
+      "key": "ww:mp.tip.start",
+      "english": 245,
+      "room": 245,
+      "windowed": false,
+      "font": "tag",
+      "args": null,
+      "screens": [
+        "mp-room-tip-startgame-0"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.adventureTitle",
+      "english": 168,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-adventure",
+        "mp-wizard-adventure-new",
+        "mp-wizard-adventure-no-save"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.continueSave",
+      "english": 124,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-adventure",
+        "mp-wizard-adventure-new"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.locked",
+      "english": 169,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.newAdventure",
+      "english": 113,
+      "room": 185,
+      "windowed": false,
+      "font": "caption",
+      "args": null,
+      "screens": [
+        "mp-wizard-adventure",
+        "mp-wizard-adventure-new",
+        "mp-wizard-adventure-no-save"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.next",
+      "english": 29,
+      "room": 84,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "mp-wizard-address",
+        "mp-wizard-adventure",
+        "mp-wizard-adventure-new",
+        "mp-wizard-adventure-no-save",
+        "mp-wizard-connection",
+        "mp-wizard-host-or-join",
+        "mp-wizard-host-password",
+        "mp-wizard-info",
+        "mp-wizard-join-password",
+        "mp-wizard-name",
+        "mp-wizard-saves",
+        "mp-wizard-searching",
+        "mp-wizard-session-name",
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.party",
+      "english": 185,
+      "room": 185,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-wizard-saves"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.players",
+      "english": 75,
+      "room": 185,
+      "windowed": false,
+      "font": "request",
+      "args": null,
+      "screens": [
+        "mp-wizard-sessions"
+      ]
+    },
+    {
+      "key": "ww:mp.wizard.savesTitle",
+      "english": 105,
+      "room": 221,
+      "windowed": false,
+      "font": "title",
+      "args": null,
+      "screens": [
+        "mp-wizard-saves"
+      ]
+    },
+    {
       "key": "ww:settings.button.apply",
       "english": 45,
       "room": 120,
@@ -4948,6 +5916,17 @@
       ]
     },
     {
+      "key": "ww:settings.row.subtitles.name",
+      "english": 99,
+      "room": 270,
+      "windowed": false,
+      "font": "names",
+      "args": null,
+      "screens": [
+        "settings-0-display"
+      ]
+    },
+    {
       "key": "ww:settings.row.tooltipDelay.name",
       "english": 88,
       "room": 270,
@@ -5221,11 +6200,25 @@
     {
       "key": "ww:tooltip/SaveLoad/Exit",
       "english": 36,
-      "room": 117,
+      "room": 84,
       "windowed": false,
       "font": "caption",
       "args": null,
       "screens": [
+        "mp-wizard-address",
+        "mp-wizard-adventure",
+        "mp-wizard-adventure-new",
+        "mp-wizard-adventure-no-save",
+        "mp-wizard-connection",
+        "mp-wizard-host-or-join",
+        "mp-wizard-host-password",
+        "mp-wizard-info",
+        "mp-wizard-join-password",
+        "mp-wizard-name",
+        "mp-wizard-saves",
+        "mp-wizard-searching",
+        "mp-wizard-session-name",
+        "mp-wizard-sessions",
         "settings-0-display",
         "settings-1-mouse",
         "settings-2-keys",

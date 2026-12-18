@@ -439,8 +439,7 @@ public sealed partial class SessionReplay
     /// </summary>
     public IReadOnlyList<ColumnResult> Run(int frames, bool stopWhenAllDiffer = true)
     {
-        var held = new int[OriginalColumns.Computed.Count];
-        var first = new int?[held.Length];
+        var (held, first) = (new int[OriginalColumns.Computed.Count], new int?[OriginalColumns.Computed.Count]);
         var at = new (string Original, string Product, string Diagnosis)[held.Length];
         var count = Math.Min(frames, _session.Frames.Count);
         for (var n = 0; n < count; n++)
@@ -494,6 +493,7 @@ public sealed partial class SessionReplay
             LogSoundAndMusic(line.Number);
             Played = n + 1;
             var mine = _read ?? throw new InvalidOperationException($"frame {line.Number}: the world frame did not reach the trace's point");
+            LinePlayed?.Invoke(line.Number, mine);
             for (var c = 0; c < held.Length; c++)
             {
                 var theirs = line.Values[_recordedIndex[c]];

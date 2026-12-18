@@ -74,7 +74,7 @@ public sealed partial class TextProject
         {
             manifest["author"] = author;
         }
-        manifest["base"] = WorkshopVersion.Clean(ProductVersion.Text);
+        manifest["base"] = TextHistory.BaseFor(ProductVersion.Text);
         manifest[WorkshopVersion.ManifestField] = WorkshopVersion.Current;
         File.WriteAllText(Path.Combine(folder, ManifestName), manifest.ToJsonString(Written) + "\n", new UTF8Encoding(false));
         return Open(folder, game);
@@ -97,6 +97,7 @@ public sealed partial class TextProject
             .ToList();
         var project = new TextProject(folder, language, game, english, entries);
         project.Read();
+        project.MarkNew();
         return project;
     }
 
@@ -141,6 +142,25 @@ public sealed partial class TextProject
                 }
             }
             _variables.AddRange(PackVariables.Read(text).Select(v => v with { File = name }));
+        }
+    }
+
+    /// <summary>The version the pack was made for (its <c>pack.json</c> "base"), or null when it names none.</summary>
+    public string? Base => Manifest()?["base"] is JsonValue v && v.TryGetValue<string>(out var b) && b.Length > 0 ? b : null;
+
+    /// <summary>The version the pack is taken as made for (<see cref="Base"/>, else the first with packs: <see cref="TextHistory.MadeFor"/>).</summary>
+    public string MadeFor => TextHistory.MadeFor(Base);
+
+    /// <summary>The texts new since the pack was made (<see cref="TextEntry.IsNew"/>), in the template's order.</summary>
+    public IReadOnlyList<TextEntry> NewTexts => [.. Entries.Where(e => e.IsNew)];
+
+    // each text added (or first shown) by a version newer than the pack's gets that version
+    private void MarkNew()
+    {
+        var since = TextHistory.NewSince(Base).ToDictionary(k => k.Key, k => k.Version, StringComparer.Ordinal);
+        foreach (var entry in Entries)
+        {
+            entry.NewIn = since.GetValueOrDefault(entry.Key);
         }
     }
 

@@ -1,10 +1,10 @@
-# The W&W Workshop
+# The Deep7 Workshop
 
 <p align="center">
 <img src="screenshots/workshop/start.png" width="80%" alt="The Workshop's start page: a French pack with its progress, and three sample packs to play or to start from" />
 </p>
 
-The **W&W Workshop** is an editor for translators of *Wizards & Warriors Enhanced*. It shows the game's English beside your
+The **Deep7 Workshop** is an editor for translators of *Deep7*. It shows the game's English beside your
 words, draws your words as the game draws them, checks the pack, and starts the game with your pack so you can see it in
 place. It is for anyone who wants to translate the game, from a few menu words to the whole of it, and you need not be a
 programmer. It makes the same language packs you could write by hand in a text editor ([LOCALISATION.md](LOCALISATION.md)
@@ -25,11 +25,11 @@ The Workshop is a download of its own, beside the game's, on the
 
 | System | File |
 |---|---|
-| Windows (64-bit) | `WizardsAndWarriorsEnhanced-Workshop-1.1.2-win-x64.zip` |
-| Linux (x64) | `WizardsAndWarriorsEnhanced-Workshop-1.1.2-linux-x64.tar.gz` |
+| Windows (64-bit) | `Deep7-Workshop-1.2.0-win-x64.zip` |
+| Linux (x64) | `Deep7-Workshop-1.2.0-linux-x64.tar.gz` |
 
-1. You need **Wizards & Warriors Enhanced 1.1 or later** and your own copy of the game.
-2. Unpack the Workshop's file **into Enhanced's folder**, the one with `WizardsAndWarriorsEnhanced.exe` (on Linux
+1. You need **Deep7 or Wizards & Warriors Enhanced 1.1 or later** and your own copy of the game.
+2. Unpack the Workshop's file **into Deep7's folder**, the one with `WizardsAndWarriorsEnhanced.exe` (on Linux
    `tar -xzf` there; tar keeps the program executable). It makes a `Workshop` folder beside the game.
 3. Start `Workshop\WizardsAndWarriorsWorkshop` (on Linux `Workshop/WizardsAndWarriorsWorkshop`). Nothing else has to be installed.
 
@@ -45,6 +45,8 @@ the name players see, how many of the game's texts each one translates, and when
 **New pack** asks for a language, a name and your name, and makes the pack where the game looks for it. **Open folder…** opens a pack
 kept anywhere else. Below, three small **samples** (German, French, Russian: only the program's own words) show what a pack
 looks like; **Play** starts the game with one, and **Start from this sample** copies it as the beginning of your own.
+
+A pack made for an older version of the game shows how many texts the game has added since then, for example "71 new since 1.1".
 
 ### The editor, with the preview
 
@@ -102,6 +104,14 @@ clipboard with an AI chat. Nothing is ever sent anywhere by the Workshop: you co
 
 ### Also in the Workshop
 
+* **New since …**: in a pack made for an older version, the left column starts with the texts added since then, by group
+  (Multiplayer, Subtitles, the string table). Each one is marked *new in 1.2.0*, and the filter **New** lists them.
+* **Pictures** lists the game's pictures with words in them (the options book, the save book's titles, the Yes, No and
+  OK buttons, the multiplayer's lettering and "Not Ready"), shows where each one is seen and whether your pack has its
+  own, and **Start from the game's picture** writes your game's picture into the pack, ready to paint over.
+* **Subtitles** shows the intro and the two spoken endings. **Start from the timing template** writes a movie's cues
+  with their times, read from your own game's movie, and no words. You write each cue's words, and **▶** plays the movie
+  in the game from that cue with your subtitles.
 * **Play in game** saves, then starts the game with your pack, with saves of its own kept apart from yours.
 * **Glossary** keeps the words you agreed to translate one way (the editor tells you when a text does not use them) and
   **Variables** keeps words you write once and use in many texts, such as a place's name in your language.

@@ -68,6 +68,28 @@ public sealed class WorkshopGameShots : IDisposable
             Shoot(new ImportSummaryWindow(project, marks, result, "ru-texts.json", _ => { }), Path.Combine(folder, "import-summary.png"));
             Shoot(new NewPackDialog(places.LanguagesFolder, "Camille"), Path.Combine(folder, "new-pack.png"));
             Shoot(new ExportDialog("The narration"), Path.Combine(folder, "export.png"));
+
+            // v18a: a pack made for 1.1 (the start page's count, the editor's New section), the pictures with words, the subtitles from the timing template
+            var older = Path.Combine(places.LanguagesFolder, "older");
+            PackList.Copy(source, older);
+            var manifest = Path.Combine(older, "pack.json");
+            File.WriteAllText(manifest, System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(manifest), "\"base\"\\s*:\\s*\"[^\"]*\"", "\"base\": \"1.1\""));
+            settings.Opened(older);
+            Shoot(new WorkshopWindow(places, settings, ["--game", game]), Path.Combine(folder, "start-older-pack.png"));
+            var olderWindow = new WorkshopWindow(places, settings, ["--game", game, older]);
+            if (olderWindow.Editor!.Project.NewTexts.FirstOrDefault(e => e.Key.StartsWith("ww:mp.", StringComparison.Ordinal)) is { } first)
+            {
+                olderWindow.Editor.Select(first);
+            }
+            Shoot(olderWindow, Path.Combine(folder, "editor-new-since.png"));
+            var olderProject = TextProject.Open(older, new DirectoryGameFiles(game));
+            Shoot(new PicturesDialog(olderProject, new DirectoryGameFiles(game), true, _ => { }), Path.Combine(folder, "pictures.png"));
+            PackExtras.StartPicture(older, WW.Host.Common.Languages.WordedPictures.All.Single(p => p.File == "NOTREADY.BMP"), new DirectoryGameFiles(game));
+            Shoot(new PicturesDialog(olderProject, new DirectoryGameFiles(game), true, _ => { }), Path.Combine(folder, "pictures-started.png"));
+            Shoot(new SubtitlesDialog(olderProject, new DirectoryGameFiles(game), true, (_, _) => null), Path.Combine(folder, "subtitles-none.png"));
+            Assert.Null(PackExtras.StartSubtitles(older, "intro", new DirectoryGameFiles(game)));
+            Shoot(new SubtitlesDialog(olderProject, new DirectoryGameFiles(game), true, (_, _) => null), Path.Combine(folder, "subtitles-template.png"));
+            File.Copy(PackExtras.SubtitleFile(older, "intro"), Path.Combine(folder, "intro-template.srt"), overwrite: true);
         });
     }
 

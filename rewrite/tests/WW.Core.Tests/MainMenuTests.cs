@@ -16,7 +16,7 @@ public sealed class MainMenuTests
     {
         var file = new List<byte>();
         var entries = new List<StringEntry>();
-        foreach (var (id, text) in new[] { (5039, "QUIT THE GAME"), (5043, "PLAY INTRO"), (5044, "CREDITS"), (5147, "START THE GAME") })
+        foreach (var (id, text) in new[] { (5039, "QUIT THE GAME"), (5041, "MULTI-PLAYER CONNECT"), (5043, "PLAY INTRO"), (5044, "CREDITS"), (5147, "START THE GAME") })
         {
             entries.Add(new StringEntry(id, file.Count));
             file.AddRange(Encoding.Latin1.GetBytes(text));
@@ -34,6 +34,23 @@ public sealed class MainMenuTests
         Assert.Equal([382, 352, 322, 292], buttons.Select(b => b.Area.Top));
         Assert.All(buttons, b => Assert.Equal((217, 423), (b.Area.Left, b.Area.Right)));        // 320 - 206 / 2, and the picture's width added
         Assert.Equal([1, 2, 3, 4], buttons.Select(b => b.Command));
+    }
+
+    [Fact]
+    public void TheMultiplayerButtonStandsUnderStartAndTheOtherThreeStayPut()
+    {
+        var menu = new MainMenu(Strings(), MainMenu.ClassicButton, null, multiplayer: true);
+        var buttons = menu.Layout.Elements;
+        Assert.Equal(["QUIT THE GAME", "CREDITS", "PLAY INTRO", "MULTI-PLAYER CONNECT", "START THE GAME"], buttons.Select(b => b.Text));
+        Assert.Equal([382, 352, 322, 292, 262], buttons.Select(b => b.Area.Top));
+        Assert.Equal([1, 2, 3, 5, 4], buttons.Select(b => b.Command));
+        foreach (var (y, chosen) in new[] { (270, FrontCommand.Start), (300, FrontCommand.Multiplayer) })
+        {
+            menu.Reopen();
+            menu.Turn(new ScreenPointer(320, y, ScreenButtons.LeftPressed | ScreenButtons.LeftHeld), TurnMs, []);
+            menu.Turn(new ScreenPointer(320, y, ScreenButtons.None), 400, []);
+            Assert.Equal(chosen, menu.Chosen);
+        }
     }
 
     [Fact]

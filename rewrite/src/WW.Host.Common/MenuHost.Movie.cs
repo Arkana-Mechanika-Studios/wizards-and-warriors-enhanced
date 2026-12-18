@@ -1,10 +1,13 @@
 using WW.Host.Common.Audio;
+using WW.Host.Common.Ui;
+using WW.Localization;
 using WW.Runner.Movies;
 
 namespace WW.Host.Common;
 
 // The host's movies: the intro (once at start, and from the main menu's PLAY INTRO) and an ending's movie when the party is back in the town; the picture
-// drawn each turn, the sound queued to the mixer, any key or a click leaves the movie.
+// drawn each turn with the language pack's subtitle of the moment, the sound queued to the mixer, any key or a click leaves the movie. A language pack's own
+// movie plays in place of the game's.
 // orig: PlayAMovie_, HandleIntro_, EventMovie_ (deep6.c), BinkVid_Play_ (BinkVid.c)
 internal sealed partial class MenuHost
 {
@@ -13,13 +16,14 @@ internal sealed partial class MenuHost
     private const uint NoFrameDelayMs = 2;
     private MoviePlayer? _movie;
     private StreamedSound? _movieSound;
+    private Subtitles? _movieSubtitles;                       // the language pack's subtitles of the movie playing (none: off, or the pack has none)
     private string _movieName = "";
     private Action _afterMovie = () => { };
     private readonly bool _scripted;
 
     // the intro, then the main menu
     // orig: HandleIntro_ (deep6.c); PlayAMovie_ with the intro's file and sound track 0
-    private void PlayIntro() => PlayMovie(MoviePlayer.Intro(GameFiles, out var problem), "intro", MoviePlayer.IntroFile, problem, BackToMenu);
+    private void PlayIntro() => PlayMovie("intro", BackToMenu);
 
     // after a frame of the walk: an ending's movie the event code asked for plays once the party is back in the town, then the game goes on
     // orig: Deep6Spoke_ (d6spoke.c); after ReturnToTown_, EventMovie_ with gEventMovieFlag, which is then cleared
@@ -29,19 +33,22 @@ internal sealed partial class MenuHost
         {
             return;
         }
-        PlayMovie(MoviePlayer.Ending(GameFiles, ending, out var problem), $"ending {ending}", MoviePlayer.EndingFile, problem, () => Enter(Mode.Playing));
+        PlayMovie(MoviePlayer.EndingName(ending), () => Enter(Mode.Playing));
     }
 
     // a movie starts: the music stops and every sound ends; a movie that cannot play is passed over (the original asks for its CD until the file is there)
     // orig: PlayAMovie_ (deep6.c), BinkVid_Init_ (BinkVid.c); the canvas cleared, the music stopped, the sounds unloaded, the player set up
-    private void PlayMovie(MoviePlayer? movie, string name, string file, string? problem, Action then)
+    private void PlayMovie(string name, Action then)
     {
+        var pack = _language?.Movies ?? Languages.PackMovies.None;
+        var movie = pack.Open(name, GameFiles, Console.WriteLine, out var problem);       // new: the language pack's movie, else the game's
         (_movie, _movieName, _afterMovie) = (movie, name, then);
+        _movieSubtitles = _settings.Packs.Subtitles ? pack.SubtitlesOf(name) : null;
         _music.Stop();
         _sound.Silence();
         if (movie is null)
         {
-            Console.WriteLine($"{name}: {file} not played ({problem})");
+            Console.WriteLine($"{name}: not played ({problem})");
             EndMovie();
             return;
         }
@@ -67,7 +74,7 @@ internal sealed partial class MenuHost
         _movieSound?.Add(movie.TakeSound());
         if (changed)
         {
-            ShowMovie(_session?.Drawing ?? _menuDrawing, movie.Picture, "movie: " + _movieName);
+            ShowMovie(_session?.Drawing ?? _menuDrawing, movie.Picture, Caption(_movieSubtitles, movie.ShownMs, _language?.Fonts), "movie: " + _movieName);
         }
         if (left || movie.Ended)
         {
@@ -80,13 +87,21 @@ internal sealed partial class MenuHost
         }
     }
 
+    /// <summary>
+    /// The subtitle over a movie whose frame on screen is at <paramref name="ms"/>: the lines of the cues showing then, the later cue's above, in the pack's HD
+    /// fonts <paramref name="fonts"/> (null: the shipped set's); null when none shows (no subtitles, or none at that time).
+    /// </summary>
+    // new: the project's design notes ("Timing": the frame's time, not the wall clock's; two cues at once, the later on top)
+    internal static MovieCaption? Caption(Subtitles? subtitles, double ms, FontSet? fonts) =>
+        subtitles?.At(ms) is { Count: > 0 } cues ? new MovieCaption([.. cues.Reverse().SelectMany(c => c.Lines)], fonts ?? FontSet.Default) : null;
+
     // the movie is over: its sound ends with it, the music starts again, the program goes on
     // orig: BinkVid_Play_ (BinkVid.c), HandleIntro_, EventMovie_ (deep6.c); the player closed, then the music started
     private void EndMovie()
     {
         _sound.Stream(null);
         _movie?.Dispose();
-        (_movie, _movieSound) = (null, null);
+        (_movie, _movieSound, _movieSubtitles) = (null, null, null);
         _music.Start();
         _turnClock.Restart();
         _afterMovie();

@@ -10,7 +10,7 @@ namespace WW.Host.Common;
 public static class ProductVersion
 {
     /// <summary>The product's name as players see it.</summary>
-    public const string Name = "Wizards & Warriors Enhanced";
+    public static string Name { get; } = typeof(ProductVersion).Assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
 
     /// <summary>The version, such as "0.9.0" (no commit suffix: IncludeSourceRevisionInInformationalVersion is off).</summary>
     public static string Text { get; } =

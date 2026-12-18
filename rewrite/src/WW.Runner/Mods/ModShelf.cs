@@ -20,6 +20,9 @@ public sealed record InstalledMod(GameMod Mod, ModContent Content)
     /// <summary>The mod's version.</summary>
     public string Version => Mod.Version;
 
+    /// <summary>The mod's mark as a save names it: its id and version ("ludmeister 1.1").</summary>
+    public string Mark => WW.Content.Saves.ModMark.Of(Mod).ToString();
+
     /// <summary>
     /// Whether it is a look mod: it brings pictures and nothing else (no data change, no rule parameter, no model: a
     /// model's animations and attachment points are read by the rules), so it changes nothing a game keeps. The settings' look mods play over every game, new
@@ -75,6 +78,13 @@ public sealed record ModShelf(IReadOnlyList<InstalledMod> Mods, IReadOnlyDiction
         clashes.AddRange(Clashes(chosen));
         return chosen;
     }
+
+    /// <summary>
+    /// The look mods among <paramref name="ids"/> (the settings' ticked mods; <see cref="InstalledMod.IsLook"/>: pictures only), in that order: they draw on every
+    /// screen, from the main menu on, whether or not a game exists; one missing is left out. Pictures change no rule, so they never wait for a game.
+    /// </summary>
+    // new: v14c: the looks the menus, creation, the inn and every game draw with
+    public IReadOnlyList<InstalledMod> Looks(IEnumerable<string> ids) => [.. Choose(ids, [], []).Where(m => m.IsLook)];
 
     /// <summary>The clashes of mods played together: a sentence for each pair that sets one field or parameter (<see cref="ModContent.Clashes"/>).</summary>
     public static IReadOnlyList<string> Clashes(IReadOnlyList<InstalledMod> mods) => ModContent.Clashes([.. mods.Select(m => (m.Mod.Name, m.Content))]);

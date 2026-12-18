@@ -45,7 +45,8 @@ internal sealed partial class TextEditorView
             {
                 Content = FilterNames[i],
                 FontSize = 11.5,
-                Padding = new Thickness(6, 3),
+                Padding = new Thickness(5, 3),
+                Margin = new Thickness(0, 0, 2, 2),
                 MinWidth = 0,
                 CornerRadius = new CornerRadius(5),
                 BorderThickness = new Thickness(0),
@@ -63,7 +64,7 @@ internal sealed partial class TextEditorView
     private static readonly IReadOnlyList<string> FilterTips =
     [
         "Every text", "The texts not yet done", "The texts done", "The texts marked \"needs review\"", "The texts the check found a problem in (F8: the next one)",
-        "The texts left in the English word for word",
+        "The texts left in the English word for word", "The texts new since the pack was made (added by a later version of the game), done or not",
     ];
 
     // the filter chosen: the sidebar's counts and the texts again
@@ -131,6 +132,15 @@ internal sealed partial class TextEditorView
         var tail = new TextBlock { Text = state, FontSize = 11, Foreground = WorkshopTheme.Brush(colour), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(tail, Dock.Right);
         head.Children.Add(tail);
+        if (entry.NewIn is { } version)
+        {
+            // a text new since the pack was made: the version that added it
+            var fresh = WorkshopTheme.Pill("new in " + version, WorkshopTheme.Accent, WorkshopTheme.AccentSoft);
+            fresh.Margin = new Thickness(8, 0, 0, 0);
+            ToolTip.SetTip(fresh, $"Added in version {version}, after this pack's version {Project.MadeFor} (the filter New lists them)");
+            DockPanel.SetDock(fresh, Dock.Right);
+            head.Children.Add(fresh);
+        }
         var dot = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), Background = WorkshopTheme.Brush(colour), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         DockPanel.SetDock(dot, Dock.Left);
         head.Children.Add(dot);

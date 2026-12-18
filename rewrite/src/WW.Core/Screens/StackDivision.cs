@@ -1,4 +1,5 @@
 using WW.Core.Fight;
+using WW.Core.Items;
 using WW.Core.Sound;
 
 namespace WW.Core.Screens;
@@ -9,6 +10,7 @@ public sealed class StackDivision
 {
     private const int Travel = 71, ArrowPress = 300, ButtonPress = 1000, CloseDelay = 300;
     private readonly InventoryItem _source, _copy;
+    private readonly short _kind;
     private readonly int _total;
     private readonly int[] _press = new int[4];
     private int? _dragOffset;
@@ -20,6 +22,7 @@ public sealed class StackDivision
     {
         _source = source;
         _copy = copy;
+        _kind = source.Id;
         _total = source.Charges;
         copy.CopyFrom(source);
         copy.Flags &= unchecked((byte)~InventoryItem.Equipped);
@@ -95,21 +98,37 @@ public sealed class StackDivision
             case 3:
             case 4:
                 sounds?.Play(InterfaceSounds.Click);
-                if (field == 3)
-                {
-                    _source.Charges = Left;
-                    _copy.Charges = Right;
-                }
-                if (field == 4 || Left == 0 || Right == 0)
-                {
-                    _source.Charges = _total;
-                    _copy.Id = 0;
-                }
+                Finish(cancel: field == 4);
                 _press[field - 1] = ButtonPress;
                 _closing = CloseDelay;
                 break;
         }
         return false;
+    }
+
+    private void Finish(bool cancel)
+    {
+        // A gift can arrive while the window is open. Keep the chosen amount on the right and leave any new items on the left.
+        // If a slot changed hands or the combined stack no longer fits, keep both live slots intact.
+        var total = (long)_source.Charges + _copy.Charges;
+        if (_source.Id != _kind || _copy.Id != _kind || (total != _total && total > Inventory.StackLimit))
+        {
+            return;
+        }
+        if (!cancel)
+        {
+            // OK writes the count even at an end of the rail, where the copy's kind is then cleared.
+            _copy.Charges = Right;
+        }
+        if (cancel || Left == 0 || Right == 0 || Right >= total)
+        {
+            _source.Charges = (int)total;
+            _copy.Id = 0;
+        }
+        else
+        {
+            _source.Charges = (int)total - Right;
+        }
     }
 
     // orig: DragDivvySkull_ (pcinvent.c); held mouse, signed multiplication and division

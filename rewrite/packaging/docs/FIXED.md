@@ -115,6 +115,9 @@ This list is made from the program's own table of the rules; each entry gives it
 - **A building's greeting and reminders repeat at every member switch** (171)
   - The original: the guildmaster's script starts again for each member steered, so the opening lines and every open quest's reminder are said again, input blocked meanwhile.
   - Now: during one visit a line already said to that member is not said again, and the opening greeting is said once (the script still runs: quest checks and rewards happen).
+- **Looking up or down tips the view over** (V-pitch)
+  - The original: the view tilts to 290 steps of a 1,024-step turn (about 102 degrees), past straight up or down: the picture turns over, the sky's colour jumps, and walking forward on the ground goes backwards because the step follows the tipped view.
+  - Now: the view stops at 248 steps (about 87 degrees), just short of straight up or down, and walking on the ground follows the heading whatever the tilt (swimming and flying still go where the view looks).
 
 ### Text and display
 
@@ -224,6 +227,7 @@ These protect your saved games or keep the game running; Classic has them too.
 - **The master volume does not change the music** (5.17): the master volume sets the music's volume too.
 - **The game stops in a fight against a Rogue Leader** (I3-hang): an arrow stuck in a member or a creature stayed on the ground's list of its place; when it fell out (a heal, the member's sheet opened, a death) it was filed there again and the game went round that list for ever; it now leaves the list when it sticks, as in the original.
 - **A heal's line is missing from the fight's messages** (I3-heal): a heal's, a cure's or an affliction's line waited until the next damaging spell; it is shown when the spell lands, as the original sends it.
+- **The experience lines are missing after a kill** (V15-award): a kill's (or a box's or a deed's) experience was given but no line "... Earns N Exp" showed; each member's line shows again, as the original shows it.
 
 ## The design, kept in both modes
 

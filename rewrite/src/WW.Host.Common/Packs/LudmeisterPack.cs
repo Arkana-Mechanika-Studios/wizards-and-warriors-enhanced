@@ -93,7 +93,7 @@ public static class LudmeisterPack
             File.WriteAllText(target, Json(values.Where(v => v.File == file)) + "\n", new UTF8Encoding(false));
         }
         File.WriteAllText(Path.Combine(folder, "README.txt"),
-            "Ludmeister's mod v1.1 (2012, by Jeff Ludwig) as a Wizards & Warriors Enhanced mod pack, converted from the player's own copy of the mod\n"
+            $"Ludmeister's mod v1.1 (2012, by Jeff Ludwig) as a {ProductVersion.Name} mod pack, converted from the player's own copy of the mod\n"
             + "by --convert-ludmeister. It holds only the fields the mod changes, compared with the player's game. Do not share it unless the mod's author allows.\n");
     }
 

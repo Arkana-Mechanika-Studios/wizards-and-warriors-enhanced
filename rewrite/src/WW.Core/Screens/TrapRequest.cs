@@ -28,6 +28,9 @@ public interface ITrapScreenSeams
     /// <summary>The member's creature is in use and alive: a hot key's mode can be taken (<c>CheckHOTMODE_</c>'s test).</summary>
     bool CanTakeMode(int member);
 
+    /// <summary>Whether another player has already opened the box or lock being inspected.</summary>
+    bool AlreadyOpened(int tag);
+
     /// <summary>The member's disarming ends in a wait, the sequence played first.</summary>
     // orig: SetMonsterWait_ (d6spoke.c) seam
     void EndDisarming(int member, int sequence);
@@ -162,6 +165,14 @@ public sealed class TrapRequest(WorldInterface ui, PartyControls controls, bool[
     {
         FirstTurn = false;
         var p = _member;
+        // A second player may finish first, including with a key or spell. Discard any
+        // pending bash before processing input or sending another attempt.
+        if (seams.AlreadyOpened(controls.InspectTag[p]))
+        {
+            (_flags, _ok) = (0, false);
+            End(p);
+            return;
+        }
         if (ui.Drag.Active)
         {
             ui.Drag.Move(pointer);

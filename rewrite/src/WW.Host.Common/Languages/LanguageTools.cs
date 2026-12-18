@@ -31,6 +31,12 @@ public static class LanguageTools
     // our texts (the tooltips' names, our own words, the joined lines): what the English holds without the game's
     private static IEnumerable<(string Key, string English)> Ours() => TooltipKeys.English().Concat(OwnTexts.English()).Concat(JoinedLines.English());
 
+    /// <summary>
+    /// A text's note for the translator's comment, in place of its arguments' plain words: a joined line's parts (<see cref="JoinedLines"/>), or where a text
+    /// of ours shows and what its arguments are (<see cref="OwnTexts.Note"/>); null: the comment names the arguments.
+    /// </summary>
+    public static string? Note(string key) => JoinedLines.Note(key) ?? OwnTexts.Note(key);
+
     /// <summary>The boxes the program ships, by key (none when the file is not there).</summary>
     public static IReadOnlyDictionary<string, TextBox> Boxes()
     {
@@ -52,8 +58,8 @@ public static class LanguageTools
             output.WriteLine($"No game texts: give the game folder with --game DIR (or the settings' game folder).");
             return PackCheck.Refused;
         }
-        var written = TranslatorTemplate.Files(english, pseudo ? Pseudo : "en", pseudo ? "Pseudo-language" : "English (the template)", ProductVersion.Text, Boxes(),
-            pseudo ? v => PseudoLocale.Transform(v) : null, notes: JoinedLines.Note);
+        var written = TranslatorTemplate.Files(english, pseudo ? Pseudo : "en", pseudo ? "Pseudo-language" : "English (the template)", TextHistory.BaseFor(ProductVersion.Text), Boxes(),
+            pseudo ? v => PseudoLocale.Transform(v) : null, notes: Note);
         foreach (var (path, text) in written)
         {
             var full = Path.Combine(folder, path.Replace('/', Path.DirectorySeparatorChar));
@@ -80,6 +86,12 @@ public static class LanguageTools
             return Math.Max(code, PackCheck.Warnings);
         }
         var findings = checkedTexts.Findings;
+        if (Pack.Read(path, programVersion).Manifest is { } manifest && !manifest.Capabilities.Contains("text") && checkedTexts.Texts.Messages.Count == 0)
+        {
+            // a pack of pictures, subtitles or movies only (an English subtitles pack): nothing of the texts to check
+            output.WriteLine("Texts: none (the pack changes no text: the game's English shows).");
+            return Math.Max(code, findings.Count > 0 ? PackCheck.Warnings : PackCheck.Clean);
+        }
         foreach (var finding in findings)
         {
             output.WriteLine(finding);
@@ -105,7 +117,8 @@ public static class LanguageTools
         {
             return null;
         }
-        var texts = LanguagePack.Load(language, manifest.Name, packFiles.Files.Select(f => (f, (Func<string>)(() => Encoding.UTF8.GetString(packFiles.Read(f))))));
+        var texts = LanguagePack.Load(language, manifest.Name, packFiles.Files.Select(f => (f, (Func<string>)(() => Encoding.UTF8.GetString(packFiles.Read(f))))),
+            manifest.Capabilities.Contains("text"));
         var fonts = manifest.Capabilities.Contains("fonts") ? PackFonts.Read(packFiles, report) ?? FontSet.Default : FontSet.Default;
         var pixel = manifest.Capabilities.Contains("pixel-fonts") ? PixelFontFile.ReadAll(packFiles, _ => { }) : [];
         var glyphs = PixelFontFile.ByFont(pixel);

@@ -1,8 +1,7 @@
 namespace WW.HostApi;
 
 /// <summary>
-/// The walk's key commands beyond the buttons (<see cref="FrameInput.Commands"/>), as the player's key map names them: three that a key's press gives once
-/// and three that hold while their key is held.
+/// Commands beyond the walking buttons, including whether movement expires after the current tick.
 /// </summary>
 // new: replaces the console commands the original binds to p, w, Tab and the keypad's + and - (KeyboardOptions_SetDefaults_, config.c); its r (viewres)
 // has no flag: the product's renderer has no half-size view; the attack key is ours
@@ -32,4 +31,16 @@ public enum WalkCommands : byte
     /// pointer, else on the nearest hostile creature in reach in front of it.
     /// </summary>
     Attack = 1 << 5,
+
+    /// <summary>Movement towards a local destination, valid for one simulation tick only.</summary>
+    StrategicStep = 1 << 6,
+
+    /// <summary>One strategic interaction with a specific object or peaceful NPC. Never repeat or choose a replacement.</summary>
+    Interact = 1 << 7,
+
+    /// <summary>One checked blow at the selected enemy. Never fall back to the nearest creature.</summary>
+    Strike = Interact | Attack,
+
+    /// <summary>Use an idle door or lift control once, subject to a fresh host check.</summary>
+    StartPassage = Interact | StrategicStep,
 }

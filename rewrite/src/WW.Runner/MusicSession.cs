@@ -14,7 +14,25 @@ namespace WW.Runner;
 public sealed class MusicSession
 {
     /// <summary>A session whose tracks play for <paramref name="trackMs"/> (a track's number to its play time in ms); off: no track is ever asked for.</summary>
-    public MusicSession(Func<int, int> trackMs, bool enabled = true) => Rules = new MusicRules(trackMs) { Enabled = enabled };
+    public MusicSession(Func<int, int> trackMs, bool enabled = true)
+    {
+        _trackMs = trackMs;
+        Rules = new MusicRules(trackMs) { Enabled = enabled };
+    }
+
+    private readonly Func<int, int> _trackMs;
+
+    /// <summary>
+    /// Another music state over the same tracks, started (a session's player: the original's machine of each player played its own music from its start;
+    /// the project's design notes, R5).
+    /// </summary>
+    // new: one music state a machine, as the original's playsam.c globals were each machine's
+    public MusicSession Another()
+    {
+        var other = new MusicSession(_trackMs, Rules.Enabled);
+        other.Start();
+        return other;
+    }
 
     /// <summary>The session of a game folder's tracks (their files' play times).</summary>
     public static MusicSession Of(IGameFiles files, bool enabled = true) => new(new SoundAssets(files).MusicLengthMs, enabled);

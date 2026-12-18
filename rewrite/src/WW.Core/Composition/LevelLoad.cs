@@ -76,7 +76,8 @@ public sealed partial class LevelLoad(StartingGame start, GameState state, Terra
     private void PlaceTheParty(TurnOrder order, int steered, CreatureEntry? entry)
     {
         _world.Party.AddRange(start.PartySlots);
-        if (!start.FromOtherSegment)
+        // a session's new adventure's world, set aside with nobody in it (v18d), has no turn order to set
+        if (!start.FromOtherSegment && _world.Party.Count > 0)
         {
             order.Init(steered, _world.Party);   // Deep6Spoke_ sets the turn order as the level starts (InitPCAOPNextOrder_); a segment change keeps it
         }
@@ -90,51 +91,61 @@ public sealed partial class LevelLoad(StartingGame start, GameState state, Terra
         }
         foreach (var m in start.Members)
         {
-            var c = _roster[m.Slot];
-            c.Position = m.Position;
-            c.Angles = m.Angles;
-            c.LastStep = m.LastStep;
-            c.WalkGoal = m.WalkGoal;
-            c.WalkSpeed = m.WalkSpeed;
-            c.MoveBudget = m.WalkSpeed * MoveBudgetScale;
-            c.Height = m.Height;
-            c.Target = m.Target;
-            c.Riding = m.Riding;
-            c.Mount = m.Mount;
-            c.Flags = m.Flags;
-            c.Flags2 = m.Flags2;
-            c.ImpulseDirection = m.ImpulseDirection;
-            c.ImpulseSpeed = m.ImpulseSpeed;
-            c.DeathState = m.DeathState;
-            c.AiFlags = m.AiFlags;
-            c.InUse = 1;
-            c.Group = m.Group;
-            c.PartyFollow = m.PartyFollow;
-            c.Player = m.Record.Player = m.Player;
-            c.MemberMass = m.Record.BodySize;
-            m.Fight?.Restore(c, m.Record);
-            // InitPCToMonster_ does not write the spell and item words (+0xF4, +0xF8): the record's zeros; the man record goes over the rest
-            c.CurrentSpell = 0;
-            c.CurrentItem = 0;
-            // its air from the record's sixth ability (the saved man record's air then goes over the amounts; the lungs' words stay)
-            entry?.MemberAir(m.Slot, m.Record.Abilities[AirAbility]);
-            m.RestoreMan?.Invoke(c);
-            c.EyeParts = m.EyeParts;
-            if (m.EyesShutAtLoad)
-            {
-                WW.Core.Creatures.CreatureTurn.ShutEyes(c);
-            }
-            CreatureMotion.UpdateMatrix(c);
-            var body = MemberBody(m, c);
-            body.SetCollisionBase(m.Position);
-            _world.CreatureObjects[m.Slot] = body;
-            // a party from another segment is filed by the move, once its places are world places (NewSpokeSegment_'s AddOList_)
-            if ((m.AiFlags & CreatureFlags.Gone) == 0 && !start.FromOtherSegment)
-            {
-                _world.Grid.Add(body, m.Position);
-            }
-            _roster.Count = m.Slot >= _roster.Count ? m.Slot + 1 : _roster.Count;
+            PlaceMember(m, entry, start.FromOtherSegment);
         }
+    }
+
+    /// <summary>
+    /// A member's creature record set from its start and its body made (filed in the grid unless it comes from another segment, whose move files it): the
+    /// load's member loop, and a member a session's player brings into the running level (the controller's <c>ProcMsgADDPC_</c>, its record laid in a slot).
+    /// </summary>
+    // orig: RestoreCurrentGame_ (segwrite.c); the member loop's body; ProcMsgADDPC_ (network.c) for a joining player's member
+    internal void PlaceMember(StartingMember m, CreatureEntry? entry, bool fromOtherSegment)
+    {
+        var c = _roster[m.Slot];
+        c.Position = m.Position;
+        c.Angles = m.Angles;
+        c.LastStep = m.LastStep;
+        c.WalkGoal = m.WalkGoal;
+        c.WalkSpeed = m.WalkSpeed;
+        c.MoveBudget = m.WalkSpeed * MoveBudgetScale;
+        c.Height = m.Height;
+        c.Target = m.Target;
+        c.Riding = m.Riding;
+        c.Mount = m.Mount;
+        c.Flags = m.Flags;
+        c.Flags2 = m.Flags2;
+        c.ImpulseDirection = m.ImpulseDirection;
+        c.ImpulseSpeed = m.ImpulseSpeed;
+        c.DeathState = m.DeathState;
+        c.AiFlags = m.AiFlags;
+        c.InUse = 1;
+        c.Group = m.Group;
+        c.PartyFollow = m.PartyFollow;
+        c.Player = m.Record.Player = m.Player;
+        c.MemberMass = m.Record.BodySize;
+        m.Fight?.Restore(c, m.Record);
+        // InitPCToMonster_ does not write the spell and item words (+0xF4, +0xF8): the record's zeros; the man record goes over the rest
+        c.CurrentSpell = 0;
+        c.CurrentItem = 0;
+        // its air from the record's sixth ability (the saved man record's air then goes over the amounts; the lungs' words stay)
+        entry?.MemberAir(m.Slot, m.Record.Abilities[AirAbility]);
+        m.RestoreMan?.Invoke(c);
+        c.EyeParts = m.EyeParts;
+        if (m.EyesShutAtLoad)
+        {
+            WW.Core.Creatures.CreatureTurn.ShutEyes(c);
+        }
+        CreatureMotion.UpdateMatrix(c);
+        var body = MemberBody(m, c);
+        body.SetCollisionBase(m.Position);
+        _world.CreatureObjects[m.Slot] = body;
+        // a party from another segment is filed by the move, once its places are world places (NewSpokeSegment_'s AddOList_)
+        if ((m.AiFlags & CreatureFlags.Gone) == 0 && !fromOtherSegment)
+        {
+            _world.Grid.Add(body, m.Position);
+        }
+        _roster.Count = m.Slot >= _roster.Count ? m.Slot + 1 : _roster.Count;
     }
 
     // a member's object, not yet placed: its model's facts, its group table, its shadow

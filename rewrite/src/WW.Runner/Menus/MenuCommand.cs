@@ -38,6 +38,54 @@ public enum MenuCommand
     Apply,
     /// <summary>Settings: this page's values back to their defaults (not yet applied).</summary>
     Defaults,
+    /// <summary>Main menu: MULTI-PLAYER CONNECT (5041), the multiplayer's setup wizard.</summary>
+    Multiplayer,
+    /// <summary>The setup wizard: the next page (the original's next button, <c>wolai/mpmain/nextup.bmp</c>).</summary>
+    Next,
+    /// <summary>The setup wizard: an entry of a page's list (argument: the entry), or a remembered entry of a page's box.</summary>
+    Pick,
+    /// <summary>The setup wizard: the chosen session's game info (6112 INFO).</summary>
+    Info,
+    /// <summary>The game room: the player's Ready box (6049).</summary>
+    Ready,
+    /// <summary>The game room: a safeguard choice (argument: the safeguard, <c>gSafeMode</c>: 0 Deathmatch to 3 Safe).</summary>
+    Safeguard,
+    /// <summary>The game room: a start town (argument: the town, 0 to 2).</summary>
+    StartTown,
+    /// <summary>The game room: the monsters' difficulty one step (argument: 0 down, 1 up).</summary>
+    Difficulty,
+    /// <summary>The game room: the encounters' frequency one step (argument: 0 down, 1 up).</summary>
+    Encounters,
+    /// <summary>The game room: the host starts the game (6006 Start Game).</summary>
+    StartGame,
+    /// <summary>The game room: the player leaves the session (6007 Exit).</summary>
+    ExitRoom,
+    /// <summary>A notice's button: the warning read.</summary>
+    Ok,
+    /// <summary>The game room: the chat box's line (a click puts the typing there).</summary>
+    ChatLine,
+    /// <summary>The game room: a player's portrait (its argument the portrait's number, -1 none); a click does nothing.</summary>
+    Player,
+    /// <summary>The game room: the host's talks option (argument: 0 Original, 1 Protect the talker; ours, D17).</summary>
+    TalkOption,
+    /// <summary>The game room: the host's time-phase option (argument: 0 Original, 1 Shared time-phase with the host's pause; ours, D18).</summary>
+    TimePhaseOption,
+    /// <summary>A session's host's menu: the player list (8512 Current Players; ours, R6).</summary>
+    Players,
+    /// <summary>A session's player's menu: leave the session (ours, R6, D29).</summary>
+    Leave,
+    /// <summary>The player list: kick a player (6009 Kick User; argument: its seat); in the question before it, kick it.</summary>
+    Kick,
+    /// <summary>The question before a kick: kick the player and ban it for the session (6010 Ban User; argument: its seat).</summary>
+    Ban,
+    /// <summary>Save the shared campaign and return to the main menu only after a successful write.</summary>
+    SaveAndQuit,
+    /// <summary>A campaign guest asks to leave their character at the inn.</summary>
+    StayAtInn,
+    /// <summary>Use a saved code to replace a lost campaign identity.</summary>
+    LostKey,
+    /// <summary>The host approves a verified guest key replacement.</summary>
+    ApproveKey,
 }
 
 /// <summary>The keys a menu reads, whatever the host's keys are.</summary>

@@ -127,12 +127,32 @@ public sealed class WeaponChoice(CreatureTable table, ObjectWorld world, Party p
         {
             return false;
         }
+        var limit = HorizontalReach(attacker, defender, reach);
+        var distance = PartyOrders.Distance(a.Position, b.Position with { Y = a.Position.Y });
+        return (double)limit > distance;
+    }
+
+    /// <summary>How close to walk if neither hand can strike yet. A ranged weapon has no melee approach.</summary>
+    public int MeleeReach(int member, int target)
+    {
+        var pc = party[member]!;
+        return Math.Max(Reach(pc.Ready[Hand]), Reach(pc.Ready[SecondHand]));
+
+        int Reach(int slot)
+        {
+            if (slot == NoSlot || pc.Items[slot].Id == 0) return 0;
+            var item = items[pc.Items[slot].Id];
+            return item.Category == ItemKind.Weapon && item.WeaponKind == ItemKind.CloseWeapon
+                ? HorizontalReach(member, target, item.Reach) : 0;
+        }
+    }
+
+    private int HorizontalReach(int attacker, int defender, int reach)
+    {
         var ra = AtLeastSmallest(X87.Chop(world.CreatureObjects[attacker].ModelRadius));
         var rb = AtLeastSmallest(X87.Chop(world.CreatureObjects[defender].ModelRadius));
         reach += rb - SmallestRadius + (ra - SmallestRadius);
-        var limit = X87.Chop(reach + ReachMargin);
-        var distance = PartyOrders.Distance(a.Position, b.Position with { Y = a.Position.Y });
-        return (double)limit > distance;
+        return X87.Chop(reach + ReachMargin);
     }
 
     // a model's radius as the reach counts it (cmp 0x200; jge)

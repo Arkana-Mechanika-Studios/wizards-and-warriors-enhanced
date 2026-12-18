@@ -76,10 +76,8 @@ public interface ISpellLineSeams
     int SummonCreatures(int caster, int kind, int count, int how);
 }
 
-/// <summary>The state the line helpers keep that no other model holds yet: each member's regard for each NPC and a word of its record drawn against on raising.</summary>
+/// <summary>Each member's regard for each NPC.</summary>
 // orig: _pc (d6glob.c)
-// pc +0x1DE6 (a signed byte per NPC species, after the quest flags) and the creature record's +0x1D6 for a member; to move onto PartyMember
-// and Creature when those are modelled (as SpellWorld's fields)
 public sealed class SpellLineWorld
 {
     /// <summary>How many NPC species a member keeps a regard for.</summary>
@@ -87,9 +85,6 @@ public sealed class SpellLineWorld
 
     /// <summary>pc +0x1DE6 + species: a member's regard for an NPC, -100 to 100.</summary>
     public sbyte[][] NpcRegard { get; } = Enumerable.Range(0, CreatureTable.PartySlots).Select(_ => new sbyte[NpcCount]).ToArray();
-
-    /// <summary>The creature record's +0x1D6 of a member: a raising fails (a draw up to it is 0) and the body sinks a state deeper (meaning UNCERTAIN).</summary>
-    public short[] RaiseDraw { get; } = new short[CreatureTable.PartySlots];
 }
 
 /// <summary>
@@ -260,8 +255,8 @@ public sealed class SpellLines(CreatureTable table, Party party, ObjectWorld wor
     }
 
     /// <summary>
-    /// A dead member may be raised: the spell's strength (3 or 5) must reach how dead it is. Beyond plain death, or with the weaker spell, a draw up to the record's
-    /// word may be 0: the body then sinks a state deeper (up to 5) with its lines. Raised, it lives with all its hit points (a vampire with a tenth, at least 5) and stands ready.
+    /// The spell's strength (3 or 5) must reach the member's death state. Beyond plain death, or with the weaker spell, a zero
+    /// roll against Fortitude sinks the body a state deeper (up to 5). A raised member gets full health, or a tenth for a vampire.
     /// </summary>
     // orig: ResurrectMonster_ (combat.c); as the original behaves (eax target, ebx the line buffer, ecx the strength); only members: a creature target writes the
     // "nothing" line, so the creature branch after the raise (the NPC status, the type's flag) is never reached and not ported
@@ -272,7 +267,9 @@ public sealed class SpellLines(CreatureTable table, Party party, ObjectWorld wor
             return Line(LineNothing, CreatureTable.NoTarget);
         }
         var c = table[target];
-        if ((c.DeathState > DeathStates.Dead || strength == DeathStates.Dead) && random.Next(state.RaiseDraw[target]) == 0)
+        // ResurrectMonster_ reads the fallen member's live score at +0x1D6, including changes since entering the level.
+        var fortitude = c.OtherAbilities[2];
+        if ((c.DeathState > DeathStates.Dead || strength == DeathStates.Dead) && random.Next(fortitude) == 0)
         {
             var line = Line(LineFailed, CreatureTable.NoTarget);
             if (c.DeathState < DeepestDeath)

@@ -293,6 +293,12 @@ public sealed class TextOverlay
         }
     }
 
+    /// <summary>
+    /// Whether <paramref name="text"/> is some key's whole English as it is (not a part of one, nor a pattern's text): the game's own text, which a text of ours
+    /// that reads the same may be drawn as (v18a: a text of ours is otherwise never looked up, <c>LanguageOverlay.Ours</c>).
+    /// </summary>
+    public bool IsWholeEnglish(string text) => _exact.TryGetValue(Spaced(text.Trim(' ')), out var entries) && entries.Any(e => e.Segment < 0);
+
     /// <summary>Whether <paramref name="text"/> is the pack's words (a translation given, or a text marked by <see cref="Drawn"/>): fitted whole to its box where drawn.</summary>
     public bool IsPacks(string text) => _drawn.Contains(text);
 

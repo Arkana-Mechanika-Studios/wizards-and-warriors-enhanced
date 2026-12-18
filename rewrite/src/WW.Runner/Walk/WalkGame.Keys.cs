@@ -39,7 +39,14 @@ public sealed partial class WalkGame
         }
         if (buttons.HasFlag(WalkButtons.FightClock))
         {
-            _world.TogglePhaseClock();
+            if (_world.InSession && SharedTimePhase)
+            {
+                AskTimePhase();                         // D18: a request of this seat's player, the time-phase shared (WalkGame.HostOptions)
+            }
+            else
+            {
+                _world.TogglePhaseClock();
+            }
         }
         if (buttons.HasFlag(WalkButtons.Pass))
         {
@@ -90,11 +97,21 @@ public sealed partial class WalkGame
     // orig: Cmd_Pause_ (cmd.c); in single play (the walk has no network) D6Warn_ of commandstr[2], text 2902 (commandstr from 2900)
     // C: the card shows in the frame after the key, the rest of the world loop's turn first; the card's overlay flags are drawing, InitTimeThrottleClock_
     // the original's frame pacing after the wait (the host's clock measures each frame of the card itself)
+    // C: Cmd_Pause_ does nothing in a network game (real time only, D11 of the design note); with the room's Shared time-phase (D18) the host's key pauses
+    // the session for everyone (WalkGame.HostOptions)
     private void Pause()
     {
+        if (_world.InSession)
+        {
+            if (SharedTimePhase)
+            {
+                HostPause();
+            }
+            return;
+        }
         var text = _start.Texts is { } texts ? texts.Strings.Text(PausedText) : $"string {PausedText}";
-        _question = new ButtonRequest(text, new ClassicRequestLayout(), Sounds, warning: true);
-        _answered = null;
+        _seat.Question = new ButtonRequest(text, new ClassicRequestLayout(), Sounds, warning: true);
+        _seat.Answered = null;
     }
 
     private const int PausedText = 2902;
@@ -107,10 +124,15 @@ public sealed partial class WalkGame
     private void HeldKeyCommands(WalkCommands commands, bool typing)
     {
         var yAxis = commands.HasFlag(WalkCommands.YAxisHeld);
-        if (yAxis != _yAxisHeld && !typing)
+        if (yAxis != _seat.YAxisHeld && !typing)
         {
-            _yAxisHeld = yAxis;
+            _seat.YAxisHeld = yAxis;
             _world.SwitchUpDownAxis();
+        }
+        // The sky and the options book belong to the host.
+        if (!_seat.Leads)
+        {
+            return;
         }
         _world.ViewDistanceKeys(commands.HasFlag(WalkCommands.ViewDistanceIn), commands.HasFlag(WalkCommands.ViewDistanceOut));
         if (_options is { } options)
@@ -127,7 +149,7 @@ public sealed partial class WalkGame
     /// in a walk's stand-in hub (it reads no key). The host opens its settings with Escape where this is false.
     /// </summary>
     // orig: Deep6Town_ (townhub.c), Deep6TownInn_ (pccreate.c); the hub's and the inn's loops read no Escape
-    public bool ScreenTakesEscape => _saveLoad is not null || _question is not null || (_atHome && _home is { } home ? home.TakesEscape : _town is null);
+    public bool ScreenTakesEscape => _saveLoad is not null || _seat.Question is not null || (_atHome && _home is { } home ? home.TakesEscape : _town is null);
 
     // every screen loop of the original reads the held keys (ProcessKeyboardIO_): the save screen (its name typed), a question, the town, the sheet; the
     // world loop reads them in its own turn (WorldLoopTurn)
@@ -138,7 +160,7 @@ public sealed partial class WalkGame
         {
             return;
         }
-        if (_saveLoad is not null || _question is not null || _atHome || _town is not null || _sheet is not null)
+        if (_saveLoad is not null || _seat.Question is not null || _atHome || _town is not null || _seat.Sheet is not null)
         {
             HeldKeyCommands(commands, typing: _saveLoad is not null);
         }
@@ -149,9 +171,12 @@ public sealed partial class WalkGame
     /// play starts each level; else the fight clock goes on as it was. A segment change within a level is no start. Without options (a replay) nothing changes.
     /// </summary>
     // orig: InitSpoke_ (d6spoke.c); its single play branch is GameTime.StartTurnBased; the choice is ours (planned.md, "Time-phase by default")
-    public void LevelStarts(WalkWorld? world = null)
+    public void LevelStarts() => LevelStarts(null);
+
+    // the start of the given level's world (null: the game's)
+    private void LevelStarts(WalkWorld? world)
     {
-        if (_options is { StartInTimePhase: true })
+        if (_options is { StartInTimePhase: true } && !(world ?? _world).InSession)      // a session is real time only (D11)
         {
             (world ?? _world).StartTurnBased();
         }
@@ -178,9 +203,6 @@ public sealed partial class WalkGame
             _world.ResetSky();
         }
     }
-
-    // the y-axis key as KeyBind_Input_ last saw it (its binding's down flag)
-    private bool _yAxisHeld;
 
     // the options a host's settings give, with the view distance the keys left when the book's slider did not move (the slider the book showed is the
     // options' last ViewSlider): GraphicsOptions_Update_ sets gViewDist only when the slider moved

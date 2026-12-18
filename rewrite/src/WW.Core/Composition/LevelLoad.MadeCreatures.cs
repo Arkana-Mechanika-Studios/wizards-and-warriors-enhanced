@@ -14,7 +14,10 @@ public sealed partial class LevelLoad
     private readonly SortedSet<int> _made = [];
 
     /// <summary>The creatures made while the level runs (summoned, an encounter's, the fauna's), by slot; the scene draws them.</summary>
-    public IReadOnlyCollection<int> MadeCreatures => _made;
+    public IReadOnlySet<int> MadeCreatures => _made;
+
+    /// <summary>A summon, encounter or animal took this slot. A multiplayer scene may still show its previous occupant.</summary>
+    public Action<int>? CreatureMade { get; set; }
 
     /// <summary>A fade's start (<c>Monster_SetFade_</c>: the creature, direction, level, last level, milliseconds a step); the world's creature turn sets it.</summary>
     public Action<int, int, int, int, int>? Fade { get; set; }
@@ -34,6 +37,7 @@ public sealed partial class LevelLoad
         }
         decisions.SetTarget(slot, target, 1);
         _made.Add(slot);
+        CreatureMade?.Invoke(slot);
         return slot;
     }
 

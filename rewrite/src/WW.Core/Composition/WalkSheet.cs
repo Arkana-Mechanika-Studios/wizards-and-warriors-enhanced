@@ -63,7 +63,10 @@ public sealed class WalkSheet : ISheetParty, ISheetSeams, IItemBoxSeams
         return book switch
         {
             SheetBook.Inventory => new InventoryBook(member, this, _panel, _layout, _items, this, this),
-            SheetBook.Spells => new SpellBook(member, TakeKeptSchool(), this, _panel, _layout, _spellIndex, _start.Spells, SpellName, school => _keptSchool = school),
+            SheetBook.Spells => new SpellBook(member, TakeKeptSchool(), this, _panel, _layout, _spellIndex, _start.Spells, SpellName, school => _keptSchool = school)
+            {
+                SelectOnFirstClick = _world.InSession,
+            },
             SheetBook.Skills => new SkillBook(member, this, _panel, _layout),
             // the map: the level's map, the member's place on the ground (D6_AdjustBase_)
             SheetBook.Map => new MapBook(member, this, _panel, _layout, _world.Automap, Ground(member), _world.SoundCues, FullPartWarning),
@@ -128,10 +131,14 @@ public sealed class WalkSheet : ISheetParty, ISheetSeams, IItemBoxSeams
     public bool InPlay(int member) => _world.Creatures[member].InUse != 0;
 
     /// <inheritdoc/>
-    /// <remarks>Single play: every member is played here.</remarks>
+    /// <remarks>Other players' portraits remain available for gifts, but only the owner can open their books.</remarks>
     public bool CanShow(int member)
     {
         var c = _world.Creatures[member];
+        if (_world.InSession && c.Player != _world.LocalPlayerInPlace)
+        {
+            return false;
+        }
         return c.InUse != 0 && c.Afflictions[Affliction.Charmed] == 0 && c.Afflictions[Affliction.Insane] == 0;
     }
 

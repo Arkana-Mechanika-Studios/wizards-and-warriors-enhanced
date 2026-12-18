@@ -14,10 +14,25 @@ internal sealed unsafe partial class GpuRenderer
     private float[] _shadowVertices = new float[16 * MeshBatch.Stride];
     private int[] _shadowIndices = new int[3 * 14];
 
+    private CameraSpace? _space;
+    public CameraSpace CameraSpace => _space ??= new CameraSpace(_assets, _modelNames, _bspNames);
+
+    private void AddPartyShadow(in SceneObject body, MeshBatch shadow, List<DrawItem>? projections)
+    {
+        var at = new Vector3(body.Position.X, body.Position.Y, body.Position.Z);
+        // Negative keys reserve one streaming texture per party slot. Positive keys belong to spell effects.
+        foreach (var part in _poses.Polygon((shadow.Vertices, shadow.Indices), shadow.Texture, changingKey: -1 - body.Id.Value))
+        {
+            // The party texture also holds the strategic view's coloured ground markers.
+            Add(_arena.Mesh, part, new SceneMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1), at, 1f, 1f, ScenePick.None,
+                unlit: true, pickable: false, shading: 2.5f, projections: projections);
+        }
+    }
+
     // Each shadow of the scene whose object this frame drew: its polygon (a fan from its first corner) with the shadow picture, black and half see-through, unlit,
     // with the translucent draws; its corners are already where the ground is.
     // orig: Shadow_Draw_, Shadow_TileSplitDraw_ (mshadow.c): clipDrawPoly_ of the polygon with s_no3DLight; the renderer's own blending
-    private void AddShadows(in SceneFrame scene)
+    private void AddShadows(in SceneFrame scene, bool following)
     {
         if (_shadowPicture is null)
         {
@@ -26,7 +41,7 @@ internal sealed unsafe partial class GpuRenderer
         var corners = scene.ShadowVertexSpan;
         foreach (ref readonly var shadow in scene.ShadowSpan)
         {
-            if (!_drawn.Contains(shadow.Owner) || shadow.VertexCount < 3)
+            if ((following && shadow.Owner.Value < scene.PartyCount) || !_drawn.Contains(shadow.Owner) || shadow.VertexCount < 3)
             {
                 continue;
             }

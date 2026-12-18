@@ -6,6 +6,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup><Using Include="Xunit" /></ItemGroup>
+  <!-- Keep the oracle tables with the tests even when WW_BUILD_DIR is outside the checkout. -->
+  <ItemGroup>
+    <None Include="..\..\semantics\d6model.csv;..\..\semantics\monster.csv"
+          Link="semantics\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\WW.Content\WW.Content.csproj" />
     <ProjectReference Include="..\..\src\WW.Core\WW.Core.csproj" />

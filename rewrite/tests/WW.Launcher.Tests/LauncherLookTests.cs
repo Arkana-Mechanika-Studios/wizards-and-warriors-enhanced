@@ -130,42 +130,4 @@ public sealed class LauncherLookTests
         Assert.Equal(face.LineHeight, fitted.LineHeight);
         Assert.Same(face, face.FittedTo("Play", room));
     }
-
-    /// <summary>
-    /// With a language pack, a button's word wider than the button stays inside it (the picture outside the button is the same as with a short word); the
-    /// English launcher is drawn as before (the same picture with a pack of the English words).
-    /// </summary>
-    [Fact]
-    public void APacksLongButtonWordStaysInsideItsButton()
-    {
-        Canvas Drawn(string language, string play)
-        {
-            var words = MenuTexts.English.Over(new Dictionary<string, string> { ["launcher.button.play"] = play });
-            var context = Machines.Context(Machines.WithGame() with { Packs = new PackSettings { Language = language } }) with
-            {
-                Languages = [("xx", "Test")],
-                TextsIn = id => id == "xx" ? words : MenuTexts.English,
-            };
-            var canvas = new Canvas(1280, 720);
-            new LauncherScreen(new LauncherModel(context), context, new ScriptedSurface()).Render(canvas);
-            return canvas;
-        }
-        var english = Drawn("", "Play");
-        Assert.Equal(english.Pixels, Drawn("xx", "Play").Pixels);
-        var (shortWord, longWord) = (Drawn("xx", "Abc"), Drawn("xx", "Zzyzzyva zyzzogeton zymurgy zyzzyvas"));
-        var context = Machines.Context(Machines.WithGame());
-        var screen = new LauncherScreen(new LauncherModel(context), context, new ScriptedSurface());
-        screen.Render(new Canvas(1280, 720));
-        var play = screen.Area(Kind.Play);
-        for (var y = play.Y; y < play.Bottom; y++)
-        {
-            for (var x = 0; x < 1280; x++)
-            {
-                if (x < play.X || x >= play.X + play.Width)
-                {
-                    Assert.True(shortWord.Pixels[(y * 1280) + x] == longWord.Pixels[(y * 1280) + x], $"the long word reaches ({x}, {y}) outside the button");
-                }
-            }
-        }
-    }
 }

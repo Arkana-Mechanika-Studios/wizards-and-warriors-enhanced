@@ -277,16 +277,20 @@ internal sealed partial class SkinWriter(SkinPictures pictures)
         }
     }
 
-    /// <summary>A text in a box: its lines ('~' parts them, as the requests' and the save slots' texts) in the style's font, placed in the box; as typed when asTyped (a name, a map note).</summary>
+    /// <summary>
+    /// A text in a box: its lines ('~' parts them, as the requests' and the save slots' texts) in the style's font, placed in the box; as typed when asTyped
+    /// (a name, a map note); as given when asGiven (in the pack's words already, or a player's: never looked up, fitted whole as the pack's words are).
+    /// </summary>
     // orig: Font_RevStrMax_, Text_XY_ (font.c); our renderer's own glyph widths, truncation and pen coordinates
     // orig: Text_GetXY_ (font.c); our renderer's own glyph widths, truncation and pen coordinates
     // orig: PlotScrollName_, PlotDoubleName_ (d6spoke.c); our renderer's own glyph widths, truncation and pen coordinates
     public void Text(ICanvas canvas, UiPlacement place, TextStyle style, string text, (int Left, int Top, int Right, int Bottom) e, bool shadowLayer = false,
-        bool asTyped = false)
+        bool asTyped = false, bool asGiven = false)
     {
-        var words = asTyped ? text : Shown(text);
-        // the pack's words (translated here, or already the pack's: a broken message's line, our own words): fitted to the box whole (no longer the original's line)
-        var translated = !asTyped && (!ReferenceEquals(words, text) || Language?.IsPacks(text) == true);
+        var words = asTyped || asGiven ? text : Shown(text);
+        // the pack's words (translated here, or already the pack's: a broken message's line, our own words, a text given as it is): fitted to the box whole
+        // (no longer the original's line)
+        var translated = !asTyped && (asGiven ? Language is not null : !ReferenceEquals(words, text) || Language?.IsPacks(text) == true);
         text = words;
         var font = pictures.Font(style.Font);
         var lines = text.Split('~');
@@ -313,8 +317,14 @@ internal sealed partial class SkinWriter(SkinPictures pictures)
                 continue;                                 // HD: the whole line (a name the original cuts fits whole where it can), fitted to the room
             }
             var given = line;
-            // the pack's words wider than the room: narrowed to it, never cut (LanguageCheck's warning); the game's English is cut as the original cuts
-            var narrow = translated && lineFont is not null && room > 0 && lineFont.Width(line) > room ? room / (float)lineFont.Width(line) : 1f;
+            // a tight style's line too wide: its glyphs set closer, a pixel a gap at a time down to touching (the font's own glyphs kept whole)
+            while (style.Tight && lineFont is not null && lineFont.Spacing > 0 && room > 0 && lineFont.Width(line) - lineFont.Spacing > room)
+            {
+                lineFont = lineFont with { Spacing = lineFont.Spacing - 1 };
+            }
+            // the pack's words (or a tight line) wider than the room: narrowed to it, never cut (LanguageCheck's warning); the game's English is cut as
+            // the original cuts
+            var narrow = (translated || style.Tight) && lineFont is not null && room > 0 && lineFont.Width(line) > room ? room / (float)lineFont.Width(line) : 1f;
             while (narrow == 1f && lineFont is not null && line.Length > 1 && lineFont.Width(line) > room && style.Align != "Left")
             {
                 line = line[..^1];
@@ -522,12 +532,12 @@ internal sealed partial class SkinWriter(SkinPictures pictures)
 
     /// <summary>
     /// A label in a box (a tooltip): in HD centred in the box both ways (the box sized by <see cref="Measure"/> with even room round it); else the bitmap
-    /// line at the box's left and top plus the padding, as the original.
+    /// line at the box's left and top plus the padding, as the original. As given when asGiven (a line of a text shown already: never looked up).
     /// </summary>
     public void Label(ICanvas canvas, UiPlacement place, FontImage? font, string text, (int Left, int Top, int Right, int Bottom) box, (int X, int Y) pad,
-        (byte R, byte G, byte B) tint, float size = 1)
+        (byte R, byte G, byte B) tint, float size = 1, bool asGiven = false)
     {
-        text = Shown(text);
+        text = asGiven ? text : Shown(text);
         var fit = new LineFit((box.Left + box.Right + 1) / 2f, box.Top + pad.Y, "Centre", box.Right - box.Left + 1, box) { Centred = true, Free = true, Size = size };
         if (!Hd(canvas, place, font, [(text, tint)], fit, false, "label", false, text))
         {

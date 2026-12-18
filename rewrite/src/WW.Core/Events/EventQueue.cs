@@ -6,6 +6,9 @@ namespace WW.Core.Events;
 // orig: _evcode (events.c); read whole by EventLoadCode_ (events.c)
 public sealed class EventCode(ushort[] words)
 {
+    /// <summary>Size in bytes for bounded inspection of a trigger's instructions.</summary>
+    public int ByteLength => words.Length * sizeof(ushort);
+
     /// <summary>The word at a byte offset, as an unsigned opcode.</summary>
     public ushort Word(int offset) => words[offset >> 1];
 
@@ -39,7 +42,7 @@ public sealed class QueuedEvent
     /// <summary>+0x19: the DELAY has taken its time.</summary>
     public bool TimerStarted;
 
-    /// <summary>+0x1A: whom the routine runs for: a creature slot, or -1 the world.</summary>
+    /// <summary>+0x1A: a creature slot, the world or a departed player.</summary>
     public short Who;
 
     /// <summary>A MOVEENTITY's time of short frames not yet counted as a frame (<see cref="EventWorld.ShortFrame"/>); not saved (a load starts it at 0).</summary>
@@ -57,6 +60,21 @@ public sealed class EventQueue
 
     /// <summary>No slot.</summary>
     public const int None = -1;
+
+    // new: keep shared motion and state changes alive when the actor leaves. The world
+    // (-1) is a different target and can cause a gate to send the host to town.
+    internal const short Departed = -2;
+
+    internal void ForgetMember(int member)
+    {
+        foreach (var entry in Events)
+        {
+            if (entry.Active && entry.Who == member)
+            {
+                entry.Who = Departed;
+            }
+        }
+    }
 
     /// <summary>The slots.</summary>
     public QueuedEvent[] Events { get; } = [.. Enumerable.Range(0, Slots).Select(_ => new QueuedEvent())];
@@ -108,6 +126,7 @@ public sealed class EventQueue
         e.Code = code;
         e.Data = data;
         e.Timer = 0;
+        e.PacedMs = 0;
         e.Who = (short)who;
         e.Active = true;
         e.TimerStarted = false;

@@ -45,6 +45,19 @@ public sealed class TalkRequest(WorldInterface ui, MemberLexicon lexicon, PartyC
     /// <summary>The talk is under way: between its first turn and its end.</summary>
     public bool Open { get; private set; }
 
+    /// <summary>Fight can resume without discarding a word, skipping a question or changing a readied action.</summary>
+    public bool CanResumeFight => Open && ui.Steered == _member && ui.Answers is null &&
+        controls.Modes[_member] == PartyControls.TalkMode && controls.KeptModes[_member] == PartyControls.FightMode &&
+        lexicon.Typed.Count == 0 && lexicon.Selected[_member] == MemberLexicon.None;
+
+    /// <summary>Close idle Talk once a strategic strike has passed the normal combat checks.</summary>
+    public void ResumeFight()
+    {
+        if (!CanResumeFight) return;
+        Stop();
+        End(_member);
+    }
+
     /// <summary>The lexicon the talk shows.</summary>
     public MemberLexicon Lexicon => lexicon;
 

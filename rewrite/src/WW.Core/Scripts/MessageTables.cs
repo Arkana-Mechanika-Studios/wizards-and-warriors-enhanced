@@ -7,8 +7,24 @@ namespace WW.Core.Scripts;
 // orig: _gMsgMDRID, _gMsgID, _gMsgIDNPC, _npcMsgIDX (npc.c); written by npc.c, guild.c and segwrite.c
 public sealed class MessageTables
 {
+    /// <summary>Fresh tables.</summary>
+    public MessageTables()
+        : this(new DialogueIds())
+    {
+    }
+
+    /// <summary>
+    /// Tables over another set's ids: a multiplayer session player's own queue (each machine's <c>npcMsg</c>) beside the controller's ids, which the
+    /// scripts allocate and await on the one machine that runs them.
+    /// </summary>
+    // new: a queue per player on the host; the ids stay the controller's one set
+    public MessageTables(DialogueIds ids)
+    {
+        Ids = ids;
+    }
+
     /// <summary>The ids: the last given and the awaited ones with their speakers.</summary>
-    public DialogueIds Ids { get; } = new();
+    public DialogueIds Ids { get; }
 
     /// <summary>The queue and its tables.</summary>
     public NpcMessageQueue Queue { get; } = [];

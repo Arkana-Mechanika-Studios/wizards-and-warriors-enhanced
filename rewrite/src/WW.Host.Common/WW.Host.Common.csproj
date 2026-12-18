@@ -15,6 +15,8 @@
     <ProjectReference Include="..\WW.PixelFont\WW.PixelFont.csproj" />
     <!-- the language packs' texts (Fluent, the draw side's overlay): only the hosts see them, never the game's logic -->
     <ProjectReference Include="..\WW.Localization\WW.Localization.csproj" />
+    <!-- the multiplayer's network (a player's window in a session, NetPlay): loaded only by its command option, never in single play -->
+    <ProjectReference Include="..\WW.Net\WW.Net.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- the music's MP3 decoder (managed, MIT; approved by the user 2026-11-17): THIRD-PARTY-NOTICES.md -->
@@ -37,6 +39,8 @@
     <EmbeddedResource Include="Ui/classic-names.json" LogicalName="skins/classic-names.json" />
     <!-- the texts' boxes measured on the screen tour (keys and pixels, no words: LanguageTourTests writes them with WW_WRITE_TEXT_BOXES=1) -->
     <EmbeddedResource Include="Languages/text-boxes.json" LogicalName="WW.Host.Common.Languages.text-boxes.json" Condition="Exists('Languages/text-boxes.json')" />
+    <!-- which texts each version added (keys only: TextHistory; a pack made for an older version is shown the newer ones) -->
+    <EmbeddedResource Include="Languages/text-history.txt" LogicalName="WW.Host.Common.Languages.text-history.txt" />
     <!-- the font builder's own pixel drawings of the letters the game's faces have no look-alike for (ours, forked from Darklands Restoration's) -->
     <EmbeddedResource Include="Languages/PixelFonts/pixel-glyphs.txt" LogicalName="WW.Host.Common.Languages.PixelFonts.pixel-glyphs.txt" />
     <EmbeddedResource Include="Ui/classic-skin-ui2.json" LogicalName="skins/classic-skin-ui2.json" />
@@ -46,6 +50,7 @@
     <EmbeddedResource Include="Ui/classic-skin-screens.json" LogicalName="skins/classic-skin-screens.json" />
     <EmbeddedResource Include="Ui/classic-skin-front.json" LogicalName="skins/classic-skin-front.json" />
     <EmbeddedResource Include="Ui/classic-skin-trap.json" LogicalName="skins/classic-skin-trap.json" />
+    <EmbeddedResource Include="Ui/classic-skin-multiplayer.json" LogicalName="skins/classic-skin-multiplayer.json" />
     <!-- The HD text's font set; its fonts are WW.Launcher's resources (SIL OFL 1.1, THIRD-PARTY-NOTICES.md) -->
     <EmbeddedResource Include="Ui/Text/hd-fonts.json" LogicalName="fonts/hd-fonts.json" />
   </ItemGroup>

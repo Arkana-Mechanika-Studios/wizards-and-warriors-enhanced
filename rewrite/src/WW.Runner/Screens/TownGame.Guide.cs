@@ -39,7 +39,10 @@ public sealed partial class TownGame
         }
         var (equipment, inventory) = GameItems();
         _guide = new GuideScene(GuildmasterTalk(GuideScene.Guildmaster, equipment, inventory), Party.Steered);
-        Folder.GarethGreets(NewGameWorld.StartSeconds());
+        // a session's world may have run before the host's player left its inn (another player went through a gate first): its time is kept, not set
+        // back to the start (single play's guide always comes first, the clock at the start then)
+        // new: no original counterpart (the original's controller played its own adventure)
+        Folder.GarethGreets(MultiPlayer ? Math.Max(Folder.WorldClock, NewGameWorld.StartSeconds()) : NewGameWorld.StartSeconds());
     }
 
     /// <summary>

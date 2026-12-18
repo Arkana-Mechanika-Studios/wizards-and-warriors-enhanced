@@ -62,6 +62,13 @@ internal static partial class ScreenTour
         }
     }
 
+    /// <summary>Our own menus in a language pack's words (none: English), for a host that draws the tour.</summary>
+    public static IEnumerable<TourStop> Menus(GameSettings settings, MenuLayout layout, TourWords? words) => Menus(settings, layout, words?.Texts);
+
+    /// <summary>The options book in a language pack's words (none: English), our page laid out by <paramref name="bookWidth"/> with a pack.</summary>
+    public static IEnumerable<TourStop> Options(IGameFiles files, TourWords? words, Func<string, int>? bookWidth) =>
+        Options(files, words?.Texts, words is null ? null : bookWidth);
+
     /// <summary>The screens that are one picture and no element: the start's logo and the credits (the check sees their backdrop only).</summary>
     public static string[] PictureOnly => ["front-logo", "front-credits"];
 
@@ -117,6 +124,9 @@ internal static partial class ScreenTour
         yield return new("front-menu", front.Turn(0, 0, PointerButtons.None, TurnMs, default), null, [], PanelValues.Empty, null) { Game = front };
         yield return new("front-menu-start", front.Turn(start.X, start.Y, PointerButtons.None, TurnMs, default), null, [], PanelValues.Empty, start) { Game = front };
         yield return new("front-menu-pressed", front.Turn(start.X, start.Y, Left, TurnMs, default), null, [], PanelValues.Empty, start) { Game = front };
+        // the program's menu with MULTI-PLAYER CONNECT, the widest label (v18h: set closer in the original's lettering, never cut)
+        var program = FrontScreen.Open(files, multiplayer: true)!;
+        yield return new("front-menu-multiplayer", program.Turn(0, 0, PointerButtons.None, TurnMs, default), null, [], PanelValues.Empty, null) { Game = program };
         // the credits: their button clicked, its blink waited
         front.Reopen();
         front.Turn(320, 360, Left, TurnMs, default);

@@ -33,9 +33,10 @@ internal sealed unsafe class GpuDevice : IDisposable
         Nearest = Sampler(SDL_GPUFilter.SDL_GPU_FILTER_NEAREST, SDL_GPUSamplerAddressMode.SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE, anisotropy: 0);
         var world = Shader("world", "VSMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 0, 2);
         var water = Shader("world", "VSWater", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 0, 2);
-        var surface = Shader("world", "PSMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 2);
-        var waterSurface = Shader("world", "PSWater", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 0, 2);
-        var pick = Shader("world", "PSPick", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 2);
+        var surface = Shader("world", "PSMain", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 2);
+        var room = Shader("world", "PSRoom", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 3, 2);
+        var waterSurface = Shader("world", "PSWater", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 2);
+        var pick = Shader("world", "PSPick", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 2, 2);
         var skyVertex = Shader("sky", "VSSky", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 0, 0);
         var sky = Shader("sky", "PSSky", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 5, 1);
         var canvasVertex = Shader("canvas", "VSCanvas", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
@@ -44,7 +45,10 @@ internal sealed unsafe class GpuDevice : IDisposable
         var fsr = Shader("fsr", "PSFsr", SDL_GPUShaderStage.SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
         var builder = new PipelineBuilder(device);
         Opaque = builder.Create(world, surface, VertexKind.World, colour, samples, Depth.TestAndWrite, blend: false, alphaToCoverage: false);
-        Masked = builder.Create(world, surface, VertexKind.World, colour, samples, Depth.TestAndWrite, blend: false, alphaToCoverage: samples != SDL_GPUSampleCount.SDL_GPU_SAMPLECOUNT_1);
+        Room = builder.Create(world, room, VertexKind.World, colour, samples, Depth.TestAndWrite, blend: false, alphaToCoverage: false);
+        var coverage = samples != SDL_GPUSampleCount.SDL_GPU_SAMPLECOUNT_1;
+        Masked = builder.Create(world, surface, VertexKind.World, colour, samples, Depth.TestAndWrite, blend: false, alphaToCoverage: coverage);
+        RoomMasked = builder.Create(world, room, VertexKind.World, colour, samples, Depth.TestAndWrite, blend: false, alphaToCoverage: coverage);
         Translucent = builder.Create(world, surface, VertexKind.World, colour, samples, Depth.Test, blend: true, alphaToCoverage: false);
         Water = builder.Create(water, waterSurface, VertexKind.World, colour, samples, Depth.Test, blend: true, alphaToCoverage: false);
         Sky = builder.Create(skyVertex, sky, VertexKind.None, colour, samples, Depth.None, blend: false, alphaToCoverage: false);
@@ -96,6 +100,10 @@ internal sealed unsafe class GpuDevice : IDisposable
 
     /// <summary>Opaque surfaces.</summary>
     public SDL_GPUGraphicsPipeline* Opaque { get; }
+
+    /// <summary>Indoor strategic view only. Cut wall ends sit behind the playable scene.</summary>
+    public SDL_GPUGraphicsPipeline* Room { get; }
+    public SDL_GPUGraphicsPipeline* RoomMasked { get; }
 
     /// <summary>Masked surfaces (holes where the texel's alpha is 0), smoothed by alpha to coverage.</summary>
     public SDL_GPUGraphicsPipeline* Masked { get; }
@@ -310,7 +318,7 @@ internal sealed unsafe class GpuDevice : IDisposable
     public void Dispose()
     {
         SDL3.SDL_WaitForGPUIdle(Device);
-        foreach (var pipeline in new[] { Opaque, Masked, Translucent, Water, Sky, Pick, Canvas, CanvasSubtract, CanvasSharp, CanvasFsr })
+        foreach (var pipeline in new[] { Opaque, Room, Masked, RoomMasked, Translucent, Water, Sky, Pick, Canvas, CanvasSubtract, CanvasSharp, CanvasFsr })
         {
             SDL3.SDL_ReleaseGPUGraphicsPipeline(Device, pipeline);
         }

@@ -227,6 +227,7 @@ public sealed partial class BuildingTalk : IGuildScriptSeams
     // from the original. The talker has no speech (the oracle's: no sound): the time counts down
     public void QueueTurn(int frameMs)
     {
+        LineGone();
         if (_combat.Ahead)
         {
             _combat.Turn();
@@ -287,6 +288,16 @@ public sealed partial class BuildingTalk : IGuildScriptSeams
         _pace.Settle(Queue.Count > 0 || _gm.Events.Count > 0);
         // CheckSFXQueue_ follows the dialog queue's check in every building's loop
         Speech?.Check();
+    }
+
+    // the line shown is no longer in the queue (emptied under it): the dialog is idle again, as after its end
+    // new: a guard; the original's queue is emptied only by the talk itself or a level's load, which never runs under a building's talk on one machine
+    private void LineGone()
+    {
+        if (_showing && Queue.Count == 0)
+        {
+            (_showing, _timer) = (false, 0);
+        }
     }
 
     /// <summary>
@@ -479,6 +490,7 @@ public sealed partial class BuildingTalk : IGuildScriptSeams
     // orig: GMPurgeMsgQueue_ (guild.c); from the original: the line shown loses its resume and is ended, every other line is dropped one by one
     public void PurgeMessages()
     {
+        LineGone();
         foreach (var member in _party.Order)
         {
             Replies[member] = null;

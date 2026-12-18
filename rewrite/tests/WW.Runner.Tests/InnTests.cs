@@ -71,6 +71,37 @@ public sealed class InnTests
         }
     }
 
+    /// <summary>
+    /// A network game's inn takes one member into each player's party (each player plays one character), and writes the player's id in it; single play's
+    /// takes six. Two players' inns over their own rosters each take their own one.
+    /// </summary>
+    [Fact]
+    public void ANetworkGamesInnTakesOneMemberPerPlayer()
+    {
+        if (WalkGameTests.GameFolder() is not { } folder)
+        {
+            Console.WriteLine("NOT RUN: no game folder");
+            return;
+        }
+        var content = CreationContent.Load(new FolderGameFiles(folder));
+        foreach (var player in new[] { 1, 2 })
+        {
+            if (Make(3) is not var (_, roster, seams))
+            {
+                return;
+            }
+            var inn = new Inn(roster, new TownParty(), new ClassicInnLayout(), seams, content.InnTexts, content.Inventory(new GameRandom(1)), 0, player, false,
+                multiPlayer: true);
+            for (var slot = 0; slot < 3; slot++)
+            {
+                Click(inn, InnCommand.Roster, slot);
+            }
+            Assert.Equal(1, inn.Party.Count);
+            Assert.Equal([2, 0, 0], roster.Values.Take(3));
+            Assert.Equal(player, inn.Party.Records[inn.Party.Order[0]]!.Player);
+        }
+    }
+
     [Fact]
     public void AFullPartyTakesNoSeventhMember()
     {

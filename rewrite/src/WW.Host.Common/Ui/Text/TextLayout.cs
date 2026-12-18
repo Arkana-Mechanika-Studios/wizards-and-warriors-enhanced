@@ -75,6 +75,7 @@ internal sealed record LaidLine(IReadOnlyList<TextRun> Runs, (int X0, int Y0, in
 internal static class TextLayout
 {
     private const float LeastShrink = 0.85f, LeastSqueeze = 0.9f;
+    private const float WholeMargin = 3f;               // of the 640 x 480 screen's pixels, each side of a pack's centred line narrowed to its box (a twelfth of a small box)
     private const float OutlineWidth = 1f;              // of an original pixel, as the original font's edge (on the parchment pages the edge is what reads)
 
     /// <summary>
@@ -98,6 +99,13 @@ internal static class TextLayout
             : MathF.Min(MathF.Max(fit.Room > 0 ? fit.Room : bitmap, fit.Align.Equals("Left", StringComparison.OrdinalIgnoreCase) ? bitmap : 0), bitmap * role.Room)) * s;
         var scale = m.Scale;
         var (shrink, squeeze) = (1f, 1f);
+        // a pack's centred line (a button's, a plate's) that would reach into its box's margin is narrowed to the box less a margin each side, not edge to
+        // edge; a column's left or right line keeps its edge (v14e)
+        var margin = fit.Whole && fit.Align.Equals("Centre", StringComparison.OrdinalIgnoreCase) ? 2 * MathF.Min(WholeMargin * s, room / 12) : 0;
+        if (pens[main] * scale > room - margin)
+        {
+            room -= margin;
+        }
         if (pens[main] * scale > room)
         {
             shrink = fit.Whole ? 1f : MathF.Max(LeastShrink, room / (pens[main] * scale));
@@ -134,7 +142,7 @@ internal static class TextLayout
         }
         var paint = new Paint(look, s, outlineLayer);
         var at = new Pen(role.Face, scale * squeeze, (left, baseline), clip, squeeze);
-        var (runs, marks) = Runs(parts, text, glyphs, pens, symbols, drawn, at, paint, font, look, s);
+        var (runs, marks) = Runs(parts, m, drawn, at, paint, font, look, s);
         return new LaidLine(runs, null, shrink, squeeze, text[..shown], width, room) { Symbols = marks };
     }
 
@@ -187,10 +195,12 @@ internal static class TextLayout
     // new: no original counterpart (the HD text's own layout)
     private readonly record struct Pen(TextFace Face, float Across, (float X, float Y) Baseline, (float, float, float, float) Clip, float Squeeze);
 
-    // the runs of a line's first `drawn` characters, one a colour part (a symbol leaves its run: it is drawn from the original font), and the symbols' places
+    // the runs of a line's first `drawn` characters, one a colour part (a symbol leaves its run: it is drawn from the original font; the small capitals
+    // made of capitals are a run of their own, at their smaller size), and the symbols' places
     private static (List<TextRun>, List<(char, float, float, (byte, byte, byte))>) Runs(IReadOnlyList<(string Text, (byte R, byte G, byte B) Colour)> parts,
-        string text, int[] glyphs, float[] pens, bool[] symbols, int drawn, Pen at, Paint paint, FontImage font, FontLook look, float s)
+        MeasuredLine m, int drawn, Pen at, Paint paint, FontImage font, FontLook look, float s)
     {
+        var (text, glyphs, pens, symbols) = (m.Text, m.Glyphs, m.Pens, m.Symbols);
         var runs = new List<TextRun>();
         var marks = new List<(char, float, float, (byte, byte, byte))>();
         var start = 0;
@@ -200,8 +210,12 @@ internal static class TextLayout
             var letters = Enumerable.Range(start, Math.Max(0, end - start)).Where(i => !symbols[i]).ToList();
             if (letters.Count > 0 && part.Trim().Length > 0)
             {
-                runs.Add(new TextRun(string.Concat(letters.Select(i => text[i])), at.Face, at.Across / at.Squeeze * at.Face.UnitsPerEm, at.Baseline,
-                    [.. letters.Select(i => glyphs[i])], [.. letters.Select(i => pens[i] * at.Across)], paint.Of(colour), at.Clip, at.Squeeze));
+                foreach (var group in Groups(letters, i => m.Made[i]))
+                {
+                    var size = at.Across / at.Squeeze * at.Face.UnitsPerEm * (m.Made[group[0]] ? at.Face.SmallCapitalHeight : 1);
+                    runs.Add(new TextRun(string.Concat(group.Select(i => text[i])), at.Face, size, at.Baseline,
+                        [.. group.Select(i => glyphs[i])], [.. group.Select(i => pens[i] * at.Across)], paint.Of(colour), at.Clip, at.Squeeze));
+                }
             }
             foreach (var i in Enumerable.Range(start, Math.Max(0, end - start)).Where(i => symbols[i]))
             {
@@ -227,10 +241,30 @@ internal static class TextLayout
         return need > height ? height / need : 1;
     }
 
-    // a line measured: its text (capitals for a capitals-only font), glyphs and pens (font units; a symbol's advance its bitmap glyph's), which characters
-    // are symbols, and canvas pixels a font unit at the role's size times `size`
-    private static (string Text, int[] Glyphs, float[] Pens, bool[] Symbols, float Scale) Measured(FontRole role, FontLook look, FontImage font, string text,
-        float size, float s)
+    // the indices split where `apart` changes (one run: all of them)
+    private static IEnumerable<List<int>> Groups(List<int> indices, Func<int, bool> apart)
+    {
+        var group = new List<int>();
+        foreach (var i in indices)
+        {
+            if (group.Count > 0 && apart(i) != apart(group[0]))
+            {
+                yield return group;
+                group = [];
+            }
+            group.Add(i);
+        }
+        yield return group;
+    }
+
+    // a line measured: its text, glyphs, pens (font units), symbols, the small capitals made of capitals, canvas pixels a font unit
+    // new: no original counterpart (the HD text's own layout)
+    private readonly record struct MeasuredLine(string Text, int[] Glyphs, float[] Pens, bool[] Symbols, bool[] Made, float Scale);
+
+    // a line measured: its text (capitals for a capitals-only font), glyphs and pens (font units; a symbol's advance its bitmap glyph's; a small capital
+    // made of a capital its capital's advance at the small capitals' height, unkerned), which characters are symbols and which such small capitals, and
+    // canvas pixels a font unit at the role's size times `size`
+    private static MeasuredLine Measured(FontRole role, FontLook look, FontImage font, string text, float size, float s)
     {
         if (look.CapsOnly)
         {
@@ -241,17 +275,19 @@ internal static class TextLayout
         text = string.Concat(text.Select(c => !font.Has(c) && !face.Has(c) ? '?' : c));
         var scale = look.CapRows * s * role.Size * size / face.CapUnits;
         var symbols = text.Select(c => c < ' ' || c == '\u007f' || !face.Has(c)).ToArray();
-        var glyphs = face.Glyphs(text, look.SmallCaps);
+        var glyphs = face.Glyphs(text, look.SmallCaps, out var made);
         var letters = face.Pens(glyphs);
         var pens = new float[glyphs.Length + 1];
         for (var i = 0; i < glyphs.Length; i++)
         {
             var c = text[i];
+            var unkerned = i + 1 < glyphs.Length && (symbols[i + 1] || made[i] || made[i + 1]);
             pens[i + 1] = pens[i] + (symbols[i]
                 ? (font.Has(c) ? font.Widths[c] + font.Spacing : 0) * s / scale
-                : letters[i + 1] - letters[i] - (i + 1 < glyphs.Length && symbols[i + 1] ? face.Kern(glyphs[i], glyphs[i + 1]) : 0));
+                : made[i] ? face.Advance(glyphs[i]) * face.SmallCapitalHeight
+                : letters[i + 1] - letters[i] - (unkerned ? face.Kern(glyphs[i], glyphs[i + 1]) : 0));
         }
-        return (text, glyphs, pens, symbols, scale);
+        return new MeasuredLine(text, glyphs, pens, symbols, made, scale);
     }
 
     // the kerning after the last glyph shown (the pens include it; a cut line ends at the glyph's advance)

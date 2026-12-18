@@ -17,15 +17,20 @@ internal static class Assets
     public static TrueTypeFont Strong => LazyStrong.Value;
 
     /// <summary>
-    /// The display face of the title and the page tabs: Cinzel Bold, the free face closest to the carved capitals of the game's logo;
-    /// EB Garamond SemiBold when the file is not embedded.
+    /// The display face of the title, the page tabs, the headings and the Play button: Cinzel Bold, the free face closest to the carved capitals of the game's
+    /// logo, its capitals and small capitals; the letters it lacks (Cyrillic, Greek) in EB Garamond Bold's capitals and small capitals made of them
+    /// (<see cref="TrueTypeFont.SmallCapitalsLender"/>); EB Garamond SemiBold when the file is not embedded.
     /// </summary>
     public static TrueTypeFont Display => LazyDisplay.Value;
+
+    /// <summary>EB Garamond Bold (the display face's letters for the scripts Cinzel lacks); the SemiBold when the file is not embedded.</summary>
+    public static TrueTypeFont Bold => LazyBold.Value;
 
     private static readonly Lazy<TrueTypeFont> LazyText = new(() => new TrueTypeFont(Resource("EBGaramond12-Regular.ttf")!));
     private static readonly Lazy<TrueTypeFont> LazyItalic = new(() => FontOrText("EBGaramond-Italic.ttf"));
     private static readonly Lazy<TrueTypeFont> LazyStrong = new(() => FontOrText("EBGaramond-SemiBold.ttf"));
-    private static readonly Lazy<TrueTypeFont> LazyDisplay = new(() => Resource("Cinzel-Bold.ttf") is { } file ? new TrueTypeFont(file) : Strong);
+    private static readonly Lazy<TrueTypeFont> LazyBold = new(() => Resource("EBGaramond-Bold.ttf") is { } file ? new TrueTypeFont(file) : Strong);
+    private static readonly Lazy<TrueTypeFont> LazyDisplay = new(() => Resource("Cinzel-Bold.ttf") is { } file ? new TrueTypeFont(file) { SmallCapitalsLender = Bold } : Strong);
 
     /// <summary>The art slots (rewrite/a study tool): each picture is read once, when first asked for.</summary>
     private static readonly IReadOnlyDictionary<string, Lazy<Image?>> Slots = new[]

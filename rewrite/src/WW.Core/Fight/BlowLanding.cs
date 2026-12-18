@@ -921,7 +921,7 @@ public sealed class BlowLanding(CreatureTable table, ObjectWorld world, Party pa
     public bool Invulnerable(int mon, int kind)
     {
         var c = table[mon];
-        if (c.Species == QuestGuardian && flags.KillFlags[GuardianFlag] == 0)
+        if (table.Shield.Covers(mon) || (c.Species == QuestGuardian && flags.KillFlags[GuardianFlag] == 0))   // DIVERGENCE (D17): a talker shielded
         {
             return true;
         }

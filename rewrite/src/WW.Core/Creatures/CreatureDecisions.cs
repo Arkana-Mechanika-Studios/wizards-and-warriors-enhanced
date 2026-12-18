@@ -25,11 +25,11 @@ public sealed class CreatureDecisions(CreatureTable table, ObjectWorld world, Ga
     public void ValidateTarget(int mon)
     {
         var c = table[mon];
-        if (c.Target >= 0 && table[c.Target].InUse == 0)
+        if (c.Target >= 0 && Unavailable(mon, c.Target))
         {
             SetTarget(mon, CreatureTable.NoTarget, 0);
         }
-        if (c.LockedTarget >= 0 && table[c.LockedTarget].InUse == 0)
+        if (c.LockedTarget >= 0 && Unavailable(mon, c.LockedTarget))
         {
             c.LockedTarget = CreatureTable.NoTarget;
         }
@@ -55,6 +55,13 @@ public sealed class CreatureDecisions(CreatureTable table, ObjectWorld world, Ga
         c.AiFlags |= CreatureFlags.Fleeing;
     }
 
+    // D17, D67. A monster also releases its facing lock. Players can still target a body for
+    // resurrection and a scripted NPC can face its listener during protected dialogue.
+    private bool Unavailable(int mon, int target) =>
+        table[target].InUse == 0 ||
+        (mon >= CreatureTable.PartySlots && table[mon].Mind is null && target < CreatureTable.PartySlots &&
+            (table.Shield.Covers(target) || (table.InSession && table[target].DeathState != DeathStates.Alive)));
+
     /// <summary>Sets a creature's target, and how far off it is; a target gone from play is no target.</summary>
     // orig: Monster_SetTarget_ (monster.c); as the original behaves; tests: WorldMoveOracleTests
     // C: asking for no target always clears the flag too (the flag argument is xored with itself)
@@ -68,7 +75,7 @@ public sealed class CreatureDecisions(CreatureTable table, ObjectWorld world, Ga
             return;
         }
         var t = table[target];
-        if (t.InUse == 0 || (t.AiFlags & CreatureFlags.Gone) != 0)
+        if (Unavailable(mon, target) || (t.AiFlags & CreatureFlags.Gone) != 0)
         {
             c.Target = CreatureTable.NoTarget;
             c.TargetFlag = 0;

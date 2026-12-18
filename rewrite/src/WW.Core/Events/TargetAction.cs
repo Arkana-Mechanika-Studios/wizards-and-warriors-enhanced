@@ -62,7 +62,8 @@ public interface ITargetActionSeams
 // tests: WindowAdapters (function tests)
 public sealed class TargetAction(CreatureTable creatures, ITargetActionSeams seams)
 {
-    private const int GivePointer = 36, LatchTool = 30, ChestReach = 0x500;
+    private const int GivePointer = 36, LatchTool = 30;
+    internal const int ChestReach = 0x500;
     private const byte SwitchKind = 0x01, ChestKind = 0x10, Fountain = 0x80, Smashable = 0x40;
     private const byte Rideable = 0x40;
     private static ReadOnlySpan<int> BusyWeaponModes => [21, 16, 17, 34, 70, 71];
@@ -124,42 +125,27 @@ public sealed class TargetAction(CreatureTable creatures, ITargetActionSeams sea
         }
     }
 
-    // a prop by its type: a switch, a fountain, one to drag (the latch tool ready), a chest (opened at once in reach, else walked to), one to smash
+    // Both the cursor and the actual click need the same priority for multi-purpose props.
+    internal static OrderType PropOrder(int mode, PropKind kind)
+    {
+        if ((kind.Kind & SwitchKind) != 0) return OrderType.Switch;
+        if ((kind.Kind2 & Fountain) != 0) return OrderType.Fountain;
+        if (mode == LatchTool) return OrderType.LatchProp;
+        if ((kind.Kind & ChestKind) != 0) return OrderType.Chest;
+        return (kind.Kind2 & Smashable) != 0 ? OrderType.Smash : OrderType.None;
+    }
+
     private void Prop(int member, uint target, int mode, PropKind kind)
     {
-        if ((kind.Kind & SwitchKind) != 0)
+        var type = PropOrder(mode, kind);
+        if (type is OrderType.Chest or OrderType.Switch && seams.ChestSpell(member, target)) return;
+        if (type == OrderType.Chest && seams.InTouch(member, target, ChestReach))
         {
-            if (!seams.ChestSpell(member, target))
-            {
-                seams.Order(OrderType.Switch, member, target);
-            }
+            seams.Inspect(member, target);
         }
-        else if ((kind.Kind2 & Fountain) != 0)
+        else if (type != OrderType.None)
         {
-            seams.Order(OrderType.Fountain, member, target);
-        }
-        else if (mode == LatchTool)
-        {
-            seams.Order(OrderType.LatchProp, member, target);
-        }
-        else if ((kind.Kind & ChestKind) != 0)
-        {
-            if (seams.ChestSpell(member, target))
-            {
-                return;
-            }
-            if (seams.InTouch(member, target, ChestReach))
-            {
-                seams.Inspect(member, target);
-            }
-            else
-            {
-                seams.Order(OrderType.Chest, member, target);
-            }
-        }
-        else if ((kind.Kind2 & Smashable) != 0)
-        {
-            seams.Order(OrderType.Smash, member, target);
+            seams.Order(type, member, target);
         }
     }
 }

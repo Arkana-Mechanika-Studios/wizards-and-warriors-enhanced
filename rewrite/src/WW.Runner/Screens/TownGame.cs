@@ -22,7 +22,6 @@ namespace WW.Runner.Screens;
 // party is in a town: 2 the hub, 3 the inn, the buildings (5 to 13); the inn's create ball runs creation
 public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams, ITownBuildingSeams
 {
-    private const int LocalPlayer = 1;
     private CreationContent _content;
     private TownContent _town;
     private readonly ScreenFrameBuffer _frame = new(160, 2048);         // the sheet with an open pouch has 93 elements
@@ -34,7 +33,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     private TownScreen? _hub;
 
     /// <summary>The town over the player's roster; its rules draw from <paramref name="random"/> (the game's generator, shared with the world).</summary>
-    public TownGame(IGameFiles files, CreationContent content, TownContent town, RosterFile roster, GameRandom random)
+    public TownGame(IGameFiles files, CreationContent content, TownContent town, RosterFile roster, GameRandom random, WorkingFiles? folder = null)
     {
         Files = files;
         _content = content;
@@ -43,8 +42,8 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
         Random = random;
         View = new TownView(town.Tables.StartFrame);
         CanEnter = spoke => NewGameWorld.CanEnter(files, spoke);
-        Folder = WorkingFiles.FromGameFolder(files);
-        ShopFiles = TownFiles.InMemory(files, () => Folder.Files);
+        Folder = folder ?? WorkingFiles.FromGameFolder(files);
+        OpenShopFiles(folder is not null);
     }
 
     /// <summary>The sound cues of the town's screens (the walk takes them into its frames).</summary>
@@ -55,13 +54,6 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
 
     /// <summary>The guide greets the party when it first leaves the inn with members (a new game's; <see cref="WorkingFiles.GarethGreets"/>).</summary>
     public bool GarethGreeting { get; set; }
-
-    /// <summary>
-    /// The town of a game over the game's files: the contents read, the roster from its file's bytes (null: none yet), handed back to
-    /// <paramref name="saveRoster"/> at each change; the generator seeded with <paramref name="seed"/> (a loaded game's world gives it its own at the return).
-    /// </summary>
-    public static TownGame Open(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed) =>
-        new(files, CreationContent.Load(files), Contents(files), new RosterFile(roster, saveRoster), new GameRandom(seed));
 
     private const string ExeName = "deep6.exe";
 
@@ -112,7 +104,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
         Gate = null;
         ReturnTrip = null;
         _inn = null;
-        _hub = new TownScreen(_town, town, View, Party, sounds: Sounds) { Records = this, Requests = (q, yes) => Ask(q, true, a => yes(a != 0)) };
+        _hub = new TownScreen(_town, town, View, Party, sounds: Sounds, multiPlayer: MultiPlayer) { Records = this, Requests = (q, yes) => Ask(q, true, a => yes(a != 0)) };
     }
 
     /// <inheritdoc/>
@@ -278,8 +270,16 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     // orig: ReturnToTown_, ReturnParty_ (d6spoke.c); called with gGameState
     public void Return(IReadOnlyList<byte[]> records, int town, int state, uint seed)
     {
-        var members = records.Select(Roster.Adopt).ToList();
-        TownReturn.ReturnParty(Roster, Party, members, state, town, LocalPlayer);
+        if (state == Core.Frame.PartyWipe.GraveyardState && !UsesAdventureRollback)
+        {
+            // The graveyard reads the roster. Include the fallen player's last trades and experience.
+            RecordOutOnAdventure(records);
+            Party.Clear();
+        }
+        else
+        {
+            TownReturn.ReturnParty(Roster, Party, records.Select(Roster.Adopt).ToList(), state, town, LocalPlayer);
+        }
         Random.Reseed(seed);
         OpenHub(town);
     }
@@ -291,8 +291,13 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     // orig: RestoreCurrentGame_ (segwrite.c): PartyToInn_ (pccreate.c), RestoreArchive_ (segwrite.c)
     public void Restore(GameArchive archive)
     {
+        var roster = archive.Roster;
+        if (roster is not null)
+        {
+            RosterFile.RequireComplete(roster);
+        }
         Inn.PartyToInn(Roster, Party);
-        if (archive.Roster is { } roster)
+        if (roster is not null)
         {
             Roster.Restore(roster);
         }
@@ -321,22 +326,12 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     public void Leave()
     {
         TownReturn.LeaveTown(Roster, Party, LocalPlayer);
-        Folder.AdventureBegins(Roster.Bytes());
+        ArchiveAdventure();
         Gate = null;
     }
 
     // the town's inn over the roster and the town's party; the revert ball where the game folder has the archive (InitTInn_)
-    private Inn NewInn() => new(Roster, Party, new ClassicInnLayout(), this, _content.InnTexts, _content.Inventory(Random), Town, LocalPlayer, AdventureArchived, Sounds);
-
-    /// <summary>The game folder has the archive of the last adventure's start (<c>D6ARCHIV.DAT</c>): the inn offers the revert (<c>gInnRecallFlag</c>).</summary>
-    /// <remarks>The working files' (<see cref="Folder"/>); a replay may set it as the original's folder had it.</remarks>
-    public bool AdventureArchived
-    {
-        get => _adventureArchived ?? Folder.Adventure is not null;
-        set => _adventureArchived = value;
-    }
-
-    private bool? _adventureArchived;
+    private Inn NewInn() => new(Roster, Party, new ClassicInnLayout(), this, _content.InnTexts, _content.Inventory(Random), Town, LocalPlayer, AdventureArchived, Sounds, MultiPlayer);
 
     /// <inheritdoc/>
     public void Create(int slot, Action done)
@@ -466,22 +461,6 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
 
     /// <summary>The buildings' content, read when a building first opens.</summary>
     private BuildingContent Buildings => _buildings ??= BuildingContent.Load(Files, ExeImage.Open(Files.Read(ExeName)), TextReaders.ReadStrings(Files.Read(TextReaders.StringFile)));
-
-    /// <summary>
-    /// A viewing aid for a host's pictures (no game logic): a game begins in the village's hub and the roster's first <paramref name="members"/> join the party.
-    /// False without a member.
-    /// </summary>
-    // new: no original counterpart; the SDL host's --menu-pictures
-    public bool HubWithMembers(int members)
-    {
-        RosterRules.ResetToInn(Roster);
-        OpenHub(0);
-        foreach (var slot in RosterRules.Listed(Roster).Take(members))
-        {
-            Party.Add(Roster.Read(slot));
-        }
-        return Party.Count > 0;
-    }
 
     /// <summary>The steered member's sheet opens over the hub (a host's pictures).</summary>
     public void SteeredSheet() => MemberSheet(Party.Steered);
@@ -637,7 +616,7 @@ public sealed partial class TownGame : IInnSeams, ITownRecords, ITownSheetSeams,
     // orig: Deep6TownInn_ (pccreate.c): RestoreArchive_ (segwrite.c) of D6ARCHIV.DAT
     public void Revert()
     {
-        if (Folder.Revert() is { } roster)
+        if (UsesAdventureRollback && Folder.Revert() is { } roster)
         {
             Roster.Restore(roster);
             RestoreGuild();

@@ -43,13 +43,13 @@ public sealed partial class WalkWorld
     private void WireTrade(WalkNpcSeams npcSeams)
     {
         (Inventory.MemberTalk, Items.MemberTalk, Npcs.TradeSeams.MemberTalk) = (MemberTalk, MemberTalk, MemberTalk);
-        (Items.NpcGift, Npcs.Animations) = (Npcs.Trade.Give, Items.Animations);
+        (Items.NpcGift, Npcs.Animations) = (Npcs.Give, Items.Animations);
         npcSeams.TradeOpened = (member, npc) =>
         {
             if (_roster[npc].Mind is not null)
             {
                 Controls.SetReadyMode(member, Screens.ModeBalls.ShopMode, npc, 1);
-                Npcs.TradeList.Open(member, npc);
+                Npcs.TradeListFor(member).Open(member, npc);
             }
         };
         if (Messages is not null && _start.Texts is { } names)
@@ -60,12 +60,12 @@ public sealed partial class WalkWorld
     }
 
     /// <summary>A member's portrait was dropped on another place: every copy of the party's order the world holds changes the same way.</summary>
-    // orig: DragPC_ (d6spoke.c): gPartyI; the C# keeps the order in the object world, the NPC talk's list and the events' world
+    // orig: DragPC_ (d6spoke.c): gPartyI; events read the object world's order directly
     public void ReorderParty(int from, int to)
     {
-        foreach (var order in new IList<int>?[] { World.Party, Npcs.Npc.PartyOrder, Events?.World.Party })
+        foreach (var order in new[] { World.Party, Npcs.Npc.PartyOrder })
         {
-            if (order is not null && from < order.Count && to < order.Count)
+            if (from < order.Count && to < order.Count)
             {
                 Screens.PartyDrag.Reorder(order, from, to);
             }
@@ -82,8 +82,13 @@ public sealed partial class WalkWorld
 
     /// <summary>The fight's clock switched between turn-based (each level starts so in single play) and real time, as the <c>t</c> key does.</summary>
     // orig: Cmd_TogglePhaseClock_ (cmd.c); C# (GameTime.TogglePhaseClock), the fight's copy of the multiplier set with it
+    // C: the caller's test of gMultiPlayer: the key does nothing in a network game (real time only)
     public void TogglePhaseClock()
     {
+        if (_net.MultiPlayer)
+        {
+            return;
+        }
         Time.TogglePhaseClock();
         Fight.Rules.PhaseMultiplier = Time.PhaseMultiplier;
         // orig: Cmd_TogglePhaseClock_ (cmd.c): QueueCombatMsg_ of the new mode's line

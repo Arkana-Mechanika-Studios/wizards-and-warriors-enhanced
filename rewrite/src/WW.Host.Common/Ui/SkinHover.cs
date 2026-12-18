@@ -167,7 +167,13 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
     }
 
     // the values' names of the info bar's line and the text window's help: an element's own by its suffix, the screen's default without one
-    private const string OpenBox = "itembox", BoxSuffix = ".box.name", NameSuffix = ".name", PageSuffix = ".page", TagSuffix = ".tag", HoverSuffix = ".hover", HelpSuffix = ".help", InfoBarValue = "infobar", HelpValue = "help";
+    private const string OpenBox = "itembox", BoxSuffix = ".box.name", NameSuffix = ".name", PageSuffix = ".page", HoverSuffix = ".hover", HelpSuffix = ".help", InfoBarValue = "infobar", HelpValue = "help";
+
+    /// <summary>The suffix of a value that is an element's tooltip (its key, or "Command:argument", then this).</summary>
+    public const string TagSuffix = ".tag";
+
+    /// <summary>Whether the values hold a tooltip of an element (a menu shows tooltips only then: the game room's, v18d).</summary>
+    public static bool HasTags(PanelValues values) => values.Texts.Keys.Any(k => k.EndsWith(TagSuffix, StringComparison.Ordinal));
 
     // the value named for the element under the pointer (its key and the suffix), else the screen's default value; null when neither has a text
     private static string? Pointed(IReadOnlyList<SkinElement> elements, (int X, int Y) at, PanelValues values, string suffix, string fallback)
@@ -185,7 +191,9 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
 
     /// <summary>
     /// The name of the element the pointer rests on, once it has rested the delay (<paramref name="delayMs"/>, when <paramref name="shown"/>); a spot of
-    /// <paramref name="spots"/> under the pointer, with its own line, comes before the elements.
+    /// <paramref name="spots"/> under the pointer, with its own line, comes before the elements. A name wider than <see cref="TipWidth"/> is broken at its spaces
+    /// into lines, the box growing upwards (v18d: the game room's tooltips); <paramref name="named"/> false takes the values' tags only (a menu's), not the skin's
+    /// names.
     /// </summary>
     // the name of the element the pointer rests on, once it has rested the delay, as the original draws its button tags: a box from the element's middle
     // column, above it, with the name in the tag font (kept inside the screen); the names are ours (the skin's names file)
@@ -194,7 +202,7 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
     // orig: SB_DoneTagArea_, SB_FreeTag_ (shopball.c); our renderer's own hover label, repainted each frame
     // orig: SB_EraseTag_ (shopball.c); our renderer's own hover label, repainted each frame
     public void Tooltip(ICanvas canvas, UiPlacement place, string screen, int set, IReadOnlyList<SkinElement> elements, (int X, int Y) at, PanelValues values,
-        bool shown, int delayMs, IReadOnlyList<(SkinElement Spot, string Text)>? spots = null)
+        bool shown, int delayMs, IReadOnlyList<(SkinElement Spot, string Text)>? spots = null, bool named = true)
     {
         TooltipShown = null;
         if (!shown || pictures.Skin.Tooltip is not { } style || at.X < 0)
@@ -215,9 +223,9 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
         for (var i = elements.Count - 1; i >= 0 && under is null; i--)
         {
             var e = elements[i];
-            if (e.Holds(at) && (values.Text(e.Key + TagSuffix) is { Length: > 0 } tag ? tag : values.Text($"{e.Command}:{e.Argument}{TagSuffix}") is { Length: > 0 } byArgument ? byArgument : pictures.Skin.NameOf(screen, e.Command, e.Argument, set)) is { } named)
+            if (e.Holds(at) && (values.Text(e.Key + TagSuffix) is { Length: > 0 } tag ? tag : values.Text($"{e.Command}:{e.Argument}{TagSuffix}") is { Length: > 0 } byArgument ? byArgument : named ? pictures.Skin.NameOf(screen, e.Command, e.Argument, set, e.Variant) : null) is { } text)
             {
-                (under, name) = (e, named);
+                (under, name) = (e, text);
             }
         }
         var key = under is null ? "" : $"{screen}|{under.Command}|{under.Argument}|{under.Left}|{under.Top}";
@@ -232,34 +240,77 @@ internal sealed class SkinHover(SkinPictures pictures, SkinWriter writer)
         name = writer.Shown(name);                 // a tag's game text (an item's name) in the language pack's words, the box sized to them
         var font = pictures.Font(style.Font);
         // the original's box: the name's width and the padding on its left, one column on its right
-        var width = font is null ? (int)(name.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale)) + style.PadX + 1 : font.Width(name) + style.PadX + 1;
+        Func<string, int> wide = line => font is null ? (int)(line.Length * PixelFont.Advance / Math.Max(0.01f, place.Scale)) + style.PadX + 1 : font.Width(line) + style.PadX + 1;
+        // the lines are the original's in every text mode (HD draws the same lines, each in a box its own measure sizes)
+        var lines = Lines(name, wide);
+        var originalWidth = lines.Max(wide);
         var (height, size) = (style.Height, 1f);
-        if (font is not null && writer.CapSized(font, FontLook.Of(font).CapRows + TipCapStep) is { } hd)
+        var hd = font is null ? null : writer.CapSized(font, FontLook.Of(font).CapRows + TipCapStep);
+        if (hd is { } capSized)
         {
             // HD (play test 2026-12-06: "too small"): the capitals one of the original's pixels taller than the tag font's, for reading; the box grows to
             // hold the line from the capitals to the descenders, with the same room round the capitals on every side
-            var room = (int)MathF.Ceiling((hd.Rows - (FontLook.Of(font).CapRows + TipCapStep)) / 2f) + TipRoom;
-            (height, size) = (Math.Max(style.Height, (int)MathF.Ceiling(hd.Rows) + (2 * TipRoom)), hd.Size);
-            width = writer.Measure(font, name, hd.Size) + (2 * room);
+            var room = (int)MathF.Ceiling((capSized.Rows - (FontLook.Of(font!).CapRows + TipCapStep)) / 2f) + TipRoom;
+            (height, size) = (Math.Max(style.Height, (int)MathF.Ceiling(capSized.Rows) + (2 * TipRoom)), capSized.Size);
+            wide = line => writer.Measure(font, line, capSized.Size) + (2 * room);
         }
-        var left = Math.Clamp(((under.Left + under.Right + 1) / 2) + style.X, 0, Math.Max(0, UiPlacement.ScreenWidth - width));
+        var width = lines.Max(wide);
+        var lineHeight = height;
+        height *= lines.Count;
+        // at the original's place: a box narrower in HD than the original's keeps the original's left at the screen's edge
+        var left = Math.Clamp(((under.Left + under.Right + 1) / 2) + style.X, 0, Math.Max(0, UiPlacement.ScreenWidth - Math.Max(width, originalWidth)));
         // the box's bottom stays the original's (a taller box grows upwards), the whole box inside the screen
         var top = Math.Clamp(under.Top + style.Y - (height - style.Height), 0, UiPlacement.ScreenHeight - height);
         SkinPainter.Fill(canvas, place, left, top, left + width - 1, top + height - 1, Colours.Of(style.Fill));
         if (writer.Mode == TextMode.Hd)
         {
-            // HD: a fine edge in a darker shade of the fill, one canvas pixel, so the box reads as a label and not a hole in the picture
-            var (x0, y0, x1, y1) = place.ToCanvas(left, top, left + width, top + height);
-            var (r, g, b) = Colours.Of(style.Fill);
-            var edge = ((byte)(r * 3 / 5), (byte)(g * 3 / 5), (byte)(b * 3 / 5));
-            var (l, t, rt, bt) = ((int)x0, (int)y0, (int)MathF.Ceiling(x1) - 1, (int)MathF.Ceiling(y1) - 1);
-            canvas.Fill(l, t, rt, t, edge);
-            canvas.Fill(l, bt, rt, bt, edge);
-            canvas.Fill(l, t, l, bt, edge);
-            canvas.Fill(rt, t, rt, bt, edge);
+            Edge(canvas, place, (left, top, left + width, top + height), Colours.Of(style.Fill));
         }
-        writer.Label(canvas, place, font, name, (left, top, left + width - 1, top + height - 1), (style.PadX, style.PadY), Colours.Of(style.Ink), size);
+        for (var i = 0; i < lines.Count; i++)
+        {
+            var lineTop = top + (i * lineHeight);
+            writer.Label(canvas, place, font, lines[i], (left, lineTop, left + width - 1, lineTop + lineHeight - 1), (style.PadX, style.PadY), Colours.Of(style.Ink), size,
+                asGiven: lines.Count > 1);       // a line of a name broken into lines: the name was shown in the pack's words above
+        }
         TooltipShown = (name, (left, top, left + width - 1, top + height - 1));
+    }
+
+    // HD: a fine edge in a darker shade of the fill, one canvas pixel, so the box reads as a label and not a hole in the picture
+    private static void Edge(ICanvas canvas, UiPlacement place, (int Left, int Top, int Right, int Bottom) box, (byte R, byte G, byte B) fill)
+    {
+        var (x0, y0, x1, y1) = place.ToCanvas(box.Left, box.Top, box.Right, box.Bottom);
+        var edge = ((byte)(fill.R * 3 / 5), (byte)(fill.G * 3 / 5), (byte)(fill.B * 3 / 5));
+        var (l, t, rt, bt) = ((int)x0, (int)y0, (int)MathF.Ceiling(x1) - 1, (int)MathF.Ceiling(y1) - 1);
+        canvas.Fill(l, t, rt, t, edge);
+        canvas.Fill(l, bt, rt, bt, edge);
+        canvas.Fill(l, t, l, bt, edge);
+        canvas.Fill(rt, t, rt, bt, edge);
+    }
+
+    /// <summary>The widest a tooltip's line grows (the 640 x 480 screen's pixels) before its name is broken into lines at its spaces.</summary>
+    public const int TipWidth = 300;
+
+    // a name in the lines of a tooltip: whole where it fits in TipWidth (every tooltip before v18d), else broken at its spaces, a word wider than the width alone
+    private static List<string> Lines(string name, Func<string, int> wide)
+    {
+        if (wide(name) <= TipWidth)
+        {
+            return [name];
+        }
+        var lines = new List<string>();
+        var line = "";
+        foreach (var word in name.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var longer = line.Length == 0 ? word : line + " " + word;
+            if (line.Length > 0 && wide(longer) > TipWidth)
+            {
+                lines.Add(line);
+                longer = word;
+            }
+            line = longer;
+        }
+        lines.Add(line);
+        return lines;
     }
 
     // HD tooltips: their capitals this many of the original's pixels taller than the tag font's; the room above the capitals and below the descenders

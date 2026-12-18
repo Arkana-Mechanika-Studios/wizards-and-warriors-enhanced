@@ -16,7 +16,6 @@ namespace WW.Runner.Assets;
 // CompleteBSPFile_ (bspfile.c) the face, edge and texinfo lumps
 public sealed class BspMesh
 {
-    private const int FullBrightness = 31;
     private const float TextureScaleUnits = 32f;      // orig: bsp_3DCard_PolyDraw_ (SDK levels.md section 2): u = (dot(P, s.xyz) + s.w * 0.25) / 32, 1.0 = one texture repeat
     private const float TextureOriginWeight = 0.25f;  // the texinfo's origin term is added with this weight
     private const float WorldPerBspUnit = 16f;       // Bsp2WorldTrans_ scales a BSP point by 16 and adds the building's origin
@@ -35,14 +34,15 @@ public sealed class BspMesh
 
     // the texinfo's flag of a face drawn as terrain (the byte at +0x2E, bit 1)
     private const int TerrainFaceFlag = 0x20000;
+    private const int WaterFaceFlag = 0x8000;
 
     /// <summary>
     /// Builds the faces from the parsed files of one building; <paramref name="picture"/> gives a texture's picture in place of the one made from the wad (a
-    /// mod's, <see cref="ModPictures"/>), or none.
+    /// mod's, <see cref="ModPictures"/>), or none. Water uses the shared animated picture from syswat.twd.
     /// </summary>
-    public BspMesh(BspLevel level, TextureWad wad, Func<WadTexture, TextureImage, TextureImage>? picture = null)
+    public BspMesh(BspLevel level, TextureWad wad, Func<WadTexture, TextureImage, TextureImage>? picture = null, TextureImage? water = null)
     {
-        var textures = wad.Textures.Select(t => picture is null ? ToImage(wad, t) : picture(t, ToImage(wad, t))).ToArray();
+        var textures = wad.Textures.Select(t => WadPicture.Of(wad, t, picture)).ToArray();
         var batches = new List<MeshBatch>();
         var byModel = level.Models.Select(_ => new List<MeshBatch>()).ToArray();
         var modelOfFace = new int[level.Faces.Count];
@@ -59,7 +59,7 @@ public sealed class BspMesh
         {
             var face = level.Faces[f];
             var info = level.TexInfos[face.TexInfoIndex];
-            if (info.IsNoDraw || info.TextureIndex >= textures.Length || face.SurfEdgeCount < 3)
+            if (info.IsNoDraw || face.SurfEdgeCount < 3)
             {
                 continue;
             }
@@ -72,7 +72,14 @@ public sealed class BspMesh
                 }
                 continue;
             }
-            var batch = FaceBatch(level, face, info, textures[info.TextureIndex]);
+            // orig: bsp_3DCard_PolyDraw_ (bsp.c) selects the water pass before consulting the local texture index.
+            var wet = info.Flags > 0 && (info.Flags & WaterFaceFlag) != 0;
+            var texture = wet ? water : textures.ElementAtOrDefault(info.TextureIndex);
+            if (texture is null)
+            {
+                continue;
+            }
+            var batch = FaceBatch(level, face, info, texture, wet);
             batches.Add(batch);
             if (byModel.Length > 0)
             {
@@ -96,7 +103,7 @@ public sealed class BspMesh
         return corners;
     }
 
-    private static MeshBatch FaceBatch(BspLevel level, BspFace face, BspTexInfo info, TextureImage texture)
+    private static MeshBatch FaceBatch(BspLevel level, BspFace face, BspTexInfo info, TextureImage texture, bool wet)
     {
         var vertices = new List<float>();
         var count = face.SurfEdgeCount;
@@ -106,7 +113,7 @@ public sealed class BspMesh
             var corner = level.Vertices[edge >= 0 ? level.Edges[edge].Vertex0 : level.Edges[-edge].Vertex1];
             var s = (corner.X * info.SAxis.X) + (corner.Y * info.SAxis.Y) + (corner.Z * info.SAxis.Z) + info.SAxis.W;
             var t = (corner.X * info.TAxis.X) + (corner.Y * info.TAxis.Y) + (corner.Z * info.TAxis.Z) + info.TAxis.W;
-            var brightness = BspVertexLight.Brightness(BspVertexLight.Corner(level, face.FirstSurfEdge + k));
+            var brightness = wet ? 1f : BspVertexLight.Brightness(BspVertexLight.Corner(level, face.FirstSurfEdge + k));
             var textureU = (s - info.SAxis.W + (TextureOriginWeight * info.SAxis.W)) / TextureScaleUnits;
             var textureV = (t - info.TAxis.W + (TextureOriginWeight * info.TAxis.W)) / TextureScaleUnits;
             vertices.AddRange([corner.X * WorldPerBspUnit, corner.Y * WorldPerBspUnit, corner.Z * WorldPerBspUnit, textureU, textureV, brightness, 0f, 0f]);
@@ -116,18 +123,13 @@ public sealed class BspMesh
         {
             indices.AddRange([0, k, k + 1]);
         }
-        return new MeshBatch([.. vertices], [.. indices], texture, null, MeshStyle.None);
-    }
-
-    private static TextureImage ToImage(TextureWad wad, WadTexture texture)
-    {
-        var palette = wad.Palettes[texture.PaletteIndex];
-        var indices = texture.Mips[0].Span;
-        var rgba = new byte[texture.Width * texture.Height * 4];
-        for (var i = 0; i < indices.Length; i++)
+        // Water has opposite faces above and below the same surface. Blend only the one facing the camera.
+        var style = wet ? MeshStyle.Translucent | MeshStyle.OneSided : MeshStyle.None;
+        // orig: bsp_3DCard_PolyDraw_ (bsp.c) checks for an exactly vertical plane when g_nosideh2o is set.
+        if (wet && level.Planes[face.PlaneIndex].Normal.Y == 0f)
         {
-            Rgb565.Write(palette.Color(FullBrightness, indices[i]), 255, rgba, i * 4);
+            style |= MeshStyle.InteriorOnly;
         }
-        return new TextureImage(texture.Width, texture.Height, rgba);
+        return new MeshBatch([.. vertices], [.. indices], texture, null, style);
     }
 }

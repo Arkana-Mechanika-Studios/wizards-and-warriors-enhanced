@@ -22,8 +22,33 @@ public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCo
     /// <summary>A line under the entries (what a choice could not do), empty for none.</summary>
     public string Notice { get; set; } = "";
 
+    private bool _warnedAboutGifts;
+    private bool _discardChanges;
+
+    /// <summary>A campaign quits without writing personal files or automatically replacing the shared save.</summary>
+    public bool ConfirmCampaignEnd(MenuTexts texts)
+    {
+        if (_discardChanges && Notice == texts["mp.campaign.quit"]) return true;
+        Notice = texts["mp.campaign.quit"];
+        _discardChanges = true;
+        return false;
+    }
+
+    /// <summary>Allow a second Quit in this menu to end a session with an unfinished hand-in.</summary>
+    public bool ConfirmSessionEnd(bool unfinishedGift, MenuTexts texts)
+    {
+        if (!unfinishedGift || _warnedAboutGifts)
+        {
+            return true;
+        }
+        Notice = texts["mp.notice.giftPending"];
+        _warnedAboutGifts = true;
+        return false;
+    }
+
     /// <summary>The main menu: continue (when there is a save), new game (party creation, the inn, the village), load, settings, quit; in a translation's words (null: English).</summary>
-    public static ListMenu Main(bool canContinue, bool canStartNew, bool canLoad, MenuTexts? texts = null)
+    /// <remarks>With <paramref name="multiplayer"/> (the string table's 5041, MULTI-PLAYER CONNECT) an entry for the multiplayer's wizard after the load.</remarks>
+    public static ListMenu Main(bool canContinue, bool canStartNew, bool canLoad, MenuTexts? texts = null, string? multiplayer = null)
     {
         var t = texts ?? MenuTexts.English;
         return new(t["menus.main.title"],
@@ -31,6 +56,7 @@ public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCo
             new(MenuCommand.Continue, t["menus.main.continue"], canContinue),
             new(MenuCommand.NewGame, t["menus.main.newGame"], canStartNew),
             new(MenuCommand.Load, t["menus.main.load"], canLoad),
+            .. multiplayer is null ? Array.Empty<MenuItem>() : [new MenuItem(MenuCommand.Multiplayer, multiplayer, canStartNew)],
             new(MenuCommand.Settings, t["menus.main.settings"]),
             new(MenuCommand.Quit, t["menus.main.quit"]),
         ], MenuCommand.None);
@@ -49,6 +75,45 @@ public sealed class ListMenu(string title, IReadOnlyList<MenuItem> items, MenuCo
             new(MenuCommand.MainMenu, t["menus.paused.mainMenu"]),
         ], MenuCommand.Resume);
     }
+
+    /// <summary>
+    /// A session's in-game menu, which does not pause the game (R6, D29): the host's has Resume, the player list (<paramref name="players"/>: 8512 Current
+    /// Players), the settings and the quit to the main menu (the session ends for everyone, as before); a player's (<paramref name="players"/> null) Resume
+    /// and Leave the session. Back resumes.
+    /// </summary>
+    // new: R6 (the original's network game had no menu over its world)
+    public static ListMenu InSession(MenuTexts texts, string? players, bool campaign = false)
+    {
+        ArgumentNullException.ThrowIfNull(texts);
+        IReadOnlyList<MenuItem> items = players is null
+            ?
+            [
+                new(MenuCommand.Resume, texts["menus.paused.resume"]),
+                .. campaign ? new[] { new MenuItem(MenuCommand.StayAtInn, texts["mp.campaign.inn"]) } : Array.Empty<MenuItem>(),
+                new(MenuCommand.Leave, texts["mp.menu.leave"]),
+            ]
+            :
+            [
+                new(MenuCommand.Resume, texts["menus.paused.resume"]),
+                new(MenuCommand.Players, players),
+                .. campaign ? new[] { new MenuItem(MenuCommand.Save, texts["mp.campaign.save"]) } : Array.Empty<MenuItem>(),
+                new(MenuCommand.Settings, texts["menus.paused.settings"]),
+                .. campaign ? new[] { new MenuItem(MenuCommand.SaveAndQuit, texts["mp.campaign.saveQuit"]) } : Array.Empty<MenuItem>(),
+                new(MenuCommand.MainMenu, texts[campaign ? "mp.campaign.discard" : "menus.paused.mainMenu"]),
+            ];
+        return new(texts["mp.menu.title"], items, MenuCommand.Resume);
+    }
+
+    /// <summary>The tooltips of a session's menu's entries of ours, by "Command:argument" (none for the others).</summary>
+    // new: R6 (tooltips where buttons are new)
+    public static IReadOnlyDictionary<string, string> SessionTips(MenuTexts texts, bool campaign = false) => new Dictionary<string, string>
+    {
+        [$"{MenuCommand.Resume}:0"] = texts["mp.tip.menuResume"],
+        [$"{MenuCommand.Players}:0"] = texts["mp.tip.players"],
+        [$"{MenuCommand.Leave}:0"] = texts[campaign ? "mp.tip.campaignLeave" : "mp.tip.leave"],
+        [$"{MenuCommand.StayAtInn}:0"] = texts["mp.tip.inn"],
+        [$"{MenuCommand.SaveAndQuit}:0"] = texts["mp.tip.saveQuit"],
+    };
 
     /// <summary>A key: Up and Down move over the entries that can be chosen, Enter gives the selected one's command, Back the menu's back command.</summary>
     public MenuCommand Press(MenuKey key)

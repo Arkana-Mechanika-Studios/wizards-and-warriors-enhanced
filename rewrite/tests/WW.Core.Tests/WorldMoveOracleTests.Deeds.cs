@@ -244,7 +244,7 @@ public sealed partial class WorldMoveOracleTests
                     B8(who + $"NpcRegard[{k}]", pc + 0x1DE6 + (uint)k, () => (byte)deeds.LineWorld.NpcRegard[m][k], v => deeds.LineWorld.NpcRegard[m][k] = (sbyte)v);
                 }
                 var n = s;
-                S16(who + "RaiseDraw", 0x628370u + (uint)s * 0x2A8 + 0x1D6, () => deeds.LineWorld.RaiseDraw[n], v => deeds.LineWorld.RaiseDraw[n] = v);
+                S16(who + "Fortitude", 0x628370u + (uint)s * 0x2A8 + 0x1D6, () => _table[n].OtherAbilities[2], v => _table[n].OtherAbilities[2] = v);
                 S16(who + "MaxHitPoints (SpellWorld)", pc + 0xF8, () => _spellWorld.MemberMaxHitPoints[n], v => _spellWorld.MemberMaxHitPoints[n] = v);
                 I32(who + "HomeTown (SpellWorld)", pc + 0x2764, () => _spellWorld.MemberHomeTown[n], v => _spellWorld.MemberHomeTown[n] = v);
                 V3(who + "PortalHome", 0x65F198u + 12 * (uint)s, () => _spellWorld.PortalHome[n], v => _spellWorld.PortalHome[n] = v);

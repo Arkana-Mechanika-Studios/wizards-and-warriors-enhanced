@@ -595,7 +595,7 @@ public sealed class MissileFlight(MissileTable missiles, CreatureTable table, Ob
     }
 
     // the flight ends and the item lies where it is
-    private void Drop(Missile m)
+    internal void Drop(Missile m)
     {
         var body = m.Body!;
         m.Active = false;

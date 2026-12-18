@@ -7,10 +7,11 @@ using WW.Runner.Walk;
 namespace WW.Host.Sdl;
 
 /// <summary>
-/// <c>--tactical-pick overhead|behind</c>: the tactical pick's check. With the party set down (<c>--place</c>), it finds the nearest
+/// <c>--tactical-pick overhead|behind|strategic</c>: the tactical pick's check. With the party set down (<c>--place</c>), it finds the nearest
 /// creature, item and door of the scene (the fixture save has no item lying in the world: one of the first loot kind a creature carries is dropped beside the party
 /// first, as the window tests set up their scenes), aims the tactical view's cursor at each (its middle, projected through the view), and asks the GPU what is under it in that
-/// view and in the party's own (classic) view. Then it clicks each one in turn with the tactical pick (<see cref="PickSource.Tactical"/>, a registered difference) and
+/// view and in the party's own (classic) view. Strategic mode aims inside the rendered silhouette and clicks only confirmed GPU hits.
+/// Then it clicks each one in turn with the tactical pick (<see cref="PickSource.Tactical"/>, a registered difference) and
 /// plays on, printing what the rules did: the target the frame's cursor kept, the dialog window's new lines, an item gone from the scene, a door's model moved.
 /// </summary>
 // new: no original counterpart; a host check of the tactical pick
@@ -36,7 +37,9 @@ internal static class TacticalPicks
         var party = ViewPoint.Of(scene.Camera);
         var camera = new DebugCamera();
         camera.Select(mode, party);
-        var view = camera.View(party, default, 0f, 0f);
+        var view = mode == CameraMode.Strategic
+            ? new FollowCamera(mode).View(scene, game.LastOverlay, renderer.CameraSpace, default, 0, 0, game.SoloPoseFrame)
+            : camera.View(party, default, 0f, 0f);
         var targets = new List<(string Kind, int Code, Vector3 At)>();
         if (Nearest(scene, party.Eye, SceneObjectKind.Creature, scene.PartyCount) is { } creature)
         {
@@ -50,22 +53,57 @@ internal static class TacticalPicks
         {
             targets.Add(("door", code, at));
         }
+        var clicks = new List<(string Kind, int Code)>();
+        var picture = mode == CameraMode.Strategic ? DrawTargets(game, assets, scene, view) : null;
         foreach (var (kind, code, at) in targets)
         {
-            var pixel = Project(view, at);
+            var pixel = picture is null ? Project(view, at) : VisiblePixel(picture, code);
             if (pixel is not { } p)
             {
-                Console.WriteLine($"{kind}: {code:X8} at {Show(at)} is off the {mode} view");
+                Console.WriteLine($"{kind}: {code:X8} at {Show(at)} is not visible in the {mode} view");
                 continue;
             }
             var tactical = renderer.Pick(scene, Width, Height, p, view);
             var classic = renderer.Pick(scene, Width, Height, p);
             Console.WriteLine($"{kind}: expected {code:X8} at {Show(at)} pixel {p.X},{p.Y}: tactical {tactical:X8} tag {game.Scene.TagOf(tactical):X8} {(tactical == code ? "HIT" : "MISS")}; classic {classic:X8}");
+            if (tactical == code)
+            {
+                clicks.Add((kind, tactical));
+            }
         }
-        foreach (var (kind, code, _) in targets)
+        foreach (var (kind, code) in clicks)
         {
             Click(game, ref frame, kind, code);
         }
+    }
+
+    // A small item's model can sit well below the point used to aim at creatures.
+    // Choose the pixel independently in software, then check it on the GPU.
+    private static Framebuffer DrawTargets(WalkGame game, SceneAssets assets, in SceneFrame scene, ViewPoint view)
+    {
+        var picture = new Framebuffer(Width, Height);
+        using var drawing = new SoftwareDrawing(null, new SceneRenderer(assets, game.ModelNames, game.BspNames), picture);
+        drawing.World(scene, game.LastOverlay, view, "", null, pickInView: true);
+        return picture;
+    }
+
+    internal static (int X, int Y)? VisiblePixel(Framebuffer picture, int code)
+    {
+        int longest = 0, middle = 0, run = 0;
+        for (var i = 0; i < picture.Pick.Length; i++)
+        {
+            run = picture.Pick[i] == code ? run + 1 : 0;
+            if (run > longest)
+            {
+                longest = run;
+                middle = i - run / 2;
+            }
+            if ((i + 1) % picture.Width == 0)
+            {
+                run = 0;
+            }
+        }
+        return longest == 0 ? null : (middle % picture.Width, middle / picture.Width);
     }
 
     // a click with the tactical pick, then the frames after it: what the rules did

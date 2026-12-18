@@ -53,6 +53,9 @@ public static class PackCapabilities
         new("rules", Mods, "rules.json", null),
         new("textures", Both, "textures/", ".png") { OtherEndings = [".bmp"] },
         new("models", Mods, "models/", ".mdl"),
+        // a language pack's movie subtitles and replacement movies: language packs only, not mods, for now
+        new("subtitles", Languages, "subtitles/", ".srt"),
+        new("movies", Languages, "movies/", ".bik"),
     ];
 
     /// <summary>The known capability of a name, or null.</summary>

@@ -18,7 +18,10 @@ internal static class ReplayPictures
     {
         var folder = option("--replay") ?? throw new ArgumentException("--replay SESSION_DIR is required");
         var save = File.ReadAllBytes(option("--save") ?? throw new ArgumentException("--save FILE is required (the session's fixture)"));
-        var files = new DirectoryGameFiles(option("--game") ?? throw new ArgumentException("--game DIR is required"));
+        var gameFolder = new DirectoryGameFiles(option("--game") ?? throw new ArgumentException("--game DIR is required"));
+        // the look mods the settings file ticks (--packs DIR's, else those installed): drawn, no hash changes with them (v14c)
+        var settingsPath = SettingsFile.PathOf(option);
+        var files = Packs.ModPacks.LookFiles(gameFolder, SettingsFile.Read(settingsPath).Packs, settingsPath, option("--packs"), gameExists: true);
         var settings = SettingsFile.WithFlags(new GameSettings(), option, arguments);
         if (option("--size") is not null)
         {

@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.InteropServices;
 using SDL;
 using WW.HostApi;
 using WW.Runner.Assets;
@@ -25,7 +26,6 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
     private const int ShadeRows = 32;
     private const int ArenaVertices = 2 * 1024 * 1024;
     private const int ArenaIndices = 6 * 1024 * 1024;
-    private static readonly Vector3 WaterColour = new(0.10f, 0.22f, 0.26f);
 
     private readonly GpuDevice _gpu;
     private readonly GpuUploads _uploads;
@@ -160,22 +160,24 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
     private void Prepare(in SceneFrame scene, bool world, in ViewPoint display, SDL_GPUCommandBuffer* commands)
     {
         _textures.ReleaseGone();
+        PrepareFloor(display.Subject?.Strategy?.Room);
         if (world || (Canvas.WantsScene && scene.ObjectCount > 0))
         {
+            _textures.UpdateWater(_assets, scene.TimeMs);
             if (_level is null || _level.Spoke != scene.Spoke)
             {
                 _level = new LevelGeometry(_gpu, _uploads, _textures, _assets, _bspNames, scene);
             }
             var resets = _poses.Counts.Resets;
-            // the party's bodies, hidden in the game's first-person view, show from any other camera
-            var showParty = world && display.Eye != ViewPoint.Of(scene.Camera).Eye;     // a screen's small view is the scene's own camera
+            // Only the debug views reveal the entire party.
+            var showParty = world && display.Subject is null && display.Eye != ViewPoint.Of(scene.Camera).Eye;
             _crownView = display;
-            Collect(scene, showParty);
+            Collect(scene, showParty, display.Subject);
             CollectBody(scene);
             CollectScreenModels();
             if (_poses.Counts.Resets != resets)
             {
-                Collect(scene, showParty);        // the arena was emptied while collecting: the poses collected before it are made again
+                Collect(scene, showParty, display.Subject);        // the arena was emptied while collecting: the poses collected before it are made again
                 CollectBody(scene);
                 CollectScreenModels();
             }
@@ -203,7 +205,7 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         if (world)
         {
             EnsureTargets(width, height);
-            var look = _atmosphere.For(scene, Clock);
+            var look = WorldLook(scene, display);
             var aspect = width / (float)height;
             var multisampled = _gpu.Samples != SDL_GPUSampleCount.SDL_GPU_SAMPLECOUNT_1;
             var colourTarget = new SDL_GPUColorTargetInfo
@@ -223,12 +225,8 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
             PushFrame(commands, scene, look, display, aspect);        // after the sky: its constants take the same fragment slot
             PushPass(commands, display, display.ViewProjection(aspect), scene.Atmosphere.WavePhase);
             var all = new Cull(display, aspect, Reach(look, display, aspect), -1, 1, -1, 1);
-            (draws, triangles) = Add((draws, triangles), Submit(commands, pass, _opaque, _gpu.Opaque, all, pick: false));
-            (draws, triangles) = Add((draws, triangles), Submit(commands, pass, _masked, _gpu.Masked, all, pick: false));
-            if (_level?.Water is { } water && scene.InteriorBspId < 0)
-            {
-                (draws, triangles) = Add((draws, triangles), DrawWater(commands, pass, water));
-            }
+            (draws, triangles) = SubmitSolids(commands, pass, all);
+            (draws, triangles) = Add((draws, triangles), DrawWater(commands, pass, scene));
             var eye = display.Eye;
             _translucent.Sort((a, b) => Vector3.DistanceSquared(b.Centre, eye).CompareTo(Vector3.DistanceSquared(a.Centre, eye)));
             (draws, triangles) = Add((draws, triangles), SubmitBlended(commands, pass, all));
@@ -271,8 +269,7 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
 
     private static (int, long) Add((int Draws, long Triangles) a, (int Draws, long Triangles) b) => (a.Draws + b.Draws, a.Triangles + b.Triangles);
 
-    // a view (the scene's own camera, or a tactical view) through the cursor's pixel: the nearest pickable surface's code, plus one (0 is nothing), into the 1 x 1 target,
-    // then copied out. What is pickable is the same whatever the view: what the game's view can show (the party's own bodies and the far objects are not)
+    // The nearest pickable surface under the cursor. The 1 x 1 target stores its code plus one (0 means nothing).
     private void DrawPick(in SceneFrame scene, SDL_GPUCommandBuffer* commands, int width, int height, (int X, int Y) cursor, in ViewPoint view)
     {
         var aspect = width / (float)height;
@@ -284,6 +281,7 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         };
         var depthTarget = DepthTarget(_pickDepth);
         var pass = SDL3.SDL_BeginGPURenderPass(commands, &colourTarget, 1, &depthTarget);
+        PushPickRoom(commands, view);
         PushPass(commands, view, view.ViewProjection(aspect) * ViewPoint.PixelCrop(cursor.X, cursor.Y, width, height), scene.Atmosphere.WavePhase);
         var (left, right, bottom, top) = ViewPoint.PixelWindow(cursor.X, cursor.Y, width, height);
         var through = new Cull(view, aspect, float.MaxValue, left, right, bottom, top);
@@ -332,9 +330,7 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         return (int)code - 1;
     }
 
-    // ---- the draw lists
-
-    private void Collect(in SceneFrame scene, bool showParty)
+    private void Collect(in SceneFrame scene, bool showParty, FollowSubject? subject)
     {
         _opaque.Clear();
         _masked.Clear();
@@ -346,18 +342,24 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         {
             foreach (var part in terrain.Parts)
             {
+                // Outdoor ground crosses some stairwells. Keep the building floors in this same mesh.
+                if (part.Group == LevelGeometry.OutdoorTiles && subject?.Strategy?.Room?.HasBuildingFloor == true) continue;
                 Add(terrain, part, identity, Vector3.Zero, 1f, 1f, ScenePick.None, unlit: false, pickable: true);
             }
         }
         foreach (var placement in scene.PlacementSpan)
         {
-            if (_level?.Building(_bspNames[placement.BspId]) is not { } building)
+            if (_level?.Building(placement.BspId) is not { } building)
             {
                 continue;
             }
             var origin = new Vector3(placement.Origin.X, placement.Origin.Y, placement.Origin.Z);
             foreach (var part in building.Parts)
             {
+                if (scene.InteriorBspId < 0 && (part.Style & MeshStyle.InteriorOnly) != 0)
+                {
+                    continue;
+                }
                 var (rotation, offset) = (identity, origin);
                 foreach (var m in scene.ModelSpan)
                 {
@@ -369,79 +371,15 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
                 Add(building, part, rotation, offset, 1f, 1f, ScenePick.BspModel(placement.BspId, part.Group), unlit: false, pickable: true);
             }
         }
+        BeginObjects();
         foreach (ref readonly var o in scene.ObjectSpan)
         {
-            AddObject(o, pickable: true, show: showParty && ((o.Kind == SceneObjectKind.Creature && o.Id.Value >= 0 && o.Id.Value < scene.PartyCount)
-                || (!o.Parent.IsNone && o.Parent.Value < scene.PartyCount)));     // a member and what hangs on it
+            var party = o.Kind == SceneObjectKind.Creature && o.Id.Value >= 0 && o.Id.Value < scene.PartyCount;
+            var show = showParty && (party || (!o.Parent.IsNone && o.Parent.Value < scene.PartyCount));
+            AddWorldObject(o, scene, show, subject);
         }
-        AddShadows(scene);
-        AddFarObjectsAndSprites(scene);
-    }
-
-    // A model at its frame, hung at its parent's point if it hangs on one (as SceneRenderer.DrawObjects places it), lit by its leaf's light; shown though hidden if asked
-    // (a party member seen from the debug camera: it picks nothing then, as the game's view does not see it)
-    private void AddObject(in SceneObject o, bool pickable, bool show)
-    {
-        var rotation = o.Orientation;
-        var offset = new Vector3(o.Position.X, o.Position.Y, o.Position.Z);
-        if (!o.Parent.IsNone && _placed.TryGetValue(o.Parent, out var parent) && _assets.AttachPoint(NameOf(parent.ModelId), o.AttachPoint, parent.Frame) is { } point)
-        {
-            var slot = o.Fit.Within(point);             // a helmet's fit laid in (SceneFit)
-            rotation = Multiply(slot.Rotation, parent.Rotation);
-            offset = Transform(new Vector3(slot.Offset.X, slot.Offset.Y, slot.Offset.Z), parent.Rotation) + parent.Offset;
-        }
-        _placed[o.Id] = (rotation, offset, o.ModelId, o.Frame);
-        if ((!o.Visible && !show) || o.ModelId < 0 || o.ModelId >= _modelNames.Count)
-        {
-            return;
-        }
-        pickable &= o.Visible;
-        var brightness = (ModelLevel(o) + 1) / (float)ShadeRows;
-        var alpha = o.Translucency > 0 ? 1f - (o.Translucency / 8f) : 1f;
-        var pick = pickable ? ScenePick.Object(o.Id) : ScenePick.None;
-        var arena = _arena.Mesh;
-        var reach = 0f;
-        foreach (var part in _poses.Pose(_modelNames[o.ModelId], o.Frame, o.TexturePhases, o.HiddenGroups))
-        {
-            Add(arena, part, rotation, offset, brightness, alpha, pick, unlit: o.Kind == SceneObjectKind.Effect, pickable);
-            reach = Math.Max(reach, new Vector2(part.Centre.X, part.Centre.Z).Length() + part.Radius);
-        }
-        AddApart(o, rotation, offset, brightness, pick, pickable);
-        if (reach > 0 && !_collectingBody)
-        {
-            _drawn.Add(o.Id);           // its shadow, if the scene gives it one, is drawn (AddShadows)
-        }
-    }
-
-    private void Add(GpuMesh mesh, GpuPart part, SceneMatrix r, Vector3 o, float brightness, float alpha, int pick, bool unlit, bool pickable, float? shading = null)
-    {
-        if (_collectingBody)
-        {
-            // the steered member's body for the left box, fully lit
-            var at = Transform(part.Centre, r) + o;
-            var size = MathF.Max(new Vector3(r.M11, r.M12, r.M13).Length(), MathF.Max(new Vector3(r.M21, r.M22, r.M23).Length(), new Vector3(r.M31, r.M32, r.M33).Length()));
-            var bodyItem = new DrawItem(mesh, part, new Vector4(r.M11, r.M21, r.M31, o.X), new Vector4(r.M12, r.M22, r.M32, o.Y), new Vector4(r.M13, r.M23, r.M33, o.Z),
-                1f, 1f, ScenePick.None, at, part.Radius * size, unlit, false);
-            ((part.Style & (MeshStyle.Masked | MeshStyle.Translucent)) != 0 ? _bodyMasked : _bodyOpaque).Add(bodyItem);
-            return;
-        }
-        var centre = Transform(part.Centre, r) + o;
-        var scale = MathF.Max(new Vector3(r.M11, r.M12, r.M13).Length(), MathF.Max(new Vector3(r.M21, r.M22, r.M23).Length(), new Vector3(r.M31, r.M32, r.M33).Length()));
-        var item = new DrawItem(mesh, part, new Vector4(r.M11, r.M21, r.M31, o.X), new Vector4(r.M12, r.M22, r.M32, o.Y), new Vector4(r.M13, r.M23, r.M33, o.Z),
-            brightness, alpha, pick, centre, part.Radius * scale, unlit, pickable) { Whole = mesh == _arena.Mesh };
-        item = shading is { } s ? item with { Shading = s } : item;
-        if ((part.Style & MeshStyle.Translucent) != 0 || alpha < 1f)
-        {
-            _translucent.Add(item with { Alpha = (part.Style & MeshStyle.Translucent) != 0 && shading is null ? alpha * 0.5f : alpha });
-        }
-        else if ((part.Style & MeshStyle.Masked) != 0)
-        {
-            _masked.Add(item);
-        }
-        else
-        {
-            _opaque.Add(item);
-        }
+        AddShadows(scene, subject.HasValue);
+        AddFarObjectsAndSprites(scene, subject?.Strategy);
     }
 
     // ---- the steered member's body in the left column's box
@@ -480,7 +418,7 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
                 _bodyAt = new Vector3(o.Position.X, o.Position.Y, o.Position.Z);
                 _bodyFacing = Transform(new Vector3(0, 0, 1), o.Orientation);
             }
-            AddObject(o, pickable: false, show: true);
+            AddObject(o, pickId: null, show: true);
         }
         _collectingBody = false;
     }
@@ -556,7 +494,8 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         PushFrame(commands, scene, look, display, aspect);
         PushPass(commands, display, display.ViewProjection(aspect), scene.Atmosphere.WavePhase);
         var all = new Cull(display, aspect, Reach(look, display, aspect), -1, 1, -1, 1);
-        var counts = Add(Submit(commands, pass, _opaque, _gpu.Opaque, all, pick: false), Submit(commands, pass, _masked, _gpu.Masked, all, pick: false));
+        var counts = SubmitSolids(commands, pass, all);
+        counts = Add(counts, DrawWater(commands, pass, scene));
         counts = Add(counts, SubmitBlended(commands, pass, all));
         SDL3.SDL_EndGPURenderPass(pass);
         return counts;
@@ -626,17 +565,16 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
         _bodySize = (0, 0);
     }
 
-    // ---- the passes' draws
-
-    private (int Draws, long Triangles) Submit(SDL_GPUCommandBuffer* commands, SDL_GPURenderPass* pass, List<DrawItem> items, SDL_GPUGraphicsPipeline* pipeline, in Cull cull, bool pick)
+    private (int Draws, long Triangles) Submit(SDL_GPUCommandBuffer* commands, SDL_GPURenderPass* pass, List<DrawItem> items, SDL_GPUGraphicsPipeline* pipeline, in Cull cull, bool pick, Range? range = null)
     {
         SDL3.SDL_BindGPUGraphicsPipeline(pass, pipeline);
+        BindFloor(pass);
         nint boundMesh = 0, boundTexture = 0, boundLightmap = 0;
         var draws = 0;
         long triangles = 0;
-        var coverage = pipeline == _gpu.Masked && _gpu.SampleNumber > 1 ? 1f : 0f;
+        var coverage = (pipeline == _gpu.Masked || pipeline == _gpu.RoomMasked) && _gpu.SampleNumber > 1 ? 1f : 0f;
         var samplers = stackalloc SDL_GPUTextureSamplerBinding[2];
-        foreach (var item in items)
+        foreach (ref readonly var item in CollectionsMarshal.AsSpan(items)[range ?? Range.All])
         {
             if ((pick && !item.Pickable) || !cull.Keeps(item))
             {
@@ -655,10 +593,10 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
             {
                 samplers[0] = new SDL_GPUTextureSamplerBinding { texture = (SDL_GPUTexture*)part.Texture, sampler = _gpu.Repeat };
                 samplers[1] = new SDL_GPUTextureSamplerBinding { texture = (SDL_GPUTexture*)part.Lightmap, sampler = _gpu.Clamp };
-                SDL3.SDL_BindGPUFragmentSamplers(pass, 0, samplers, pick ? 1u : 2u);
+                SDL3.SDL_BindGPUFragmentSamplers(pass, 1, samplers, pick ? 1u : 2u);
                 (boundTexture, boundLightmap) = (part.Texture, part.Lightmap);
             }
-            var placement = new PlacementUniforms(item.Row0, item.Row1, item.Row2, new Vector4(item.Brightness, (int)part.Facing, item.Whole ? 1 : 0, 0));
+            var placement = new PlacementUniforms(item.Row0, item.Row1, item.Row2, new Vector4(item.Brightness, (int)part.Facing, item.ClipMode, 0));
             SDL3.SDL_PushGPUVertexUniformData(commands, 1, (nint)(&placement), (uint)sizeof(PlacementUniforms));
             var surface = new SurfaceUniforms(new Vector4((part.Style & MeshStyle.Masked) != 0 ? 1 : 0, item.Alpha, item.Shading, coverage), (uint)(item.Pick + 1));
             SDL3.SDL_PushGPUFragmentUniformData(commands, 1, (nint)(&surface), (uint)sizeof(SurfaceUniforms));
@@ -667,22 +605,6 @@ internal sealed unsafe partial class GpuRenderer : IDisposable
             triangles += part.IndexCount / 3;
         }
         return (draws, triangles);
-    }
-
-    private (int Draws, long Triangles) DrawWater(SDL_GPUCommandBuffer* commands, SDL_GPURenderPass* pass, GpuMesh water)
-    {
-        SDL3.SDL_BindGPUGraphicsPipeline(pass, _gpu.Water);
-        var vertices = new SDL_GPUBufferBinding { buffer = (SDL_GPUBuffer*)water.Vertices };
-        var indices = new SDL_GPUBufferBinding { buffer = (SDL_GPUBuffer*)water.Indices };
-        SDL3.SDL_BindGPUVertexBuffers(pass, 0, &vertices, 1);
-        SDL3.SDL_BindGPUIndexBuffer(pass, &indices, SDL_GPUIndexElementSize.SDL_GPU_INDEXELEMENTSIZE_32BIT);
-        long triangles = 0;
-        foreach (var part in water.Parts)
-        {
-            SDL3.SDL_DrawGPUIndexedPrimitives(pass, part.IndexCount, 1, part.FirstIndex, part.VertexOffset, 0);
-            triangles += part.IndexCount / 3;
-        }
-        return (water.Parts.Length, triangles);
     }
 
     private static void PushPass(SDL_GPUCommandBuffer* commands, in ViewPoint view, Matrix4x4 viewProjection, int wavePhase)

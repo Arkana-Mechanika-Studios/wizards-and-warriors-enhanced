@@ -39,6 +39,9 @@ public sealed class TextGroups
     /// <summary>The section of this program's own words.</summary>
     public const string OurWords = "Our words";
 
+    /// <summary>The section of the texts new since the pack was made ("New since 1.1"): the first, when there are any.</summary>
+    public static string NewSince(TextProject project) => $"New since {project.MadeFor}";
+
     /// <summary>The section of the texts by the screens they are drawn on.</summary>
     public const string Screens = "Screens";
 
@@ -54,8 +57,13 @@ public sealed class TextGroups
         {
             _of[entry.Key] = Place(project, entry);
         }
+        // the texts new since the pack was made first (each also in its own section): what a translator has to do after an update
+        IReadOnlyList<TextSection> fresh = project.NewTexts is { Count: > 0 } added
+            ? [new TextSection(NewSince(project), [.. added.GroupBy(e => _of[e.Key].Title, StringComparer.Ordinal).Select(g => new TextGroup(g.Key, [.. g]))])]
+            : [];
         Sections =
         [
+            .. fresh,
             .. project.Entries.GroupBy(e => _of[e.Key].Section, StringComparer.Ordinal).OrderBy(g => Order.ToList().IndexOf(g.Key))
                 .Select(s => new TextSection(s.Key, [.. s.GroupBy(e => _of[e.Key].Title, StringComparer.Ordinal).Select(g => new TextGroup(g.Key, [.. g]))])),
             new TextSection(Screens, [.. project.ByScreen().Select(s => new TextGroup(s.Screen, s.Entries))]),
@@ -121,6 +129,8 @@ public sealed class TextGroups
         {
             "" => "Other",
             "tooltip" => "Tooltips",
+            "mp" => "Multiplayer",
+            "settings" when rest.StartsWith("settings.row.subtitles.", StringComparison.Ordinal) => "Subtitles",
             _ => char.ToUpperInvariant(part[0]) + part[1..],
         };
     }

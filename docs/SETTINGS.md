@@ -31,6 +31,24 @@ default and reported. `paths.gameFolder` is your game, `paths.saveFolder` an own
 `paths.savesInGameFolder` the choice described above.
 `rules` is the rules of new games, below. `packs` names the language pack and the mods of new games (below, "Packs").
 
+## Camera controls
+
+First person is the default in single player and multiplayer. **Third person (F11) and strategic view (F9)
+are experimental. Expect bugs.** Press F7 to return to first person. Each player controls their own view.
+
+- In third person, press F12 to switch shoulders or center the camera. In either view, use the wheel to zoom.
+- In strategic view, drag sideways with the middle mouse button to rotate the camera. In single player one
+  figure represents the party. Select another portrait to change the figure.
+- With Fight active, left-click visible ground to walk, an object to use it or a friendly character to talk.
+  Clicking an enemy starts pursuit and repeated attacks. Right-click or move manually to stop. An attack
+  already in progress can still land.
+- A red cross means the route stopped. Try a nearer landing or use the keyboard. Walls, trees and stairs
+  can hide targets or cause the camera to clip. Switch back to first person if the view gets in the way.
+
+To choose a starting view, set `camera.startView` in `settings.json` to `party` (default), `follow` or
+`strategic`. For one launch use `--camera party`, `--camera follow` or `--camera strategic`. The overhead
+debug view uses Shift-F9 when debug views are enabled. Ctrl-F9, Ctrl-F11 and Ctrl-F12 keep their usual functions.
+
 ## The pages
 
 Each row explains itself in the line under the rows (the launcher: in its notice) while you point at it or select it. A `*` after a row
@@ -47,6 +65,7 @@ means the change shows at the next start.
 | | Interface scaling | `display.uiScaling` | below |
 | | Interface text | `display.text` | below |
 | | Language * | `packs.language` | English, or a language pack installed in `packs/languages` (Packs, below) |
+| | Movie subtitles | `packs.subtitles` | on (default), off: the language pack's subtitles over the movies, where it has them (Packs, below) |
 | | Town view | `display.townView` | below |
 | | Side bands | `display.sideBands` | below |
 | | GPU driver * (launcher, under *Advanced*) | `display.gpuDriver` | automatic (empty), `vulkan`, `direct3d12` (Windows only; on Linux a `direct3d12` is reported and replaced by automatic) |
@@ -70,8 +89,13 @@ means the change shows at the next start.
 | | Rules for this game (only while a game is played) | not in the file: kept in the saved game | below |
 | Sound | Master, Music, Speech, Effects, Ambient volume | `sound.volumes` | 0 to 100 each (default `[100, 75, 100, 100, 100]`) |
 
-A scripted run (a playthrough, a key or click script) plays with the mouse's sensitivity 1 and no inversion, whatever the file says, so its
-recorded mouse motion moves the view as it did when it was made.
+The mouse turns the view at once and in proportion to the hand's motion, the same at any frame rate: every pixel turns it, from the first
+frame of a motion, and it stops when the hand stops. (The original rounded each frame's turn, averaged it with the last frames' and dropped
+small turns, which at today's frame rates swallowed a slow hand and kept turning after the hand stopped.) At sensitivity 1 a turn of half a
+second goes about as far as in the original at its own 30 frames a second.
+
+A scripted run (a playthrough, a key or click script) plays with the mouse's sensitivity 1, no inversion and the original's rounding and
+averaging, whatever the file says, so its recorded mouse motion moves the view as it did when it was made.
 Its new games play Classic, as the original it was recorded from.
 
 ### The rules of a game
@@ -94,7 +118,7 @@ You choose Fixed or Classic, never single fixes: the save keeps only that choice
 
 ### Ludmeister's mod
 
-Enhanced plays Ludmeister's mod v1.1 (2012) as a mod pack made from your own copy of the mod. Convert it once:
+Deep7 plays Ludmeister's mod v1.1 (2012) as a mod pack made from your own copy of the mod. Convert it once:
 
     WizardsAndWarriorsEnhanced --convert-ludmeister MOD-FOLDER [--game GAME-FOLDER] [--out PACK-FOLDER]
 
@@ -120,8 +144,8 @@ These stay in the file and on the command line, and no page shows them:
 | In the file | Flag | What |
 |---|---|---|
 | `display.renderer` | `--renderer gpu\|cpu` | `"gpu"` (default) or `"cpu"`, the software renderer |
-| `camera.startView` | `--camera party\|overhead\|behind` | the debug camera's view the window starts in |
-| `camera.debugViews` | `--debug-views on\|off` | the debug camera's keys work (F8 free, F9 overhead, F10 behind and above, F7 back); `false` by default, and then those keys do nothing |
+| `camera.startView` | `--camera party\|follow\|strategic\|overhead\|behind` | `party` starts in first person by default. `follow` and `strategic` are experimental. Expect bugs. The last two views are for debugging. |
+| `camera.debugViews` | `--debug-views on\|off` | Enables F8 for free flight, Shift-F9 for overhead and F10 for the rear debug view. Off by default. F7, F9, F11 and F12 work independently. |
 | `camera.tacticalPick` | | a click in the debug camera's overhead or behind view picks what is under it there (`true` by default) |
 | `mouse.deadZone` | | the up-down motion's dead zone: `0` (the GOG edition's, default) or `4` (the original code's) |
 | `keys.map` `"ViewResolution"` | | the original's R key (its software renderer's half-size view); kept in the map, does nothing |
@@ -220,8 +244,8 @@ A language pack can carry these words too, as its `ww:` keys (LOCALISATION.md, "
 
 A language pack (its
 manifest `pack.json`) or a mod (`mod.json`) is a folder, or a zip of one, in `packs/languages/` or `packs/mods/` beside the program. Its
-manifest gives its id, name, author, version, the version of Enhanced it was made for, its format and the capabilities it uses (`text`,
-`fonts`, `data`, `rules`, `textures`, `models`); Enhanced does not use a pack whose format or capability it does not know, and says why.
+manifest gives its id, name, author, version, the version of Deep7 it was made for, its format and the capabilities it uses (`text`,
+`fonts`, `data`, `rules`, `textures`, `models`); Deep7 does not use a pack whose format or capability it does not know, and says why.
 In `settings.json`, `packs.language` is the language pack's id (empty: English) and `packs.mods` the ids of the mods new games play. A saved
 game keeps its own mods, as it keeps its rules; the language is not saved. A mod that only replaces pictures (a look mod, below) is the
 exception: it applies to every game. The log (`logs`) lists the packs found at each start.
@@ -236,6 +260,8 @@ with pixel fonts of its own (accented Latin, built from your game's fonts) keeps
 drawn in HD; Greek and Cyrillic always are. The
 language packs, their keys and the translators' commands (`--translator-template FOLDER`, `--pseudo-language-pack FOLDER`,
 `--check-language-pack FOLDER-OR-ZIP`, `--make-font-pack FOLDER [--scripts latin]`) are described in LOCALISATION.md, and how to make one in TRANSLATING.md.
+A language pack may also carry subtitles over the movies and movies of its own (LOCALISATION.md, "Subtitles and videos"); the
+subtitles show while `packs.subtitles` is on (the default: the row *Movie subtitles*).
 
 A mod changes the game's items, monsters, treasure lists, spells and the shops' starting stock by record and field (`data/*.json`) and
 sets rule parameters from a fixed list (`rules.json`: the experience and class skill tables, three formula choices, the random monsters'
@@ -253,7 +279,8 @@ bring pictures the same way, for the words painted into them; they are drawn whi
 (LOCALISATION.md, "Translated pictures").
 
 A mod that only replaces pictures (its capabilities are `textures` alone) is a **look mod**: it changes nothing a game keeps, so once
-ticked it applies to every game, new or saved, and no save names it (a saved game loads without it and asks for nothing). A mod with
+ticked it applies on every screen, from the main menu and party creation on, and to every game, new or saved, and no save names it (a
+saved game loads without it and asks for nothing). A mod with
 `data`, `rules` or `models` changes the game itself and keeps the rule above: new games play it, a saved game its own.
 
 The launcher's **Mods** page lists the mods installed: tick the ones new games play (it writes `packs.mods`); a ticked look mod says
@@ -277,13 +304,29 @@ size looks as the original (a BMP keeps the original's see-through colour); a la
 `--check-pack packs/mods/portraits --game DIR` says whether every picture reads and matches one of the game's. Then tick the mod on the Mods
 page: it is a look mod, so it applies to your saved games too.
 
+## Multiplayer (LAN, experimental)
+
+Two to six players on one local network, the original's unfinished multiplayer made to play: MULTI-PLAYER CONNECT on the main menu. How to
+host, join and play, and what is not finished yet: [MULTIPLAYER.md](MULTIPLAYER.md).
+
+What it keeps on your PC:
+- **Remembered entries:** the names, session names and addresses you type in the wizard (`MRUName.dat`, `MRUGame.dat`, `MRUTCPIP.dat`,
+  beside the saves, five each).
+- **Your place in a session:** `session-token.txt` beside the saves, so that joining again after a drop, a crash or a restart gives you your
+  place back.
+- **The host's recordings:** `sessions/session-<date>-<time>.wwmp` in the saves folder, one for each session hosted.
+
+The host listens on UDP port 27960 (allow the program in the firewall when Windows asks). A session plays the game room's safeguard,
+monsters and encounters, not the Gameplay page's; the mouse settings are each player's own.
+
 ## Command line
 
 An option given on the command line wins over the file for that run and shows as fixed in the launcher:
 `--settings FILE` (or the environment variable `WW_SETTINGS`) names another settings file; `--game DIR`, `--saves DIR`, `--size WxH`,
 `--fullscreen`, `--vsync on|off`, `--msaa N`, `--gpu-driver D`, `--renderer gpu|cpu`, `--gamma G`, `--ui-scale S`, `--text hd|hdOriginal|original`,
-`--camera party|overhead|behind`, `--debug-views on|off`, `--no-sound`, `--setup` (show the launcher), `--no-launcher`, `--version`,
+`--camera party|follow|strategic|overhead|behind`, `--debug-views on|off`, `--no-sound`, `--setup` (show the launcher), `--no-launcher`, `--version`,
 `--check-pack FOLDER-OR-ZIP`, `--list-packs` (above), `--convert-ludmeister MOD-FOLDER [--game DIR] [--out DIR]` (Ludmeister's mod,
 above), `--language-pack ID-OR-FOLDER`, `--translator-template FOLDER`, `--pseudo-language-pack FOLDER`,
-`--check-language-pack FOLDER-OR-ZIP` and `--make-font-pack FOLDER [--scripts latin]` (LOCALISATION.md),
+`--check-language-pack FOLDER-OR-ZIP`, `--make-font-pack FOLDER [--scripts latin]` and
+`--play-movie intro|ending1|ending2|ending3 [--from TIME] [--shot-at TIME FILE]` (LOCALISATION.md),
 `--convert-keyboard-translation FOLDER [--letters FILE] [--translation-json FILE] [--language ru] --out PACK-FOLDER` (TRANSLATING.md).

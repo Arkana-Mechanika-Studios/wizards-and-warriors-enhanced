@@ -51,7 +51,7 @@ internal static class ReportMaker
             Console.WriteLine($"report: {path}");
             Show(path);
             return $"Report saved: {Path.GetRelativePath(Path.GetDirectoryName(Path.GetFullPath(input.SettingsPath)) ?? ".", path)} (beside the program). "
-                + $"It holds {input.Marks?.Count ?? 0} glitch mark(s). Nothing is sent: attach the zip to a new issue at github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced.";
+                + $"It holds {input.Marks?.Count ?? 0} glitch mark(s). Nothing is sent. Review the zip before sharing. Report problems at github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/issues.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
         {

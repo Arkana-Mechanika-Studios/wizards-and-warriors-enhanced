@@ -4,6 +4,7 @@
     <Project Path="src/WW.Core/WW.Core.csproj" />
     <Project Path="src/WW.Content/WW.Content.csproj" />
     <Project Path="src/WW.Runner/WW.Runner.csproj" />
+    <Project Path="src/WW.Net/WW.Net.csproj" />
     <Project Path="src/WW.Recording/WW.Recording.csproj" />
     <Project Path="src/WW.Host.Headless/WW.Host.Headless.csproj" />
     <Project Path="src/WW.Host.Common/WW.Host.Common.csproj" />
@@ -20,6 +21,7 @@
     <Project Path="tests/WW.Core.Tests/WW.Core.Tests.csproj" />
     <Project Path="tests/WW.Content.Tests/WW.Content.Tests.csproj" />
     <Project Path="tests/WW.Runner.Tests/WW.Runner.Tests.csproj" />
+    <Project Path="tests/WW.Net.Tests/WW.Net.Tests.csproj" />
     <Project Path="tests/WW.Host.Common.Tests/WW.Host.Common.Tests.csproj" />
     <Project Path="tests/WW.Host.Tests/WW.Host.Tests.csproj" />
     <Project Path="tests/WW.Launcher.Tests/WW.Launcher.Tests.csproj" />

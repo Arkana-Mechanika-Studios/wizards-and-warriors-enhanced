@@ -32,7 +32,8 @@ internal sealed unsafe partial class GpuRenderer
         var at = FloatSprite.Pulled(Transform(new Vector3(sprite.X, sprite.Y, sprite.Z), rotation) + offset, offset, _crownView.Eye);
         foreach (var part in _poses.Floated(NameOf(o.ModelId), o.Frame, o.TexturePhases, o.HiddenGroups))
         {
-            Add(_arena.Mesh, part, new SceneMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1), at, brightness, 1f, pick, unlit: false, pickable);
+            Add(_arena.Mesh, part, new SceneMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1), at, brightness, 1f, pick, unlit: false, pickable,
+                foliage: o.IsTree && _crownView.Subject?.Strategy is { Room: null } ? Foliage.Floated : Foliage.None);
         }
     }
 
@@ -54,7 +55,8 @@ internal sealed unsafe partial class GpuRenderer
         }
         foreach (var part in _poses.Crown(NameOf(o.ModelId), o.Frame, o.TexturePhases))
         {
-            Add(_arena.Mesh, part, new SceneMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1), at, brightness, 1f, ScenePick.None, unlit: false, pickable: false);
+            Add(_arena.Mesh, part, new SceneMatrix(1, 0, 0, 0, 1, 0, 0, 0, 1), at, brightness, 1f, ScenePick.None, unlit: false, pickable: false,
+                foliage: _crownView.Subject?.Strategy is { Room: null } ? Foliage.Canopy : Foliage.None);
         }
     }
 

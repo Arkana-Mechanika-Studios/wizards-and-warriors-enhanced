@@ -27,4 +27,17 @@ namespace WW.HostApi;
 public readonly record struct SceneObject(
     SceneObjectId Id, SceneObjectKind Kind, int ModelId, SceneVec3 Position, SceneMatrix Orientation, int Frame, int Translucency,
     bool Visible, sbyte Light, sbyte PointLight, SceneObjectId Parent, int AttachPoint, ulong TexturePhases = 0, uint HiddenGroups = 0, SceneFit Fit = default,
-    bool FullyLit = false);
+    bool FullyLit = false)
+{
+    /// <summary>The approach offered to this seat in Fight mode. The game checks again before acting.</summary>
+    public SceneInteraction Interaction { get; init; }
+
+    /// <summary>Half the prop's collision width plus the local member's half width.</summary>
+    public float PropClearance { get; init; }
+
+    /// <summary>Height of the prop's collision box above its base.</summary>
+    public float PropHeight { get; init; }
+
+    /// <summary>Foliage placed by the terrain, including distant crowns.</summary>
+    public bool IsTree { get; init; }
+}

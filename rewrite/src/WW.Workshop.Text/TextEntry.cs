@@ -36,8 +36,8 @@ public sealed record TemplateText(string Key, string Id, string File, string Val
 
     /// <summary>The template text of a key and its English, with its box.</summary>
     public static TemplateText Of(string key, string english, TextBox? box) =>
-        new(key, KeyMangling.ToFluentId(key), TranslatorTemplate.FileOf(key), GameTextFormat.ToFluent(key, english), TranslatorTemplate.Comment(key, english, box),
-            box, english);
+        new(key, KeyMangling.ToFluentId(key), TranslatorTemplate.FileOf(key), GameTextFormat.ToFluent(key, english), TranslatorTemplate.Comment(key, english, box,
+            WW.Host.Common.Languages.LanguageTools.Note(key)), box, english);
 }
 
 /// <summary>One text of the game to translate: the template's text (its key, English, comment, box) and the pack's words for it.</summary>
@@ -58,6 +58,15 @@ public sealed partial class TextEntry(TemplateText template)
 
     /// <summary>The pack's value as written in its file (null: not translated).</summary>
     public string? Translation { get; internal set; }
+
+    /// <summary>
+    /// The version of the program that added this text, or first showed it (a game's text a new screen reads), when it is newer than the pack (its
+    /// <c>pack.json</c> "base": <see cref="TextProject.Base"/>); null when the pack is as new as the text (<see cref="WW.Host.Common.Languages.TextHistory"/>).
+    /// </summary>
+    public string? NewIn { get; internal set; }
+
+    /// <summary>Whether the text is new since the pack was made (<see cref="NewIn"/>).</summary>
+    public bool IsNew => NewIn is not null;
 
     /// <summary>The check's findings for this text (after <see cref="TextProject.Check"/>).</summary>
     public IReadOnlyList<LanguageCheck.Finding> Problems { get; internal set; } = [];

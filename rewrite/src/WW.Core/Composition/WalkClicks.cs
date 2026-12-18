@@ -1,6 +1,7 @@
 using WW.Core.Characters;
 using WW.Core.Creatures;
 using WW.Core.Events;
+using WW.Core.Items;
 using WW.Core.PartyMovement;
 using WW.Core.Physics;
 using WW.Core.Sound;
@@ -131,6 +132,33 @@ public sealed class WalkClicks : ITargetActionSeams, IOrderSeams
     // orig: NetMsg_HITSW_ (network.c); C# (ItemRequests.HitSwitch: the box's trap examined first, then the switch hit with the readied slot)
     public void HitSwitch(int member, uint target) => _requests.HitSwitch(member, (int)target);
 
+    /// <summary>Find the required item in this member's own inventory without changing the ready mode.</summary>
+    public int KeySlot(int member, short key)
+    {
+        if (key <= 0 || (uint)member >= PartyMotion.Members || _party[member] is not { } owner) return -1;
+        var items = owner.Items;
+        for (var slot = 0; slot < Equipment.PackSlots; slot++)
+            if (items[slot].Id == key) return slot;
+        return -1;
+    }
+
+    // The member can lose the key or the lock can change between the
+    // click and the actual turn. Never try another item or another lock.
+    private void UsePassageKey(int member, uint target, short key)
+    {
+        var slot = KeySlot(member, key);
+        if (slot < 0 || ReadyMode(member) != FightReadyMode) return;
+        var world = _events.World;
+        foreach (var control in world.Switches)
+        {
+            if (control.IsEntity != 0 || control.KeyItem != key || control.On != 0 ||
+                control.Enabled == 0 || control.Unlocked != 0 || control.Target <= 0 ||
+                world.States[control.Target] != 0 || unchecked((uint)world.Ids.TagOrNone(control.ObjectId)) != target) continue;
+            _requests.HitSwitch(member, (int)target, slot);
+            return;
+        }
+    }
+
     /// <inheritdoc/>
     public void Order(OrderType type, int member, uint target)
     {
@@ -153,6 +181,18 @@ public sealed class WalkClicks : ITargetActionSeams, IOrderSeams
 
     /// <inheritdoc/>
     public bool InTouch(int member, uint target, int reach) => _orders.InTouch(member, target, reach, false);
+
+    /// <summary>The ordinary interaction a strategic walker can approach without committing to a deed.</summary>
+    public (OrderType Type, int Reach) Approach(int member, WorldObject body)
+    {
+        var tag = new ObjectRef(body.ObjectTag);
+        var type = tag.IsItem && (tag.Value & ObjectRef.HeldItemBit) == 0 ? OrderType.Take :
+            tag.IsProp && ((ITargetActionSeams)this).Prop(tag.Index) is { } prop
+                ? TargetAction.PropOrder(FightReadyMode, prop) : OrderType.None;
+        if (type is OrderType.None or OrderType.Smash) return default;
+        var reach = _orders.ObjectReach(member, type, body.ModelRadius);
+        return (type, type == OrderType.Chest ? Math.Max(reach, TargetAction.ChestReach) : reach);
+    }
 
     /// <inheritdoc/>
     // orig: ProcessAction_ (d6spoke.c); its creature half: C# (CreatureClick, over WalkCreatureClickSeams)
@@ -217,7 +257,8 @@ public sealed class WalkClicks : ITargetActionSeams, IOrderSeams
                 Inspect(member, target);
                 break;
             case OrderDeed.HitSwitch:
-                HitSwitch(member, target);
+                if (extra > 0) UsePassageKey(member, target, (short)extra);
+                else HitSwitch(member, target);
                 break;
             case OrderDeed.Fountain:
                 Fountain?.Invoke(member, target);

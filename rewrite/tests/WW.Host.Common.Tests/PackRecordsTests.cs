@@ -163,6 +163,28 @@ public sealed class PackRecordsTests : IDisposable
         Assert.Contains(replay.Lines, l => l.Contains("the look mod portraits 1.0", StringComparison.Ordinal) && l.Contains("plays without it", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// The tools' files (ModPacks.LookFiles: the picture tour, the replays' pictures) play the look mods the settings tick among the packs of --packs DIR and
+    /// no rule mod, whose rule and pictures wait for a game that plays it; nothing ticked, nothing plays.
+    /// </summary>
+    // new: v14c (issue #1)
+    [Fact]
+    public void TheToolsFilesPlayOnlyTheTickedLookMods()
+    {
+        Mod("gems");
+        var look = Path.Combine(Packs, "mods", "portraits");
+        Directory.CreateDirectory(Path.Combine(look, "textures", "portrait"));
+        File.WriteAllText(Path.Combine(look, "mod.json"),
+            """{ "format": 1, "id": "portraits", "name": "Portraits", "author": "Tester", "version": "1.0", "game": "1.1", "capabilities": ["textures"] }""");
+        File.WriteAllBytes(Path.Combine(look, "textures", "portrait", "PCHEAD00.BMP"), WW.TestSupport.TestBmp.Rgb(1, 1, [1, 2, 3]));
+        var settings = Path.Combine(_root, "settings.json");
+        var files = ModPacks.LookFiles(new NoFiles(), new WW.Runner.Menus.PackSettings { Mods = ["gems", "portraits"] }, settings, Packs, gameExists: false);
+        Assert.Equal(["portraits"], files.Played.Select(m => m.Id));
+        Assert.NotNull(files.Picture(WW.Content.Mods.ModAssets.FileName("portrait/PCHEAD00.BMP")));
+        Assert.Empty(ModPacks.LookFiles(new NoFiles(), new WW.Runner.Menus.PackSettings(), settings, Packs, gameExists: false).Played);
+        Assert.Empty(ModPacks.Looks(new WW.Runner.Menus.PackSettings { Mods = ["gems"] }, settings, Packs, null));
+    }
+
     // a game folder of no file (the mods' checks read no file when a mod brings no model)
     private sealed class NoFiles : IGameFiles
     {

@@ -30,7 +30,7 @@ internal static class TourFixture
     }
 
     /// <summary>
-    /// Every stop of the tour: our menus, the front end and options, creation, the towns, the load screen, the world, its fight, trap and talk, reading,
+    /// Every stop of the tour: our menus, the front end and options, creation, the multiplayer's screens, the towns, the load screen, the world, its fight, trap and talk, reading,
     /// level-up; our own words in the given words (a language pack's, as the host gives them; none: English), the journal's pages laid out in
     /// <paramref name="journal"/> (a language pack's words, as the host gives them; none: the English), the options book's page of ours laid out by
     /// <paramref name="bookWidth"/> (a pack's painter's measure, as the host gives it; none: the original-style places).
@@ -42,6 +42,7 @@ internal static class TourFixture
         return ScreenTour.Menus(new GameSettings(), new MenuLayout(), texts)
             .Concat(ScreenTour.Front(files)).Concat(ScreenTour.Options(files, texts, bookWidth))
             .Concat(ScreenTour.Creation(files))
+            .Concat(ScreenTour.Multiplayer(MultiplayerWords.OfFiles(files, texts ?? MenuTexts.English), new MenuLayout()))
             .Concat(ScreenTour.Town(() => TownGame.Open(files, File.ReadAllBytes(roster), _ => { }, 1)))
             .Concat(ScreenTour.Brimloch(() => TownGame.Open(files, File.ReadAllBytes(roster), _ => { }, 1)))
             .Concat(ScreenTour.Load(files, new MemorySaveFolder(new Dictionary<int, byte[]> { [0] = File.ReadAllBytes(save) }, new DateTime(2026, 11, 17))))

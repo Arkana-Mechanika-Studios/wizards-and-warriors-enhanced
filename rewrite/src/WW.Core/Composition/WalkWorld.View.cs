@@ -44,7 +44,7 @@ public sealed partial class WalkWorld
     }
 
     /// <summary>The camera of the sheet's world view (<c>WVCamera</c>).</summary>
-    public CameraState StatusCamera { get; } = new();
+    public CameraState StatusCamera { get; private set; } = new();
 
     /// <summary>The sheet opens on a member: its camera starts at the member's place raised to its eyes, turned by its heading and its view's pitch and roll.</summary>
     /// <param name="member">The member the sheet shows.</param>
@@ -62,6 +62,9 @@ public sealed partial class WalkWorld
     // orig: CameraHit_ (collide.c); C# (StraightLine.Hit) as WalkCreatureSeams.LevelLineStopping holds it
     public int LevelLine(Vec3 from, Vec3 to) => _creatureSeams.LevelLineStopping(from, ref to);
 
+    // A portrait action across groups needs a clear line between the two collision bases.
+    internal bool PartySightBlocked(Vec3 from, Vec3 to) => (LevelLine(from, to) & 0xC) != 0;
+
     /// <summary>
     /// The straight line from one place down to the ground as the drawing follows it (a shadow's), stopping where it meets: its flags; <paramref name="to"/> becomes
     /// where it stopped. The rules' state is left as it was.
@@ -77,12 +80,17 @@ public sealed partial class WalkWorld
     public TerrainTiles? Terrain => _level.Terrain;
 
     /// <summary>The party's end in this level: the grave time and the graveyard's game state.</summary>
-    public PartyWipe Wipe { get; } = new();
+    public PartyWipe Wipe { get; private set; } = new();
 
     /// <summary>The frame's check of the party's end: true the frame the warning is due.</summary>
     /// <param name="frameMs">The frame's whole milliseconds.</param>
     // orig: CheckPartyWipe_ (d6spoke.c); the player and life state are pc +0 and +0x19C
-    public bool CheckPartyWipe(int frameMs) => Wipe.Check(World.Party.Select(s => Party[s]!).Select(m => (m.Player, m.Petrified)), LocalPlayer, frameMs);
+    public bool CheckPartyWipe(int frameMs) => !TryRecoverParty() && Wipe.Check(PartyLives(), LocalPlayerInPlace, frameMs);
+
+    /// <summary>A rescue in a session cancels this player's countdown or warning. Single play keeps its remaining grave time.</summary>
+    public bool TryRecoverParty() => InSession && (Wipe.Over || Wipe.GraveTime != PartyWipe.StartMs) && Wipe.TryRecover(PartyLives(), LocalPlayerInPlace);
+
+    private IEnumerable<(int Player, short LifeState)> PartyLives() => World.Party.Select(s => Party[s]!).Select(m => (m.Player, m.Petrified));
 
     /// <summary>The steered member's view is levelled: its pitch and roll 0, its heading kept (the centre-view key).</summary>
     // orig: MovementLoop_ (d6spoke.c); Cmd_CenterView_ (cmd.c)

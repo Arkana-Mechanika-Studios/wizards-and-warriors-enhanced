@@ -1,18 +1,18 @@
 namespace WW.Runner.Menus;
 
-/// <summary>The debug camera and the tactical pick: our own platform's.</summary>
+/// <summary>First-person by default, optional experimental and debug views.</summary>
 // new: no original counterpart (the original has the party's view only)
 public sealed record CameraSettings
 {
     /// <summary>The views a window starts in.</summary>
-    public static IReadOnlyList<string> Views { get; } = ["party", "overhead", "behind"];
+    public static IReadOnlyList<string> Views { get; } = ["party", "overhead", "behind", "follow", "strategic"];
 
     /// <summary>The view the window starts in (<see cref="Views"/>).</summary>
     public string StartView { get; init; } = "party";
 
     /// <summary>
-    /// The debug camera's keys (F8 free, F9 overhead, F10 behind, F7 back) work. Off by default (release 0.9.0: a tool for testing, set in the settings file or
-    /// with <c>--debug-views on</c>); off, the keys do nothing in play.
+    /// Enable F8 for free flight, Shift+F9 for overhead and F10 for the rear debug view.
+    /// F7, F9, F11 and F12 work independently of this setting.
     /// </summary>
     public bool DebugViews { get; init; }
 

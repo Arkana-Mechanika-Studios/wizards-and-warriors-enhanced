@@ -21,6 +21,7 @@ internal sealed unsafe class GpuTextures : IDisposable
     private readonly List<(WeakReference<TextureImage> Image, FlatCopy Copy)> _flatMade = [];
     private readonly Dictionary<(int Width, int Height, int Key), nint> _changing = [];
     private readonly List<nint> _owned = [];
+    private int _waterStep = -1;
 
     // an interface picture's texture and its bytes
     // new: no original counterpart
@@ -39,6 +40,19 @@ internal sealed unsafe class GpuTextures : IDisposable
 
     /// <summary>Bytes of the textures made so far (their first levels; mipmaps add a third).</summary>
     public long Bytes { get; private set; }
+
+    // The first mesh to use the picture uploads it through Of. Stream subsequent steps into that same texture.
+    // orig: Card_UpdateLiquid_ (cardctrl.c)
+    public void UpdateWater(SceneAssets assets, uint timeMs)
+    {
+        var step = assets.AdvanceWater(timeMs);
+        var picture = assets.Water;
+        if (step != _waterStep && _textures.TryGetValue(picture, out var texture))
+        {
+            _uploads.Texture((SDL_GPUTexture*)texture, (uint)picture.Width, (uint)picture.Height, picture.Rgba, mipmaps: true);
+        }
+        _waterStep = step;
+    }
 
     /// <summary>The GPU texture of a picture, with mipmaps.</summary>
     public SDL_GPUTexture* Of(TextureImage image)

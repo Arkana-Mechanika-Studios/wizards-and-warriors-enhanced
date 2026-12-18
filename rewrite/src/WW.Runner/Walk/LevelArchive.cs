@@ -209,6 +209,7 @@ public static class LevelArchive
             Switches = [.. Enumerable.Range(1, w.Switches.Length - 1).Select(i => (i, s: w.Switches[i])).Select(x => new SavedSwitch(x.i, x.s.Target, x.s.Enabled, x.s.On, x.s.OneShot, x.s.Unlocked))],
             Entities = [.. events.EntityRecords().Select(e => new SavedEntity(e.Bsp, e.Entity, e.Position, e.NavPoint, e.Blocked))],
             SwitchProps = [.. SegmentProps.Switches(w)],
+            Traps = LevelTreasure.TrapRecords(world.Items.Traps),
             TrapProps = [.. SegmentProps.Traps(w, world.Items.Traps)],
             // the level's occupied slots as the events and the picked-up objects left them
             Occupied = SegmentEvents.OccupiedBytesOf(events.DeedState.Occupied.Skip(world.Items.World.Spoke * Core.Events.EventDeedState.SlotsPerSpoke).Take(Core.Events.EventDeedState.SlotsPerSpoke)),

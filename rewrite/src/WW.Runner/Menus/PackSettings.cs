@@ -15,6 +15,9 @@ public sealed record PackSettings
     /// <summary>The ids of the mods new games play, in order (empty: none).</summary>
     public IReadOnlyList<string> Mods { get; init; } = [];
 
+    /// <summary>The language pack's subtitles over the movies, where it has them (on by default).</summary>
+    public bool Subtitles { get; init; } = true;
+
     /// <summary>Whether a text is a pack's id: 1 to 64 of a-z, 0-9, '.', '_' and '-', starting with a letter or a digit.</summary>
     public static bool IsId(string text) =>
         text.Length is > 0 and <= MostIdLength && (char.IsAsciiLetterLower(text[0]) || char.IsAsciiDigit(text[0]))
@@ -32,6 +35,6 @@ public sealed record PackSettings
         {
             problems.Add($"mods {string.Join(", ", (Mods ?? []).Select(m => $"'{m}'"))}: what is not a mod's id, or named twice, is left out");
         }
-        return new PackSettings { Language = language, Mods = mods };
+        return new PackSettings { Language = language, Mods = mods, Subtitles = Subtitles };
     }
 }

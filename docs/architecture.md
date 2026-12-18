@@ -1,6 +1,6 @@
 # Architecture
 
-Wizards & Warriors Enhanced is a new program, not a patched copy of the original. The game's rules are rewritten in C# from the original
+Deep7 is a new program, not a patched copy of the original. The game's rules are rewritten in C# from the original
 program; everything around them (the window, the renderer, sound, input, files, the menus' drawing) is the program's own.
 
 ## Projects and their layers

@@ -43,14 +43,9 @@ public static partial class LevelContents
         return (lists, FreshSegment.Of(spoke, lists, trees, TrapRecords(spoke, files)));
     }
 
-    // the trap file's records as a segment keeps them (InitSpokeTraps_ read them; nothing ran over them yet)
     // orig: InitSpokeTraps_ (traps.c); SegWrite_EventData_ (segwrite.c) writes their run-time fields
-    private static List<SavedTrap> TrapRecords(int spoke, IGameFiles files)
-    {
-        var file = $"D6TRAP{spoke:00}.DAT";
-        return !files.Exists(file) ? [] :
-            [.. TrapReader.Read(files.Read(file)).Select((t, i) => new SavedTrap(i, t.Kinds, t.Kind, t.State, t.Inspected, t.SetOffs, [.. t.Ratings]))];
-    }
+    private static List<SavedTrap> TrapRecords(int spoke, IGameFiles files) =>
+        LevelTreasure.TrapRecords(LevelTreasure.Traps(spoke, null, files));
 
     // the lists' entries in order: a prop (LoadPropObject_ with 1) or an item (LoadItemObject_ with 3) placed and its animated textures' draws, a creature's
     // entry (MonsterEntry_ with the record's byte 32) and its model for the scene

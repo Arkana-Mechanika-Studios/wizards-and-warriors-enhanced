@@ -54,6 +54,20 @@ public sealed class MenusHostTests
         Assert.Single(problems);
     }
 
+    [Theory]
+    [InlineData("{}", "party")]
+    [InlineData("""{ "camera": null }""", "party")]
+    [InlineData("""{ "display": null, "mouse": null, "keys": null, "gameplay": null, "sound": null }""", "party")]
+    [InlineData("""{ "camera": { "startView": "unknown" } }""", "party")]
+    [InlineData("""{ "camera": { "startView": "follow" } }""", "follow")]
+    [InlineData("""{ "camera": { "startView": "strategic" } }""", "strategic")]
+    public void TheStartingCameraNeedsAnExplicitValidChoice(string json, string expected)
+    {
+        var settings = SettingsFile.FromJson(json, out _);
+        Assert.Equal(expected, settings.Camera.StartView);
+        Assert.False(settings.Camera.DebugViews);
+    }
+
     [Fact]
     public void TheFlagsWinOverTheFile()
     {
@@ -208,6 +222,36 @@ public sealed class MenusHostTests
         Assert.Contains("front: Quit", again);
     }
 
+    /// <summary>
+    /// MULTI-PLAYER CONNECT (round R5) on the original's main menu: the network is loaded only once it is chosen; its wizard's first page, Back to the main
+    /// menu, quit. Single play's run says the network was never loaded.
+    /// </summary>
+    [Trait("Speed", "Slow")]
+    [Fact]
+    public void TheMainMenusMultiplayerOpensTheWizardAndOnlyThenLoadsTheNetwork()
+    {
+        var game = TestSettings.Setting("WW_GAME_DIR", "rewrite-game-dir.txt");
+        if (string.IsNullOrEmpty(game) || !Directory.Exists(game))
+        {
+            Assert.False(Environment.GetEnvironmentVariable("WW_REQUIRE_GAME") == "1", "NOT RUN: the front end's test needs WW_GAME_DIR");
+            return;
+        }
+        var folder = Scratch("multiplayer");
+        File.WriteAllBytes(Path.Combine(folder, "INTROOFF.DAT"), []);
+        string[] common = ["--settings", Path.Combine(folder, "none.json"), "--game", game, "--saves", Path.Combine(folder, "saves"), "--renderer", "cpu",
+            "--size", "640x480", "--mp-menu"];
+        // QUIT THE GAME (320,390)
+        var single = HostProcess.Output("WW.Host.Sdl.dll", true, [.. common, "--menu-clicks", "320,390"]);
+        Assert.Contains("front: Quit", single);
+        Assert.Contains("network: not loaded", single);
+        // MULTI-PLAYER CONNECT (320,300: under START THE GAME since 4cce017d), the wizard's Back (472,417), QUIT THE GAME
+        var multi = HostProcess.Output("WW.Host.Sdl.dll", true, [.. common, "--menu-clicks", "320,300;472,417;320,390"]);
+        Assert.Contains("front: Multiplayer", multi);
+        Assert.Contains("multiplayer: the wizard", multi);
+        Assert.Contains("front: Quit", multi);
+        Assert.Contains("network: loaded", multi);
+    }
+
     /// <summary>The settings menu from the main menu: the window size stepped, applied (written to the settings file), back, quit.</summary>
     [Fact]
     public void TheSettingsMenuWritesTheSettingsFile()
@@ -216,11 +260,11 @@ public sealed class MenusHostTests
         var path = Path.Combine(folder, "settings.json");
         File.Delete(path);
         // main menu without a game folder: continue, new game and load cannot be chosen, settings is selected first; on the display page the first row is the
-        // interface look, the second the window size (right: 1280 x 720 -> 1600 x 900), nine rows below it is Apply (full screen, vertical sync,
-        // anti-aliasing, brightness, the interface scaling, the interface text, the town view, the side bands); Escape leaves the settings; in the main menu
+        // interface look, the second the window size (right: 1280 x 720 -> 1600 x 900), ten rows below it is Apply (full screen, vertical sync,
+        // anti-aliasing, brightness, the interface scaling, the interface text, the movie subtitles, the town view, the side bands); Escape leaves the settings; in the main menu
         // down goes to quit
         var output = HostProcess.Output("WW.Host.Sdl.dll", true, "--settings", path, "--game", Path.Combine(folder, "no-game"), "--renderer", "cpu", "--plain-menus",
-            "--menu-keys", "start:enter,down,right,down,down,down,down,down,down,down,down,down,enter,back,down,enter");
+            "--menu-keys", "start:enter,down,right,down,down,down,down,down,down,down,down,down,down,enter,back,down,enter");
         Assert.Contains("settings: written to", output);
         var written = SettingsFile.Read(path);
         Assert.Equal((1600, 900), (written.Display.Width, written.Display.Height));

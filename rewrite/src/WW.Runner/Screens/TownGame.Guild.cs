@@ -15,12 +15,30 @@ public sealed partial class TownGame
         set
         {
             _shopFiles = value;
-            value.ReadGuild(Party.Guild);
-            CopyGuildToArchive();
+            LoadGuild();
         }
     }
 
     private TownFiles _shopFiles = null!;
+
+    private void OpenShopFiles(bool fromArchive)
+    {
+        _shopFiles = TownFiles.InMemory(Files, () => Folder.Files);
+        if (fromArchive)
+        {
+            RestoreGuild();
+        }
+        else
+        {
+            LoadGuild();
+        }
+    }
+
+    private void LoadGuild()
+    {
+        ShopFiles.ReadGuild(Party.Guild);
+        CopyGuildToArchive();
+    }
 
     /// <summary>
     /// The message globals the guildmasters' talk uses (the ids and the queue): the program's, which the walks share (the walk the party came back from sets
@@ -34,14 +52,14 @@ public sealed partial class TownGame
     {
         Party.Guild.Warship = Folder.Files.Warship;
         Party.Guild.Unique = unchecked((uint)Folder.Files.UniqueBits);
-        ShopFiles.WriteGuild(Party.Guild);
+        WriteCheckpoint(() => ShopFiles.WriteGuild(Party.Guild));
     }
 
     /// <summary>Persists the current flags both for a later program start and for the next packed save.</summary>
     public void SaveGuild()
     {
         CopyGuildToArchive();
-        ShopFiles.WriteGuild(Party.Guild);
+        WriteCheckpoint(() => ShopFiles.WriteGuild(Party.Guild));
     }
 
     private void CopyGuildToArchive()

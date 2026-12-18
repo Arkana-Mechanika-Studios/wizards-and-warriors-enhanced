@@ -18,6 +18,34 @@ public sealed class RosterFile : IRoster
     private readonly byte[][] _records = new byte[RosterRules.Slots][];
     private readonly ConditionalWeakTable<PartyMember, byte[]> _readFrom = [];
 
+    /// <summary>A complete file has a header, whole records and a record for each occupied slot.</summary>
+    public static bool IsComplete(ReadOnlySpan<byte> file)
+    {
+        var dataBytes = file.Length - RosterRules.HeaderBytes;
+        if (dataBytes < 0 || dataBytes % RosterRules.RecordBytes != 0 || dataBytes / RosterRules.RecordBytes > RosterRules.Slots)
+        {
+            return false;
+        }
+        for (var slot = 0; slot < RosterRules.Slots; slot++)
+        {
+            var place = BinaryPrimitives.ReadInt32LittleEndian(file[(slot * sizeof(int))..]);
+            if (place != 0 && (place != RosterRules.PlaceOf(slot) || place + RosterRules.RecordBytes > file.Length))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /// <summary>Check an existing file before the in-memory reader can fill missing records with zeros.</summary>
+    public static void RequireComplete(ReadOnlySpan<byte> file)
+    {
+        if (!IsComplete(file))
+        {
+            throw new InvalidDataException("ROSTER.DAT is incomplete or invalid.");
+        }
+    }
+
     /// <summary>A roster from a file's bytes (none: an empty roster), its whole bytes handed to <paramref name="written"/> after each change (none: in memory only).</summary>
     public RosterFile(byte[]? file, Action<byte[]>? written = null)
     {

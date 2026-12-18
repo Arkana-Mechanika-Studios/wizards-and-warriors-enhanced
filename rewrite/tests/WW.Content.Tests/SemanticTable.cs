@@ -11,13 +11,7 @@ internal sealed class SemanticTable
 
     private SemanticTable(string record)
     {
-        string? path = null;
-        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null && path is null; dir = dir.Parent)
-        {
-            var candidate = Path.Combine(dir.FullName, "rewrite", "semantics", record + ".csv");
-            path = File.Exists(candidate) ? candidate : null;
-        }
-        Assert.NotNull(path);
+        var path = Path.Combine(AppContext.BaseDirectory, "semantics", record + ".csv");
         foreach (var line in File.ReadLines(path).Skip(1))
         {
             var cells = Split(line);

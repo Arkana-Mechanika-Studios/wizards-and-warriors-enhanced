@@ -1,6 +1,6 @@
 # File formats the program reads
 
-Wizards & Warriors Enhanced reads the player's own copy of the game from the game folder at run time.
+Deep7 reads the player's own copy of the game from the game folder at run time.
 The repository holds no game file and no bytes of one.
 
 The readers are in `rewrite/src/WW.Content`.

@@ -12,6 +12,13 @@ public sealed partial class SessionReplay
     /// <summary>The last world frame's output (its scene, for a picture of the replay at a frame).</summary>
     public FrameOutput LastOutput { get; private set; }
 
+    /// <summary>
+    /// Called after each line is played with its number and the product's state columns at the trace's point: a host's per-frame hash list (the headless
+    /// replay's <c>--hashes</c>, which compares runs on two platforms or before and after a change); null in a test.
+    /// </summary>
+    // new: an observer, no work of the original's
+    public Action<int, IReadOnlyList<string>>? LinePlayed { get; set; }
+
     /// <summary>The music requests the replay's frames made (the town's turns' too), under the line they were made in.</summary>
     public List<(int Frame, MusicRequest Request)> MusicLog { get; } = [];
 

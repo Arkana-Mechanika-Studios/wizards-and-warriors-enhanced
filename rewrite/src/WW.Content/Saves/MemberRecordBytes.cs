@@ -37,6 +37,15 @@ public static class MemberRecordBytes
         }
     }
 
+    // Word zero overlaps the last two schools' maximum mana. Spell levels start at one.
+    internal static void WriteSpells(PartyMember m, Span<byte> r)
+    {
+        for (var i = 1; i < m.SpellsKnown.Length; i++)
+        {
+            Put32(r, SpellsAt + 4 * i, (int)m.SpellsKnown[i]);
+        }
+    }
+
     /// <summary>A member read from a whole record.</summary>
     /// <exception cref="ArgumentException">The record is not 10,232 bytes.</exception>
     public static PartyMember Read(ReadOnlySpan<byte> r)
@@ -150,11 +159,7 @@ public static class MemberRecordBytes
         }
         WriteFarMana(m, r);
         PutShorts(r, MaxManaAt, m.MaxMana);
-        // the spells' word 0 (+0x1EC) is never a spell's (levels count from 1): it is the most mana of schools 4 and 5, written above
-        for (var i = 1; i < m.SpellsKnown.Length; i++)
-        {
-            Put32(r, SpellsAt + 4 * i, (int)m.SpellsKnown[i]);
-        }
+        WriteSpells(m, r);
         MemberItemBytes.Write(m, r);
         PutShorts(r, ReadyAt, m.Ready);
         WriteQuestFlags(m, r);

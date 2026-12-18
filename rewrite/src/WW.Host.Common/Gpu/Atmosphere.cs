@@ -199,29 +199,38 @@ internal sealed class LightSources(IReadOnlyList<string> modelNames)
     private readonly Dictionary<int, bool> _fiery = [];
     private readonly List<(Vector3 At, float Reach, Vector3 Colour, float Distance)> _found = [];
 
-    /// <summary>The lights near the eye: place and reach, colour.</summary>
-    public IReadOnlyList<(Vector3 At, float Reach, Vector3 Colour, float Distance)> Find(in SceneFrame scene, Vector3 eye, uint timeMs)
+    /// <summary>For shadows the reference point is a character. Use the flame's actual attachment and the spell's object radius.</summary>
+    public IReadOnlyList<(Vector3 At, float Reach, Vector3 Colour, float Distance)> Find(in SceneFrame scene, Vector3 eye, uint timeMs,
+        SceneAssets? shadowAssets = null)
     {
         _found.Clear();
         foreach (ref readonly var o in scene.ObjectSpan)
         {
-            if (!o.Visible)
+            if (!o.Visible || o.Kind != SceneObjectKind.Prop || (uint)o.ModelId >= modelNames.Count)
             {
                 continue;
             }
-            var at = new Vector3(o.Position.X, o.Position.Y, o.Position.Z);
-            if (o.Kind == SceneObjectKind.Prop && IsFiery(o.ModelId))
+            var flame = shadowAssets?.FlamePosition(modelNames[o.ModelId], o);
+            if (flame.HasValue || IsFiery(o.ModelId))
             {
                 // a flicker of its own: two sines at the prop's own phase
                 var phase = (o.Id.Value * 1.7f) + (timeMs * 0.001f);
                 var flicker = 0.85f + (0.1f * MathF.Sin(phase * 7.3f)) + (0.05f * MathF.Sin(phase * 13.1f));
-                Add(at + new Vector3(0, 300f, 0), 2600f, new Vector3(1.1f, 0.62f, 0.28f) * flicker, eye);
+                var at = flame ?? new Vector3(o.Position.X, o.Position.Y + 300f, o.Position.Z);
+                Add(at, flame.HasValue ? 4096f : 2600f, new Vector3(1.1f, 0.62f, 0.28f) * flicker, eye);
             }
         }
         foreach (ref readonly var light in scene.LightSpan)
         {
             // the rules' own effect lights: warm, as far as the original lights the level's surfaces (the terrain's 2,048, an interior's 128)
-            Add(new Vector3(light.Position.X, light.Position.Y, light.Position.Z), light.WorldRadius, new Vector3(0.8f, 0.5f, 0.25f), eye);
+            var reach = shadowAssets is null ? light.WorldRadius : light.ObjectRadius;
+            var strength = shadowAssets is null ? 1f : Math.Max(0, light.Intensity / 5f);
+            Add(new Vector3(light.Position.X, light.Position.Y, light.Position.Z), reach, new Vector3(0.8f, 0.5f, 0.25f) * strength, eye);
+        }
+        // The shader takes the nearest lights. Shadows select by strength after testing for walls.
+        if (shadowAssets is not null)
+        {
+            return _found;
         }
         _found.Sort((a, b) => a.Distance.CompareTo(b.Distance));
         if (_found.Count > Most)

@@ -20,7 +20,8 @@ public sealed class ModelMesh
 {
     private readonly Model _model;
     private readonly TextureImage?[][] _textures;       // per part, per texture
-    private readonly Dictionary<(int Frame, ulong Phases, uint Hidden), IReadOnlyList<MeshBatch>> _poses = [];   // built once per frame number, texture phases and hidden groups: a pose never changes
+    private readonly Dictionary<(int Frame, ulong Phases, uint Hidden), IReadOnlyList<MeshBatch>> _poses = [];
+    private readonly int[]? _geometryFrames;
     private readonly Dictionary<(int Animation, int Frame), TextureImage> _animationImages = [];
     private IReadOnlyList<AnimatedSlot> _animated = [];
     private readonly Dictionary<(int Frame, ulong Phases, uint Hidden, bool Apart), IReadOnlyList<MeshSprite>> _sprites = [];
@@ -40,6 +41,14 @@ public sealed class ModelMesh
         Func<int, int, TextureImage, TextureImage>? picture = null)
     {
         _model = model;
+        if (model.StoredFrames is { } stored)
+        {
+            _geometryFrames = new int[stored.Count];
+            for (var i = 1; i < stored.Count; i++)
+            {
+                _geometryFrames[i] = stored[i] ? i : _geometryFrames[i - 1];
+            }
+        }
         _tree = tree;
         _floats = floats;
         _yLocked = yLocked;
@@ -50,11 +59,28 @@ public sealed class ModelMesh
             var part = model.Parts[p];
             _textures[p] = p == 0 && overlays is { Count: > 0 } ? ModelCostume.Dress(model, overlays, (t, colours) => ToImage(t, model.Palette, colours))
                 : [.. part.Textures.Select((t, n) => picture is null ? ToImage(t, model.Palette, null) : picture(p, n, ToImage(t, model.Palette, null)))];
+            // KFrobe has four polygons pointing to an 8 by 0 texture. Keep the slot
+            // numbers intact and treat empty pictures like other missing textures.
+            var pictures = _textures[p];
+            for (var i = 0; i < pictures.Length; i++)
+            {
+                if (pictures[i] is { Width: 0 } or { Height: 0 })
+                {
+                    pictures[i] = null;
+                }
+            }
         }
     }
 
     /// <summary>The parsed model.</summary>
     public Model Model => _model;
+
+    /// <summary>
+    /// The frame supplying this pose's vertices. Several animation frames can share one mesh.
+    /// Keep the original frame for movement and attachments, which have their own data.
+    /// </summary>
+    internal int GeometryFrame(int frame) =>
+        _geometryFrames is { } frames && (uint)frame < (uint)frames.Length ? frames[frame] : frame;
 
     /// <summary>
     /// The mesh batches of one animation frame (a frame past the part's last stored frame shows its last stored one); built on first use and kept, or with
@@ -79,15 +105,21 @@ public sealed class ModelMesh
     /// </summary>
     // orig: Model_ApplyAnimatedTextures_ (model.c): the slot's picture is the set's frame the object's phase names
     // orig: Part_Draw_ (model.c);: a polygon whose group (its flag byte & 0x1F) the object's table (+0x64) holds 0 for is not drawn
-    public IReadOnlyList<MeshBatch> Pose(int frame, ulong phases, uint hidden, bool keep = true)
+    public IReadOnlyList<MeshBatch> Pose(int frame, ulong phases, uint hidden, bool keep = true) => Pose(frame, phases, hidden, keep, null);
+
+    internal IReadOnlyList<MeshBatch> Pose(int frame, ulong phases, uint hidden, bool keep, MemberPose? member)
     {
+        if (member is null)
+        {
+            frame = GeometryFrame(frame);
+        }
         if (_animated.Count == 0)
         {
             phases = 0;
         }
         if (!_poses.TryGetValue((frame, phases, hidden), out var pose))
         {
-            pose = BuildPose(frame, phases, hidden);
+            pose = BuildPose(frame, phases, hidden, member);
             if (keep)
             {
                 _poses[(frame, phases, hidden)] = pose;
@@ -133,13 +165,13 @@ public sealed class ModelMesh
         return new TextureImage(set.Width, set.Height, rgba);
     }
 
-    private List<MeshBatch> BuildPose(int frame, ulong phases, uint hidden)
+    private List<MeshBatch> BuildPose(int frame, ulong phases, uint hidden, MemberPose? member)
     {
         var batches = new List<MeshBatch>();
         for (var p = 0; p < _model.Parts.Count; p++)
         {
             var part = _model.Parts[p];
-            var vertices = VerticesOf(part, frame);
+            var vertices = member?.Vertices ?? VerticesOf(part, frame);
             if (vertices is null || part.Levels.Count == 0)
             {
                 continue;
@@ -182,6 +214,7 @@ public sealed class ModelMesh
     // new: apart asks for both to be left out; a host that does not draw them apart keeps them here, where they are
     public IReadOnlyList<MeshSprite> Sprites(int frame, ulong phases = 0, uint hidden = 0, bool apart = false)
     {
+        frame = GeometryFrame(frame);
         if (_animated.Count == 0)
         {
             phases = 0;

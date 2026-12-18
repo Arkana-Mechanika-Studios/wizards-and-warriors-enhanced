@@ -17,6 +17,7 @@ public sealed class WalkTradeList(CreatureTable table, NpcTalk npc, IReadOnlyLis
 {
     private readonly List<int> _items = [];
     private readonly int[] _listKinds = new int[Party.Size];
+    private (int Kind, int Price) _shown;
 
     /// <summary>The NPC the shop mode trades with (the steered member's ready data).</summary>
     public int Npc { get; private set; } = -1;
@@ -40,7 +41,7 @@ public sealed class WalkTradeList(CreatureTable table, NpcTalk npc, IReadOnlyLis
     {
         Npc = npcSlot;
         Index = 0;
-        Rebuild(member);
+        Scroll(member, 0);
     }
 
     /// <summary>The Buy (0) or Sell (1) button: the list changes and starts from its first entry.</summary>
@@ -64,6 +65,22 @@ public sealed class WalkTradeList(CreatureTable table, NpcTalk npc, IReadOnlyLis
             Index = at < 0 || at >= _items.Count ? 0 : at;
         }
         Index = _items.Count > 0 ? (Index + step + _items.Count) % _items.Count : 0;
+        _shown = Offer(member);
+    }
+
+    // Another player may have bought the entry and sold something else into the same slot.
+    internal bool StillShown(int member, int trader, int list, int item) =>
+        trader == Npc && list == ListKind(member) && item == Picked && _shown == Offer(member);
+
+    private (int Kind, int Price) Offer(int member)
+    {
+        if (Picked < 0)
+        {
+            return default;
+        }
+        return ListKind(member) == 0
+            ? (table[Npc].NpcStock[Picked], table[Npc].NpcPrices[Picked])
+            : (npc.Record(member).Items[Picked].Id, 0);
     }
 
     // MakeShopItemList_: the stock's entries the member may buy, or the pack's slots it may sell

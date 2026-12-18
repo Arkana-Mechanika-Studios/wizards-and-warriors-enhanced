@@ -1,16 +1,19 @@
 # Known differences from the original
 
-What you may notice when you play Wizards & Warriors Enhanced after the original, in plain words. The rules of the game are the original's;
+What you may notice when you play Deep7 after the original, in plain words. The rules of the game are the original's;
 what differs is listed here. If you find another difference, please report it (see REPORTING.md). Every bug players have reported, with
 what this program does about it, is in the bug register, [BUGS.md](BUGS.md).
 
 ## On purpose: what we changed or added
 
+- First person is the default in single player and multiplayer. **Third person (F11) and strategic view (F9)
+  are experimental. Expect bugs.** Press F7 to return to first person. Each player controls their own view.
 - **A launcher.** A settings screen before the game: the game folder, the display, the sound, the interface. The original has none.
-- **Escape opens a menu in the world.** Save, load, settings, quit to the main menu. The original does nothing on Escape.
+- **Escape opens a menu in the world.** In single play you can save, load, change settings or quit to the main menu.
+  In multiplayer the world keeps running while the menu is open.
 - **The settings on every screen.** Alt-T opens them anywhere: the main menu, the logo and the intro, character creation, the town and its
   buildings, the load screen, the world, the sheet and the map; Escape does the same on the town's and the front end's screens. The game
-  waits under them, dimmed, and goes on as it was when they close. The original has its options book only (the hub's and the world's
+  waits under them in single play and resumes when they close. The original has its options book only (the hub's and the world's
   options ball). Where the original reads Escape (a talk, a typed name, the guide's scene, the credits, a movie) it still does.
 - **An "original look" switch.** Ctrl-F9, or *Interface look* on the Display page, sets the interface to the original's look (4:3 town,
   black sides, crisp pixels) and back to your own choices.
@@ -47,6 +50,17 @@ what this program does about it, is in the bug register, [BUGS.md](BUGS.md).
 - **Boxes that wrap their text,** and the typed name taking capitals, accents and punctuation as the original's keyboard does.
 - **The brightness starts as the original's** (gamma 1). A settings file made by an earlier version keeps its own value; set *Gamma* on the
   Display page to change it.
+- **The mouse turns the view at once.** While you look with the mouse, the view turns in proportion to the hand's motion from the first
+  frame, and stops when the hand stops, the same at any frame rate. The original rounded each frame's turn, averaged it with the last
+  frames' and dropped small turns, which at today's frame rates swallowed a slow hand and kept turning after it stopped. At sensitivity 1 a
+  half-second turn goes about as far as in the original. A scripted run or recording keeps the original's way (SETTINGS.md).
+- **Multiplayer (experimental).** The original's multiplayer was never finished and its menu never offered it; here MULTI-PLAYER CONNECT
+  under START THE GAME opens it, for two to six players on a local network, with the original's wizard, game room, texts and rules. What
+  differs from the original's design: the host's program runs the one world and sends each player their picture; TCP/IP only (no modem,
+  serial cable or IPX); the host chooses a new adventure or a save; every player starts in Valeia; an optional password; tooltips in the
+  game room; the others are told when a player leaves, comes back or joins; the host may go to town while others play; a player who drops out
+  gets their place back. The wizard's and the game room's pictures were never shipped with the game, so they are drawn in its style. See
+  [MULTIPLAYER.md](MULTIPLAYER.md).
 - **The keys can all be changed** on the *Keys* page of the game's settings, and the mouse's look and steps on the *Mouse* page.
 - **Long skill and trait lists scroll.** A member with more than 20 skills or 10 traits gets scroll arrows on the sheet's skill page (the
   journal's arrows), and the mouse wheel scrolls the list too; the level-up then lists every skill, so each can be raised. The original
@@ -64,7 +78,13 @@ what this program does about it, is in the bug register, [BUGS.md](BUGS.md).
 
 ## Still open: what is not like the original yet
 
-- **Multiplayer** is not part of this release.
+- **Multiplayer is experimental.** Use a local network. The host can open *Current Players* to kick or ban a player.
+  Only the host's pause key with *Shared* time-phase pauses the world for everyone. Ordinary sessions save
+  personal characters. In **Shared campaigns**, the host saves at the first gathering, after each
+  expedition when active players return to town hubs and on safe arrival at another level. Manual
+  saves require town hubs. A guest can choose
+  **Stay at inn** so the others can play, save and resume without them. After a disconnect, wait
+  for that player to rejoin. See [MULTIPLAYER.md](MULTIPLAYER.md#shared-campaigns).
 - **The sun and the moon keep their height over the dawn band** when you turn or look up and down. In the original they are points of the
   world while the band is laid flat from the horizon, so on a tipped or turned view the sun climbs over the band or sinks into it; here it
   stands over the band where the original puts it when you look straight at it.
@@ -86,8 +106,8 @@ what this program does about it, is in the bug register, [BUGS.md](BUGS.md).
   reaches the side of the view.
 - **The look of the world is close to the original's, not pixel for pixel.** We follow the original's own (software) renderer, not
   the fog and light of its 3D card path, and draw it at your window's size, so edges and distant details can differ by a pixel or a shade.
-- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`WizardsAndWarriorsEnhanced-1.1.2-linux-x64.tar.gz`)
-  is built and packed from the same code. It needs a graphics card and driver with Vulkan (Mesa's or NVIDIA's own driver): without Vulkan the menus show but the 3D world is not drawn. Unpack it with `tar -xzf`, start
+- **Windows (10 or 11, 64-bit) and Linux x64.** The Linux release (`Deep7-1.2.0-linux-x64.tar.gz`)
+  is built from the same code. It uses software rendering if it cannot start the Vulkan renderer. Unpack it with `tar -xzf`, start
   `./WizardsAndWarriorsEnhanced-Launcher` (or `./WizardsAndWarriorsEnhanced`), and `./install-desktop-entries` adds it to the desktop's menu.
   It looks for the GOG copy in Heroic's list, the usual GOG / Heroic / Lutris folders and Wine prefixes (`WINEPREFIX`, `~/.wine`, Lutris,
   Heroic, Bottles, Proton), and finds the game's files whatever the case of their names. Its own `libSDL3.so.0` is loaded first, the
@@ -110,6 +130,9 @@ Classic rules keep every one; the Fixed rules (the default; see [FIXED.md](FIXED
   choices on that level, never the rolls, and the world waits).
 - A kill quest whose target was killed before you took the quest is never offered; a member away at the kill loses the quest (the Fixed
   rules correct this).
+- Looking fully up or down tips the view past straight up or down (102 degrees), so the picture turns over, the sky jumps, and walking
+  forward goes backwards (the Fixed rules correct this: the view stops at about 87 degrees and walking on the ground goes the way the
+  party faces).
 - Medkawa goes back to walking about after every talk (the Fixed rules correct this).
 - An item that falls onto a low prop (a crate, a barrel, a gravestone) rests on top of it; beside a tree it falls to the ground (the Fixed
   rules correct this).

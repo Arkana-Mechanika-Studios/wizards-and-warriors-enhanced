@@ -6,7 +6,7 @@ from the program's own table of the rules, as [FIXED.md](FIXED.md) is; the id af
 report a problem with a fix. Found one that is not here, or met one marked not reproduced? [REPORTING.md](REPORTING.md) says how to send a
 save or a short video. What else differs from the original is in [KNOWN-DIFFERENCES.md](KNOWN-DIFFERENCES.md).
 
-168 entries: 50 fixed by the Fixed rules, 35 fixed in both rule sets, 41 the game's design, 23 not reproduced, 19 about the original program, not the game.
+170 entries: 51 fixed by the Fixed rules, 36 fixed in both rule sets, 41 the game's design, 23 not reproduced, 19 about the original program, not the game.
 
 ## Fixed by the Fixed rules
 
@@ -62,6 +62,7 @@ New games play the Fixed rules by default; the Classic rules keep the original's
 - **An NPC left alone holds back the random encounters** (R2-encounters): an NPC told it is alone holds nothing; a talk still holds the encounters.
 - **A building's greeting and reminders repeat at every member switch** (171): during one visit a line already said to that member is not said again, and the opening greeting is said once (the script still runs: quest checks and rewards happen).
 - **The steal parchment names a stolen item that left its slot after another item** (P-steal): once the stolen item has left its slot, the parchment shows its kind's unknown name, never another item's.
+- **Looking up or down tips the view over** (V-pitch): the view stops at 248 steps (about 87 degrees), just short of straight up or down, and walking on the ground follows the heading whatever the tilt (swimming and flying still go where the view looks).
 
 ## Fixed in both rule sets
 
@@ -102,6 +103,7 @@ These protect your saved games, keep the game running or were fixed by the origi
 - **The master volume does not change the music** (5.17): the master volume sets the music's volume too.
 - **The game stops in a fight against a Rogue Leader** (I3-hang): an arrow stuck in a member or a creature stayed on the ground's list of its place; when it fell out (a heal, the member's sheet opened, a death) it was filed there again and the game went round that list for ever; it now leaves the list when it sticks, as in the original.
 - **A heal's line is missing from the fight's messages** (I3-heal): a heal's, a cure's or an affliction's line waited until the next damaging spell; it is shown when the spell lands, as the original sends it.
+- **The experience lines are missing after a kill** (V15-award): a kill's (or a box's or a deed's) experience was given but no line "... Earns N Exp" showed; each member's line shows again, as the original shows it.
 
 ## The game's design, kept in both rule sets
 

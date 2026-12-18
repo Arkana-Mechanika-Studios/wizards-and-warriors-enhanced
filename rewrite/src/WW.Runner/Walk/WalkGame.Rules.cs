@@ -24,6 +24,7 @@ public sealed partial class WalkGame : IGameRules
     {
         _world.Events?.ShareExtras(Folder.Extras);
         _world.Inventory.Inventory.Pouches = Folder.Extras.Pouches;
+        ApplyStackLimit();
     }
 
     // the town's shops and temple play the game's rules too, as they are when asked (a switch of "Rules for this game" reaches them)
@@ -40,6 +41,15 @@ public sealed partial class WalkGame : IGameRules
 
     /// <summary>A save's rules as a line ("Fixed", "Classic, with 1.1.18c on", "Fixed + ludmeister 1.1"): its records', Classic without one.</summary>
     public static string RulesOfSave(byte[] save) => SavedMods.RulesLine(save);
+
+    /// <summary>A save's rules without its mods ("Fixed", "Classic, with 1.1.18c on"): a session's rules line.</summary>
+    public static string RulesAloneOfSave(byte[] save) => SavedMods.Records(save).Rules.Rules.ToString();
+
+    /// <summary>The rules for new games as a line ("Fixed"): a session's rules line when the player has no save.</summary>
+    public static string RulesForNewGames(GameSettings settings) => settings.RulesForNewGames().ToString();
+
+    /// <summary>The ids of the mods a save names.</summary>
+    public static IReadOnlyList<string> ModIdsOfSave(byte[] save) => [.. SavedMods.Records(save).Mods.Select(m => m.Id)];
 
     /// <summary>
     /// What the player is told of the loaded save's records (an unreadable record, a mod missing), once, in <paramref name="texts"/>' words (English when null),
@@ -66,7 +76,7 @@ public sealed partial class WalkGame : IGameRules
     // the translation's key of why the rules cannot be switched now, or null
     private string? RefusalKey() =>
         SaveFolder is not IPlayerFolder ? "settings.rules.noFolder"
-        : !InWorld || _saveLoad is not null || _question is not null || _sheet is not null ? "settings.rules.inWorldOnly"
+        : !InWorld || _saveLoad is not null || _seat.Question is not null || _seat.Sheet is not null ? "settings.rules.inWorldOnly"
         : _walkStart.Reload is null ? "settings.rules.noReload"
         : InAFight ? "settings.rules.inFight"
         : FreeSlot() is null ? "settings.rules.noFreeSlot"

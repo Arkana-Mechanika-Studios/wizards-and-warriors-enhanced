@@ -59,6 +59,12 @@ public sealed class SpellBook : ISheetBook
     /// <summary>The spell under the pointer (a row), -1 none: the page shows its description.</summary>
     public int Pointed { get; private set; } = -1;
 
+    /// <summary>A session can deliver the first pointer movement and the press in the same turn.</summary>
+    public bool SelectOnFirstClick { get; init; }
+
+    /// <summary>The row explicitly chosen on this visit. Closing the book without choosing leaves it empty.</summary>
+    public int? Chosen { get; private set; }
+
     /// <inheritdoc/>
     public ScreenLayout Layout { get; private set; } = ScreenLayout.Empty;
 
@@ -114,7 +120,7 @@ public sealed class SpellBook : ISheetBook
         if (LastPick.Field != 0)
         {
             var spell = LastPick.Command == SheetCommand.BookElement ? LastPick.Argument : -1;
-            if (spell >= 0 && Pointed != spell)
+            if (spell >= 0 && Pointed != spell && !(SelectOnFirstClick && pointer.Clicked))
             {
                 Pointed = spell;
                 Build(pointer);
@@ -138,6 +144,7 @@ public sealed class SpellBook : ISheetBook
             {
                 // orig: PCSpellBook_ (pcspell.c); sfxHandle[44] when the spell pointed is clicked and is chosen to cast
                 _panel.Sounds?.Play(Sound.InterfaceSounds.LearnSpell);
+                Chosen = spell;
                 _party.Creature(Member).CurrentSpell = spell;
                 return SheetTurn.Closed;
             }

@@ -21,7 +21,7 @@ internal static class PrototypeLoop
         var quitFrom = uint.Parse(option("--quit-from") ?? (maxFrames - 60).ToString());
         var drawEvery = uint.TryParse(option("--draw-every"), out var every) ? every : 1;
         using var hashes = option("--hashes") is { } hashPath ? new StreamWriter(hashPath) : null;
-        using var window = new SdlWindow("Wizards & Warriors frame-loop prototype", width, height);
+        using var window = new SdlWindow($"{ProductVersion.Name} frame-loop prototype", width, height);
         using var runner = new GameRunner(PrototypeGame.Main);
         var picture = new Framebuffer(width, height);
         var combined = FrameHasher.CombinedStart;

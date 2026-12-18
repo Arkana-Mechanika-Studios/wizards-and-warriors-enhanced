@@ -156,7 +156,10 @@ public sealed class ProblemReportTests
         Assert.StartsWith("Report saved: reports", line);
         using var zip = ZipFile.OpenRead(Assert.Single(Directory.GetFiles(Path.Combine(home, "reports"))));
         Assert.NotNull(zip.GetEntry("recording/recording.wwrec"));
-        Assert.Contains("the recording of the last crash", new StreamReader(zip.GetEntry("report.txt")!.Open()).ReadToEnd());
+        using var reader = new StreamReader(zip.GetEntry("report.txt")!.Open());
+        var report = reader.ReadToEnd();
+        Assert.StartsWith($"Deep7 {ProductVersion.Text} (commit ", report);
+        Assert.Contains("the recording of the last crash", report);
     }
 }
 

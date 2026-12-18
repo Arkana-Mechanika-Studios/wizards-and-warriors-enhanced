@@ -275,9 +275,8 @@ public sealed class ModeBalls(PartyControls controls, bool[] panelDirty, IModeFa
             {
                 if (creature.CurrentSpell != NoSpell)
                 {
-                    AddSpellMemory(member, creature.CurrentSpell);
-                    KeptSpell[member] = creature.CurrentSpell;
-                    SetMode(member, SpellMode, creature.CurrentSpell, facts.Targeting(creature.CurrentSpell));
+                    ReadyChosenSpell(member, creature.CurrentSpell);
+                    return;
                 }
                 SpellTail(member, creature);
                 if (controls.Modes[member] == SpellMode)
@@ -291,6 +290,15 @@ public sealed class ModeBalls(PartyControls controls, bool[] panelDirty, IModeFa
         SetMode(member, SpellMode, KeptSpell[member], facts.Targeting(KeptSpell[member]));
         SpellTail(member, creature);
         return true;
+    }
+
+    /// <summary>Remember the spell chosen in the book and prepare its targeting mode.</summary>
+    public void ReadyChosenSpell(int member, int spell)
+    {
+        AddSpellMemory(member, spell);
+        KeptSpell[member] = spell;
+        SetMode(member, SpellMode, spell, facts.Targeting(spell));
+        seams.ShowMode(member);
     }
 
     // a spell mode with no spell picked takes the kept spell, or the readied one

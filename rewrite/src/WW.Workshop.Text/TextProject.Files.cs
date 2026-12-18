@@ -127,7 +127,7 @@ public sealed partial class TextProject
 
     // a file's heading: who wrote it, and whose words the game's texts are
     private static string Heading(string file) =>
-        "### Written by the W&W Workshop's text editor.\n"
+        $"### Written by the {WorkshopVersion.Name}'s text editor.\n"
         + (file is TranslatorTemplate.OwnFile or "tooltips.ftl" or VariablesFile
             ? "### This program's own words, translated: share them freely.\n\n"
             : "### Your translation of the game's texts: share only your own words, never the English.\n\n");
@@ -138,9 +138,15 @@ public sealed partial class TextProject
         var path = Path.Combine(Folder, ManifestName);
         var manifest = Manifest() ?? new JsonObject { ["language"] = Language };
         var written = manifest[WorkshopVersion.ManifestField] is JsonValue w && w.TryGetValue<string>(out var by) ? by : null;
-        if (!_styleChanged && written == WorkshopVersion.Current)
+        // every text new since the pack's version done: the pack is made for this one now (its New marks go; v18a)
+        var caughtUp = NewTexts is { Count: > 0 } fresh && fresh.All(e => e.Done);
+        if (!_styleChanged && !caughtUp && written == WorkshopVersion.Current)
         {
             return;
+        }
+        if (caughtUp)
+        {
+            manifest["base"] = WW.Host.Common.Languages.TextHistory.BaseFor(WW.Host.Common.ProductVersion.Text);
         }
         manifest[WorkshopVersion.ManifestField] = WorkshopVersion.Current;
         if (_styleChanged && _style is null)
@@ -153,6 +159,10 @@ public sealed partial class TextProject
         }
         File.WriteAllText(path, manifest.ToJsonString(Written) + "\n", new UTF8Encoding(false));
         _styleChanged = false;
+        if (caughtUp)
+        {
+            MarkNew();
+        }
     }
 }
 

@@ -267,7 +267,8 @@ public sealed class NpcConversation(NpcTalk npc, NpcMachine machine, NpcActs act
         for (var i = 0; i < mind.Waits.Count;)
         {
             var wait = mind.Waits[i];
-            if (wait.Member != member)
+            // A gift is still the giver's if the NPC ends the conversation.
+            if (wait.Member != member || wait.Gift != 0)
             {
                 i++;
                 continue;
@@ -303,14 +304,33 @@ public sealed class NpcConversation(NpcTalk npc, NpcMachine machine, NpcActs act
         }
     }
 
-    private void RunOne(int slot, int frameMs)
+    // new: respect the order of earlier actions without advancing a timer or another NPC.
+    internal void SettleGift(int slot, ScriptWait? wait)
     {
-        var c = npc.Creatures[slot];
+        SelectSpeaker(slot);
+        if (wait is null)
+        {
+            machine.RunActs(npc.Self, handIn: npc.Self.NpcActionCount - 1);
+        }
+        else if (npc.Mind.Waits.Remove(wait))
+        {
+            machine.ResumeTimer(wait);
+        }
+    }
+
+    private void SelectSpeaker(int slot)
+    {
         npc.TalkString = null;
         npc.Npc = slot;
-        npc.NpcNumber = c.Species;
+        npc.NpcNumber = npc.Self.Species;
+        npc.Dialogue.Cursor.Code = npc.Mind.Script.Code;
+    }
+
+    private void RunOne(int slot, int frameMs)
+    {
+        SelectSpeaker(slot);
+        var c = npc.Self;
         var mind = npc.Mind;
-        npc.Dialogue.Cursor.Code = mind.Script.Code;
         machine.Frame(frameMs);
         var stateBefore = unchecked((sbyte)mind.RunState);
         for (var i = 0; i < mind.Leaving.Count; i++)

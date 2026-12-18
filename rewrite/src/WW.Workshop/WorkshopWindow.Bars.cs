@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using WW.Host.Common;
 using WW.Workshop.Text;
 
 namespace WW.Workshop;
@@ -20,7 +21,7 @@ internal sealed partial class WorkshopWindow
         _editor = null;
         _start = new StartPage(_places, _settings, _game, TextCount(), new StartActions(OpenPack, () => _ = NewPack(), () => _ = BrowsePack(),
             folder => _ = Play(folder), folder => _ = StartFrom(folder), () => _ = ChooseProgram(), () => _ = ChooseGame(), () => Reveal(_places.Guide), Web, Forget));
-        _brand.Content = Brand(new TextBlock { Text = "W&W Workshop", FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, WorkshopTheme.BetaBadge());
+        _brand.Content = Brand(new TextBlock { Text = WorkshopVersion.Name, FontWeight = FontWeight.SemiBold, VerticalAlignment = VerticalAlignment.Center }, WorkshopTheme.BetaBadge());
         _toolbar.Children.Clear();
         var game = WorkshopTheme.Ghost(_game ?? "Find the game…", "gamepad", () => _ = ChooseGame(), "The folder of your Wizards & Warriors (the one with deep6.exe)");
         game.Foreground = WorkshopTheme.Brush(_game is null ? WorkshopTheme.Warn : WorkshopTheme.Muted);
@@ -103,6 +104,8 @@ internal sealed partial class WorkshopWindow
         ((Panel)check.Content!).Children.Add(_checkPill);
         ShowProblems(project.Entries.Count(e => e.State == TextState.Problem));
         _toolbar.Children.Add(check);
+        _toolbar.Children.Add(WorkshopTheme.Ghost("Pictures", "image", () => _ = Pictures(), "The game's pictures with words: the pack's own ones, and the game's to start from"));
+        _toolbar.Children.Add(WorkshopTheme.Ghost("Subtitles", "film", () => _ = SubtitlesOfMovies(), "The narrated movies' subtitles: start from the timing template, write the words"));
         _toolbar.Children.Add(WorkshopTheme.Ghost("Glossary", "book", () => _ = Glossary(), "The pack's terms and their translations"));
         _toolbar.Children.Add(WorkshopTheme.Ghost("Export", "upload", () => _ = Export(), "The texts with their context in a file: JSON, CSV or XLIFF (Ctrl+E)"));
         _toolbar.Children.Add(WorkshopTheme.Ghost("Import", "download", () => _ = Import(), "A file the export wrote, translated (Ctrl+I)"));
@@ -160,7 +163,7 @@ internal sealed partial class WorkshopWindow
         Item("Game folder…", "gamepad", () => _ = ChooseGame());
         Item("Translator's guide", "book", () => Reveal(_places.Guide));
         Item("Report a problem…", "alert", () => Web(StartPage.Issues));
-        Item($"About: {WorkshopVersion.Label}", "globe", () => Say($"{WorkshopVersion.Label}, for Wizards & Warriors Enhanced {WorkshopVersion.NeedsGame} or later."));
+        Item($"About: {WorkshopVersion.Label}", "globe", () => Say($"{WorkshopVersion.Label} supports {ProductVersion.Name} and Wizards & Warriors Enhanced {WorkshopVersion.NeedsGame} or later."));
         var more = WorkshopTheme.Ghost(null, "more", () => { }, "More");
         more.Flyout = menu;
         return more;

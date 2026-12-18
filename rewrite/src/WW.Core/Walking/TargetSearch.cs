@@ -22,6 +22,10 @@ public sealed class TargetFacts
 
     /// <summary>The story flag that lets species 0x48 be attacked (a byte of the plot flags).</summary>
     public bool Species48Allowed { get; set; }
+
+    /// <summary>The members a session shields while they talk with an NPC (D17): the creature table's, none in single play.</summary>
+    // new: D17 (v19a)
+    public TalkShield Shield { get; set; } = new();
 }
 
 /// <summary>Who a creature goes after: the two target searches, the list of creatures near a place, and the sight test between two creatures.</summary>
@@ -284,6 +288,12 @@ public class TargetSearch(ObjectWorld world, IWalkSeams seams, GameRandom random
         {
             return;
         }
+        // DIVERGENCE (D17 of the multiplayer design note, a session's host option): a member shielded in its talk is no candidate of a creature without
+        // an NPC's script (an NPC's search greets and faces its talker; harm to the member is refused anyway, BlowLanding.Invulnerable)
+        if (me.Mind is null && facts.Shield.Covers(candidate))
+        {
+            return;
+        }
         if ((c.AiFlags & CreatureFlags.Unseen) != 0 && random.Next(ChanceDie) > me.Skill + UnseenBonus)
         {
             return;
@@ -419,7 +429,8 @@ public class TargetSearch(ObjectWorld world, IWalkSeams seams, GameRandom random
                 if (search.Front != CreatureTable.NoTarget)
                 {
                     var front = Slot(search.Front);
-                    if (front.InUse == 0 || front.DeathState != 0 || (front.AiFlags & CreatureFlags.Gone) != 0)
+                    // DIVERGENCE (D17): a kept target shielded in its talk is dropped as a gone one
+                    if (front.InUse == 0 || front.DeathState != 0 || (front.AiFlags & CreatureFlags.Gone) != 0 || (me.Mind is null && facts.Shield.Covers(search.Front)))
                     {
                         search.Front = CreatureTable.NoTarget;
                         DropTarget(me);

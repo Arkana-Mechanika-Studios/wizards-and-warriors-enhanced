@@ -12,11 +12,11 @@ public sealed class SkyPassTests
     [Fact]
     public void TheSunAndMoonTurnWithTheClock()
     {
-        AssertNear(new Vector3(0, 1, 0), SkyPass.Sun(1200));
-        AssertNear(Turn(96), SkyPass.Sun(600));            // (160 * -360 / 360 + 1280) % 1024
-        AssertNear(new Vector3(0, 1, 0), SkyPass.Moon(0));
-        AssertNear(Turn(1280 % 1024 + (160 * 60 / 240)), SkyPass.Moon(100));
-        AssertNear(Turn(840), SkyPass.Moon(1300));                       // after noon: 160 * (780 - 1440) / 240 + 1280
+        AssertNear(new Vector3(0, 1, 0), SkyDirections.Sun(1200));
+        AssertNear(Turn(96), SkyDirections.Sun(600));            // (160 * -360 / 360 + 1280) % 1024
+        AssertNear(new Vector3(0, 1, 0), SkyDirections.Moon(0));
+        AssertNear(Turn(1280 % 1024 + (160 * 60 / 240)), SkyDirections.Moon(100));
+        AssertNear(Turn(840), SkyDirections.Moon(1300));                       // after noon: 160 * (780 - 1440) / 240 + 1280
     }
 
     /// <summary>A body straight ahead is in the view's middle, its half size its rows over the rows a tangent; behind the camera it is not drawn.</summary>

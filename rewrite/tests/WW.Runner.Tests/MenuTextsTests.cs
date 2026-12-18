@@ -25,7 +25,7 @@ public sealed partial class MenuTextsTests
     public void EveryKeyHasItsEnglish()
     {
         Assert.All(MenuTexts.EnglishTable, p => Assert.False(string.IsNullOrWhiteSpace(p.Value), p.Key));
-        Assert.All(MenuTexts.EnglishTable.Keys, k => Assert.Matches(@"^(settings|keys|menus|book|launcher|notice|pouch|rules|item|panel)\.", k));
+        Assert.All(MenuTexts.EnglishTable.Keys, k => Assert.Matches(@"^(settings|keys|menus|book|launcher|notice|pouch|rules|item|panel|mp)\.", k));
         Assert.Equal(MenuTexts.EnglishTable.Count, Marked.Given.Count);
     }
 

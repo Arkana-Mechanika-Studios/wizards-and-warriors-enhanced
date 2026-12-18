@@ -1,10 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- The W&W Workshop's text editor without its window, forked from Darklands Restoration's Darklands.Workshop.Text (the same author's, GPL-3.0;
+  <!-- The Deep7 Workshop's text editor without its window, forked from Darklands Restoration's Darklands.Workshop.Text (the same author's, GPL-3.0;
        PROVENANCE.md): a language pack as texts to edit, read and written as plain .ftl files, checked by the program's own pack check, exported and imported
        for other tools. New code, outside the game: no layer of the game's logic references it (the architecture rules), and the game never loads it. -->
   <PropertyGroup>
     <!-- the Workshop's own version: it records itself in each pack it saves and each export; the oldest game it plays with -->
-    <WorkshopVersion>1.1.2-beta.1</WorkshopVersion>
+    <WorkshopVersion>1.2.0-beta.1</WorkshopVersion>
     <WorkshopNeedsGame>1.1.0</WorkshopNeedsGame>
   </PropertyGroup>
   <ItemGroup>

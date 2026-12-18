@@ -20,6 +20,8 @@ public enum FrontChoice
     Intro,
     /// <summary>QUIT THE GAME: the program ends.</summary>
     Quit,
+    /// <summary>MULTI-PLAYER CONNECT: the multiplayer's setup wizard.</summary>
+    Multiplayer,
 }
 
 /// <summary>
@@ -34,11 +36,14 @@ public sealed class FrontScreen
     private readonly SoundFrameBuffer _soundFrame = new();
     private readonly ScreenFrameBuffer _frame = new();
 
-    private FrontScreen(StringTable strings) => _menu = new MainMenu(strings, MainMenu.ClassicButton, _sounds);
+    private FrontScreen(StringTable strings, bool multiplayer) => _menu = new MainMenu(strings, MainMenu.ClassicButton, _sounds, multiplayer);
 
-    /// <summary>The front end over the game's string table, or null when the folder has none (no game).</summary>
-    public static FrontScreen? Open(IGameFiles files) =>
-        files.Exists(TextReaders.StringFile) ? new FrontScreen(TextReaders.ReadStrings(files.Read(TextReaders.StringFile))) : null;
+    /// <summary>
+    /// The front end over the game's string table, or null when the folder has none (no game); with <paramref name="multiplayer"/> the menu has MULTI-PLAYER
+    /// CONNECT (the program's; the scripted playthrough's menu has the original's four).
+    /// </summary>
+    public static FrontScreen? Open(IGameFiles files, bool multiplayer = false) =>
+        files.Exists(TextReaders.StringFile) ? new FrontScreen(TextReaders.ReadStrings(files.Read(TextReaders.StringFile)), multiplayer) : null;
 
     /// <summary>What the host must do now; None while the menu or the credits are shown.</summary>
     public FrontChoice Choice => _menu.Chosen switch
@@ -46,6 +51,7 @@ public sealed class FrontScreen
         FrontCommand.Start => FrontChoice.Start,
         FrontCommand.Intro => FrontChoice.Intro,
         FrontCommand.Quit => FrontChoice.Quit,
+        FrontCommand.Multiplayer => FrontChoice.Multiplayer,
         _ => FrontChoice.None,
     };
 

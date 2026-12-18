@@ -149,14 +149,54 @@ public sealed class NpcLocalMessages(NpcTalk npc, NpcMessages messages)
     public void Response(byte[] text, int npcSlot, int resume, int answers, int line, int response)
     {
         var id = messages.Tables.Ids.Allocate(resume, npcSlot);
-        var member = answers > 0 ? messages.Steered : npc.Dialogue.Member;
-        if (Concerns(npcSlot, npc.Npc, member))
+        // DIVERGENCE (a session only): the original says a question to the controller's steered member (gPCaop), a branch no game ran; a session says it to
+        // the member the script talks to, whose player answers it
+        var member = answers > 0 && ToOwner is null ? messages.Steered : npc.Dialogue.Member;
+        if (ToOwner is { } toOwner)
+        {
+            // A listener hears the question but cannot answer it. Leaving a second reply in that
+            // window would keep it queued until someone else took the talker's slot.
+            ToEachPlayer(npcSlot, member, slot => toOwner(slot, () =>
+            {
+                if (answers > 0 && slot != member)
+                {
+                    Display(text, npcSlot, member, 0, 0, line, 0, response);
+                }
+                else
+                {
+                    Display(text, npcSlot, member, resume, answers, line, id, response);
+                }
+            }));
+        }
+        else if (Concerns(npcSlot, npc.Npc, member))
         {
             Display(text, npcSlot, member, resume, answers, line, id, response);
         }
         if (npc.Npc != Nobody && npc.Creatures[npc.Npc].Mind is not null && (npc.Creatures[npc.Npc].Npc?.TalkingTo ?? 0) == Nobody)
         {
             npc.StopTime = TalkHoldMs;
+        }
+    }
+
+    /// <summary>
+    /// A multiplayer session runs a message at a member's owner's machine (<see cref="WalkWorld.AtOwner"/>: that player's front in place); null in single
+    /// play, where every message is applied here.
+    /// </summary>
+    public Action<int, Action>? ToOwner { get; set; }
+
+    // NetMsg_NPCMSG_'s loop in a network game: each member of the party that is the one addressed or (the speaker given) is linked to the running NPC; the
+    // message goes once to each such member's player (sendFlag by PlayerIndex_), applied by that player's machine (ProcMsgNPCMSG_ -> DisplayLocalMsg_)
+    // orig: NetMsg_NPCMSG_ (network.c); its loop over gPartyI
+    private void ToEachPlayer(int npcSlot, int member, Action<int> deliver)
+    {
+        var sent = new HashSet<int>();
+        foreach (var slot in npc.PartyOrder)
+        {
+            var linked = npcSlot != Nobody && npc.Creatures[npc.Npc] is { InUse: not 0, Mind: not null } c && c.NpcGreeted[slot] != 0;
+            if ((slot == member || linked) && sent.Add(npc.Record(slot).Player))
+            {
+                deliver(slot);
+            }
         }
     }
 

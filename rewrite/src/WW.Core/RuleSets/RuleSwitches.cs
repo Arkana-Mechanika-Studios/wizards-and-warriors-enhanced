@@ -304,6 +304,13 @@ public static class RuleSwitches
         "an NPC that has left the party (Brahmar on level 3) is told every half second that it is alone, and each time holds the random encounters for a minute, so none comes",
         "an NPC told it is alone holds nothing; a talk still holds the encounters", "user, 2026-12-09");
 
+    /// <summary>V-pitch: the view tilts past straight up and down, turns over, and walking forward goes backwards.</summary>
+    public static readonly RuleSwitch ViewStopsShortOfVertical = new("V-pitch", "Looking up or down tips the view over", RuleKind.Gameplay,
+        "the view tilts to 290 steps of a 1,024-step turn (about 102 degrees), past straight up or down: the picture turns over, the sky's colour jumps, and "
+        + "walking forward on the ground goes backwards because the step follows the tipped view",
+        "the view stops at 248 steps (about 87 degrees), just short of straight up or down, and walking on the ground follows the heading whatever the tilt "
+        + "(swimming and flying still go where the view looks)", "user, 2026-12-14");
+
     // ---- guards against a mod's own slips: on in Fixed, like a gameplay fix; nothing changes without the mod's formula ----
 
     /// <summary>LM-1b: a mod's spell level "skill less 2" below 0 is 0.</summary>
@@ -328,7 +335,7 @@ public static class RuleSwitches
         FadeStartUnsigned, LightBeamKeepsReach, CollapseFirstFrame, LightningKeepsTrails, BounceAtWall, EventEffectHeight, RobesKeepAnimations, SheetShipForm,
         SpriteLightRange, LoadResetsWalkBob, SegmentModelHeights, JournalAllClasses, WarlockClassText,
         HeldKeysInWorldOnly, BiteKeepsItsHand, DroppedItemsSlideOff, LadderClimbsDown, GonePropSoundStops, AloneNpcHoldsNothing,
-        GreetingsOncePerVisit, StolenNameOwnEntry,
+        GreetingsOncePerVisit, StolenNameOwnEntry, ViewStopsShortOfVertical,
         ModSpellLevelFloor, ModSkillPicksAtLeastOne,
     ];
 
@@ -410,6 +417,8 @@ public static class RuleSwitches
             "an arrow stuck in a member or a creature stayed on the ground's list of its place; when it fell out (a heal, the member's sheet opened, a death) it was filed there again and the game went round that list for ever; it now leaves the list when it sticks, as in the original"),
         new("I3-heal", "A heal's line is missing from the fight's messages", NoteGroup.FixedInBoth,
             "a heal's, a cure's or an affliction's line waited until the next damaging spell; it is shown when the spell lands, as the original sends it"),
+        new("V15-award", "The experience lines are missing after a kill", NoteGroup.FixedInBoth,
+            "a kill's (or a box's or a deed's) experience was given but no line \"... Earns N Exp\" showed; each member's line shows again, as the original shows it"),
         new("Q9", "The Isle of Sands quest can be done only by climbing a tree or by killing Oakenmir", NoteGroup.Design,
             "Oakenmir's own script sends an evil party away (\"Begone\")"),
         new("G9", "The Monkey Key is lost when the Inquisitor is crushed", NoteGroup.Design, "the key is the Inquisitor's death drop and always falls where he dies"),

@@ -1,3 +1,10 @@
+using WW.Content.Saves;
+using WW.Core.Fight;
+using WW.Core.Items;
+using WW.Core.RuleSets;
+using WW.Runner.Flow;
+using WW.Runner.Screens;
+using WW.Runner.Walk;
 using WW.Runner.Menus;
 
 namespace WW.Host.Common.Tests;
@@ -27,6 +34,149 @@ public sealed class SafeFileTests
     }
 
     private static GameSettings Sized(int width) => new() { Display = new DisplaySettings { Width = width, Height = 600 } };
+
+    private static byte[] Roster(int value)
+    {
+        var roster = new RosterFile(null);
+        roster.Write(0, roster.Read(0), value);
+        return roster.Bytes();
+    }
+
+    [Fact]
+    public void ACommandLineGuestStopsBeforeConnectingWithATornRoster()
+    {
+        var folder = Folder("torn");
+        var file = Path.Combine(folder, ProgramFlow.RosterName);
+        var torn = Roster(1)[..^1];
+        File.WriteAllBytes(file, torn);
+        Assert.Null(NetPlay.Greeting(key => key == "--roster" ? file : null, new WW.TestSupport.FolderGameFiles(folder)));
+        Assert.Equal(torn, File.ReadAllBytes(file));
+    }
+
+    [Fact]
+    public void ACommandLineGuestOnlyConfirmsWritesToAnExplicitFile()
+    {
+        Assert.Null(NetPlay.OpenRoster(null));
+        var path = Path.Combine(Folder("guest"), "ROSTER.DAT");
+        var roster = NetPlay.OpenRoster(path)!;
+        Assert.Null(roster.Read());
+        var checkpoint = Roster(1);
+        roster.Write(checkpoint);
+        Assert.Throws<InvalidDataException>(() => roster.Write(checkpoint[..^1]));
+        Assert.Equal(checkpoint, NetPlay.OpenRoster(path)!.Read());
+        Assert.False(File.Exists(path + SafeFile.TempSuffix));
+    }
+
+    private static byte[] Pouch(short condition)
+    {
+        var extras = new GameExtras();
+        var potion = new InventoryItem { Id = 8, Charges = 1, Condition = condition };
+        extras.Pouches.Open(new InventoryItem { Id = 95 }).Add(new PouchItem(0, potion));
+        return ExtrasRecord.Write(extras);
+    }
+
+    [Fact]
+    public void DamagedPouchesCannotReplaceAValidCheckpointOrBeReadAsEmpty()
+    {
+        var roster = Roster(1);
+        var valid = Pouch(42);
+        var badCheck = valid.ToArray();
+        badCheck[^1] ^= 1;
+        var unsupported = valid.ToArray();
+        unsupported[ExtrasRecord.Marker.Length]++;
+        foreach (var damaged in new[] { badCheck, valid[..^1], unsupported })
+        {
+            var folder = new MemorySaveFolder(new Dictionary<int, byte[]>(), default);
+            var files = Files(folder);
+            files.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = valid });
+            files.Write(roster);
+            files.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = damaged });
+            Assert.Throws<InvalidDataException>(() => files.Write(roster));
+            Assert.Equal(roster, files.Read());
+            Assert.Equal(valid, files.Pouches);
+
+            var name = ProgramFlow.RosterName + ".1.wwp";
+            byte[] companion = [.. System.Security.Cryptography.SHA256.HashData(roster), .. damaged];
+            folder.WriteFile(name, companion);
+            Assert.Throws<InvalidDataException>(() => Files(folder).Read());
+            Assert.Equal(roster, folder.ReadFile(ProgramFlow.RosterName));
+            Assert.Equal(companion, folder.ReadFile(name));
+        }
+    }
+
+    [Fact]
+    public void FailureWritingTheNextRosterLeavesThePreviousCompanionReadable()
+    {
+        var folder = new MemorySaveFolder(new Dictionary<int, byte[]>(), default);
+        var guest = Files(folder);
+        guest.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = Pouch(42) });
+        guest.Write(Roster(1));
+        var failed = new SessionRoster(ProgramFlow.RosterName, folder.ReadFile, (name, bytes) =>
+        {
+            if (name == ProgramFlow.RosterName)
+            {
+                throw new IOException();
+            }
+            folder.WriteFile(name, bytes);
+        });
+        Assert.Equal(Roster(1), failed.Read());
+        failed.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = Pouch(77) });
+        Assert.Throws<IOException>(() => failed.Write(Roster(2)));
+
+        var reopened = Files(folder);
+        Assert.Equal(Roster(1), reopened.Read());
+        var empty = new WW.TestSupport.FolderGameFiles(Path.GetTempPath());
+        Assert.Equal(Pouch(42), reopened.Files(empty)[TownGame.PouchFile]);
+        folder.WriteFile(ProgramFlow.RosterName, Roster(0));
+        Assert.Equal(Roster(0), reopened.Read());
+        Assert.DoesNotContain(TownGame.PouchFile, reopened.Files(empty).Keys);
+    }
+
+    [Fact]
+    public void OnlyTheCompanionChangesWhenTheRosterIsIdentical()
+    {
+        var folder = new MemorySaveFolder(new Dictionary<int, byte[]>(), default);
+        var files = Files(folder);
+        files.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = Pouch(42) });
+        files.Write(Roster(1));
+        var fail = true;
+        var player = new SessionRoster(ProgramFlow.RosterName, folder.ReadFile, (name, bytes) =>
+        {
+            Assert.NotEqual(ProgramFlow.RosterName, name);
+            if (fail)
+            {
+                throw new IOException("Disk full");
+            }
+            folder.WriteFile(name, bytes);
+        });
+        Assert.Equal(Roster(1), player.Read());
+        player.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = Pouch(77) });
+        Assert.Throws<IOException>(() => player.Write(Roster(1)));
+        var previous = Files(folder);
+        Assert.Equal(Roster(1), previous.Read());
+        Assert.Equal(Pouch(42), previous.Pouches);
+        fail = false;
+        player.Write(Roster(1));
+        Assert.Equal(Roster(1), previous.Read());
+        Assert.Equal(Pouch(77), previous.Pouches);
+    }
+
+    [Fact]
+    public void EmptyingTheLastPouchClearsTheNextGreetingAndNeverWritesOtherTownFiles()
+    {
+        var folder = new MemorySaveFolder(new Dictionary<int, byte[]>(), default);
+        var guest = Files(folder);
+        guest.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = Pouch(42), ["unknown"] = [91] });
+        guest.Write(Roster(1));
+        guest.ReceiveFiles(new Dictionary<string, byte[]> { [TownGame.PouchFile] = [] });
+        guest.Write(Roster(2));
+        var reopened = Files(folder);
+        Assert.Equal(Roster(2), reopened.Read());
+        Assert.Empty(reopened.Files(new WW.TestSupport.FolderGameFiles(Path.GetTempPath()))[TownGame.PouchFile]);
+        Assert.Null(folder.ReadFile("unknown"));
+    }
+
+    private static SessionRoster Files(MemorySaveFolder folder) => new(ProgramFlow.RosterName, folder.ReadFile, folder.WriteFile);
 
     /// <summary>A write leaves the file and its backup (the file before it), no temporary file; the text is the settings' JSON as before.</summary>
     [Fact]

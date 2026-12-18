@@ -79,7 +79,7 @@ public sealed class ItemDrag(IReadOnlyList<ItemKind> kinds, IReadOnlyList<IconSi
     /// <summary>No slot held.</summary>
     public const int None = -1;
 
-    private const byte Equipped = 1, Cursed = 2, Unique = 8, Bonus = 4;
+    private const byte Equipped = 1, Cursed = 2, Bonus = 4;
 
     /// <summary>The item under the pointer (<c>selectInvItem</c>).</summary>
     public InventoryItem Held { get; } = new();
@@ -269,7 +269,7 @@ public sealed class ItemDrag(IReadOnlyList<ItemKind> kinds, IReadOnlyList<IconSi
         {
             return false;
         }
-        if ((it.Flags & Unique) != 0 ? (Held.Flags & Unique) == 0 || !it.SameMake(Held) : (Held.Flags & Unique) != 0)
+        if (!inventory.CanGroup(it, Held))
         {
             return false;
         }

@@ -379,7 +379,8 @@ public sealed class MenusTests
         // the view distance is ours: the slider's top, 100 (16 tiles, the original's farthest), not Medium's 50 (12 tiles)
         var rules = new GameSettings().RuleInputs();
         Assert.Equal((1, 1, 1, 16, 0), (rules.SpawnFrequency, rules.Difficulty, rules.SafeMode, rules.ViewDistance, rules.Mouse.DeadZone));
-        Assert.Equal(new WW.Core.PartyMovement.MouseOptions(DeadZone: 0), rules.Mouse);
+        // the mouse look is ours (v18e): direct, the same turn at any frame rate; scripted runs keep the original filter
+        Assert.Equal(new WW.Core.PartyMovement.MouseOptions(DeadZone: 0, Direct: true), rules.Mouse);
     }
 
     [Fact]

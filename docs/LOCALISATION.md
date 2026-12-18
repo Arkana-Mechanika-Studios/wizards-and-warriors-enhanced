@@ -11,7 +11,7 @@ The game's rules, its timing, the keywords the people you talk to understand, th
 all keep the game's own English bytes. A save made with a pack loads without it. A replay plays the same in any language.
 Without a pack nothing changes.
 
-Enhanced ships no translation of the game's texts. The English comes from your own game files. A pack holds only the
+Deep7 ships no translation of the game's texts. The English comes from your own game files. A pack holds only the
 translator's words.
 
 ## What a pack translates
@@ -25,6 +25,7 @@ translator's words.
   that cannot be read, a mod missing), why a game folder's `deep6.exe` is refused, the question about glitch marks
   not yet reported, the two lines of a pouch that holds items, the Warlock's class text the Fixed rules give, and the item
   box's note of what a protection gives worn (see "Our own texts").
+* **The movies**: subtitles over the intro and the endings, and movies of its own in their place (see "Subtitles and videos").
 * **Typed keywords.** When you type a word in a talk, you type it in the pack's language. The game is given the
   keyword's English (see "Typing a keyword").
 * **Lines the game joins from parts**: a member's race, sex and alignment, height, weight and age, creation's help for a
@@ -93,6 +94,8 @@ packs/languages/de/text/de/npc/005.ftl
 packs/languages/de/hd-fonts.json     (optional: the pack's own fonts)
 packs/languages/de/fonts/...         (optional: their font files)
 packs/languages/de/textures/...      (optional: its translated pictures)
+packs/languages/de/subtitles/...     (optional: subtitles over the movies)
+packs/languages/de/movies/...        (optional: its own movies)
 ```
 
 `pack.json` is the Darklands Restoration's manifest:
@@ -104,7 +107,7 @@ packs/languages/de/textures/...      (optional: its translated pictures)
 * `language` is the language's code. The texts are read from `text/<language>/`.
 * `name` is shown to players.
 * `author` is you.
-* `base` is the version of Enhanced the pack was made for.
+* `base` is the version of Deep7 the pack was made for.
 
 The id is the folder's name. The Workshop's `workshop` field is accepted. The fuller manifest of mods (`format`, `id`,
 `version`, `game`, `capabilities`) is accepted as well (SETTINGS.md, "Packs").
@@ -229,7 +232,7 @@ folder** (the project's decision): players then need not build them, and the pac
 pieces of the game's own letter shapes, so share such a pack only with players who own the game, as for any pack. A pack without
 the folder works too: each player builds it (below). Two ways:
 
-* In the W&W Workshop: **… › Font pack…** on an open pack (*Build*, then *Open the charts*), or *Build a matching font*
+* In the Deep7 Workshop: **… › Font pack…** on an open pack (*Build*, then *Open the charts*), or *Build a matching font*
   when making a new pack whose letters the game's fonts lack.
 * In a terminal: `WizardsAndWarriorsEnhanced --make-font-pack packs\languages\fr` builds the accented Latin letters;
   `--game DIR` names the game folder. A Greek or Cyrillic pack (`el`, `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`,
@@ -310,12 +313,107 @@ tabs), `textures/config/dflt_up.png` the *defaults* button.
   ("nothing shows it"). The Workshop's list shows how many pictures a pack has, with their names in the tip.
 * The converter of keyboard-coded translations (TRANSLATING.md) puts the translation's own changed pictures into the
   pack.
+* The pictures with words that the program shows, by version (`src/WW.Host.Common/Languages/WordedPictures.cs`): the
+  options book's four pages (`config/cfg_game`, `cfg_gfx`, `cfg_snd`, `cfg_key`), its *defaults* button
+  (`config/dflt_up`, `dflt_dn`) and its key box (`config/keydlg`), the save book's titles (`savegfx/r_screen`,
+  `s_screen`), the request boxes' Yes, No and OK (`yesup`, `yesdp`, `noup`, `nodp`, `okup`, `okdp`); since 1.2.0 the
+  multiplayer screens' "Multiplayer" lettering (`mpc`) and the game room's "Not Ready" (`notready`). The Deep7 Workshop
+  lists them (**Pictures**), marks the ones newer than the pack, and writes the game's own one into the pack to paint
+  over.
 
 The pictures are the game's pictures redrawn: share a pack holding them only with players who own the game.
 
+## Subtitles and videos
+
+A language pack can put subtitles over the game's movies, and carry movies of its own in place of the game's.
+
+**Subtitles.** One SubRip file (`.srt`, UTF-8) per movie, in `subtitles/`:
+
+| File | Movie |
+|---|---|
+| `subtitles/intro.srt` | the intro (at the first start, and the front menu's PLAY INTRO) |
+| `subtitles/ending1.srt` | the first ending's movie |
+| `subtitles/ending2.srt` | the second ending's movie (the same pictures, another narration) |
+| `subtitles/ending3.srt` | the third ending's movie (silent in the game; optional) |
+
+A file is blocks of a number, a times line, one to three lines of text and a blank line:
+
+```
+1
+00:00:04,200 --> 00:00:07,500
+A lantern burns in the dark hall,
+and the night is long.
+
+2
+00:00:08,000 --> 00:00:10,250
+Every gate of the town is shut.
+```
+
+* Times are hours, minutes, seconds and milliseconds from the movie's start (a `.` for the comma is read too). They
+  count the movie's own frames, not the clock: a slow machine never shows a line before its picture. A cue shows from
+  its start to its end; two cues at once are drawn one above the other, the later one on top.
+* The numbers are not read: the cues are taken in the order of their start times. A byte order mark and Windows line
+  ends are fine. Tags (`<i>`, `{\an8}`) are left out (a warning): the lines are drawn in one style.
+* The lines are drawn in HD text (the pack's own `hd-fonts.json`, else the shipped set's `body` face), white with a dark
+  outline and shadow, centred over a band of half black at the foot of the picture. A line too wide for the picture is
+  broken at a space; more than three lines cover the picture (a warning).
+* Subtitle Edit, Aegisub and VLC read and write this format: time the lines there while the movie plays, and save as
+  SubRip.
+* **The timing template.** `--subtitle-template intro|ending1|ending2 FILE [--game DIR]` writes a file of cues with
+  their times and no text, from the player's own movie: one cue per spoken phrase. The sound track is read in windows of
+  50 ms, and a window is loud when it is within 22 dB of the track's loud level. Loud runs less than 200 ms apart are
+  joined; runs of 250 ms or less are dropped. Phrases up to 700 ms apart are joined into one cue of at most 6 s, and a
+  phrase longer than 7 s is split into equal parts. Each cue is held 200 ms after its sound, at least a second, and never
+  into the next cue. The Workshop's **Subtitles** writes the same file, edits each cue's words as plain lines, and plays
+  the movie in the game from a cue (`--play-movie NAME --from TIME`). A cue left empty shows nothing, and the check
+  warns about it. No English narration is written: the template has times only.
+* Subtitles show when the chosen pack has them; the setting *Movie subtitles* (`packs.subtitles`, SETTINGS.md) turns
+  them off.
+
+We ship no English subtitles: the narration is the game's own text. A player may make an English pack of subtitles only
+(`"language": "en"`, nothing but `subtitles/`); it changes nothing but the movies. Like a translation of the speech, share it
+only with players who own the game.
+
+**Videos.** A pack's `movies/intro.bik` and `movies/book.bik` (the game's file names) play in place of the game's while
+the pack is the chosen language. The three endings share `book.bik` and choose its sound track by number: track 0 for
+the first ending, track 1 for the second; the third asks for track 2, which the game's file does not have, so it is
+silent. A pack's `book.bik` without a track an ending asks for plays that ending silent.
+
+* Only Bink 1 movies of revision `i`, the kind of the game's own (any picture size; sound in Bink's usual kind, any
+  rate, mono or stereo) are read. Another revision, or Bink 2, is refused with its name: save the movie again as
+  Bink 1 revision `i` with RAD's tools. The movies are decoded with the tables of your game's own `binkw32.dll`, so a
+  pack's movie plays only where the game is installed, as the game's do.
+* A movie the program cannot open (another kind, cut short) is not played: the game's plays, and the log says why. A
+  frame damaged inside it ends the movie there, as with the game's own.
+* A movie in a zip pack is read into memory while it plays (about 100 MB for an intro); in a folder pack it is read as it
+  plays. Store `.bik` files in a zip without compression: they do not shrink.
+* A pack with a dubbed intro is about 100 MB. Offer two downloads (the text pack, and the videos as a second zip that
+  unzips into the same folder), or one with and one without the videos.
+* A movie made from the game's pictures with new sound is the game's work redrawn: share it only with players who own
+  the game.
+
+Only language packs carry subtitles and movies, not mods (for now). Their capabilities are `subtitles` (place `subtitles/`) and
+`movies` (place `movies/`); a `pack.json` without `capabilities` gets them from its files.
+
+**The check.** `--check-pack` and `--check-language-pack` read the subtitles and the movies:
+
+* a subtitle file with a times line that cannot be read, or a cue that ends before it starts, refuses the pack (the file
+  and line are named); a file of a movie the game does not have (`subtitles/credits.srt`) is a warning: nothing plays it;
+* a movie of another name than `intro.bik` or `book.bik` is a warning; one the reader refuses (another revision, Bink 2,
+  cut short) refuses the pack;
+* with your game folder known, every frame of each movie is decoded (some seconds for an intro), and a damaged frame
+  refuses the pack; without it, only the head is read, and a warning says so;
+* a `book.bik` without track 0 or 1 is a warning ("ending 2 will be silent"); each movie's size, frame rate and length
+  are printed.
+
+**Seeing it.** `--play-movie intro|ending1|ending2|ending3 [--from TIME] [--language-pack ID-OR-FOLDER]` plays one
+movie with the chosen pack, its subtitles and its sound in a window from TIME (seconds, or `M:SS.fff`), and ends.
+`--shot-at TIME FILE` (repeatable) instead writes the picture at that time, subtitle included, to a PNG file, without a
+window.
+
 ## Our own texts
 
-Enhanced's own words are keys of their own, `ww:` and the key of `translation.json` (SETTINGS.md, "Translating the
+Deep7's own words are keys of their own, `ww:` and the key of `translation.json` (SETTINGS.md, "Translating the
 interface"): `ww:settings.row.windowSize.name` is written `ww-settings-row-windowsize-name`. Their English is in the
 repository as `src/WW.Host.Common/Languages/ww.ftl`, and the template writes it as `ww.ftl`. These words are ours, so
 `ww.ftl` and its translations can be shared freely.
@@ -336,6 +434,18 @@ repository as `src/WW.Host.Common/Languages/ww.ftl`, and the template writes it 
   `ww:book.key.` and the same id, `ww:book.key.keypad-8` (English `NUMPAD8`), `ww:book.key.left-shift` (`LSHIFT`),
   `ww:book.key.f1` (`F1`). A key the pack leaves out keeps the original's name.
 * `{ $arg0 }`, `{ $arg1 }` ... are the values put in (a name, a number), as `{0}`, `{1}` ... in `translation.json`.
+* `mp` (since 1.2.0) holds the multiplayer screens' words of ours: the wizard's buttons and help lines (`ww:mp.wizard.*`),
+  the game room's labels and chat line (`ww:mp.room.*`), why a host refused a player (`ww:mp.refused.*`, the line under
+  the game's own "Network Error"), the notices (`ww:mp.notice.*`) and the drop lines in the world's message window
+  (`ww:mp.world.*`). The rest of those screens are the game's own strings (`str:5021` to `str:6112`), shown for the first
+  time in 1.2.0. The template's comment of every text added since 1.2.0 says where it shows, how much room it has and
+  what each argument is: `# ww:mp.room.chat · the game room's chat box ...`.
+
+**What is new since a pack was made.** `src/WW.Host.Common/Languages/text-history.txt` lists the texts each version
+added (our own words whole; the game's strings where a version first shows one). A pack's `pack.json` `"base"` names
+the version it was made for (none: 1.1). The Deep7 Workshop counts the texts added since then on its start page and lists
+them in a first section and the filter **New**. Once every one has words, the next save sets `"base"` to the current
+version. A text of ours that no version lists fails the build (`TextHistoryTests`).
 
 **`translation.json` and a language pack.** `translation.json` (1.0) still works. With both, the pack wins: a key both
 give shows the pack's words, a key only `translation.json` gives shows its words, and a key neither gives stays English.
@@ -411,5 +521,6 @@ still writing. The log lists the pack used and its counts.
 
 ## Not yet
 
+* Other Bink revisions than `i` for a pack's movies (added when a translator's file needs one).
 * **Pixel fonts for Chinese, Japanese and Korean.** The font builder makes accented Latin only ("Fonts in the game's
   own look"); other alphabets are drawn in HD (Greek and Cyrillic always: by choice, as their pixel letters read badly).

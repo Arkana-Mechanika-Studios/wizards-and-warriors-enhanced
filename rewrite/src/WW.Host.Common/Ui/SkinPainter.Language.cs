@@ -11,6 +11,14 @@ internal sealed partial class SkinPainter
     // the screen whose parts are being painted (a request's typed line is told by it)
     private string _painting = "";
 
+    // whether the screen being painted gives its texts as they are drawn (the multiplayer screens: SkinWriter.Text's asGiven)
+    private bool _asGiven;
+
+    // the multiplayer screens (our menus' frames of a picture set of their own, MultiplayerLook): every text is given in the pack's words already (the
+    // game's lines translated before the screens cut them, ours by our keys) or is a player's (a session's or a player's name, a chat line): drawn as
+    // given, never as the original behaves against the game's texts (v18a: "Bo's Game" read as the game's "%s's Game")
+    private static bool GivesTexts(Shown shown) => shown.Name == nameof(HostApi.ScreenKind.Menu) && shown.Set != 0;
+
     // the party's names: kept as typed where a drawn line holds them (a language pack's)
     private void PlayerWords(IReadOnlyList<MemberPanel> members)
     {

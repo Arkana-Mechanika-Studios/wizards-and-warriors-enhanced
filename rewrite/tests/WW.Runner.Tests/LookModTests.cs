@@ -35,6 +35,16 @@ public sealed class LookModTests
         Assert.False(ModShelf.Read("model", "1", "Model", [], [], [("models/monster/viper.mdl", () => [1])])!.IsLook);   // the rules read a model
     }
 
+    /// <summary>The looks of the ticked mods (ModShelf.Looks, what every screen draws with, a game or none) are the look mods among them, in order; no data mod.</summary>
+    [Fact]
+    public void TheLooksOfTheTickedModsAreTheLookModsOnly()
+    {
+        var shelf = new ModShelf([Gems, Look], new Dictionary<string, string>());
+        Assert.Equal(["portraits"], shelf.Looks(["gems", "missing", "portraits"]).Select(m => m.Id));
+        Assert.Empty(shelf.Looks(["gems"]));
+        Assert.Empty(shelf.Looks([]));
+    }
+
     [Fact]
     public void ATickedLookModPlaysOverALoadedSaveThatNeverNamedItAndNoSaveNamesIt()
     {

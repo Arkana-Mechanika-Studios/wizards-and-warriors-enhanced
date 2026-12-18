@@ -15,6 +15,9 @@ namespace WW.Core.PartyMovement;
 // orig: D6ProcessMoveIO_ (d6spoke.c), MoveInTheWorld_ (monster.c); as the original behaves; tests: WorldMoveOracleTests
 public sealed class PartySteering(ObjectWorld world, Party party, PartyMotion state, BodyInertia body, IPartySeams seams)
 {
+    /// <summary>The rules the game plays with: the Fixed rules' view stops short of vertical and the ground's walk follows the heading (switch V-pitch).</summary>
+    public RuleSets.GameRules GameRules { get; init; } = RuleSets.GameRules.Classic;
+
     private const byte MountAnimal = 0x02;
     private const byte Ship = 0x40;
     private const int Unset = -1;
@@ -39,6 +42,10 @@ public sealed class PartySteering(ObjectWorld world, Party party, PartyMotion st
     private const int ThudIndoors = 0x2AE;
     // orig: UpdatePCCamRot_ (monster.c); the pitch limit 290: the float bits 0x43910000 going up, the float going down
     private const float PitchLimit = 290f;
+
+    /// <summary>The pitch the Fixed rules stop the view at (switch V-pitch): 248 steps, about 87 degrees, short of straight up or down (256).</summary>
+    // new: switch V-pitch (Fixed); the original's 290 goes past vertical and turns the view over
+    public const float FixedPitchLimit = 248f;
     // orig: MaxMoveJumpClock_ (d6spoke.c); the floats (16)
     private const float BudgetScale = 16f;
     private const float BudgetDouble = 2f;
@@ -302,7 +309,7 @@ public sealed class PartySteering(ObjectWorld world, Party party, PartyMotion st
         {
             v.Step = VectorMath.Scale(v.Step, FleetFactor);
         }
-        v.Step = VectorMath.Rotate(v.Step, h.Orientation);
+        v.Step = VectorMath.Rotate(v.Step, StepTurn(h, physics));
         h.Position = VectorMath.Sum(h.Position, v.Step);
         if (X87.Above(0.0, v.Step.Y))
         {
@@ -315,6 +322,19 @@ public sealed class PartySteering(ObjectWorld world, Party party, PartyMotion st
         }
         return running;
     }
+
+    /// <summary>A pitch held within the Fixed rules' limit, <see cref="FixedPitchLimit"/> each way.</summary>
+    // new: switch V-pitch
+    public static float WithinFixedLimit(float pitch) => pitch > FixedPitchLimit ? FixedPitchLimit : pitch < -FixedPitchLimit ? -FixedPitchLimit : pitch;
+
+    // the turn a step takes into the world: the creature's whole orientation (its heading, roll and the view's pitch), as the original; with switch V-pitch
+    // (Fixed) a step on the ground (out of water, not hovering or levitating) takes the heading only, so the view's tilt neither slows nor turns it
+    // new: switch V-pitch
+    // orig: MoveInTheWorld_ (monster.c); the step turned by the orientation
+    private Mat3 StepTurn(Creature h, int physics) =>
+        GameRules.IsOn(RuleSets.RuleSwitches.ViewStopsShortOfVertical) && physics == 0 && (h.Flags & (MoveFlags.Hover | MoveFlags.Levitate | MoveFlags.InWater)) == 0
+            ? TrigTables.Game.TurnY(Mat3.Identity, X87.Chop(h.Angles.Y))
+            : h.Orientation;
 
     // orig: MoveInTheWorld_ (monster.c); the hover ceiling, as the original behaves
     // C: a flier more than 1536 over the floor is put just under it when it was close, or pressed down 1024 units a second and never below it
@@ -427,13 +447,19 @@ public sealed class PartySteering(ObjectWorld world, Party party, PartyMotion st
         h.FallStart = 0;
     }
 
-    /// <summary>A member's view turned by the frame's turn: the pitch and roll added, the pitch kept within 290 steps.</summary>
+    /// <summary>A member's view turned by the frame's turn: the pitch and roll added, the pitch kept within 290 steps (the Fixed rules: 248, switch V-pitch).</summary>
     // orig: UpdatePCCamRot_ (monster.c); as the original behaves, its comparisons as the original behaves; tests: WorldMoveOracleTests
     // C: going up the limit is an integer test of the float's bits; going down a float test that a NaN also passes
     public void UpdateCameraRotation(int member, Vec3 turn)
     {
         var view = state.CameraRotation[member];
         view = view with { X = (float)((double)turn.X + view.X), Z = (float)((double)turn.Z + view.Z) };
+        if (GameRules.IsOn(RuleSets.RuleSwitches.ViewStopsShortOfVertical))
+        {
+            // new: switch V-pitch (Fixed): both ends held every time, a view a Classic save left past the limit too
+            state.CameraRotation[member] = view with { X = WithinFixedLimit(view.X) };
+            return;
+        }
         if (X87.Below(0.0, turn.X))
         {
             if (X87.BitsAbove(view.X, PitchLimit))

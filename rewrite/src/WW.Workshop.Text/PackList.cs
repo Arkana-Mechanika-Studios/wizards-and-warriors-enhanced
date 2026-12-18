@@ -16,6 +16,12 @@ public sealed record PackSummary(string Folder, string Language, string Name, st
 {
     /// <summary>The names of the game's pictures the pack draws in place of the game's (its <c>textures/NAME.png</c>), in order; none: empty.</summary>
     public IReadOnlyList<string> Pictures { get; init; } = [];
+
+    /// <summary>The version the pack is taken as made for (its "base", else the first with packs: <see cref="WW.Host.Common.Languages.TextHistory.MadeFor"/>).</summary>
+    public string MadeFor { get; init; } = WW.Host.Common.Languages.TextHistory.First;
+
+    /// <summary>How many texts newer than the pack (<see cref="WW.Host.Common.Languages.TextHistory.NewSince"/>) it does not translate yet.</summary>
+    public int NewToDo { get; init; }
 }
 
 /// <summary>
@@ -83,11 +89,17 @@ public static class PackList
             }
             var text = Path.Combine(folder, LanguagePack.TextFolder(language));
             var files = Directory.Exists(text) ? Directory.EnumerateFiles(text, "*.ftl", SearchOption.AllDirectories).ToList() : [];
-            var translated = files.Sum(f => FtlSource.Messages(File.ReadAllText(f)).Count);
+            var messages = files.SelectMany(f => FtlSource.Messages(File.ReadAllText(f))).Select(m => m.Id).ToList();
+            var translated = messages.Count;
+            var ids = messages.ToHashSet(StringComparer.Ordinal);
+            var made = Text(manifest, "base");
+            var newToDo = WW.Host.Common.Languages.TextHistory.NewSince(made).Count(k => !ids.Contains(KeyMangling.ToFluentId(k.Key)));
             var changed = files.Select(File.GetLastWriteTime).Append(File.GetLastWriteTime(manifestPath)).Max();
             return new PackSummary(folder, language, Text(manifest, "name") ?? Path.GetFileName(folder), Text(manifest, "author"), translated, changed)
             {
                 Pictures = Pictures(folder),
+                MadeFor = WW.Host.Common.Languages.TextHistory.MadeFor(made),
+                NewToDo = newToDo,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)

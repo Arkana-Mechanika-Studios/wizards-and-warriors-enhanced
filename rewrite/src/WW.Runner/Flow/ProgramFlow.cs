@@ -79,24 +79,26 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
 
     /// <summary>
     /// A new game over the roster file: START THE GAME's village hub (<paramref name="atHub"/>), or party creation at once (a host's own main menu); the
-    /// generator from the clock, as the original seeds it.
+    /// generator from the clock, as the original seeds it. A returning player keeps their session party in the given town.
     /// </summary>
     // orig: Deep6Main_ (deep6.c): gGameState 2 after START THE GAME; MMClockTicks_, Random_Seed_ seed the generator
-    public void BeginNewGame(bool atHub)
+    public void BeginNewGame(bool atHub, int? returnToTown = null)
     {
-        var roster = folder.ReadFile(RosterName);
-        Action<byte[]> save = b => folder.WriteFile(RosterName, b);
         // the mods of new games as the settings say when the game begins (one missing is left out; the host refuses to start with a clash), over the files
         // as they change them
-        var mods = files.Shelf.Choose(Settings.Packs.Mods, [], []);
+        var mods = NewGame.ModsOf(files, Settings.Packs.Mods);
         var modded = files.Playing(mods);           // the look mods among them too: they draw, and no save names them (InstalledMod.IsLook)
-        var game = atHub ? NewGame.Start(modded, roster, save, clock()) : NewGame.Begin(modded, roster, save, clock());
+        var roster = SessionRoster.For(folder);
+        var town = roster.OpenTown(modded, clock());
+        // The inn rewrites membership on entry. Restore the matching contents before that first checkpoint.
+        town.RestorePouches(roster.Pouches);
+        var game = returnToTown is int destination ? NewGame.Back(town, destination) : NewGame.StartIn(town, atHub);
         game.Town.ShopFiles = ShopFiles(game.Town);
         game.Town.Messages = ProgramMessages(game.Town);
         game.Town.JournalWords = JournalWords;
         game.Difficulty = () => Settings.Gameplay.Difficulty;
         // the rules of new games as the settings say when the game begins (a later change is for the next), with those mods
-        game.Rules = () => Settings.RulesForNewGames().WithMods([.. mods.Where(m => !m.IsLook).Select(m => m.Mod)]);
+        game.PlaysNewGamesRules(() => Settings, mods);
         NewGame = game;
         Stage = ProgramStage.NewGame;
     }
@@ -173,6 +175,26 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     }
 
     /// <summary>
+    /// A session's walk (round R5): made by <paramref name="make"/> over the game's files (the look mods ticked) with the player's own town at the seed given
+    /// (its roster file, its shops' files), its save folder the player's; no globals carried from an earlier walk, so that the session's recording plays the
+    /// same from its save.
+    /// </summary>
+    public void PlaySession(Func<IGameFiles, Func<IGameFiles, uint, TownGame>, WalkGame> make, Func<IGameFiles, uint, TownGame> openTown)
+    {
+        var walk = make(Looking(), (game, seed) =>
+        {
+            var town = openTown(game, seed);
+            town.ShopFiles = ShopFiles(town);
+            town.JournalWords = JournalWords;
+            return town;
+        });
+        walk.SaveFolder = folder;
+        walk.JournalWords = JournalWords;
+        Walk = walk;
+        Stage = ProgramStage.Walk;
+    }
+
+    /// <summary>
     /// A walk from a save's bytes with the town of the game (its roster the save's, written to the roster file as the original's load restores ROSTER.DAT);
     /// the generator seeded from the clock and the settings' difficulty, as a load in the original.
     /// </summary>
@@ -196,11 +218,21 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
         Stage = ProgramStage.Walk;
     }
 
+    private WalkGame? _campaign;
+
+    /// <summary>Play a detached host world. Personal saves and the next game's globals stay separate.</summary>
+    public void PlayCampaign(WalkGame game)
+    {
+        _campaign = game;
+        Play(game);
+    }
+
     /// <summary>The walk has ended (its game's end, the host's menu): its town's guild saved, the main menu again.</summary>
     public void WalkEnded()
     {
         Walk?.Home?.SaveGuild();
-        _worldBefore = Walk?.World ?? _worldBefore;
+        if (Walk != _campaign) _worldBefore = Walk?.World ?? _worldBefore;
+        _campaign = null;
         Walk = null;
         ToFront();
     }
@@ -247,7 +279,7 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
 
     // the game's files with the look mods the settings tick (InstalledMod.IsLook: pictures only), which play over every game, a loaded one too; the load
     // settles the save's own mods over them (ModsAtLoad)
-    private IGameFiles Looking() => files.Playing([.. files.Shelf.Choose(Settings.Packs.Mods, [], []).Where(m => m.IsLook)]);
+    private IGameFiles Looking() => files.Playing(files.Shelf.Looks(Settings.Packs.Mods));
 
     // a seed from the clock for a game started from a save (never 0)
     private uint ClockSeed() => clock() is var tick and not 0 ? tick : 1;
@@ -255,7 +287,8 @@ public sealed class ProgramFlow(IGameFiles files, IPlayerFolder folder, Func<uin
     // the town between adventures over the roster file, over the game's files as its mods change them
     private TownGame OpenTown(IGameFiles game)
     {
-        var town = TownGame.Open(game, folder.ReadFile(RosterName), bytes => folder.WriteFile(RosterName, bytes), clock());
+        // RestoreHome supplies both the roster and its pouch table from the save.
+        var town = SessionRoster.For(folder).OpenTown(game, clock());
         town.ShopFiles = ShopFiles(town);
         town.Messages = ProgramMessages(town);
         town.JournalWords = JournalWords;

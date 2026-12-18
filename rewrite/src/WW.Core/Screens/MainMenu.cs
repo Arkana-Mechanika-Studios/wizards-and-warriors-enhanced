@@ -17,6 +17,9 @@ public enum FrontCommand
     Intro = 3,
     /// <summary>START THE GAME: the town's hub (gGameState 2), after a fade out.</summary>
     Start = 4,
+    /// <summary>MULTI-PLAYER CONNECT (5041): the multiplayer's setup wizard. The shipped menu has no such button (the text is not read); ours under START.</summary>
+    // new: OWN_UI placement of the original's text; the game state of the wizard was never reached
+    Multiplayer = 5,
 }
 
 /// <summary>What the front end shows: the picture set of its frames.</summary>
@@ -43,24 +46,43 @@ public sealed class MainMenu
 {
     // spokestr[n] is string 5000 + n: 147 START THE GAME, 43 PLAY INTRO, 44 CREDITS, 39 QUIT THE GAME
     private const int StartText = 5147, IntroText = 5043, CreditsText = 5044, QuitText = 5039;
+    /// <summary>5041 MULTI-PLAYER CONNECT: a text the shipped menu does not read; our fifth button.</summary>
+    public const int MultiplayerText = 5041;
     // BlinkLOButt_: the button down for 300 ms of timeGetTime
     private const int BlinkMs = 300;
     // MainBuild_: x = 320 - the button's width / 2; the buttons' rows, the first field (QUIT) at the bottom
     private const int CentreX = 320;
-    private static int[] Rows => [382, 352, 322, 292];
+    private static int[] Rows => [382, 352, 322, 292, 262];
     // HandleCreditScreen_: GetAsyncKeyState(VK_ESCAPE), (VK_RETURN), (VK_SPACE) as typed codes
     private const byte Escape = 27, Return = 13, Space = 32;
 
     private readonly string[] _labels;
+    // the buttons from the bottom row up, as their commands (a button's field is its command)
+    private readonly FrontCommand[] _commands;
     private readonly ScreenSize _button;
     private readonly SoundCues? _sounds;
     private FrontCommand _blinking;
     private int _blinkMs;
 
-    /// <summary>The menu over the string table, its buttons of <paramref name="button"/>'s size (<c>tpbutt00.bmp</c>: 206 x 24), its click on <paramref name="sounds"/>.</summary>
-    public MainMenu(StringTable strings, ScreenSize button, SoundCues? sounds)
+    /// <summary>
+    /// The menu over the string table, its buttons of <paramref name="button"/>'s size (<c>tpbutt00.bmp</c>: 206 x 24), its click on <paramref name="sounds"/>;
+    /// with <paramref name="multiplayer"/> a fifth button, MULTI-PLAYER CONNECT, under START THE GAME (the user, 2026-12-13): START goes up one row,
+    /// the other three stay where they are.
+    /// </summary>
+    public MainMenu(StringTable strings, ScreenSize button, SoundCues? sounds, bool multiplayer = false)
     {
-        _labels = [strings.Text(QuitText), strings.Text(CreditsText), strings.Text(IntroText), strings.Text(StartText)];
+        // new: OWN_UI the fifth button's place
+        _commands = multiplayer
+            ? [FrontCommand.Quit, FrontCommand.Credits, FrontCommand.Intro, FrontCommand.Multiplayer, FrontCommand.Start]
+            : [FrontCommand.Quit, FrontCommand.Credits, FrontCommand.Intro, FrontCommand.Start];
+        _labels = [.. _commands.Select(c => strings.Text(c switch
+        {
+            FrontCommand.Quit => QuitText,
+            FrontCommand.Credits => CreditsText,
+            FrontCommand.Intro => IntroText,
+            FrontCommand.Multiplayer => MultiplayerText,
+            _ => StartText,
+        }))];
         _button = button;
         _sounds = sounds;
     }
@@ -102,8 +124,8 @@ public sealed class MainMenu
                 return ScreenLayout.Empty;
             }
             var x = CentreX - (_button.Width / 2);
-            return new ScreenLayout([.. Rows.Select((y, i) => new ScreenElement(i + 1, i, ScreenArea.OfPicture(x, y, _button), ScreenElementKind.Button, _labels[i],
-                _blinking == (FrontCommand)(i + 1)))]);
+            return new ScreenLayout([.. Rows.Take(_labels.Length).Select((y, i) => new ScreenElement((int)_commands[i], i, ScreenArea.OfPicture(x, y, _button), ScreenElementKind.Button, _labels[i],
+                _blinking == _commands[i]))]);
         }
     }
 
@@ -133,7 +155,7 @@ public sealed class MainMenu
         if (Chosen == FrontCommand.None && pointer.Clicked && Layout.FieldAt(pointer.X, pointer.Y) is var field and > 0)
         {
             _sounds?.Play(InterfaceSounds.Click);
-            _blinking = (FrontCommand)field;
+            _blinking = _commands[field - 1];
             _blinkMs = BlinkMs;
         }
     }

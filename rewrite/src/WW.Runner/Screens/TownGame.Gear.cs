@@ -44,7 +44,8 @@ public sealed partial class TownGame
     {
         var (equipment, inventory) = _content.Items(Random);
         inventory.GameRules = Rules();
-        inventory.Pouches = Folder.Extras.Pouches;
+        inventory.Pouches = _sessionPouches ?? Folder.Extras.Pouches;
+        inventory.LimitManualStacks = MultiPlayer && !LegacySessionRules;
         return (equipment, inventory);
     }
 

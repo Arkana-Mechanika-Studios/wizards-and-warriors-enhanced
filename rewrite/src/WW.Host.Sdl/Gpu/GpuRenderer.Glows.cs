@@ -12,11 +12,13 @@ internal sealed unsafe partial class GpuRenderer
 
     // Each drawn model's glows (SceneAssets.GlowSprites): a square of its glow picture facing the screen at its moved place, as large as GlowSprite made it, depth-tested,
     // drawn with the translucent draws (far to near) and added to what is behind (world.hlsl's glow branch).
-    private void AddGlows(in SceneFrame scene)
+    private void AddGlows(in SceneFrame scene, StrategicRoom? room)
     {
         var view = ViewPoint.Of(scene.Camera);
         _glows.Clear();
-        _assets.GlowSprites(scene, _modelNames, _bspNames, view.Eye, view.Forward, _glows);
+        // A sconce on the landing can pull its glow into the shaft after the landing disappears.
+        _assets.GlowSprites(scene, _modelNames, _bspNames, view.Eye, view.Forward, _glows,
+            room is null ? null : room.Hides);
         foreach (var glow in _glows)
         {
             var placing = Rows(view.Right * glow.Width, view.Up * glow.Height, view.Forward);

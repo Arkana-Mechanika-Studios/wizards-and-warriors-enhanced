@@ -13,6 +13,31 @@ internal static class PlaythroughHost
     private const int MostTurns = 60_000;
     private const uint DefaultSeed = 0x00ABCDEF;               // the test's clock (PlaythroughTests.Seed)
 
+    // --encounters N: the encounters' frequency (0 few, 1 normal, 2 many) in place of the script's normal; --check-creatures: every scene of every walk is
+    // checked, each creature drawn once with its current kind's model (issue #4)
+    private static void Checked(PlaythroughRun run, Func<string, string?> option)
+    {
+        if (int.TryParse(option("--encounters"), out var encounters))
+        {
+            run.Encounters = encounters;
+        }
+        run.CreatureDrawProblems = Environment.GetCommandLineArgs().Contains("--check-creatures") ? [] : null;
+    }
+
+    // the creature checks' findings, when asked
+    private static void Report(PlaythroughRun run)
+    {
+        if (run.CreatureDrawProblems is not { } checks)
+        {
+            return;
+        }
+        Console.WriteLine($"creature draws checked: {run.CheckedWalks.Count} walk(s), {run.CheckedWalks.Sum(g => g.CreatureSlotsRemade)} slots made again, {checks.Count} problems");
+        foreach (var problem in checks.Take(200))
+        {
+            Console.WriteLine($"  {problem}");
+        }
+    }
+
     /// <summary>Plays the game through and prints what each step met.</summary>
     public static void Run(Func<string, string?> option)
     {
@@ -21,6 +46,7 @@ internal static class PlaythroughHost
         var seed = uint.TryParse(option("--seed"), out var s) ? s : DefaultSeed;
         var run = new PlaythroughRun(new WalkHost.GameFolderFiles(gamePath), seed);
         run.Script.Noted = Console.WriteLine;
+        Checked(run, option);
         // --trace-from N: each turn from N on, before and after its frame (where a hang stops)
         if (int.TryParse(option("--trace-from"), out var from))
         {
@@ -68,6 +94,7 @@ internal static class PlaythroughHost
         {
             Console.WriteLine($"playthrough: BROKE at '{run.Script.Step}' after {run.Turns} turns: {e}");
         }
+        Report(run);
         if (option("--saved") is { } folder && run.Script.Saved is { } saved)
         {
             File.WriteAllBytes(Path.Combine(folder, "playthrough-saved.sav"), saved);

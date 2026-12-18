@@ -37,7 +37,21 @@ internal sealed unsafe class TextFace
         UnitsPerEm = (int)MathF.Round(1 / StbTrueType.stbtt_ScaleForMappingEmToPixels(_info, 1));
         _features = OpenTypeSingles.Of(file, features);
         _smallCaps = smallCaps.Length > 0 ? OpenTypeSingles.Of(file, [.. features, smallCaps]) : _features;
+        // the small capitals' height against the capitals' (the feature's x against H), for the small letters the feature has no small capital of
+        var x = StbTrueType.stbtt_FindGlyphIndex(_info, 'x');
+        SmallCapitalHeight = _smallCaps.TryGetValue(x, out var xsc) && xsc != x && StbTrueType.stbtt_GetGlyphBox(_info, xsc, &x0, &y0, &x1, &y1) != 0 && CapUnits > 0
+            ? (float)y1 / CapUnits : DefaultSmallCapitalHeight;
     }
+
+    // a face without small capitals of its own: the small letters drawn as capitals this high (EB Garamond's are 0.73 of its capitals)
+    private const float DefaultSmallCapitalHeight = 0.75f;
+
+    /// <summary>
+    /// The small capitals' height as a factor of the capitals': a small letter the small capitals' feature lacks (EB Garamond has none for Cyrillic) is
+    /// drawn as its capital at this size, so a line of small capitals keeps its style in every script.
+    /// </summary>
+    // new: v14e (issue #1: a Cyrillic pack's shop strip showed plain small letters where the English shows small capitals)
+    public float SmallCapitalHeight { get; }
 
     /// <summary>The font file's name (a host with its own font machinery loads the same file).</summary>
     public string Name { get; }
@@ -55,13 +69,25 @@ internal sealed unsafe class TextFace
     public bool Has(char c) => StbTrueType.stbtt_FindGlyphIndex(_info, c) != 0;
 
     /// <summary>The glyphs of a text, one per character, after the features (and the small capitals' where <paramref name="smallCaps"/>).</summary>
-    public int[] Glyphs(string text, bool smallCaps)
+    public int[] Glyphs(string text, bool smallCaps) => Glyphs(text, smallCaps, out _);
+
+    /// <summary>
+    /// The glyphs of a text, one per character, after the features (and the small capitals' where <paramref name="smallCaps"/>); <paramref name="made"/>
+    /// marks each small letter the small capitals' feature lacks, given as its capital's glyph, to be drawn at <see cref="SmallCapitalHeight"/>.
+    /// </summary>
+    public int[] Glyphs(string text, bool smallCaps, out bool[] made)
     {
         var map = smallCaps ? _smallCaps : _features;
         var glyphs = new int[text.Length];
+        made = new bool[text.Length];
         for (var i = 0; i < text.Length; i++)
         {
             var g = StbTrueType.stbtt_FindGlyphIndex(_info, text[i]);
+            var capital = char.ToUpperInvariant(text[i]);
+            if (smallCaps && !_smallCaps.ContainsKey(g) && capital != text[i] && StbTrueType.stbtt_FindGlyphIndex(_info, capital) is var c and not 0)
+            {
+                (g, made[i]) = (c, true);         // a small capital made of the capital: no small capital of the feature's (Cyrillic)
+            }
             glyphs[i] = map.TryGetValue(g, out var swapped) ? swapped : g;
         }
         return glyphs;

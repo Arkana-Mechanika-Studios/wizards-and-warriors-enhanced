@@ -59,6 +59,11 @@ public sealed record WalkStart(StartingGame Game, WalkLevelData Level, IReadOnly
     /// <summary>The save this start was loaded from (the level's state is written over it when the party leaves for the town); null where none.</summary>
     public SaveGame? Save { get; init; }
 
+    /// <summary>
+    /// A member from its town's roster record, as a session's player brings it into this level in a party slot, and its body model's file; null where not read.
+    /// </summary>
+    public Func<byte[], int, (StartingMember Member, string Model)>? MemberFromTown { get; init; }
+
     /// <summary>The bytes of the save this start was loaded from (a save of the game is written over them); empty where the start was not read from bytes.</summary>
     public ReadOnlyMemory<byte> SaveBytes { get; init; }
 
@@ -256,7 +261,7 @@ public static partial class LevelLoader
             // the town's hub, where the game has its files (a cut-down test folder may not)
             Town = game.Texts is { } texts && files.Exists(Screens.TownContent.FirstFile) ? Screens.TownContent.Load(files, image, texts.Strings) : null,
             Save = save, Files = files, Restock = restock,
-            Reload = again => Load(again, files), FirstSegment = spoke => files.Exists(NewGameWorld.SegmentFile(spoke)) ? SegmentReader.Parse(files.Read(NewGameWorld.SegmentFile(spoke))) : null,
+            Reload = again => Load(again, files), MemberFromTown = (record, slot) => FromTown(record, slot, files, tables, itemKinds), FirstSegment = spoke => files.Exists(NewGameWorld.SegmentFile(spoke)) ? SegmentReader.Parse(files.Read(NewGameWorld.SegmentFile(spoke))) : null,
         }.WithBooks(save.Spoke, files, image, [.. areas.Select(a => a.Offset)]);
     }
 
@@ -288,15 +293,8 @@ public static partial class LevelLoader
         var members = new List<StartingMember>();
         foreach (var m in save.Members)
         {
-            // the body of the member's form (RestoreCurrentGame_'s MyPCModel_): its own model, or a polymorph's; a character body in robes its robe variant
-            var kind = (short)MemberForms.Model((short)m.Character.PolymorphForm, m.Character.Gender, m.Character.ModelKind);
-            var name = ModelName(tables.Models, kind, InRobes(m.Record, kinds));
+            members.Add(Member(m, files, tables, kinds, out var name));
             modelFiles[m.Slot] = name;
-            var model = files.Exists(name) ? ModelReader.Parse(files.Read(name)) : null;
-            var body = BodyModel.Load(model, m.Slot, kind, null);       // a member's own model slot (128 + slot), no template
-            members.Add(Member(m, model) with { Fight = FightData.Member(m), Animations = body.Animations, Attachments = body.Attachments, FrameMotion = body.FrameMotion, EyeParts = ModelEyes.Parts(model), EyesShutAtLoad = m.Character.PolymorphForm == 0,
-                ModelSets = model is null ? [] : Screens.MemberAnimation.Sets(model), SpellMemory = m.SpellMemory, VampireBoon = m.VampireBoon, SpecialOperation = m.SpecialOperation,
-                RestoreMan = m.Man is { } man ? c => LevelContents.ManFields(c, man) : null, Frame = m.Man?.ObjectFrame ?? 0 });
         }
         return members;
     }

@@ -34,6 +34,25 @@ public sealed class MenuTexts
 
     private static readonly Lazy<IReadOnlyDictionary<string, string>> LazyTable = new(Table);
 
+    /// <summary>
+    /// The translator's notes of the keys that have one, by key: where the text shows and what each argument is (the template's comment says them after the
+    /// box, rewrite/packaging/the project's design notes). Every text of ours added since 1.2.0 has one (a test keeps it so).
+    /// </summary>
+    public static IReadOnlyDictionary<string, string> NoteTable => LazyNotes.Value;
+
+    // the notes of the texts of ours that are not the multiplayer's (MultiplayerWords.Notes has those)
+    // new: v18a (every text new in 1.2.0 says where it shows)
+    private static readonly IReadOnlyDictionary<string, string> PlaceNotes = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["menus.notice.followCamera"] = "short warning at the top of the third-person view, F7 returns to first person",
+        ["menus.notice.strategicCamera"] = "short warning at the top of the strategic view, F7 returns to first person",
+        ["settings.row.subtitles.name"] = "the settings' Display page (the game's settings menu and the launcher), a row's name under the Language row",
+        ["settings.row.subtitles.help"] = "the settings' Display page, the help line under the rows while the Movie subtitles row is chosen (one line)",
+    };
+
+    private static readonly Lazy<IReadOnlyDictionary<string, string>> LazyNotes = new(() =>
+        new Dictionary<string, string>(MultiplayerWords.Notes().Concat(PlaceNotes), StringComparer.Ordinal));
+
     /// <summary>The keys the translation gives (none: English).</summary>
     public IReadOnlyCollection<string> Given => [.. _translated.Keys];
 
@@ -42,6 +61,12 @@ public sealed class MenuTexts
     /// no key reached leaves it out. Null: nobody asks.
     /// </summary>
     public Action<string>? Said { get; init; }
+
+    /// <summary>
+    /// Called with each English text of ours it gives where the translation has none (filled where <see cref="Of"/> fills it): the host draws it as it is,
+    /// never as the original behaves against the game's texts (v18a: a piece of an untranslated line of ours read as a game's pattern). Null: nobody asks.
+    /// </summary>
+    public Action<string>? Kept { get; init; }
 
     /// <summary>A key's text: the translation's, else the English; a key of neither is shown as itself (a test keeps every key used in the table).</summary>
     public string this[string key]
@@ -53,7 +78,12 @@ public sealed class MenuTexts
                 Said?.Invoke(text);
                 return text;
             }
-            return EnglishTable.TryGetValue(key, out var english) ? english : key;
+            if (EnglishTable.TryGetValue(key, out var english))
+            {
+                Kept?.Invoke(english);
+                return english;
+            }
+            return key;
         }
     }
 
@@ -71,6 +101,10 @@ public sealed class MenuTexts
         if (_translated.ContainsKey(key))
         {
             Said?.Invoke(text);
+        }
+        else if (EnglishTable.ContainsKey(key))
+        {
+            Kept?.Invoke(text);
         }
         return text;
     }
@@ -142,14 +176,14 @@ public sealed class MenuTexts
     /// These texts with <paramref name="over"/> laid over them (a language pack's words by our keys, <see cref="PackKey"/>): a key both give shows
     /// <paramref name="over"/>'s; a key neither gives keeps its English.
     /// </summary>
-    public MenuTexts Over(IReadOnlyDictionary<string, string> over, Action<string>? said = null)
+    public MenuTexts Over(IReadOnlyDictionary<string, string> over, Action<string>? said = null, Action<string>? kept = null)
     {
         var merged = new Dictionary<string, string>(_translated, StringComparer.Ordinal);
         foreach (var (key, text) in over.Where(p => EnglishTable.ContainsKey(p.Key)))
         {
             merged[key] = text;
         }
-        return new MenuTexts(merged) { Said = said ?? Said };
+        return new MenuTexts(merged) { Said = said ?? Said, Kept = kept ?? Kept };
     }
 
     /// <summary>
@@ -191,7 +225,7 @@ public sealed class MenuTexts
     {
         var table = new Dictionary<string, string>(Words, StringComparer.Ordinal);
         foreach (var (key, english) in SettingRows.Texts().Concat(OptionsScreen.Texts()).Concat(KeyNames.Texts()).Concat(LauncherTexts.Texts()).Concat(Mods.ModsAtLoad.Texts())
-            .Concat(Core.Items.PouchLines.Texts()).Concat(Screens.CreationHelp.Texts()).Concat(Screens.ItemBoxLines.Texts()))
+            .Concat(Core.Items.PouchLines.Texts()).Concat(Screens.CreationHelp.Texts()).Concat(Screens.ItemBoxLines.Texts()).Concat(MultiplayerWords.Texts()))
         {
             table.Add(key, english);
         }
@@ -216,6 +250,8 @@ public sealed class MenuTexts
         ["menus.paused.mainMenu"] = "Quit to the main menu",
         // the menus' notices (the host's)
         ["menus.notice.loading"] = "Loading...",
+        ["menus.notice.followCamera"] = "Third person | Experimental - expect bugs | F7 back",
+        ["menus.notice.strategicCamera"] = "Strategic | Experimental - expect bugs | F7 back",
         ["menus.notice.cannotStart"] = "Cannot start: {0}",
         ["menus.notice.noGameFolder"] = "No game folder: give one with --game DIR or in the settings file (paths.gameFolder)",
         ["menus.notice.optionsBookOpen"] = "The options book is open: its exit ball closes it first",

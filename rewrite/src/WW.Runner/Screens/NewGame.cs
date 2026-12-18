@@ -67,8 +67,49 @@ public sealed class NewGame
 
     /// <summary>The main menu's START THE GAME: a new game at the village's hub, as <see cref="Begin"/> otherwise.</summary>
     // orig: Deep6Main_ (deep6.c); gGameState 2: PlayDeep6_ runs Deep6Town_ in the town InitTown_ made at start (the village)
-    public static NewGame Start(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed) =>
-        new(TownGame.Open(files, roster, saveRoster, seed), atHub: true);
+    public static NewGame Start(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed) => StartIn(TownGame.Open(files, roster, saveRoster, seed));
+
+    /// <summary>Start in an open town at the hub or go straight to party creation.</summary>
+    public static NewGame StartIn(TownGame town, bool atHub = true) => new(town, atHub);
+
+    /// <summary>The mods of new games (their ids as the settings name them; one not installed is left out) on the shelf of <paramref name="files"/>.</summary>
+    // new: the settings' mods of a new game (ProgramFlow's and a session's new adventure's, v18d)
+    public static IReadOnlyList<Mods.InstalledMod> ModsOf(IGameFiles files, IReadOnlyList<string> ids) => files.Shelf.Choose(ids, [], []);
+
+    /// <summary>
+    /// The game plays the rules of new games as <paramref name="settings"/> say them when it begins (a later change is for the next), with the rule mods among
+    /// <paramref name="mods"/> (the look mods draw only).
+    /// </summary>
+    // new: ProgramFlow's new game and a session's new adventure (v18d)
+    public void PlaysNewGamesRules(Func<GameSettings> settings, IReadOnlyList<Mods.InstalledMod> mods) =>
+        Rules = () => settings().RulesForNewGames().WithMods([.. mods.Where(m => !m.IsLook).Select(m => m.Mod)]);
+
+    /// <summary>
+    /// A session's player that lost its host back in its own game (as <see cref="Start"/>): the hub of <paramref name="town"/> (the session's start town), and
+    /// every roster member that was out with the player (out on the adventure, or in its town's party, as the host last sent the roster back) in the party
+    /// again, its mana full and the level's afflictions cleared, as a party returning to town is.
+    /// </summary>
+    // orig: HostLost_ (network.c): ReturnToTown_ with state 18; ReturnParty_ writes nothing for that state and leaves the town's party empty
+    // DIVERGENCE (v17c): the original's player found an empty party and its members still out; ours finds them in its party (TownReturn.ToTown)
+    public static NewGame Back(IGameFiles files, byte[]? roster, Action<byte[]> saveRoster, uint seed, int town) =>
+        Back(TownGame.Open(files, roster, saveRoster, seed), town);
+
+    /// <summary>Return the session's party to a local town with its pouch contents already restored.</summary>
+    public static NewGame Back(TownGame home, int town)
+    {
+        // Keep party membership before the new game's inn resets it.
+        var were = home.Roster.Values.ToArray();
+        var game = StartIn(home);
+        game.Town.OpenHub(Math.Clamp(town, 0, 2));
+        foreach (var slot in RosterRules.Listed(game.Town.Roster).Where(s => were[s] != Inn.AtTheInn).Take(TownParty.Size))
+        {
+            var member = game.Town.Roster.Read(slot);
+            TownReturn.ToTown(member);
+            TownReturn.Record(game.Town.Roster, member, Inn.InTheParty);
+            game.Party.Add(member);
+        }
+        return game;
+    }
 
     /// <summary>The town: the roster, the party and its screens.</summary>
     public TownGame Town { get; }
@@ -94,7 +135,21 @@ public sealed class NewGame
     public bool Entered => World is not null;
 
     /// <summary>The walk of the world the party entered (<see cref="World"/>), made when it is first asked; null while the party is in the town.</summary>
-    public WalkGame? Walk => World is { } world ? _walk ??= new WalkGame(world.Start with { Game = world.Start.Game with { Difficulty = Difficulty(), GameRules = Rules() } }, world.Entry, Town) : null;
+    public WalkGame? Walk => World is { } world ? _walk ??= new WalkGame(Played(world.Start), world.Entry, Town) : null;
+
+    // a walk's start with the game's difficulty and rules
+    private WalkStart Played(WalkStart start) => start with { Game = start.Game with { Difficulty = Difficulty(), GameRules = Rules() } };
+
+    /// <summary>
+    /// A multiplayer session's world of a new adventure (v18d): the level the village's first gate leads to, made as a gate makes it (<see cref="WorldAt"/>)
+    /// with the game's difficulty and rules, and set aside: no party in it. The first player to leave its town by a gate makes the level it enters again from
+    /// the same working files (<c>WalkGame</c>'s entry of a set-aside world calls <see cref="NewGameWorld.Start"/> as this game's gate does).
+    /// </summary>
+    // new: the session plays the game's starting world, as single play's new game (the user, 2026-12-13); the original's controller played its own adventure
+    public WalkGame SessionWorld() => WalkGame.SetAside(Played(WorldAt(TownGates.Leads(Village, 0, 0).Spoke)), Town);
+
+    // the level a gate leads to, the clock, the world states and the NPCs' mind bits and status from the working files (Deep6Spoke_'s LoadWorldGameData_)
+    private WalkStart WorldAt(int spoke) => NewGameWorld.FromTown(Town, spoke, Town.Folder, GateSeed ?? Town.Random.Seed);
 
     /// <summary>
     /// The seed the level's load draws from as the party goes through the gate, where an earlier recording of the same steps gives the original's (the town's
@@ -128,12 +183,7 @@ public sealed class NewGame
         _lastInn = Town.Inn ?? _lastInn;
         if (Town.Gate is { } gate && World is null)
         {
-            // the level, the clock, the world states and the NPCs' mind bits and status from the working files (Deep6Spoke_'s LoadWorldGameData_)
-            var folder = Town.Folder;
-            World = (NewGameWorld.Start(Town.Files, Town.Party, Town.Roster, gate.Spoke, folder.WorldClock, GateSeed ?? Town.Random.Seed,
-                    folder.Segment(gate.Spoke) is { } left ? SegmentReader.Parse(left) : null, folder.WorldStates, folder.MindBits, folder.Portals,
-                    folder.NpcStatus),
-                TownGates.Place(gate.Spoke, gate.Entry, default));
+            World = (WorldAt(gate.Spoke), TownGates.Place(gate.Spoke, gate.Entry, default));
             Town.Leave();
         }
         return frame;

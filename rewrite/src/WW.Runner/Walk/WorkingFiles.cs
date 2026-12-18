@@ -34,6 +34,17 @@ public sealed class WorkingFiles
     /// <summary>No working files (a walk with no game folder and no save: a test's).</summary>
     public static WorkingFiles Empty => new(new GameArchive(), null);
 
+    /// <summary>The host's working files when a new multiplayer adventure was recorded.</summary>
+    public static WorkingFiles FromRecording(byte[] archive, byte[]? adventure) =>
+        new(GameArchive.Parse(archive), adventure) { UseInstalledSegments = false };
+
+    // A town checkpoint has no active level. Its next gate reads the saved segments and extra rules data.
+    internal static WorkingFiles FromCheckpoint(GameArchive files, GameExtras extras, bool installedSegments) =>
+        new(files, null) { Extras = extras, UseInstalledSegments = installedSegments };
+
+    // A missing segment in a recording means the host built that level from its lists.
+    internal bool UseInstalledSegments { get; private init; } = true;
+
     /// <summary>The folder's files: world data, segments, journals, automap, shops, the roster as last restored (the town keeps its own); the party's flags in its header.</summary>
     public GameArchive Files { get; private set; }
 
@@ -176,6 +187,8 @@ public sealed class WorkingFiles
 
     /// <summary>A level's segment as the folder has it, or null (the level is entered from its starting segment).</summary>
     public byte[]? Segment(int spoke) => Files.File(GameArchive.SegmentFile(spoke));
+
+    internal LevelSegment? ReadSegment(int spoke) => Segment(spoke) is { } bytes ? SegmentReader.Parse(bytes) : null;
 
     /// <summary>The world data (<c>D6WORLD.DAT</c>); a new world's (<c>LoadWorldGameData_</c> without the file, which then writes it) where the folder has none.</summary>
     // orig: LoadWorldGameData_ (segwrite.c)

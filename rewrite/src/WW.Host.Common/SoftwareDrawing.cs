@@ -7,7 +7,7 @@ using WW.Runner.Walk;
 
 namespace WW.Host.Common;
 
-/// <summary>The walk drawn by the software renderer (the viewer's <see cref="SceneRenderer"/>), shown in the window or kept for a PNG. It draws the scene's own camera only.</summary>
+/// <summary>The walk drawn by the software renderer (the viewer's <see cref="SceneRenderer"/>), shown in the window or kept for a PNG. It supports first and third person.</summary>
 /// <param name="window">The window shown in, or null for pictures.</param>
 /// <param name="renderer">The software renderer.</param>
 /// <param name="picture">Its picture.</param>
@@ -18,17 +18,58 @@ internal sealed class SoftwareDrawing(IHostWindow? window, SceneRenderer rendere
     public string Name => "software renderer";
 
     /// <inheritdoc />
+    public CameraSpace CameraSpace => renderer.CameraSpace;
+
+    // Software stretches the internal picture to the window, including across aspect ratios.
+    public System.Numerics.Vector3? GroundAt(ViewPoint view, (int X, int Y) pixel, (int Width, int Height) size) =>
+        CameraSpace.Ground(Scene, view, PicturePixel(pixel), (picture.Width, picture.Height));
+
+    /// <inheritdoc />
     public (int Width, int Height, byte[] Rgba) Picture => (picture.Width, picture.Height, picture.Rgba);
 
     /// <inheritdoc />
     public string Counts => string.Empty;
 
+    // SDL stretches the software picture to the window. Picks and the painted pointer use picture pixels.
+    private (float X, float Y) PicturePoint(int x, int y, (int Width, int Height) size) =>
+        (x * picture.Width / (float)Math.Max(1, size.Width), y * picture.Height / (float)Math.Max(1, size.Height));
+
+    private (int X, int Y) PicturePixel((int X, int Y) cursor)
+    {
+        if (window is null)
+        {
+            return cursor;
+        }
+        var (x, y) = PicturePoint(cursor.X, cursor.Y, window.Pixels);
+        return ((int)MathF.Floor(x), (int)MathF.Floor(y));
+    }
+
+    /// <inheritdoc />
+    public int PickAt((int X, int Y) cursor)
+    {
+        var (x, y) = PicturePixel(cursor);
+        return picture.PickAt(x, y);
+    }
+
     /// <inheritdoc />
     public int World(in SceneFrame scene, WalkOverlay overlay, in ViewPoint view, string label, (int X, int Y)? cursor, bool pickInView = false)
     {
-        renderer.Render(scene, picture);
+        if (view.Subject is { } subject)
+        {
+            var eye = view.Eye;
+            // The software projection uses horizontal zoom. Match the GPU's wider field of view on wide screens.
+            var across = view.HalfTangents(picture.Width / (float)picture.Height).Across;
+            var camera = new SceneCamera(new SceneVec3(eye.X, eye.Y, eye.Z), view.Axes, 2f / across);
+            renderer.Render(scene with { Camera = camera }, picture, subject);
+        }
+        else
+        {
+            renderer.Render(scene, picture);
+        }
+        cursor = cursor is { } pixel ? PicturePixel(pixel) : null;
         var pick = cursor is { } c ? picture.PickAt(c.X, c.Y) : ScenePick.None;
         var canvas = new FramebufferCanvas(picture);
+        WalkDestination.Draw(canvas, view);
         if (Skin is { } skin)
         {
             skin.World(overlay, canvas, 1, cursor is { } at ? (at.X, at.Y) : null);
@@ -37,6 +78,7 @@ internal sealed class SoftwareDrawing(IHostWindow? window, SceneRenderer rendere
         {
             OverlayPainter.Paint(overlay, canvas);
         }
+        CameraCaption.Draw(canvas, view.Subject, label, Skin);
         Over?.Invoke(canvas);
         window?.Show(picture);
         return pick;
@@ -45,9 +87,16 @@ internal sealed class SoftwareDrawing(IHostWindow? window, SceneRenderer rendere
     /// <inheritdoc />
     public void Screen(in ScreenFrame screen, (int X, int Y)? cursor = null)
     {
+        cursor = cursor is { } pixel ? PicturePixel(pixel) : null;
         var canvas = new FramebufferCanvas(picture);
         if (Skin is { } skin)
         {
+            // a request over the world: the world's view drawn first, the request's canvas left clear over it (v19c)
+            skin.WorldUnder = Scene.ObjectCount > 0;
+            if (screen.Kind == ScreenKind.Request && skin.WorldUnder)
+            {
+                renderer.Render(Scene, picture);
+            }
             skin.Screen(screen, canvas, 1, cursor is { } at ? (at.X, at.Y) : null, Members, Values);
         }
         else
@@ -59,10 +108,10 @@ internal sealed class SoftwareDrawing(IHostWindow? window, SceneRenderer rendere
     }
 
     /// <inheritdoc />
-    public void Movie(TextureImage frame)
+    public void Movie(TextureImage frame, MovieCaption? caption = null)
     {
         var canvas = new FramebufferCanvas(picture);
-        MoviePainter.Paint(canvas, 1, frame, Skin?.Scaling ?? UiScaling.Sharp);
+        MoviePainter.Paint(canvas, 1, frame, Skin?.Scaling ?? UiScaling.Sharp, caption);
         Over?.Invoke(canvas);
         window?.Show(picture);
     }
@@ -86,7 +135,7 @@ internal sealed class SoftwareDrawing(IHostWindow? window, SceneRenderer rendere
     public (int X, int Y) ToScreen(int x, int y, (int Width, int Height) window)
     {
         // the window shows the picture stretched: a window pixel is first a picture pixel
-        var (px, py) = (x * picture.Width / (float)Math.Max(1, window.Width), y * picture.Height / (float)Math.Max(1, window.Height));
+        var (px, py) = PicturePoint(x, y, window);
         return Skin is { Placement: not null } skin ? skin.ToScreen(new FramebufferCanvas(picture), px, py)
             : ((int)(px * UiPlacement.ScreenWidth / picture.Width), (int)(py * UiPlacement.ScreenHeight / picture.Height));
     }

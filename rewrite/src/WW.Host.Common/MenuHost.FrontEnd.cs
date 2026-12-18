@@ -1,5 +1,6 @@
 using WW.Host.Common.Ui;
 using WW.HostApi;
+using WW.Runner.Flow;
 using WW.Runner.Menus;
 
 namespace WW.Host.Common;
@@ -156,6 +157,9 @@ internal sealed partial class MenuHost
             case FrontChoice.Intro:
                 PlayIntro();
                 break;
+            case FrontChoice.Multiplayer:
+                OpenMultiplayer();
+                break;
             case FrontChoice.Quit:
                 Enter(Mode.Done);
                 break;
@@ -210,5 +214,15 @@ internal sealed partial class MenuHost
             parsed[uint.Parse(at, System.Globalization.CultureInfo.InvariantCulture)] = keys;
         }
         return parsed;
+    }
+
+    // the main menu as things stand: a save to continue, a starting save, a game folder
+    private ListMenu MainList()
+    {
+        var hasGame = Directory.Exists(_settings.Paths.GameFolder);
+        var menu = ListMenu.Main(canContinue: hasGame && _flow.Folder.Newest() is not null,
+            canStartNew: hasGame, canLoad: hasGame, _texts, multiplayer: hasGame && _multiplayerMenu ? MultiplayerWords().Game(Core.Screens.MainMenu.MultiplayerText) : null);
+        menu.Notice = hasGame ? "" : _texts["menus.notice.noGameFolder"];
+        return menu;
     }
 }

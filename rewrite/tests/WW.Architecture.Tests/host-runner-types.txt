@@ -1,6 +1,7 @@
 # The Runner types each host uses (HostBoundaryTests): a list that may only shrink. A new line needs a stated reason.
 # The plan: the presentation data into WW.HostApi records, the skin model into a host-neutral assembly; each removed line stays removed.
 WW.Host.Headless WW.Runner.Assets.IGameFiles
+WW.Host.Headless WW.Runner.Flow.SessionRoster  # --mp-join shares the local roster and pouch writer with windowed play
 WW.Host.Headless WW.Runner.FrameHasher
 WW.Host.Headless WW.Runner.GameMain
 WW.Host.Headless WW.Runner.GameRunner
@@ -31,6 +32,8 @@ WW.Host.Headless WW.Runner.Walk.WalkGame
 WW.Host.Headless WW.Runner.Walk.WalkOverlay
 WW.Host.Headless WW.Runner.Walk.WalkScene
 WW.Host.Headless WW.Runner.Walk.WalkScript
+WW.Host.Headless WW.Runner.Screens.TownGame  # a session's player's town (MultiplayerHost, R4)
+WW.Host.Headless WW.Runner.Walk.WalkStart  # a session's host's save with its bytes (MultiplayerHost, R4)
 WW.Host.Sdl WW.Runner.Assets.BspMesh
 WW.Host.Sdl WW.Runner.Assets.HorizonGround
 WW.Host.Sdl WW.Runner.Assets.IGameFiles
@@ -94,6 +97,7 @@ WW.Host.Common WW.Runner.Assets.GameTexts
 WW.Host.Common WW.Runner.Assets.GameFontFace
 WW.Host.Common WW.Runner.Assets.PixelGlyph
 WW.Host.Common WW.Runner.Flow.IPlayerFolder
+WW.Host.Common WW.Runner.Flow.SessionRoster  # the same player checkpoint must survive a change between single play and a session
 WW.Host.Common WW.Runner.Menus.CameraSettings
 WW.Host.Common WW.Runner.Menus.DisplaySettings
 WW.Host.Common WW.Runner.Menus.FrontScreen
@@ -126,6 +130,7 @@ WW.Host.Common WW.Runner.Screens.ScreenModel
 WW.Host.Common WW.Runner.Screens.ScreenModels
 WW.Host.Common WW.Runner.Screens.ScreenValues
 WW.Host.Common WW.Runner.Screens.TownGame
+WW.Host.Common WW.Runner.Screens.TownPanels  # a town screen's party as panels (moved from Host.Common, v18i)
 WW.Host.Common WW.Runner.Walk.ISaveFolder
 WW.Host.Common WW.Runner.Walk.LevelLoader
 WW.Host.Common WW.Runner.Walk.MemberPanel
@@ -153,3 +158,21 @@ WW.Host.Common WW.Runner.Screens.TownScreen
 WW.Host.Common WW.Runner.Screens.WideHubPlaces
 WW.Host.Common WW.Runner.Walk.ScriptedClick
 WW.Host.Common WW.Runner.Walk.WalkScript
+# the multiplayer's menus: their words and the room's options the host's walk starts with
+WW.Host.Common WW.Runner.Menus.MultiplayerWords
+WW.Host.Common WW.Runner.Menus.RoomOptions
+# the screen tour's multiplayer stops (v18a: the screens drawn and measured in a language pack, no network): the wizard, the room, the notices
+WW.Host.Common WW.Runner.Menus.GameRoom
+WW.Host.Common WW.Runner.Menus.RoomPlayer
+WW.Host.Common WW.Runner.Menus.RoomState
+WW.Host.Common WW.Runner.Menus.SessionLine
+WW.Host.Common WW.Runner.Menus.SessionNotice
+WW.Host.Common WW.Runner.Menus.SessionWizard
+# the subtitle timing template's reading of a movie's sound (v18a: SubtitleTemplate, the cue times from the player's own movie)
+WW.Host.Common WW.Runner.Movies.MovieLoudness
+# v18d: the host's saves for its choice of adventure (newest first, as the load screen shows them) and the main menu's newest save as an extension
+WW.Host.Common WW.Runner.Flow.PlayerFolders
+WW.Host.Common WW.Runner.Menus.HostSave
+# v19b (R6): the host's player list and kick (its rows and question, as the other menus' models) and where a seat's player is
+WW.Host.Common WW.Runner.Menus.PlayerList
+WW.Host.Common WW.Runner.Menus.SessionPlayer

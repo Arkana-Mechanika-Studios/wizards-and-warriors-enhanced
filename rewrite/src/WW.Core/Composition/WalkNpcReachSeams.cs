@@ -16,8 +16,11 @@ public sealed class WalkNpcReachSeams(CreatureTable table, Func<WalkNpcTalk> tal
     private const int MostActs = 16;
 
     /// <inheritdoc/>
-    /// <remarks>Single play: every member is the local player's (0).</remarks>
-    public int PlayerIndex(int member) => 0;
+    /// <remarks>Single play: every member is the local player's (0); a session: the place of the member's player (<see cref="SessionPlayers"/>).</remarks>
+    public int PlayerIndex(int member) => Players?.IndexOfMember(member) ?? 0;
+
+    /// <summary>A multiplayer session's players, set when the session starts; null in single play.</summary>
+    public SessionPlayers? Players { get; set; }
 
     /// <inheritdoc/>
     // orig: NPCGreet_ (npc.c) seam; STAND-IN(NPCGreet_): this greeting delegates to the walk's NPC conversation.

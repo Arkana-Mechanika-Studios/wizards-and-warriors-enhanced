@@ -14,14 +14,18 @@ internal sealed unsafe partial class GpuRenderer
 
     // The far objects (the game never drew these: they pick nothing and hide nothing from the pick), then the sprites.
     // new: the last of the frame's draws
-    private void AddFarObjectsAndSprites(in SceneFrame scene)
+    private void AddFarObjectsAndSprites(in SceneFrame scene, StrategicFocus? focus)
     {
         foreach (ref readonly var o in scene.FarObjectSpan)
         {
-            AddObject(o, pickable: false, show: false);
+            if (focus.HasValue && (o.Kind is SceneObjectKind.Creature or SceneObjectKind.Item || !o.Parent.IsNone))
+            {
+                continue;
+            }
+            AddObject(o, pickId: null, show: false);
         }
         AddSprites(scene);
-        AddGlows(scene);
+        AddGlows(scene, focus?.Room);
     }
 
     // The spell effects' sprites of the frame: each a camera-facing square (or a strip, or a turned square, drawn flat by the placing) of its picture at its place, lit

@@ -2,7 +2,7 @@ using WW.Fonts;
 
 namespace WW.Host.Common.Ui;
 
-// The inspect overlay's box and the glitch marker's marks, drawn in the interface's own font over the finished picture.
+// Notices, inspection and glitch marks drawn over the finished picture in the interface's own font.
 // new: no original counterpart
 internal sealed partial class SkinPainter
 {
@@ -60,6 +60,20 @@ internal sealed partial class SkinPainter
         {
             _writer.Line(canvas, place, font, lines[i], x + BoxPad, y + BoxPad + (i * step), BoxInk);
         }
+    }
+
+    /// <summary>Keep the camera warning between the two party columns, including at the original 640 by 480.</summary>
+    public void CameraNotice(ICanvas canvas, string text)
+    {
+        if (Placement is not { } place) return;
+        var font = Pictures.Font(InspectFont);
+        var room = ScreenWidth - 2 * (WorldColumnRight + 2 * BoxPad);
+        var width = Math.Min(room, TextWidth(text));
+        var left = (ScreenWidth - width) / 2;
+        var height = (font?.Height ?? PixelFont.Height) + 2 * BoxPad;
+        var (x0, y0, x1, y1) = place.ToCanvas(left - BoxPad, 0, left + width + BoxPad, height);
+        canvas.Shade((int)x0, (int)y0, (int)(x1 - x0), (int)(y1 - y0), BoxBack);
+        _writer.Line(canvas, place, font, text, left, BoxPad, BoxInk, room);
     }
 
     /// <summary>A text's width in the box's font (the dialog font), in the 640 x 480 screen's pixels.</summary>

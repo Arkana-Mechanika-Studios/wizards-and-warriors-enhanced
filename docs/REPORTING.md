@@ -1,7 +1,8 @@
 # Reporting a problem
 
-The program can pack what a bug report needs into one zip file. **Nothing leaves your computer until you attach that zip to a GitHub
-issue yourself**: the program uploads nothing, sends nothing, and has no account, address or key for it.
+Deep7 creates a local ZIP when you request a report. **Nothing is uploaded automatically.**
+GitHub issues are public. Review the report before sharing it. It may contain a screenshot, typed text,
+a saved game, logs and settings. Keep multiplayer recordings private.
 
 ## How to report
 
@@ -12,7 +13,25 @@ issue yourself**: the program uploads nothing, sends nothing, and has no account
    After a crash the launcher opens by itself, says what happened, and has the same link.
 2. The program shows the folder with the zip (`reports\ww-report-<date>-<time>.zip`, beside the program; the newest 10 are kept).
 3. Open <https://github.com/Arkana-Mechanika-Studios/wizards-and-warriors-enhanced/issues/new>, say what you did, what you expected and
-   what happened, and **drag the zip into the form**. Please do not attach files of the game.
+   what happened. Include the version and steps that reproduce the problem. Attach only files you have
+   reviewed and are comfortable making public. Never attach game data, passwords or connection tokens.
+
+## A problem in multiplayer
+
+1. Tell us the version, how many people played, which PC hosted and whether you used separate
+   PCs. Include the session type, what happened on each screen and the steps that led to it.
+2. Keep the host's report and one from each affected guest. After a crash, use the launcher to
+   capture the previous run. Check screenshots and logs for personal information before sharing.
+3. **Shared campaign.** There is no session recording. Give the last confirmed checkpoint
+   number, where each player was and whether anyone disconnected or stayed at an inn.
+   Include any save or recovery message, with private details removed.
+4. **Ordinary session.** The host can keep the matching `session-<date>-<time>.wwmp`
+   in the `sessions` folder under their saves. It can contain everyone's characters, town
+   data and typed messages. [About recordings](MULTIPLAYER.md#the-session-recording)
+
+**Never post a session recording, campaign folder, player key, recovery code, connection
+token or password.** If the developers need an ordinary recording, agree on a private
+way to share it with everyone's consent.
 
 ## Marking a glitch
 
@@ -84,7 +103,8 @@ Beside the settings file (`settings.json`, beside the program):
 * `logs\ww-<date>-<time>.log`: one per run, the newest 5 are kept;
 * `reports\`: the zips, the newest 10 are kept;
 * `reports\marks-pending\`: the glitch marks not yet in a report (one folder each);
-* `logs\session\`: the recording of the last crash.
+* `logs\session\`: the recording of the last crash;
+* `saves\sessions\`: the host's recordings of ordinary multiplayer sessions.
 
 You can read any of them, and delete them whenever you like.
 
@@ -105,6 +125,9 @@ there, refused, or of another version or content is said plainly and refuses the
 changes only what is drawn: the replay says so and plays without it. A recording made before 1.1.1 names no pack: `--mods ID,...` names its
 mods. A scripted run reads the mods of `--packs DIR` too (a test's modded session).
 `--report-at N` makes a scripted run pack a report after N frames of a walk.
+
+A host's session recording plays again with `WW.Host.Headless --mp-replay <session-....wwmp> --game <game folder copy>`: it prints whether
+every player's frame held, or the first frame and player that differed.
 
 To a glitch mark: `WW.Host.Headless --replay-report <report zip> --game <game folder copy> --mark N` plays the recording to the frame of mark N,
 checks that the game there is the marked one (the same hash) and prints the note, the camera and what the mark found under each point.

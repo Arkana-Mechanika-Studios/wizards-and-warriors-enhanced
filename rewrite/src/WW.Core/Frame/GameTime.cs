@@ -77,6 +77,19 @@ public sealed class GameTime(CreatureTable table, PartyMotion motion, CreatureDe
         PhaseMultiplier = SinglePlayMultiplier;
     }
 
+    /// <summary>
+    /// A level's start in a multiplayer session: real time, the clock at 100 and the multiplier 10,000, the running clocks rescaled (a session starts in the
+    /// middle of a level: the creatures' clocks go on at the new speed).
+    /// </summary>
+    // orig: InitSpoke_ (d6spoke.c); its multiplayer branch: UserPhaseMult 10,000 and UserPhaseClock 100
+    public void StartMultiPlayer()
+    {
+        var old = PhaseMultiplier;
+        PhaseClock = RealTimeClock;
+        PhaseMultiplier = (float)((double)RealTimeClock * RealTimeClock);
+        RescaleClocks(old);
+    }
+
     /// <summary>The creatures' running action clocks rescaled from the speed that was to the one now (<see cref="PhaseMultiplier"/> is already the new one).</summary>
     /// <param name="oldMultiplier">The multiplier before the change.</param>
     // orig: ModifyPhaseClock_ (monster.c); each clock is divided by the old scale and multiplied by the new one, each result kept as a 32-bit word

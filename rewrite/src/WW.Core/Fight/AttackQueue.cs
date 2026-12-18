@@ -446,73 +446,38 @@ public sealed class AttackQueue(CreatureTable table, ObjectWorld world)
     // as the original behaves; C: the dying sequences are asked again for each sound of the creature, the death's with the entry's creature, the fall's with mon
     public void RemoveCreature(int mon, bool all, IFightWorldSeams seams)
     {
-        var n = KeyEventCount;
-        for (var i = 0; i < n;)
+        KeyEventCount = RemoveWhere(KeyEvents, KeyEventCount, e => e.Creature == mon);
+        DeedCount = RemoveWhere(Deeds, DeedCount, d => d.Creature == mon && (all || d.Kind is DeedBlow or DeedSteal or DeedSmash));
+        EffectCount = RemoveWhere(Effects, EffectCount, e => e.Creature == mon);
+        MissileCount = RemoveWhere(Missiles, MissileCount, m => m.Creature == mon);
+        SoundCount = RemoveWhere(Sounds, SoundCount, s => s.Creature == mon && (all ||
+            (seams.Animations.DeathAnimation(mon, AnimationSequences.Death) != s.Sequence &&
+             seams.Animations.DeadDownAnimation(mon, AnimationSequences.DeadDown) != s.Sequence)));
+    }
+
+    // A player leaving also invalidates other actors' pending attacks on that slot. Scene objects have a separate numbering.
+    internal void ForgetMember(int member, IFightWorldSeams seams)
+    {
+        RemoveCreature(member, true, seams);
+        DeedCount = RemoveWhere(Deeds, DeedCount, d => d.Target == member && d.Kind is DeedSpell or DeedBlow or DeedSteal);
+        EffectCount = RemoveWhere(Effects, EffectCount, e => e.Target == member && (e.Flags & EffectAtSceneObject) == 0);
+        MissileCount = RemoveWhere(Missiles, MissileCount, m => m.Target == member);
+    }
+
+    private static int RemoveWhere<T>(T[] entries, int count, Predicate<T> matches)
+    {
+        for (var i = 0; i < count;)
         {
-            if (KeyEvents[i].Creature == mon)
+            if (matches(entries[i]))
             {
-                Remove(KeyEvents, ref n, i);
+                Remove(entries, ref count, i);
             }
             else
             {
                 i++;
             }
         }
-        KeyEventCount = n;
-        n = DeedCount;
-        for (var i = 0; i < n;)
-        {
-            var d = Deeds[i];
-            if (d.Creature == mon && (all || d.Kind is DeedBlow or DeedSteal or DeedSmash))
-            {
-                Remove(Deeds, ref n, i);
-            }
-            else
-            {
-                i++;
-            }
-        }
-        DeedCount = n;
-        n = EffectCount;
-        for (var i = 0; i < n;)
-        {
-            if (Effects[i].Creature == mon)
-            {
-                Remove(Effects, ref n, i);
-            }
-            else
-            {
-                i++;
-            }
-        }
-        EffectCount = n;
-        n = MissileCount;
-        for (var i = 0; i < n;)
-        {
-            if (Missiles[i].Creature == mon)
-            {
-                Remove(Missiles, ref n, i);
-            }
-            else
-            {
-                i++;
-            }
-        }
-        MissileCount = n;
-        n = SoundCount;
-        for (var i = 0; i < n;)
-        {
-            var s = Sounds[i];
-            if (s.Creature != mon || (!all && (seams.Animations.DeathAnimation(s.Creature, AnimationSequences.Death) == s.Sequence || seams.Animations.DeadDownAnimation(mon, AnimationSequences.DeadDown) == s.Sequence)))
-            {
-                i++;
-            }
-            else
-            {
-                Remove(Sounds, ref n, i);
-            }
-        }
-        SoundCount = n;
+        return count;
     }
 
     /// <summary>

@@ -103,9 +103,43 @@ public sealed partial class WalkWorld
     {
         if (World.CreatureObjects.TryGetValue(member, out var body))
         {
+            if (InSession)
+                body.Position = _roster[member].Position;
             World.Grid.Add(body, _roster[member].Position);
             body.SetCollisionBase(_roster[member].Position);
         }
+    }
+
+    /// <summary>Bring separated players into the room the rest of the party entered.</summary>
+    public void RegroupAtArrival(IReadOnlyList<int> separated)
+    {
+        if (separated.Count == 0)
+            return;
+
+        // A transfer preserves offsets inside a shared room. Someone still outdoors has no such offset.
+        var arrived = World.Party.FirstOrDefault(m => !separated.Contains(m), -1);
+        foreach (var member in separated)
+        {
+            var entry = arrived < 0 ? Screens.TownGates.Place(Spoke, 0, default) : Beside(arrived);
+            // Start at the anchor so even a packed doorway leaves the character on this map.
+            var c = _roster[member];
+            c.Position = new Vec3(entry.X, entry.Y, entry.Z);
+            File(member);
+            PlaceAtEntry(member, entry, arrived);
+            var body = World.CreatureObjects[member];
+            body.Position = c.Position;
+            body.FallTime = 0;
+            c.FallStart = 0;
+            if (arrived < 0)
+                arrived = member;
+        }
+    }
+
+    private Screens.EntryPlace Beside(int member)
+    {
+        var c = _roster[member];
+        var p = c.Position;
+        return new Screens.EntryPlace((int)p.X, (int)p.Y, (int)p.Z, (int)c.Angle);
     }
 
     /// <summary>The member is dressed again as it arrives: its eyes shut (the blink's draws follow from them); the rest of the costume is the models'.</summary>

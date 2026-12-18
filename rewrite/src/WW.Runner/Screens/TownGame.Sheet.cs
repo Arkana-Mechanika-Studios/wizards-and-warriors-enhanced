@@ -5,6 +5,22 @@ namespace WW.Runner.Screens;
 // new: TownGame's hub sheet: its journal's set-up and Call of Home's return trip (Fixed, 76), apart from TownGame.cs
 public sealed partial class TownGame
 {
+    // new: a player can leave before the sheet or shop closes. Checkpoint completed transactions
+    // without advancing the screen or confirming the next purchase on the player's behalf.
+    internal void CheckpointInventory()
+    {
+        if (LegacySessionRules)
+        {
+            return;
+        }
+        var inventory = Sheet?.Sheet.Current as InventoryBook;
+        if (inventory is not null || Building is not null)
+        {
+            inventory?.ReturnHeldItem();
+            TownReturn.SaveLocalParty(Roster, Party);
+        }
+    }
+
     // the journal's set-up over the working files; Fixed (8.9): the experience page's pages by the member's classes
     private JournalSetup JournalSetupOf() => JournalSource.Setup(Files, () => Folder, Strings, slot => Party.Records[slot]?.RosterSlot ?? -1) with
     {

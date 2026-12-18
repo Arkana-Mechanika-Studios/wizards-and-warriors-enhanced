@@ -35,7 +35,7 @@ public sealed class PartyWipe
     // orig: CheckPartyWipe_ (d6spoke.c); a member of this player below 1 ends the check; the time runs down while it is above the frame's
     public bool Check(IEnumerable<(int Player, short LifeState)> members, int localPlayer, int frameMs)
     {
-        if (Over || members.Any(m => m.Player == localPlayer && m.LifeState < Alive))
+        if (Over || HasSurvivor(members, localPlayer))
         {
             return false;
         }
@@ -47,4 +47,19 @@ public sealed class PartyWipe
         Over = true;
         return true;
     }
+
+    // Another player can still revive this player's character while the warning is on screen.
+    internal bool TryRecover(IEnumerable<(int Player, short LifeState)> members, int localPlayer)
+    {
+        if (!HasSurvivor(members, localPlayer))
+        {
+            return false;
+        }
+        GraveTime = StartMs;
+        Over = false;
+        return true;
+    }
+
+    private static bool HasSurvivor(IEnumerable<(int Player, short LifeState)> members, int localPlayer) =>
+        members.Any(m => m.Player == localPlayer && m.LifeState < Alive);
 }

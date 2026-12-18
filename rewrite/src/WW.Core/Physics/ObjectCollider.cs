@@ -23,6 +23,10 @@ public sealed class ObjectCollider(ObjectGrid grid, Func<TerrainTiles?> terrain)
     private const double PushOutside = 0.5;
     private const float Unbounded = 999999f;
 
+    /// <summary>Horizontal separation of two touching object boxes along either world axis.</summary>
+    public static float Separation(WorldObject mover, WorldObject obstacle) =>
+        (float)((mover.ModelRadius + obstacle.ModelRadius) * BoxShare);
+
     private readonly ObjectHull _hull = new();
 
     /// <summary><c>g_ohit_top</c>: the last object hit was hit on its top face.</summary>

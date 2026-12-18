@@ -139,7 +139,8 @@ public sealed class EventChecks(EventWorld w, EventMachine machine, EventQueueRu
             case BoundAreaWatch.Players:
                 for (var i = 0; i < 6; i++)
                 {
-                    if (w.PlayerIds[i] <= 0)
+                    // new: a session's player in its own town has no member in the world (its steered -1, WalkWorld.Leave): nobody to test
+                    if (w.PlayerIds[i] <= 0 || w.PlayerSteered[i] < 0)
                     {
                         continue;
                     }
@@ -191,7 +192,9 @@ public sealed class EventChecks(EventWorld w, EventMachine machine, EventQueueRu
         for (var k = 0; k < w.InsideBoundCount; k++)
         {
             var who = w.InsideBound[k];
-            if (ActiveForPlayer(w, who, trig.Armed, trig.OneShot) == 0)
+            // A previous player in this same pass may already have used up the area.
+            if (ActiveForPlayer(w, who, trig.Armed, trig.OneShot) == 0 ||
+                (w.MultiPlayer && ActiveForPlayer(w, who, b.Armed, b.OneShot) == 0))
             {
                 continue;
             }

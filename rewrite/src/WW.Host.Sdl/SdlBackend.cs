@@ -18,6 +18,9 @@ internal sealed unsafe class SdlBackend : IHostBackend
 {
     private GpuDevice? _gpu;
 
+    /// <summary>Gives the input script of a window opened (<c>--input-script FILE</c>: the run's first window takes it, later ones get null); null: none.</summary>
+    public Func<WW.Host.Common.WindowScript?>? Scripts { get; init; }
+
     /// <inheritdoc />
     public IHostWindow OpenWindow(string title, DisplaySettings display, bool forGpu)
     {
@@ -25,7 +28,7 @@ internal sealed unsafe class SdlBackend : IHostBackend
         {
             SDL3.SDL_SetHint(SDL3.SDL_HINT_GPU_DRIVER, display.GpuDriver);
         }
-        return new SdlWindow(title, display.Width, display.Height, forGpu, display.Fullscreen);
+        return new SdlWindow(title, display.Width, display.Height, forGpu, display.Fullscreen) { Script = Scripts?.Invoke() };
     }
 
     /// <inheritdoc />
@@ -40,23 +43,30 @@ internal sealed unsafe class SdlBackend : IHostBackend
         float gamma, int? clock) =>
         _gpu is not null
             ? new GpuDrawing(_gpu, assets, modelNames, bspNames, picture.Width, picture.Height, gamma, clock, ownsDevice: false)
-            : new SoftwareDrawing(window, new SceneRenderer(assets, modelNames, bspNames), new Framebuffer(picture.Width, picture.Height));
+            : new SoftwareDrawing(window, new SceneRenderer(assets, modelNames, bspNames) { Clock = clock }, new Framebuffer(picture.Width, picture.Height));
 
     /// <inheritdoc />
     // The drawing asked for: the GPU renderer (into pictures), or the software renderer when asked or when no GPU device can be made.
-    public IWalkDrawing PictureDrawing(DisplaySettings display, Func<string, string?> option, WalkGame game, SceneAssets assets, int width, int height)
+    public IWalkDrawing PictureDrawing(DisplaySettings display, Func<string, string?> option, WalkGame game, SceneAssets assets, int width, int height) =>
+        // --clock HHMM: the air drawn at that time of day (a look only: the game's clock is the game's)
+        PictureDrawing(display, assets, game.ModelNames, game.BspNames, width, height, int.TryParse(option("--clock"), out var clock) ? clock : null);
+
+    /// <inheritdoc />
+    public IWalkDrawing PictureDrawing(DisplaySettings display, SceneAssets assets, int width, int height) => PictureDrawing(display, assets, [], [], width, height, null);
+
+    // the GPU renderer into pictures when the display asks for it and a device can be made, else the software renderer
+    private IWalkDrawing PictureDrawing(DisplaySettings display, SceneAssets assets, IReadOnlyList<string> models, IReadOnlyList<string> bsps, int width, int height, int? clock)
     {
         if (display.Renderer != "cpu")
         {
             StartVideo();
             if (GpuDevice.TryCreate(null, display.Msaa, display.Vsync, out var why) is { } gpu)
             {
-                // --clock HHMM: the air drawn at that time of day (a look only: the game's clock is the game's)
-                return new GpuDrawing(gpu, assets, game.ModelNames, game.BspNames, width, height, display.Gamma, int.TryParse(option("--clock"), out var clock) ? clock : null);
+                return new GpuDrawing(gpu, assets, models, bsps, width, height, display.Gamma, clock);
             }
             Console.WriteLine($"no GPU renderer: {why}; the software renderer draws");
         }
-        return new SoftwareDrawing(null, new SceneRenderer(assets, game.ModelNames, game.BspNames), new Framebuffer(width, height));
+        return new SoftwareDrawing(null, new SceneRenderer(assets, models, bsps) { Clock = clock }, new Framebuffer(width, height));
     }
 
     /// <inheritdoc />
@@ -99,8 +109,9 @@ internal sealed unsafe class SdlBackend : IHostBackend
         TourProfile.Run(settings, layout, skin, save, tour, framesEach, csv, only);
 
     /// <inheritdoc />
-    public void TourPictures(GameSettings settings, MenuLayout layout, string folder, string? skin, string? save, string[] tour, bool gpu) =>
-        Sdl.TourPictures.Draw(settings, layout, folder, skin, save, tour, gpu);
+    public void TourPictures(GameSettings settings, IGameFiles files, MenuLayout layout, string folder, string? skin, string? save, string[] tour, bool gpu,
+        TourWords? words = null) =>
+        Sdl.TourPictures.Draw(settings, files, layout, folder, skin, save, tour, gpu, words);
 
     /// <inheritdoc />
     public void ComparePicks(WalkGame game, SceneAssets assets, Func<uint, FrameInput> script, uint frames)

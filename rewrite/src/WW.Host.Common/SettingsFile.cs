@@ -155,7 +155,7 @@ internal static class SettingsFile
 
     /// <summary>
     /// The settings with the command line's flags laid over: <c>--size WxH</c>, <c>--fullscreen</c>, <c>--vsync on|off</c>, <c>--msaa N</c>, <c>--gpu-driver D</c>,
-    /// <c>--renderer gpu|cpu</c>, <c>--gamma G</c>, <c>--ui-scale S</c>, <c>--text hd|hdOriginal|original</c>, <c>--camera party|overhead|behind</c>, <c>--debug-views on|off</c>, <c>--game DIR</c>, <c>--saves DIR</c>, <c>--new-game FILE</c>. Flags win over
+    /// <c>--renderer gpu|cpu</c>, <c>--gamma G</c>, <c>--ui-scale S</c>, <c>--text hd|hdOriginal|original</c>, <c>--camera party|follow|strategic|overhead|behind</c>, <c>--debug-views on|off</c>, <c>--game DIR</c>, <c>--saves DIR</c>, <c>--new-game FILE</c>. Flags win over
     /// the file, for tests and scripts.
     /// </summary>
     public static GameSettings WithFlags(GameSettings s, Func<string, string?> option, IReadOnlyList<string> arguments)

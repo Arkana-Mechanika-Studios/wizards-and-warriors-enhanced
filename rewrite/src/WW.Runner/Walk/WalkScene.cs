@@ -90,29 +90,22 @@ public sealed unsafe partial class WalkScene
     private readonly (SceneWaterTile[] Tiles, SceneWave[] Waves) _waterArrays;   // kept so the pinned arrays live as long as the scene
 
     /// <summary>The scene of one walk; the models' names are <see cref="ModelNames"/>, the buildings' <see cref="BspNames"/>.</summary>
-    public WalkScene(WalkWorld world, WalkStart start)
+    /// <param name="world">The world drawn.</param>
+    /// <param name="start">The walk's start.</param>
+    /// <param name="names">Share the leader's model ids across seats (v19c), or use a private list when null.</param>
+    public WalkScene(WalkWorld world, WalkStart start, List<string>? names = null)
     {
         _world = world;
         _spoke = start.Game.Spoke;
         _partyCount = start.MemberModels.Count;
-        var names = _names = [];
+        _names = names ?? [];
         _creatureModelOf = start.CreatureModelOf;
         _dress = start.MemberLook;
         _helmFit = start.HelmFitOf;
-        int Id(string name)
-        {
-            var at = names.IndexOf(name);
-            if (at < 0)
-            {
-                at = names.Count;
-                names.Add(name);
-            }
-            return at;
-        }
-        _modelIds = [.. start.MemberModels.Select(name => Id(name ?? ""))];
+        _modelIds = [.. start.MemberModels.Select(name => NameOf(name ?? ""))];
         foreach (var (slot, creature) in start.CreatureModels)
         {
-            _creatures.Add((slot, Id(creature.ModelName), creature.Frame));
+            _creatures.Add((slot, NameOf(creature.ModelName), creature.Frame));
         }
         // the props the world placed (LevelProps), in its order: the trees first, each of the kind the world drew as the level loaded, then the saved objects
         var placed = 0;
@@ -120,25 +113,25 @@ public sealed unsafe partial class WalkScene
         {
             if (tree.ByKind[world.FoliageKinds[tree.Record]] is { } scenic)
             {
-                _props.Add((Id(scenic.ModelName), world.PlacedProps[placed++], Matrix(scenic.Angles)));
+                _props.Add((NameOf(scenic.ModelName), world.PlacedProps[placed++], Matrix(scenic.Angles)));
             }
         }
         _trees = _props.Count;
         foreach (var scenic in start.Objects)
         {
-            _props.Add((Id(scenic.ModelName), world.PlacedProps[placed++], Matrix(scenic.Angles)));
+            _props.Add((NameOf(scenic.ModelName), world.PlacedProps[placed++], Matrix(scenic.Angles)));
         }
         // every item model is named up front (the renderer loads a model when first drawn), so an item made while the walk runs is drawn with its own
-        _itemModelIds = [.. start.ItemModels.Select(name => name.Length == 0 ? -1 : Id(name))];
+        _itemModelIds = [.. start.ItemModels.Select(name => name.Length == 0 ? -1 : NameOf(name))];
         // the effects' models and the storms', named up front as the items' are
         foreach (var name in EffectModels.Files.Values.Append(EffectModels.BurnCollapse).Append(EffectModels.FireStorm)
                      .Append(EffectModels.RockStorm).Append(EffectModels.IceStorm).Append(EffectModels.Viper).Append(EffectModels.IceRaven).Distinct())
         {
-            _effectModelIds[name] = Id(name);
+            _effectModelIds[name] = NameOf(name);
         }
         NameTheLooks();
         _madeIdBase = _partyCount + _creatures.Count + _props.Count;
-        ModelNames = names;
+        ModelNames = _names;
         BspNames = [.. start.Level.Interiors.Interiors.Select(p => p.Name)];
         _interiorBsp = [.. Enumerable.Range(0, BspNames.Count)];
         // what hangs on a body (an item in the hand, a stuck arrow) has an id of its own past the made items': the parent's id times the parts, plus its part
@@ -150,6 +143,9 @@ public sealed unsafe partial class WalkScene
         _objects = GC.AllocateArray<SceneObject>(_madeIdBase + MostMadeDrawn + MostHungDrawn + EffectPiecesDrawn + MostMadeCreaturesDrawn, pinned: true);
         _placements = GC.AllocateArray<SceneBspPlacement>(BspNames.Count, pinned: true);
         _models = GC.AllocateArray<SceneBspModel>(Math.Max(1, world.Events?.Doors.Values.Sum(d => d.Models.Length) ?? 0), pinned: true);
+        _links = PassageLinks();
+        _passages = GC.AllocateArray<ScenePassage>(Math.Max(1, _links.Length), pinned: true);
+        fixed (ScenePassage* passages = _passages) _passagesAt = passages;
         _far = GC.AllocateArray<SceneObject>(Math.Max(1, _creatures.Count + _props.Count), pinned: true);
         fixed (SceneObject* o = _objects)
         fixed (SceneBspPlacement* p = _placements)
@@ -197,6 +193,12 @@ public sealed unsafe partial class WalkScene
     /// <summary>The model files by id.</summary>
     public IReadOnlyList<string> ModelNames { get; }
 
+    /// <summary>The static water for this level, available even while a player is shopping.</summary>
+    public SceneWater LevelWater => _water;
+
+    // the list the models are named in (a session's other scenes over this world name theirs in it too)
+    internal List<string> Names => _names;
+
     /// <summary>The buildings by id.</summary>
     public IReadOnlyList<string> BspNames { get; }
 
@@ -220,6 +222,10 @@ public sealed unsafe partial class WalkScene
     // draw left (psurf +16 decides, meaning UNCERTAIN), so a wall in front of a hit hides it here and not there
     public uint TagOf(int pick)
     {
+        if (pick >= ReplacementBase && !ScenePick.IsBspModel(pick) && _world.InSession && !LegacyItemPicks)
+        {
+            return MadeItemTag(pick, (pick - ReplacementBase) % WW.Core.Items.LevelObjects.Capacity);
+        }
         if (pick >= _madeCreatureIdBase && pick < _madeCreatureIdBase + CreatureSlots && !ScenePick.IsBspModel(pick))
         {
             return ObjectRef.Creature(pick - _madeCreatureIdBase).Value;   // a made creature picks itself
@@ -261,18 +267,15 @@ public sealed unsafe partial class WalkScene
         }
         if (pick >= _madeIdBase)
         {
-            return ObjectRef.Item(pick - _madeIdBase).Value;
+            return MadeItemTag(pick, pick - _madeIdBase);
         }
         var prop = pick - _partyCount - _creatures.Count;
-        return prop < _props.Count ? _props[prop].Body.ObjectTag : 0;
+        return prop < _props.Count ? OriginalTag(_props[prop].Body) : 0;
     }
-
-    /// <summary>The pick a host reports for an item made while the walk runs, by its object slot: what a scripted click on it gives.</summary>
-    public int MadeItemPick(int slot) => _madeIdBase + slot;
 
 
     /// <summary>The scene of the frame just stepped; valid until the next call.</summary>
-    public SceneFrame Build(uint timeMs)
+    public SceneFrame Build(uint timeMs, int? member = null)
     {
         var camera = _world.Camera;
         var count = 0;
@@ -293,25 +296,15 @@ public sealed unsafe partial class WalkScene
         for (var i = 0; i < _creatures.Count; i++)
         {
             var (slot, modelId, _) = _creatures[i];
-            // a cleared creature has no object any more (MonsterClear_)
-            if (_world.World.CreatureObjects.TryGetValue(slot, out var body) && Near(body.Position, eye))
+            // a cleared creature has no object any more (MonsterClear_); a slot made again in play is drawn by MadeCreatures with its new kind's model
+            if (!Remade(slot) && _world.World.CreatureObjects.TryGetValue(slot, out var body) && Near(body.Position, eye))
             {
-                _objects[count++] = new SceneObject(new SceneObjectId(_partyCount + i), SceneObjectKind.Creature, modelId, Vec3(body.Position), Turned(body), body.Frame, 0, body.Visible != 0, body.Light, 0, SceneObjectId.None, -1, Phases(body), Hidden(body));
+                _objects[count++] = new SceneObject(new SceneObjectId(_partyCount + i), SceneObjectKind.Creature, modelId, Vec3(body.Position), Turned(body), body.Frame, 0, Seen(body), body.Light, 0, SceneObjectId.None, -1, Phases(body), Hidden(body));
                 count = Hung(count, new SceneObjectId(_partyCount + i), body);
             }
         }
         count = MadeCreatures(count, eye);
-        var propIdBase = _partyCount + _creatures.Count;
-        for (var i = 0; i < _props.Count; i++)
-        {
-            var (modelId, body, orientation) = _props[i];
-            if (Near(body.Position, eye) && _world.ItemObjects.Exists(body.Slot))
-            {
-                var kind = new ObjectRef(body.ObjectTag).IsItem ? SceneObjectKind.Item : SceneObjectKind.Prop;
-                _objects[count++] = new SceneObject(new SceneObjectId(propIdBase + i), kind, modelId, Vec3(body.Position), Matrix(orientation), body.Frame, 0, body.Visible != 0, PropLight(i, body), 0, SceneObjectId.None, -1, Phases(body), Hidden(body),
-                    FullyLit: FullyLit(body));
-            }
-        }
+        count = NearbyProps(count, eye);
         count = MadeItems(count, eye);
         count = Effects(count, eye);
         var area = _world.Published.CameraArea;
@@ -328,6 +321,8 @@ public sealed unsafe partial class WalkScene
         return new SceneFrame(timeMs, _spoke, interior, Camera(camera), atmosphere, _objectsAt, count, _placementsAt, _placements.Length, _modelsAt, MovedModels())
         {
             FarObjects = _farAt,
+            Passages = _passagesAt,
+            PassageCount = NearbyPassages(eye, member ?? _world.Steered),
             FarObjectCount = FarObjects(eye),
             Sprites = _spritesAt,
             SpriteCount = Sprites(eye, camera),
@@ -362,21 +357,19 @@ public sealed unsafe partial class WalkScene
         var count = 0;
         for (var i = 0; i < _creatures.Count; i++)
         {
-            if (_world.World.CreatureObjects.TryGetValue(_creatures[i].Slot, out var body) && !Near(body.Position, eye) && Within(body.Position, eye, FarRange))
+            if (!Remade(_creatures[i].Slot) && _world.World.CreatureObjects.TryGetValue(_creatures[i].Slot, out var body) && !Near(body.Position, eye) && Within(body.Position, eye, FarRange))
             {
                 _far[count++] = new SceneObject(new SceneObjectId(_partyCount + i), SceneObjectKind.Creature, _creatures[i].ModelId, Vec3(body.Position), Turned(body), body.Frame, 0,
                     body.Visible != 0, body.Light, 0, SceneObjectId.None, -1, Phases(body), Hidden(body));
             }
         }
-        var propIdBase = _partyCount + _creatures.Count;
+        var mover = _world.World.CreatureObjects.GetValueOrDefault(_world.Steered);
         for (var i = 0; i < _props.Count; i++)
         {
-            var (modelId, body, orientation) = _props[i];
+            var body = _props[i].Body;
             if (!Near(body.Position, eye) && Within(body.Position, eye, FarRange) && _world.ItemObjects.Exists(body.Slot))
             {
-                var kind = new ObjectRef(body.ObjectTag).IsItem ? SceneObjectKind.Item : SceneObjectKind.Prop;
-                _far[count++] = new SceneObject(new SceneObjectId(propIdBase + i), kind, modelId, Vec3(body.Position), Matrix(orientation), body.Frame, 0, body.Visible != 0, PropLight(i, body), 0,
-                    SceneObjectId.None, -1, Phases(body), Hidden(body), FullyLit: FullyLit(body));
+                _far[count++] = PlacedProp(i, mover);
             }
         }
         return count;
@@ -415,7 +408,7 @@ public sealed unsafe partial class WalkScene
     }
 
     // the items made while the walk runs, each with its kind's model (a kind with none is not drawn, as the original makes no object for it); a missile in
-    // flight turned as it flies, the rest by their heading; its id is the base plus the object's slot, which a pick maps back; one hanging on a body is the body's (Hung)
+    // flight turns as it flies. MadeItemPick distinguishes reused slots in a session. An item hanging on a body uses the body's pick (Hung).
     private int MadeItems(int count, Vec3 eye)
     {
         foreach (var made in _world.ItemObjects.Made)
@@ -436,11 +429,16 @@ public sealed unsafe partial class WalkScene
             }
             var flying = _world.Deeds.Launcher?.Flight.Missiles.Slots.FirstOrDefault(s => s.Active && s.Body?.Object == body);
             var orientation = flying?.Body is { } m ? m.Orientation : Matrix(new Vec3(0f, body.Heading, 0f));
-            _objects[count++] = new SceneObject(new SceneObjectId(_madeIdBase + made.Slot), SceneObjectKind.Item, model, Vec3(body.Position), Matrix(orientation), 0, 0, true, body.Light, 0,
+            _objects[count++] = new SceneObject(new SceneObjectId(MadeItemPick(made.Slot)), SceneObjectKind.Item, model, Vec3(body.Position), Matrix(orientation), 0, 0, true, body.Light, 0,
                 SceneObjectId.None, -1);
         }
         return count;
     }
+
+    // A slot of the level's loaded creatures that was made again while the walk runs (an encounter's, a summons' or the fauna's slot a save brought back, taken by a
+    // new creature): its load's model is no longer its own. 1.1.2 drew both models on the one body (issue #4: a skeleton on a worgur, a bird on a butterfly).
+    // orig: RECreateMonsterObject_ (scenload.c), MonsterEntry_ (monster.c); the slot's one object takes the new kind's model
+    private bool Remade(int slot) => _world.MadeCreatures.Contains(slot);
 
     // the creatures made while the walk runs (summoned), each with its template's body model, named when first drawn (the renderer reads the names by id)
     private int MadeCreatures(int count, Vec3 eye)
@@ -463,7 +461,7 @@ public sealed unsafe partial class WalkScene
                 _names.Add(name);
             }
             var id = new SceneObjectId(_madeCreatureIdBase + slot);
-            _objects[count++] = new SceneObject(id, SceneObjectKind.Creature, model, Vec3(body.Position), Turned(body), body.Frame, 0, body.Visible != 0, body.Light, 0,
+            _objects[count++] = new SceneObject(id, SceneObjectKind.Creature, model, Vec3(body.Position), Turned(body), body.Frame, 0, Seen(body), body.Light, 0,
                 SceneObjectId.None, -1, Phases(body), Hidden(body));
             count = Hung(count, id, body);
         }
@@ -528,8 +526,8 @@ public sealed unsafe partial class WalkScene
     {
         var c = body.Creature!;
         var hidden = look is { } l ? (l.Look.HiddenGroups & ~EyeGroups) | (Hidden(body) & EyeGroups) : 0;
-        return new SceneObject(new SceneObjectId(slot), SceneObjectKind.Creature, look?.ModelId ?? _modelIds[slot], Vec3(c.Position), Matrix(c.Orientation), 0, 0, body.Visible != 0,
-            FullLight, 0, SceneObjectId.None, -1, HiddenGroups: hidden);
+        return new SceneObject(new SceneObjectId(slot), SceneObjectKind.Creature, look?.ModelId ?? _modelIds[slot], Vec3(c.Position), Matrix(c.Orientation), MemberFrame(body), 0,
+            Shown(slot, body), FullLight, 0, SceneObjectId.None, -1, HiddenGroups: hidden);
     }
 
     private static bool Near(Vec3 a, Vec3 b) => Within(a, b, DrawRange);

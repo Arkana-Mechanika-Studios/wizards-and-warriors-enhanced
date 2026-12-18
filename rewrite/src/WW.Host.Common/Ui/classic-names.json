@@ -2,7 +2,7 @@
   // the names a tooltip shows when the pointer rests on an element. Our own wording, not the game's text: replace or
   // translate it with a names file beside a replacement skin ("names": "my-names.json" in the skin). Keys: a screen (World, TownHub, MemberSheet, SaveLoad,
   // Request, Inn, Creation, Building; "*" for every screen; a screen's picture set as "Screen:set" before the screen), then "Command" or "Command:argument"
-  // (the argument wins). An element without a name shows no tooltip.
+  // (the argument wins); "Command#look" names an element drawn in another of its looks (it wins over both). An element without a name shows no tooltip.
   "*": {
     "StepMember:0": "Previous member",
     "StepMember:1": "Next member",
@@ -55,7 +55,10 @@
     "Delete": "Delete the saved game",
     "Slot": "A saved game"
   },
+  // the yes/no question; a warning's two buttons both show OK (look 1: D6WarnSpoke_ draws the OK picture on both), so both are named OK
   "Request": {
+    "Left#1": "OK",
+    "Right#1": "OK",
     "Left": "Yes",
     "Right": "No"
   },

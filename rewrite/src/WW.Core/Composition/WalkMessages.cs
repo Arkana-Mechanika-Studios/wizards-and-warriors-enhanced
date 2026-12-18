@@ -46,17 +46,54 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
         _table = table;
         _party = party;
         _blowMessage = blowMessage;
-        Lines = new DialogLines((text, start, width) => texts.DialogFont.StrMax(StringTable.CString(text, 0), start, width));
-        Queue = new DialogQueue(Lines, this, texts.Messages.Message);
+        _font = texts.DialogFont;
+        _window = NewWindow();
         Text = new FightText(texts.Strings, table, party, items, new Names(texts, table, spells, party, propName ?? (_ => string.Empty), damageSurvivalLine ?? (() => 0)));
         Say = new GameLines(texts.Strings, Text);
     }
 
-    /// <summary>The dialog window's lines: the log the window shows the newest four of.</summary>
-    public DialogLines Lines { get; }
+    /// <summary>The dialog window's lines: the log the window shows the newest four of (the window in place: the player's whose half is played).</summary>
+    public DialogLines Lines => _window.Lines;
 
-    /// <summary>The dialog window's queue.</summary>
-    public DialogQueue Queue { get; }
+    /// <summary>The dialog window's queue (the window in place).</summary>
+    public DialogQueue Queue => _window.Queue;
+
+    // the window in place, and in a multiplayer session every player's (the host's first), which a line sent to everyone goes to
+    private DialogWindow _window;
+    private readonly List<DialogWindow> _windows = [];
+    private readonly FontMetrics _font;
+
+    /// <summary>
+    /// A dialog window of its own, empty, over the same font and the same NPC and speech rules: the first is the game's; another is a multiplayer session
+    /// player's (<see cref="PlayerFront"/>), joined to the windows a line sent to everyone goes to.
+    /// </summary>
+    // new: the original's one dialog window per machine (gDialogMsg and its queue) as one per player on the host
+    public DialogWindow NewWindow()
+    {
+        var lines = new DialogLines((text, start, width) => _font.StrMax(StringTable.CString(text, 0), start, width));
+        var window = new DialogWindow(lines, new DialogQueue(lines, this, _message));
+        _windows.Add(window);
+        return window;
+    }
+
+    /// <summary>The window in place: the player whose half is played sees it and queues into it.</summary>
+    public DialogWindow InPlace
+    {
+        get => _window;
+        set => _window = value;
+    }
+
+    /// <summary>Every player's window, the game's first: one in single play.</summary>
+    public IReadOnlyList<DialogWindow> Windows => _windows;
+
+    /// <summary>
+    /// A rule's line goes to every player's window (a multiplayer session's <c>NetMsg_COMBMSG_(0, ...)</c>: the controller's world tells everyone); off, to
+    /// the window in place only (a player's own half, <c>QueueCombatMsg_</c> on that player's machine). Single play has one window either way.
+    /// </summary>
+    public bool ToEveryone { get; set; } = true;
+
+    // the windows a line goes to: every player's, or the one in place
+    private IEnumerable<DialogWindow> Addressed => ToEveryone && _windows.Count > 1 ? _windows : [_window];
 
     /// <summary>The fight's text rules.</summary>
     public FightText Text { get; }
@@ -92,7 +129,14 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
     // orig: ExecuteEventCode_ (events.c) case 28 ->
     // orig: NetMsg_TEXTMSG_ (network.c) ->
     // orig: QueueTextMsg_ (textmsg.c) -> QueueDialogMsgText_ (dialog.c)
-    public void TextMessage(int number) => Queue.QueueText(number);
+    // C: its player argument 0 queues the message here and sends it to every other player (a session's every window)
+    public void TextMessage(int number)
+    {
+        foreach (var window in Addressed)
+        {
+            window.Queue.QueueText(number);
+        }
+    }
 
     /// <summary>An NPC's message goes to the queue as an NPC message (<c>CheckNpcMsgQueue_</c>'s <c>QueueDialogMsgNPC_</c>, number 0); it counts as sent.</summary>
     // orig: QueueDialogMsgNPC_ (dialog.c); C# (DialogQueue.QueueNpc)
@@ -111,13 +155,17 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
     public void TextLine(int number) => Send([_message(number)]);
 
     /// <summary>Lines made by a rule's text: each to the dialog window's queue as the fight's lines.</summary>
-    // NetMsg_COMBMSG_(0, line, 1000, 15) in single play: QueueCombatMsg_ -> QueueDialogMsgString_
+    // NetMsg_COMBMSG_(0, line, 1000, 15) in single play: QueueCombatMsg_ -> QueueDialogMsgString_; in a session to every player's window (ToEveryone)
+    // orig: NetMsg_COMBMSG_ (network.c); player 0: queued here and sent to every other player
     public void Send(IEnumerable<string> lines)
     {
         foreach (var line in lines)
         {
             Sent.Add(line);
-            Queue.QueueLine(line);
+            foreach (var window in Addressed)
+            {
+                window.Queue.QueueLine(line);
+            }
         }
     }
 
@@ -302,3 +350,9 @@ public sealed class WalkMessages : ICombatLog, IDialogSeams
         public string? OwnItemName(int member, int slot) => party[member] is { } m ? System.Text.Encoding.Latin1.GetString(ItemNames.Text(ShownName.Instance, new ItemKind(), m.Items[slot])) : null;
     }
 }
+
+/// <summary>One machine's dialog window: its ring of lines and the queue that writes into it.</summary>
+/// <param name="Lines">The ring (<c>gDialogMsg</c>).</param>
+/// <param name="Queue">The queue <c>CheckDialogQueue_</c> runs.</param>
+// new: the original's dialog window's globals (dialog.c) as one object per player's machine on the host
+public sealed record DialogWindow(DialogLines Lines, DialogQueue Queue);

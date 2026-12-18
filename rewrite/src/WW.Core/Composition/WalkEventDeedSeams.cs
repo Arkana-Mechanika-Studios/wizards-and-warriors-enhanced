@@ -99,7 +99,8 @@ public sealed class WalkEventDeedSeams : IEventDeedSeams
     {
         if (_party[member] is { } m && slot != -1)
         {
-            _walk.ItemChanges.Change(member, slot, m.Items[slot].Id, kind, ChargesGiven);
+            // a session: the member's owner's machine takes the message and readies the item again (ProcMsgI2ITEM_ there)
+            _walk.AtOwner(member, () => _walk.ItemChanges.Change(member, slot, m.Items[slot].Id, kind, ChargesGiven));
         }
     }
 
@@ -319,7 +320,23 @@ public sealed class WalkEventDeedSeams : IEventDeedSeams
     /// <inheritdoc/>
     // orig: NetMsg_TEXTMSG_ (network.c)
     // single play queues the message (WalkMessages.TextMessage); QueueDialogMsgText_ takes the number only: the colour is not read
-    public void TextMessage(int player, int message, int colour) => _walk.Messages?.TextMessage(message);
+    public void TextMessage(int player, int message, int colour)
+    {
+        if (!_walk.InSession)
+        {
+            _walk.Messages?.TextMessage(message);
+        }
+        else
+        {
+            foreach (var front in _walk.Fronts)
+            {
+                if (!front.LeftTheWorld && (player == 0 || player == front.Player))
+                {
+                    _walk.AtFront(front, () => _walk.Messages?.TextMessage(message));
+                }
+            }
+        }
+    }
 
     /// <inheritdoc/>
     /// <remarks>STAND-IN(NetMsg_PMAN_, NetMsg_PCDATA_): no network; the panels are drawn from the records each frame.</remarks>

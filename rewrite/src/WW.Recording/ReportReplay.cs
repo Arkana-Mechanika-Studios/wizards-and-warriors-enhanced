@@ -42,10 +42,13 @@ public sealed record ReachedFrame(ReplayResult Result, WalkGame? Game, WW.HostAp
 // new: not in the original; after Darklands Restoration's GameReplay (the user's own code, GPL-3): rewrite/PROVENANCE.md
 public static class ReportReplay
 {
-    /// <summary>Plays <paramref name="recording"/> over the game files <paramref name="files"/>.</summary>
-    public static ReplayResult Run(SessionRecording recording, IGameFiles files)
+    /// <summary>
+    /// Plays <paramref name="recording"/> over the game files <paramref name="files"/>; with <paramref name="creatureChecks"/>, every scene of every walk is checked
+    /// (<see cref="WalkGame.CreatureDrawProblems"/>) and what is wrong is added to it.
+    /// </summary>
+    public static ReplayResult Run(SessionRecording recording, IGameFiles files, List<string>? creatureChecks = null)
     {
-        using var reached = Go(recording, files, null);
+        using var reached = Go(recording, files, null, creatureChecks);
         return reached.Result;
     }
 
@@ -56,14 +59,14 @@ public static class ReportReplay
     public static ReachedFrame Reach(SessionRecording recording, IGameFiles files, int walk, long frame) => Go(recording, files, (walk, frame));
 
     // the replay, to its end or to a frame; the runner of a walk stopped at stays alive in the result
-    private static ReachedFrame Go(SessionRecording recording, IGameFiles files, (int Walk, long Frame)? stopAt)
+    private static ReachedFrame Go(SessionRecording recording, IGameFiles files, (int Walk, long Frame)? stopAt, List<string>? creatureChecks = null)
     {
         var entries = TapeReader.Read(TapeWriter.Unpack(recording.Tape)).ToList();
         var clock = new ReplayClock(entries.OfType<ClockEntry>().Select(e => e.Value));
         var nows = entries.OfType<NowEntry>().Select(e => e.Ticks).ToList();
         var folder = new ReplayPlayerFolder(recording.Files, new Queue<long>(nows));
         var flow = new ProgramFlow(files, folder, clock.Next, null);
-        var played = new Played();
+        var played = new Played { Checks = creatureChecks };
         var kept = false;
         var clocksRecorded = 0;
         try
@@ -222,6 +225,9 @@ public static class ReportReplay
 
         public WalkGame? Game { get; private set; }
 
+        // the creature checks' list, given to every walk's game (null: none)
+        public List<string>? Checks { get; init; }
+
         public int Walks { get; private set; }
 
         public long TotalFrames { get; private set; }
@@ -241,6 +247,7 @@ public static class ReportReplay
         public void Begin(WalkGame game, bool showsLoading)
         {
             game.ShowsLoading = showsLoading;
+            game.CreatureDrawProblems = Checks;
             (Game, Runner, Walks, WalkFrames, Combined) = (game, new GameRunner(game.Main), Walks + 1, 0, FrameHasher.CombinedStart);
         }
 

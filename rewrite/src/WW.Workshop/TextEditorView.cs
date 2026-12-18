@@ -19,11 +19,12 @@ namespace WW.Workshop;
 // new: Darklands Restoration's Darklands.Workshop.TextEditorView (the same author's, GPL-3.0; rewrite/PROVENANCE.md), without its card rows and layouts
 internal sealed partial class TextEditorView
 {
-    private static readonly IReadOnlyList<string> FilterNames = ["All", "To do", "Done", "Review", "Problems", "English"];
+    private static readonly IReadOnlyList<string> FilterNames = ["All", "To do", "Done", "Review", "Problems", "English", "New"];
 
     private readonly TextGroups _groups;
     private readonly TextBox _search = new() { Watermark = "Search texts", Height = 34, VerticalContentAlignment = VerticalAlignment.Center };
-    private readonly StackPanel _filters = new() { Orientation = Orientation.Horizontal, Spacing = 2 };
+    // the filters, a second row when the column is too narrow for them all (v18a: New)
+    private readonly WrapPanel _filters = new() { Orientation = Orientation.Horizontal };
     private readonly ListBox _sidebar = new() { Background = Brushes.Transparent };
     private readonly ListBox _texts = new() { Background = Brushes.Transparent };
     private readonly TextBlock _progress = new() { FontSize = 12, Foreground = WorkshopTheme.Brush(WorkshopTheme.Faint), TextWrapping = TextWrapping.Wrap };
@@ -271,6 +272,7 @@ internal sealed partial class TextEditorView
         3 => Marks.Has(entry.Key),
         4 => entry.State == TextState.Problem,
         5 => entry.SameAsEnglish,
+        6 => entry.IsNew,
         _ => true,
     };
 

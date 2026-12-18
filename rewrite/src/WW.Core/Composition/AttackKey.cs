@@ -87,8 +87,8 @@ public static class AttackKey
         return c.Species > 0 && c.Species < bits.Length && (bits[c.Species] & Fought) == 0 && (c.Npc?.TalkingTo ?? NoPartner) == NoPartner;
     }
 
-    // either of the member's two hand weapons may be used on the target as the fight tests them before a blow (EquipWeaponInRange_'s tests, nothing readied)
-    private static bool WeaponReaches(WalkWorld world, int member, int target) =>
+    /// <summary>Test reach and ammunition in either hand without changing equipment.</summary>
+    public static bool WeaponReaches(WalkWorld world, int member, int target) =>
         world.Inventory.Members[member] is { } pc
         && (world.Deeds.Weapons.MemberWeapon(member, target, pc.Ready[WeaponChoice.HandSlot]) == WeaponChoice.Fits
             || world.Deeds.Weapons.MemberWeapon(member, target, pc.Ready[WeaponChoice.SecondHandSlot]) == WeaponChoice.Fits);

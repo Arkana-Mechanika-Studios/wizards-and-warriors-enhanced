@@ -36,10 +36,17 @@ internal sealed partial class LauncherScreen
     private const int SubtitleY = 136;
     // a tall row's status line starts HintTop below the row's top, under its 40-high field, and ends inside the row's band (TallRow - 4)
     private const int TallRow = 80, SettingsRow = 52, HintTop = 46;
+    // the scroll mark at the rows' right (their bands give it ScrollRoom, clear of the › plates that end at ValueRight, 1188)
+    private const int ScrollRoom = 14, ScrollMarkX = RowLeft + RowWidth - 9, ScrollMarkWidth = 6;
+    // the rows' labels and values, in design pixels per em
+    private const int LabelSize = 25;
+    // the notice, Save and quit and Play as the design has them (a button grows to the left for a longer word, the notice gives it the room)
     private static readonly (int X, int Y, int Width, int Height) NoticeBox = (64, 600, 676, 56);
-    private static readonly (int X, int Y, int Width, int Height) ReportLink = (66, 658, 420, 24);
     private static readonly (int X, int Y, int Width, int Height) QuitBox = (756, 606, 204, 52);
     private static readonly (int X, int Y, int Width, int Height) PlayBox = (984, 598, 232, 66);
+    // the room a button's word keeps each side, the most a button grows, the gaps between the notice and the buttons; the foot line (the problem report's
+    // link at its left, the keys' help at its right) under them, clear of the window's edge
+    private const int ButtonMargin = 20, QuitGrows = 140, PlayGrows = 100, NoticeGap = 16, ButtonGap = 24, FootY = 670, FootLeft = 66;
 
     // new: struct, after Darklands Restoration's launcher drawing code (the user's own code, GPL-3): rewrite/PROVENANCE.md
     /// <summary>A scale and an offset: design pixels to the surface's.</summary>
@@ -146,27 +153,37 @@ internal sealed partial class LauncherScreen
         }
     }
 
+    // the row slots shown, from the scroll's first: each its row (or AdvancedSlot, the heading), its top and its height (design pixels)
+    private IEnumerable<(int Row, int Y, int Height)> ShownSlots()
+    {
+        var (slots, height, shown) = SlotLayout();
+        var y = RowsTop;
+        foreach (var row in slots.Skip(_scroll).Take(shown))
+        {
+            var h = Page == LauncherModel.FilesPage && row is >= 0 and < 3 ? TallRow : height;
+            yield return (row, y, h);
+            y += h;
+        }
+    }
+
     private void DrawRows(Canvas canvas, View v)
     {
-        var y = RowsTop;
-        // a page's launcher-only rows follow an "Advanced" heading, which takes a row's room
-        var advancedAt = Page == LauncherModel.FilesPage ? -1 : _model.RowsOn(Page).ToList().FindIndex(r => r.Place == RowPlace.Advanced);
+        KeepFocusInView();
         if (Page == LauncherModel.ModsPage && RowCount == 0)
         {
-            DrawHeading(canvas, v, T["launcher.heading.noMods"], y, SettingsRow - 4);
+            DrawHeading(canvas, v, T["launcher.heading.noMods"], RowsTop, SettingsRow - 4);
         }
-        var slots = RowCount + (advancedAt >= 0 ? 1 : 0);
-        var normal = Page == LauncherModel.FilesPage ? SettingsRow : Math.Min(SettingsRow, (RowsBottom - RowsTop) / Math.Max(1, slots));
-        for (var i = 0; i < RowCount; i++)
+        foreach (var (i, y, height) in ShownSlots())
         {
-            if (i == advancedAt)
+            if (i == AdvancedSlot)
             {
-                DrawHeading(canvas, v, T["launcher.heading.advanced"], y, normal - 4);
-                y += normal;
+                // a page's launcher-only rows follow an "Advanced" heading, which takes a row's room
+                DrawHeading(canvas, v, T["launcher.heading.advanced"], y, height - 4);
+                continue;
             }
-            var height = Page == LauncherModel.FilesPage && i < 3 ? TallRow : normal;
             var focused = _focus == (Kind.Row, i);
-            var band = Hot(v, RowLeft, y, RowWidth, height - 4, Kind.Row, i, Part.Body);
+            // a page that scrolls gives the scroll mark room at the bands' right
+            var band = Hot(v, RowLeft, y, RowWidth - (Scrolls ? ScrollRoom : 0), height - 4, Kind.Row, i, Part.Body);
             // over the painting the bands let it show faintly through (the text stays on a mostly dark ground)
             Shade(canvas, band, focused ? FocusFill : IsHover(Kind.Row, i, Part.Body) ? HoverFill : RowFill, HasPainting ? (focused ? 215 : 150) : 255);
             if (focused)
@@ -181,8 +198,29 @@ internal sealed partial class LauncherScreen
             {
                 DrawFileRow(canvas, v, i, y, height - 4);
             }
-            y += height;
         }
+        DrawScrollMark(canvas, v);
+    }
+
+    /// <summary>The rows the page shows now (all of them unless it scrolls), from the top.</summary>
+    internal IReadOnlyList<int> ShownRows => [.. ShownSlots().Select(s => s.Row).Where(r => r != AdvancedSlot)];
+
+    /// <summary>Whether the page shown has more rows than its room shows (it scrolls).</summary>
+    internal bool Scrolls => SlotLayout() is var (slots, _, shown) && shown < slots.Count;
+
+    // where the rows go on: a thin gold bar beside them, its lit part the rows shown (none when every row shows)
+    private void DrawScrollMark(Canvas canvas, View v)
+    {
+        var (slots, height, shown) = SlotLayout();
+        if (!Scrolls)
+        {
+            return;
+        }
+        var track = (Top: RowsTop, Height: (shown * height) - 4);
+        Shade(canvas, v.Rect(ScrollMarkX, track.Top, ScrollMarkWidth, track.Height), GoldDim, 150);
+        var thumb = Math.Max(12.0, track.Height * shown / (double)slots.Count);
+        var at = track.Top + ((track.Height - thumb) * _scroll / Math.Max(1, slots.Count - shown));
+        canvas.Fill(v.Rect(ScrollMarkX, at, ScrollMarkWidth, thumb), Gold);
     }
 
     /// <summary>The heading over a page's launcher-only rows, in English.</summary>
@@ -207,7 +245,7 @@ internal sealed partial class LauncherScreen
 
     // a row's label in the labels' column, fitted to it (a language pack's words)
     private void LabelAt(Canvas canvas, View v, string text, double centreY) =>
-        WriteAt(canvas, v, Fitted(Face(Assets.Strong, 25, v), text, v.Len(ValueX - LabelX - 8)), text, LabelX, centreY, Cream);
+        WriteAt(canvas, v, Fitted(Face(Assets.Strong, LabelSize, v), text, v.Len(ValueX - LabelX - 8)), text, LabelX, centreY, Cream);
 
     // text with its line centred on a design y
     private static void WriteAt(Canvas canvas, View v, TextFace face, string text, double x, double centreY, uint colour) =>
@@ -216,8 +254,8 @@ internal sealed partial class LauncherScreen
     private void DrawSettingRow(Canvas canvas, View v, SettingRow row, int index, int y, int height)
     {
         var name = row.NameIn(T);
-        var label = Fitted(Face(Assets.Strong, 25, v), name, v.Len(ValueX - LabelX - (row.Restart ? 24 : 8)));
-        var value = Face(Assets.Strong, 25, v);
+        var label = Fitted(Face(Assets.Strong, LabelSize, v), name, v.Len(ValueX - LabelX - (row.Restart ? 24 : 8)));
+        var value = Face(Assets.Strong, LabelSize, v);
         var centre = y + (height / 2.0);
         var greyed = _model.Greyed(row);
         WriteAt(canvas, v, label, name, LabelX, centre, greyed ? Grey : Cream);
@@ -252,7 +290,7 @@ internal sealed partial class LauncherScreen
         Plate(canvas, v, previous, "‹", Part.Previous, index);
         Plate(canvas, v, next, "›", Part.Next, index);
         var inner = next.X - previous.Right;
-        var face = Fitted(Face(Assets.Strong, 25, v), shown, inner - v.Len(8));
+        var face = Fitted(Face(Assets.Strong, LabelSize, v), shown, inner - v.Len(8));
         face.Draw(canvas, shown, previous.Right + ((inner - face.Measure(shown)) / 2), v.OffsetY + v.Len(y + (height / 2.0)) - (face.LineHeight / 2), colour);
     }
 
@@ -293,7 +331,7 @@ internal sealed partial class LauncherScreen
     // the saves place: beside the program, or the original's own saves folder (arrows, Enter or a click steps it)
     private void DrawSavesKept(Canvas canvas, View v, int y, int height)
     {
-        var label = Face(Assets.Strong, 25, v);
+        var label = Face(Assets.Strong, LabelSize, v);
         var hintFace = Face(Assets.Italic, 21, v);
         LabelAt(canvas, v, T[SettingNames.TextKey(SettingNames.SavesKept)], y + 24);
         var fixedBy = _model.FixedBy(SettingNames.SavesKept);
@@ -398,7 +436,7 @@ internal sealed partial class LauncherScreen
         }
         var colour = help is not null || (_message is not null && !_messageIsProblem) ? Cream : _model.CanPlay && _message is null ? Label : PaleRed;
         var face = Face(Assets.Italic, 21, v);
-        var bar = v.Rect(NoticeBox.X, NoticeBox.Y, NoticeBox.Width, NoticeBox.Height);
+        var bar = v.Rect(NoticeBox.X, NoticeBox.Y, Buttons().Notice, NoticeBox.Height);
         var pad = v.Len(14);
         var lines = WrapAll(face, text, bar.Width - (2 * pad));
         if (lines.Count > 2)
@@ -415,31 +453,57 @@ internal sealed partial class LauncherScreen
         _noticeLines = lines;
     }
 
-    private void DrawButtons(Canvas canvas, View v)
+    /// <summary>
+    /// The widths of the notice, Save and quit and Play (design pixels): a button as the design has it, or as wide as its word with <see cref="ButtonMargin"/>
+    /// each side (up to its growth: a longer word is narrowed with that margin), Play at the right, Save and quit left of it, the notice the rest.
+    /// </summary>
+    // new: v14e (issue #1: "Сохранить и выйти" filled its button edge to edge)
+    private (int Notice, int Quit, int Play) Buttons()
     {
-        var hint = Face(Assets.Italic, 19, v);
-        hint.Draw(canvas, T["launcher.keys"], v.OffsetX + v.Len(66), v.OffsetY + v.Len(682), Label, Math.Max(1, v.Len(1)), Black);
-        DrawReportLink(canvas, v);
-        Button(canvas, v, Hot(v, QuitBox.X, QuitBox.Y, QuitBox.Width, QuitBox.Height, Kind.Quit, 0, Part.Body), T["launcher.button.quit"], Kind.Quit, enabled: true);
-        Button(canvas, v, Hot(v, PlayBox.X, PlayBox.Y, PlayBox.Width, PlayBox.Height, Kind.Play, 0, Part.Body), T["launcher.button.play"], Kind.Play, enabled: _model.CanPlay);
+        var quit = Math.Clamp(FaceAt(Assets.Strong, QuitSize).Measure(T["launcher.button.quit"]) + (2 * ButtonMargin), QuitBox.Width, QuitBox.Width + QuitGrows);
+        var play = Math.Clamp(FaceAt(Assets.Display, PlaySize).Measure(T["launcher.button.play"]) + PlayDiamonds + (2 * ButtonMargin), PlayBox.Width,
+            PlayBox.Width + PlayGrows);
+        return (PlayBox.X + PlayBox.Width - play - ButtonGap - quit - NoticeGap - NoticeBox.X, quit, play);
     }
 
-    // "Something broken? make a problem report": under the notice, where the host offers a report
-    private void DrawReportLink(Canvas canvas, View v)
+    // the buttons' words in design pixels per em; the room the Play button's diamonds take beside its word (22 beyond it each side, 5 across)
+    private const int QuitSize = 22, PlaySize = 28, PlayDiamonds = 64;
+
+    private void DrawButtons(Canvas canvas, View v)
+    {
+        var (_, quit, play) = Buttons();
+        var right = PlayBox.X + PlayBox.Width;
+        var reportEnd = DrawReportLink(canvas, v);
+        // the keys' help at the foot line's right (narrowed to its room past the report's link, if a language's words need it)
+        var hint = Face(Assets.Italic, 19, v);
+        var keys = T["launcher.keys"];
+        var room = v.Len(right - (reportEnd > 0 ? reportEnd + ButtonGap : FootLeft));
+        var fitted = Fitted(hint, keys, room);
+        fitted.Draw(canvas, keys, v.OffsetX + v.Len(right) - fitted.Measure(keys), v.OffsetY + v.Len(FootY), Label, Math.Max(1, v.Len(1)), Black);
+        Button(canvas, v, Hot(v, right - play - ButtonGap - quit, QuitBox.Y, quit, QuitBox.Height, Kind.Quit, 0, Part.Body), T["launcher.button.quit"], Kind.Quit,
+            enabled: true);
+        Button(canvas, v, Hot(v, right - play, PlayBox.Y, play, PlayBox.Height, Kind.Play, 0, Part.Body), T["launcher.button.play"], Kind.Play, enabled: _model.CanPlay);
+    }
+
+    // "Something broken? make a problem report": at the foot line's left, where the host offers a report; returns where it ends (design x), 0 when none
+    private int DrawReportLink(Canvas canvas, View v)
     {
         if (_context.ReportProblem is null)
         {
-            return;
+            return 0;
         }
         var face = Face(Assets.Italic, 19, v);
         var lead = T["launcher.report.lead"];
         var link = T["launcher.report.link"];
-        var area = Hot(v, ReportLink.X, ReportLink.Y, ReportLink.Width, ReportLink.Height, Kind.Report, 0, Part.Body);
+        var design = FaceAt(Assets.Italic, 19);
+        var width = design.Measure(lead) + design.Measure(link);
+        var area = Hot(v, FootLeft, FootY, width, design.LineHeight, Kind.Report, 0, Part.Body);
         var lit = IsHover(Kind.Report, 0, Part.Body) || _focus.Kind == Kind.Report;
         face.Draw(canvas, lead, area.X, area.Y, Label, Math.Max(1, v.Len(1)), Black);
         var x = area.X + face.Measure(lead);
         face.Draw(canvas, link, x, area.Y, lit ? Cream : Gold, Math.Max(1, v.Len(1)), Black);
         Shade(canvas, new Rect(x, area.Y + face.LineHeight - Math.Max(1, v.Len(2)), face.Measure(link), Math.Max(1, v.Len(1))), lit ? Cream : Gold, 255);
+        return FootLeft + width;
     }
 
     private void Button(Canvas canvas, View v, Rect area, string text, Kind kind, bool enabled)
@@ -457,7 +521,7 @@ internal sealed partial class LauncherScreen
             Shade(canvas, area.Inset(Math.Max(1, v.Len(2))), Black, 60);
         }
         // the play button's diamonds stand 22 beyond the word each side
-        var face = Fitted(Face(red ? Assets.Display : Assets.Strong, red ? 28 : 22, v), text, area.Width - v.Len(red ? 64 : 16));
+        var face = Fitted(Face(red ? Assets.Display : Assets.Strong, red ? PlaySize : QuitSize, v), text, area.Width - v.Len((red ? PlayDiamonds : 0) + (2 * ButtonMargin)));
         var sink = pressed ? Math.Max(1, v.Len(1)) : 0;
         var x = area.X + ((area.Width - face.Measure(text)) / 2) + sink;
         var y = area.Y + ((area.Height - face.LineHeight) / 2) + sink;

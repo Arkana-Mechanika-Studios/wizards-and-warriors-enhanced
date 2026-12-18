@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- the multiplayer's network: a host layer, sockets and threads allowed; only the hosts reference it, and
+       only a session loads it (single play never reaches a type of it) -->
+  <PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks></PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WW.Net.Tests" />
+    <PackageReference Include="LiteNetLib" Version="2.1.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WW.HostApi\WW.HostApi.csproj" />
+    <ProjectReference Include="..\WW.Runner\WW.Runner.csproj" />
+  </ItemGroup>
+</Project>

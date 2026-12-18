@@ -19,6 +19,19 @@ internal sealed unsafe partial class SdlWindow
         return taken;
     }
 
+    // KeyDown handles remapped hotkeys and Ctrl shortcuts first.
+    internal static CameraMode? CameraCommand(SDL_Scancode code, bool shift = false) =>
+        code switch
+        {
+            SDL_Scancode.SDL_SCANCODE_F7 => CameraMode.Party,
+            SDL_Scancode.SDL_SCANCODE_F8 => CameraMode.Free,
+            SDL_Scancode.SDL_SCANCODE_F9 => shift ? CameraMode.Overhead : CameraMode.Strategic,
+            SDL_Scancode.SDL_SCANCODE_F10 => CameraMode.Behind,
+            SDL_Scancode.SDL_SCANCODE_F11 => CameraMode.Follow,
+            SDL_Scancode.SDL_SCANCODE_F12 => CameraMode.Shoulder,
+            _ => null,
+        };
+
     // the debug camera's keys (HeldCameraKeys)
     private static readonly IReadOnlySet<SDL_Scancode> CameraScancodes = new HashSet<SDL_Scancode>
     {

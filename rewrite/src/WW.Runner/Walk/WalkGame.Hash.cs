@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using WW.Content.Saves;
 using WW.Content.Scenes;
 using WW.Core;
@@ -10,11 +11,23 @@ using WW.Runner.Screens;
 
 namespace WW.Runner.Walk;
 
-// The frame's hash: every number that decides the next frame, by part of the world (the hosts' and the replays' comparison of two runs)
+// The frame hash covers selected world and interface fields. Keep its layout stable for existing recordings.
 // new: no original counterpart
 public sealed partial class WalkGame
 {
-    // Every number that decides the next frame: the party's places, angles and flags, the body, the view, the clock (floats by their bits).
+    /// <summary>The world seed and a digest of the party's live records, in party order, after all seats played the turn.</summary>
+    public (uint WorldSeed, string? PartySha256) ReplayCheckpoint()
+    {
+        // A new session already has a host front while everyone is still choosing characters.
+        if (_worldSetAside || StartSave is null || !_world.AnyoneInTheWorld)
+        {
+            return (_world.RandomSeed, null);
+        }
+        // The live records include inventory and gold. Town rosters can still contain the last checkpoint.
+        var bytes = PartyRecords().SelectMany(record => record).ToArray();
+        return (_world.RandomSeed, Convert.ToHexString(SHA256.HashData(bytes)));
+    }
+
     private ulong Hash(FrameInput input, WalkOverlay overlay)
     {
         var h = new Fnv1a64();

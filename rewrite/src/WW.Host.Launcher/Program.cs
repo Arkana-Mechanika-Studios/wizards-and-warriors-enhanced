@@ -9,7 +9,7 @@ using System.Windows.Forms;
 namespace WW.Host.Launcher;
 
 /// <summary>
-/// Wizards &amp; Warriors Enhanced Launcher: the launcher (the settings screen) as a program of its own. It starts
+/// Deep7 launcher: the launcher (the settings screen) as a program of its own. It starts
 /// WizardsAndWarriorsEnhanced.exe, beside it, with --setup and whatever it was given, and ends: the game program shows the launcher, and its
 /// Play starts the game in the same window. The game program started directly goes straight to the game (unless the launcher is needed: a first
 /// run, no game found ...).
@@ -17,8 +17,6 @@ namespace WW.Host.Launcher;
 // new: no original counterpart; the release's launcher program (the pattern of the Darklands restoration's launcher program)
 internal static class Program
 {
-    private const string Title = "Wizards & Warriors Enhanced";
-
     /// <summary>The game program's file name, beside this one.</summary>
     private const string GameProgram = "WizardsAndWarriorsEnhanced.exe";
 
@@ -72,7 +70,7 @@ internal static class Program
 
     private static int Fail(string message)
     {
-        MessageBox.Show(message, Title, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        MessageBox.Show(message, Application.ProductName, MessageBoxButtons.OK, MessageBoxIcon.Error);
         return 1;
     }
 }

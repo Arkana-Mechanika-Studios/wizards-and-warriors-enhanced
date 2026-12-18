@@ -74,6 +74,23 @@ public sealed class EventDeedState
     // orig: _gTownNumber (d6glob.c), _gGameState (globals.c), _gEventMovieFlag (d6spoke.c)
     public int TownNumber;
 
+    // new: a session can receive several gate clicks before the controller finishes a frame.
+    private readonly Dictionary<int, int> _towns = [];
+
+    internal void RequestTown(int town, int player)
+    {
+        if (player > 0)
+        {
+            _towns.TryAdd(player, town);
+            return;
+        }
+        TownNumber = town;
+        GameState = LeaveLevelState;
+    }
+
+    /// <summary>Take the first town this player requested in the current frame.</summary>
+    public bool TakeTown(int player, out int town) => _towns.Remove(player, out town);
+
     /// <summary>The game state (<c>gGameState</c>): <see cref="LeaveLevelState"/> when an event asks to leave the level.</summary>
     public int GameState;
 

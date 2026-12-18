@@ -28,7 +28,7 @@ public sealed class PartyTargets(CreatureTable creatures, IPartyRoster party, Ga
         var n = 0;
         foreach (var slot in party.Slots)
         {
-            if (creatures[slot].InUse != 0 && party.LifeState(slot) == 0)
+            if (creatures[slot].InUse != 0 && party.LifeState(slot) == 0 && !creatures.Shield.Covers(slot))
             {
                 able[n++] = slot;
             }

@@ -90,7 +90,8 @@ public sealed class NpcActs(NpcTalk npc, INpcScriptSeams seams)
     }
 
     // orig: SetNpcAlone_ (npc.c); the acts a full queue keeps: a member leaving (1), a reply (8), a resume (10); and the act it queues: all gone (11)
-    private const short LeftAct = 1, ReplyAct = 8, ResumeAct = 10, AllGoneAct = 11;
+    private const short LeftAct = 1, ReplyAct = 8, ResumeAct = 10;
+    internal const short AllGoneAct = 11;
 
     /// <summary>
     /// The NPC is left alone: it runs normally again, its waits and messages are dropped, it goes ready, it idles for its idle time, it loses its target and its

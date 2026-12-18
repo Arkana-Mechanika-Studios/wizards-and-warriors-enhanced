@@ -60,6 +60,7 @@ public sealed class WorkshopModelTests : IDisposable
     public void PlayInGameStartsTheGameWithThePackAndItsOwnSaves()
     {
         var pack = _packs.Make("de");
+        Assert.Equal("WizardsAndWarriorsEnhanced", GamePlay.ProgramName);
         var start = GamePlay.Start(Path.Combine(_packs.Folder("program"), GamePlay.ProgramFile), pack, @"C:\Games\Wizards and Warriors");
         Assert.Equal(["--language-pack", Path.GetFullPath(pack), "--saves", Path.Combine(Path.GetFullPath(pack), ".workshop", "saves"), "--no-launcher",
             "--game", @"C:\Games\Wizards and Warriors"], start.ArgumentList);
@@ -110,6 +111,63 @@ public sealed class WorkshopModelTests : IDisposable
         File.WriteAllBytes(Path.Combine(pack, "textures", "exit_up.png"), [0]);
         File.WriteAllText(Path.Combine(pack, "textures", "notes.txt"), "");
         Assert.Equal(["config/cfg_gfx", "exit_up"], PackList.Summary(pack)!.Pictures);
+    }
+
+    [Fact]
+    public void APackMadeForAnOlderVersionShowsTheTextsAddedSince()
+    {
+        var project = Packs.Open(_packs.MakeFor("1.1", "fr", ("ww.ftl", "ww-mp-wizard-next = Suivant\n")));
+        Assert.Equal("1.1", project.MadeFor);
+        var next = project.FindKey("ww:mp.wizard.next")!;
+        Assert.Equal("1.2.0", next.NewIn);
+        Assert.True(next.Done);
+        Assert.Null(project.FindKey("ww:menus.main.quit")!.NewIn);
+        Assert.Contains("ww:mp.room.chat", project.NewTexts.Select(e => e.Key));
+        Assert.Contains(" · ", next.Template.Comment, StringComparison.Ordinal);
+        var groups = new TextGroups(project);
+        Assert.Equal("New since 1.1", groups.Sections[0].Name);
+        Assert.Contains(groups.Sections[0].Groups, g => g.Title == "Multiplayer");
+        Assert.Contains(groups.Sections[0].Groups, g => g.Title == "Subtitles");
+        var summary = PackList.Summary(project.Folder)!;
+        Assert.Equal("1.1", summary.MadeFor);
+        Assert.Equal(TextHistory.NewSince("1.1").Count - 1, summary.NewToDo);
+        // saved with a text new to it still to do, it stays made for 1.1; with all of them done, it is made for this version
+        project.Save();
+        Assert.Equal("1.1", project.Base);
+        foreach (var entry in project.NewTexts.Where(e => !e.Done))
+        {
+            project.Set(entry, "x");
+        }
+        project.Save();
+        Assert.Equal(TextHistory.BaseFor(WW.Host.Common.ProductVersion.Text), project.Base);
+        Assert.Empty(project.NewTexts);
+        // a pack made now has seen them all
+        Assert.Empty(Packs.Open(_packs.Make("de")).NewTexts);
+        Assert.Equal(0, PackList.Summary(_packs.Make("it"))!.NewToDo);
+    }
+
+    [Fact]
+    public void APacksPicturesAndSubtitlesShowWhatItHasAndStartFromTheGame()
+    {
+        var folder = _packs.MakeFor("1.1", "pl");
+        Directory.CreateDirectory(Path.Combine(folder, "textures"));
+        File.WriteAllBytes(Path.Combine(folder, "textures", "mpc.png"), [0]);
+        var pictures = PackExtras.Pictures(folder, "1.1");
+        Assert.True(pictures.Single(p => p.Picture.File == "MPC.BMP") is { InPack: true, IsNew: true });
+        Assert.True(pictures.Single(p => p.Picture.File == "config/cfg_gfx.bmp") is { InPack: false, IsNew: false });
+        Assert.All(PackExtras.Pictures(folder, "1.2.0"), p => Assert.False(p.IsNew));
+        // no game: no picture, no template; a file the pack has is kept
+        Assert.False(PackExtras.StartPicture(folder, WordedPictures.All[0], new Packs.NoGame()));
+        Assert.True(PackExtras.StartPicture(folder, WordedPictures.All.Single(p => p.File == "MPC.BMP"), new Packs.NoGame()));
+        Assert.Contains("not in the game folder", PackExtras.StartSubtitles(folder, "intro", new Packs.NoGame()), StringComparison.Ordinal);
+        Assert.Contains("not a narrated movie", PackExtras.StartSubtitles(folder, "ending3", new Packs.NoGame()), StringComparison.Ordinal);
+        Assert.All(PackExtras.Subtitles(folder), s => Assert.False(s.InPack));
+        // the cues saved with an empty one, read back, counted
+        PackExtras.SaveCues(folder, "ending2", [(1000, 2000, []), (2500, 4000, ["Mot"])]);
+        Assert.Equal("1\n00:00:01,000 --> 00:00:02,000\n\n2\n00:00:02,500 --> 00:00:04,000\nMot\n\n", File.ReadAllText(PackExtras.SubtitleFile(folder, "ending2")));
+        Assert.True(PackExtras.Subtitles(folder).Single(s => s.Movie == "ending2") is { InPack: true, Cues: 2, Written: 1 });
+        Assert.Equal("the pack has subtitles/ending2.srt already", PackExtras.StartSubtitles(folder, "ending2", new Packs.NoGame()));
+        Assert.Equal(["--play-movie", "ending2", "--from", "2.5", "--language-pack", Path.GetFullPath(folder), "--game", "G"], PackExtras.MovieArguments(folder, "ending2", 2500, "G"));
     }
 
     [Fact]

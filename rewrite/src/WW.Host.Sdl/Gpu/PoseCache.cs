@@ -19,9 +19,10 @@ internal sealed class PoseCache(GpuUploads uploads, GpuTextures textures, SceneA
     public (int Made, int Resets) Counts { get; private set; }
 
     /// <summary>The parts of a model at a frame, without its hidden groups (empty for a model not in the game folder).</summary>
-    public GpuPart[] Pose(string model, int frame, ulong phases = 0, uint hidden = 0)
+    public GpuPart[] Pose(string model, int frame, ulong phases = 0, uint hidden = 0, bool member = false)
     {
-        return Cached((model, frame, phases, hidden), () => Build(model, frame, phases, hidden));
+        frame = assets.GeometryFrame(model, frame, member);
+        return Cached((model, frame, phases, hidden), () => Build(model, frame, phases, hidden, member));
     }
 
     /// <summary>
@@ -89,10 +90,11 @@ internal sealed class PoseCache(GpuUploads uploads, GpuTextures textures, SceneA
     /// arena as a pose does and is forgotten when the arena is emptied.
     /// </summary>
     // new: the pose arena also holds the frame's shadow polygons
-    public unsafe GpuPart[] Polygon((ReadOnlyMemory<float> Vertices, ReadOnlyMemory<int> Indices) polygon, TextureImage picture)
+    public unsafe GpuPart[] Polygon((ReadOnlyMemory<float> Vertices, ReadOnlyMemory<int> Indices) polygon, TextureImage picture, int? changingKey = null)
     {
         var builder = new MeshBuilder();
-        builder.Add(polygon.Vertices.Span, polygon.Indices.Span, (nint)textures.Of(picture), (nint)textures.White, MeshStyle.Masked | MeshStyle.Translucent);
+        var texture = changingKey is int key ? textures.Changing(picture, key) : textures.Of(picture);
+        builder.Add(polygon.Vertices.Span, polygon.Indices.Span, (nint)texture, (nint)textures.White, MeshStyle.Masked | MeshStyle.Translucent);
         return builder.BuildInto(arena, uploads) ?? Again(builder);
     }
 
@@ -148,10 +150,10 @@ internal sealed class PoseCache(GpuUploads uploads, GpuTextures textures, SceneA
         return builder.BuildInto(arena, uploads) ?? throw new InvalidOperationException("a pose larger than the whole pose arena");
     }
 
-    private unsafe MeshBuilder Build(string model, int frame, ulong phases, uint hidden)
+    private unsafe MeshBuilder Build(string model, int frame, ulong phases, uint hidden, bool member)
     {
         var builder = new MeshBuilder();
-        foreach (var batch in assets.PosedModel(model, frame, phases, hidden, keep: false))      // the arena keeps the pose: the CPU's copy is not kept
+        foreach (var batch in assets.PosedModel(model, frame, phases, hidden, keep: false, member))      // the arena keeps the pose: the CPU's copy is not kept
         {
             builder.Add(batch.Vertices, batch.Indices, (nint)textures.Of(batch.Texture), (nint)textures.White, batch.Style);
         }

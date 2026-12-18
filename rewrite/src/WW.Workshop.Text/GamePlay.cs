@@ -68,7 +68,7 @@ public static class GamePlay
 
     /// <summary>
     /// The version of the game's program, as it says it ("1.1.0"); null when it is not there or cannot say. On Windows the program's file version; elsewhere
-    /// what <c>--version</c> prints ("Wizards &amp; Warriors Enhanced 1.1.0").
+    /// what <c>--version</c> prints ("Deep7 1.2.0").
     /// </summary>
     public static string? Version(string program)
     {

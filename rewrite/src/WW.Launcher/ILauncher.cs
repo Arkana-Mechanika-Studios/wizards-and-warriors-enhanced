@@ -152,6 +152,10 @@ public sealed record PointerPressed(int X, int Y) : LauncherInput;
 /// <summary>The button let go: a plate pressed and let go over itself acts then.</summary>
 public sealed record PointerReleased(int X, int Y) : LauncherInput;
 
+// new: v14e, a page's rows scrolled by the wheel
+/// <summary>The wheel turned: positive steps away from the player (the rows go up: the page shows earlier rows), negative towards.</summary>
+public sealed record WheelTurned(int Steps) : LauncherInput;
+
 // new: after Darklands Restoration's KeyPressed
 /// <summary>A key went down.</summary>
 public sealed record KeyPressed(LauncherKey Key, bool Shift = false, bool Control = false) : LauncherInput;

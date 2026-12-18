@@ -1,0 +1,581 @@
+{
+ "name": "classic multiplayer",
+ "pictures": {
+  "mp.back": {
+   "file": "MPC.BMP"
+  },
+  "mp.button.up": {
+   "file": "savegfx/blank_up.bmp"
+  },
+  "mp.button.down": {
+   "file": "savegfx/blank_dn.bmp"
+  },
+  "mp.town.up": {
+   "file": "ICTOWN{0}U.BMP",
+   "mask": "00FF00"
+  },
+  "mp.town.over": {
+   "file": "ICTOWN{0}O.BMP",
+   "mask": "00FF00"
+  },
+  "mp.town.down": {
+   "file": "ICTOWN{0}D.BMP",
+   "mask": "00FF00"
+  },
+  "mp.notready": {
+   "file": "NOTREADY.BMP",
+   "mask": "00FF00"
+  },
+  "mp.check.off": {
+   "file": "SELBUT00.BMP"
+  },
+  "mp.check.on": {
+   "file": "SELBUT01.BMP"
+  }
+ },
+ "screens": {
+  "Menu": {
+   "sets": {
+    "1": [
+     {
+      "picture": "mp.back",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "2": [
+     {
+      "picture": "mp.back",
+      "x": 0,
+      "y": 0
+     }
+    ],
+    "3": [
+     {
+      "picture": "mp.back",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "picture": "request.back",
+      "x": 168,
+      "y": 203
+     },
+     {
+      "picture": "request.inset",
+      "x": 184,
+      "y": 218
+     }
+    ]
+   },
+   "elements": [
+    {
+     "command": "Text",
+     "set": 1,
+     "kind": "NameBar",
+     "fill": "000000",
+     "edge": "8A7A50",
+     "text": {
+      "font": "title",
+      "colour": "F8F0D8",
+      "align": "Left",
+      "x": 6,
+      "y": 2,
+      "fit": "box"
+     },
+     "argument": 1
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "kind": "NameBar",
+     "fill": "000000",
+     "edge": "8A7A50",
+     "text": {
+      "font": "caption",
+      "colour": "F8F0D8",
+      "align": "Left",
+      "x": 6,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     }
+    },
+    {
+     "command": "Pick",
+     "set": 1,
+     "overFill": "2E2616",
+     "downFill": "4A3C1A",
+     "downEdge": "C0A050",
+     "text": {
+      "font": "caption",
+      "colour": "E8E0C8",
+      "align": "Left",
+      "x": 4,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     }
+    },
+    {
+     "command": "Back",
+     "set": 1,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "Next",
+     "set": 1,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "Info",
+     "set": 1,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 0,
+     "text": {
+      "font": "title",
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "fit": "box"
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 1,
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 2,
+     "text": {
+      "font": "caption",
+      "colour": "E8E0C8",
+      "align": "Left",
+      "x": 4,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 1,
+     "argument": 4,
+     "shade": "0C0A08",
+     "edge": "8A7A50",
+     "empty": true
+    },
+    {
+     "command": "ChatLine",
+     "set": 2,
+     "kind": "NameBar",
+     "fill": "000000",
+     "edge": "8A7A50",
+     "text": {
+      "font": "caption",
+      "colour": "F8F0D8",
+      "align": "Left",
+      "x": 6,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     }
+    },
+    {
+     "command": "Player",
+     "set": 2,
+     "argument": -1,
+     "hidden": true
+    },
+    {
+     "command": "Player",
+     "set": 2,
+     "kind": "Portrait",
+     "up": "portrait"
+    },
+    {
+     "command": "Safeguard",
+     "set": 2,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "TalkOption",
+     "set": 2,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "TimePhaseOption",
+     "set": 2,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "StartGame",
+     "set": 2,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "ExitRoom",
+     "set": 2,
+     "up": "mp.button.up",
+     "over": "mp.button.up",
+     "down": "mp.button.down",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "downText": {
+      "font": "names",
+      "colour": "F8D870",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     }
+    },
+    {
+     "command": "StartTown",
+     "set": 2,
+     "up": "mp.town.up",
+     "over": "mp.town.over",
+     "down": "mp.town.down"
+    },
+    {
+     "command": "Difficulty",
+     "set": 2,
+     "down": "options.knob",
+     "x": 10,
+     "y": 0,
+     "empty": true
+    },
+    {
+     "command": "Encounters",
+     "set": 2,
+     "down": "options.knob",
+     "x": 10,
+     "y": 0,
+     "empty": true
+    },
+    {
+     "command": "Ready",
+     "set": 2,
+     "up": "mp.check.off",
+     "over": "mp.check.off",
+     "down": "mp.check.on",
+     "text": {
+      "font": "names",
+      "colour": "E8E4D8",
+      "align": "Left",
+      "x": 26,
+      "y": -1,
+      "fit": "box"
+     }
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 0,
+     "text": {
+      "font": "title",
+      "colour": "E8D8A0",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "fit": "box"
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 1,
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 2,
+     "text": {
+      "font": "caption",
+      "colour": "E8E0C8",
+      "align": "Left",
+      "x": 4,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 3,
+     "text": {
+      "font": "caption",
+      "colour": "D8B048",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "small": "note",
+      "fit": "box"
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 4,
+     "shade": "0C0A08",
+     "edge": "8A7A50",
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 5,
+     "text": {
+      "font": "caption",
+      "colour": "F0E8C8",
+      "align": "Left",
+      "x": 0,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 6,
+     "fill": "000000",
+     "edge": "686030",
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 7,
+     "up": "mp.notready"
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 8,
+     "text": {
+      "font": "request",
+      "colour": "E0B848",
+      "align": "Left",
+      "x": 0,
+      "y": -1,
+      "fit": "box"
+     },
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 2,
+     "argument": 9,
+     "edge": "686030",
+     "downEdge": "E0C060",
+     "empty": true
+    },
+    {
+     "command": "Text",
+     "set": 3,
+     "argument": 1,
+     "text": {
+      "font": "request",
+      "colour": "BC9E5F",
+      "align": "Centre",
+      "x": 0,
+      "y": -1,
+      "fit": "box",
+      "tight": true
+     },
+     "empty": true
+    },
+    {
+     "command": "Ok",
+     "set": 3,
+     "up": "ok.up",
+     "over": "ok.up",
+     "down": "ok.down"
+    }
+   ]
+  }
+ }
+}

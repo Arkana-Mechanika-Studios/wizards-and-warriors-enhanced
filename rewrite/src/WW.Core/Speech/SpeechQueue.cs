@@ -59,11 +59,22 @@ public sealed class SpeechQueue(ISpeechDriver driver, Func<int, short> species, 
     /// <summary>The bit is written as the speaker's state (the function tests' set-up and the guild's own writes).</summary>
     public void SetTalkBit(int who, sbyte bit) => _talk[who] = bit;
 
+    /// <summary>
+    /// The queue is a session's, shared by every player's dialog window (one speech for the host's world): a line already waiting or playing is not queued again.
+    /// </summary>
+    public bool Shared { get; set; }
+
     /// <summary>A line of <paramref name="kind"/> spoken by <paramref name="who"/> is queued, from its first segment; nothing when the queue is full or nobody speaks.</summary>
     // orig: PlayPCTalk_ (soundefx.c); as the original behaves
     public void Queue(int who, short line, short kind)
     {
         if (who == -1 || Count >= Places)
+        {
+            return;
+        }
+        // new: in a session each player's window starts the same NPC line; one speech serves them all, as each original machine had its own. Two plays of
+        // one speaker's line kept the first from ever stopping (the driver plays one file per speaker), and every window waited on it for good
+        if (Shared && _entries.Take(Count).Any(e => e.Speaker == who && e.Line == line && e.Kind == kind))
         {
             return;
         }

@@ -27,6 +27,18 @@ public sealed class PlaythroughRun
         Script = new PlaythroughScript(View, members);
     }
 
+    /// <summary>The encounters' frequency (0 few, 1 normal, 2 many) of the games played from now on, in place of the script's normal.</summary>
+    public int Encounters
+    {
+        set => Flow.Settings = Flow.Settings with { Gameplay = Flow.Settings.Gameplay with { Encounters = value } };
+    }
+
+    /// <summary>Set (a list) to check every scene of every walk played (<see cref="WalkGame.CreatureDrawProblems"/>); the problems are added to it.</summary>
+    public List<string>? CreatureDrawProblems { get; set; }
+
+    /// <summary>The walks checked so far.</summary>
+    public List<WalkGame> CheckedWalks { get; } = [];
+
     /// <summary>The program played.</summary>
     public ProgramFlow Flow { get; }
 
@@ -62,6 +74,11 @@ public sealed class PlaythroughRun
     public void Play(FrameInput input)
     {
         Playing?.Invoke(this, input);
+        if (CreatureDrawProblems is not null && Flow.Walk is { CreatureDrawProblems: null } walk)
+        {
+            walk.CreatureDrawProblems = CreatureDrawProblems;
+            CheckedWalks.Add(walk);
+        }
         _elapsedMs += input.ElapsedMilliseconds;
         Turn(input);
         Turns++;

@@ -92,8 +92,70 @@ public sealed unsafe partial class WalkScene
             }
             var model = _hungModelIds[hung.Model];
             _objects[count++] = new SceneObject(new SceneObjectId(_hungIdBase + (slot * HungPartsPerBody) + hung.Place), SceneObjectKind.Item, model, Vec3(body.Position),
-                Unturned, 0, 0, body.Visible != 0, FullLight, 0, new SceneObjectId(slot), hung.Place, Fit: hung.Fit);
+                Unturned, 0, 0, Shown(slot, body), FullLight, 0, new SceneObjectId(slot), hung.Place, Fit: hung.Fit);
         }
         return count;
+    }
+
+    // whether a member's body is drawn: as the world has it (single play); in a multiplayer session each player's view hides its own camera man's body and
+    // shows the other players' (the original's SetCamMan_ hid it on that player's own machine only)
+    // orig: SetCamMan_ (d6spoke.c); new: one world drawn for each player's front in place
+    private bool Shown(int slot, WW.Core.Physics.WorldObject body)
+    {
+        if (_world.FrontInPlace is not { } front)
+        {
+            return body.Visible != 0;
+        }
+        return slot != _world.CameraMan && (body.Visible != 0 || _world.Fronts.Any(f => f != front && f.CameraMan == slot))
+            && !CameraWithin(_world.Creatures[slot].Position, body);
+    }
+
+    // v19b recorded every member at frame zero, even a hidden character in its own camera.
+    internal bool V19bScenes { get; set; }
+
+    // the frame a member's body is drawn at: in a session the frame its animation stands at (walking, fighting, hit, dying), as each player's machine of the
+    // original drew another player's member at the frame the controller sent it (PCPACK: the graph object's frame, +0x20, with its animation's words); single
+    // play's view never shows a member's body and draws it at the model's first frame, as before (its frames' hashes unchanged)
+    // orig: NetMsg_ADDPCDATA_, ProcMsgPCPACK_ (network.c); MonsterAnimate_ (monster.c) steps the frame on the controller
+    private int MemberFrame(WorldObject body) => V19bScenes || _world.FrontInPlace is null ? 0 : body.Frame;
+
+    // the nearest the renderers draw (ViewTransform.NearPlane; the GPU's view draws from 32)
+    private const float NearDistance = 64f;
+
+    // whether a creature's body (not a member's) is drawn: as the world has it; in a session, not when it stands in the camera's way (the safety net below;
+    // single play draws as the world has it, its frames' hashes unchanged)
+    private bool Seen(WorldObject body) => body.Visible != 0 && (_world.FrontInPlace is null || !CameraWithin(body.Position, body));
+
+    // The camera's safety net (v18i): a body standing at base is not drawn when the camera stands within it (within its radius across, between its feet and
+    // twice its lift up, each widened by the nearest distance drawn), or when it stands deep in the camera's own member, whose body the view hides for being
+    // too near the camera (SetCamMan_): drawn, it would fill the view from inside (the play test: one player's view filled with another player's face, the
+    // two members inside each other). Not a body the camera's member rides or a mount (the camera is on it), nor a turning one (a ship, a raft). In a
+    // session only: single play draws every body as the world has it (a creature can come that near a camera there, and its frames' hashes stay the same).
+    // new: no original counterpart (the original's members never shared a place: one player's party, one camera)
+    private bool CameraWithin(Vec3 at, WorldObject body)
+    {
+        if (body.HasTurningObject || body.Creature is { DeathState: Core.Creatures.DeathStates.Mount })
+        {
+            return false;
+        }
+        var man = _world.Creatures[_world.CameraMan];
+        if (man.Riding == new ObjectRef(body.ObjectTag).Index)
+        {
+            return false;
+        }
+        var eye = _world.Camera.Position;
+        if (Inside(eye, at, body, body.ModelRadius + NearDistance, NearDistance))
+        {
+            return true;
+        }
+        return _world.World.CreatureObjects.TryGetValue(_world.CameraMan, out var own) && own != body
+            && Inside(man.Position, at, body, (own.ModelRadius + body.ModelRadius) / 2f, 2f * own.ModelLift);
+    }
+
+    // a point is within reach of a body standing at base across, and between its feet and twice its lift up, each widened by pad
+    private static bool Inside(Vec3 point, Vec3 at, WorldObject body, double reach, double pad)
+    {
+        var (dx, dz) = ((double)point.X - at.X, (double)point.Z - at.Z);
+        return (dx * dx) + (dz * dz) < reach * reach && point.Y >= at.Y - pad && point.Y <= at.Y + (2.0 * body.ModelLift) + pad;
     }
 }

@@ -60,6 +60,14 @@ public sealed class TownHub
     private int _lastSpot = NoSpot;
     private bool _overSpot, _restoreTitle, _clearInfo, _newOptions;
 
+    /// <summary>
+    /// A network game's hub (<c>gMultiPlayer</c>): the load option has no value and does nothing, and no ball goes to another town (each player's town is the
+    /// one the session gave it).
+    /// </summary>
+    // orig: TownBuild_ (townhub.c): AddOp_(-1, 2, 0) in place of the load when gMultiPlayer; SetTOWNButtons_: the town balls only when
+    // neither gMultiPlayer nor a party
+    public bool MultiPlayer { get; init; }
+
     /// <summary>The hub of a town, as the main program enters it.</summary>
     /// <param name="town">The town, 0 to 2.</param>
     /// <param name="view">The town's view; it keeps its frame between visits, as the original's does.</param>
@@ -426,8 +434,10 @@ public sealed class TownHub
                 case TownCommand.ExitGame:
                     _seams.Ask(_texts.QuitQuestion, Quit);
                     break;
-                case TownCommand.LoadGame:
+                case TownCommand.LoadGame when !MultiPlayer:
                     Stage = GameStage.LoadGame;
+                    break;
+                case TownCommand.LoadGame:
                     break;
                 default:
                     _seams.GameOptions(Selected);
@@ -438,7 +448,7 @@ public sealed class TownHub
         }
         if (moved)
         {
-            Info = command switch { TownCommand.ExitGame => _texts.ExitHint, TownCommand.LoadGame => _texts.LoadHint, _ => _texts.OptionsHint };
+            Info = command switch { TownCommand.ExitGame => _texts.ExitHint, TownCommand.LoadGame => MultiPlayer ? "" : _texts.LoadHint, _ => _texts.OptionsHint };
             _clearInfo = true;
         }
     }

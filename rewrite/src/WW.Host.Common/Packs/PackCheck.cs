@@ -28,7 +28,9 @@ public static class PackCheck
         var read = Pack.Read(path, programVersion);
         var (clashes, overlaps) = ModPacks.Against(read, roots ?? [], programVersion);
         var (assets, notes) = read.Usable ? ModPacks.AssetProblems(read, game) : ([], []);
-        var pack = read with { Problems = [.. read.Problems, .. assets, .. clashes] };
+        var mediaNotes = new List<string>();
+        var media = read.Usable ? Media(read, game, mediaNotes) : [];
+        var pack = read with { Problems = [.. read.Problems, .. assets, .. media, .. clashes] };
         output.WriteLine($"Checking {path} with {ProductVersion.Name} {programVersion} (pack format {PackManifest.KnownFormat})");
         if (pack.Manifest is { } m)
         {
@@ -41,7 +43,7 @@ public static class PackCheck
             output.WriteLine(problem);
         }
         // an overlap with an installed mod is information: it changes nothing of the verdict
-        foreach (var overlap in overlaps.Concat(notes))
+        foreach (var overlap in overlaps.Concat(notes).Concat(mediaNotes))
         {
             output.WriteLine("note: " + overlap);
         }
@@ -61,6 +63,17 @@ public static class PackCheck
             output.WriteLine(line);
         }
         return Clean;
+    }
+
+    // a language pack's subtitles and movies, as a run would read them and every movie's frames
+    private static List<PackProblem> Media(Pack pack, Runner.Assets.IGameFiles? game, List<string> notes)
+    {
+        if (pack.Manifest is not { Kind: PackKind.Language } manifest || PackFiles.Open(pack.Path, out _) is not { } files)
+        {
+            return [];
+        }
+        var fonts = manifest.Capabilities.Contains("fonts") ? Languages.PackFonts.Read(files, _ => { }) ?? Ui.FontSet.Default : Ui.FontSet.Default;
+        return Languages.PackMovies.Check(files, manifest, fonts, game, notes);
     }
 
     private static string Count(int n, string what) => $"{n} {what}{(n == 1 ? "" : "s")}";

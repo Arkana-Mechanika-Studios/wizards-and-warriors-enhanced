@@ -49,7 +49,7 @@ public sealed class RecordingPlayerFolder(IPlayerFolder inner, SessionRecorder r
     }
 
     /// <inheritdoc/>
-    public int? Newest() => inner.Newest();
+    public IReadOnlyList<int> NewestFirst() => inner.NewestFirst();
 
     /// <inheritdoc/>
     public byte[]? ReadFile(string name)
@@ -86,7 +86,7 @@ public sealed class ReplayPlayerFolder(IReadOnlyDictionary<string, byte[]> recor
     public DateTime Now => new(nows.Count > 0 ? nows.Dequeue() : throw new ReplayDivergedException("the game asked for the time of day more often than the recording did"));
 
     /// <inheritdoc/>
-    public int? Newest() => null;
+    public IReadOnlyList<int> NewestFirst() => [];
 
     /// <inheritdoc/>
     public byte[]? ReadFile(string name) => _now.GetValueOrDefault(RecordingPlayerFolder.FileName(name));

@@ -118,7 +118,8 @@ public sealed partial record PackManifest(PackKind Kind, int Format, string Id, 
             var language = kind == PackKind.Language ? Text(root, "language", file, problems, LanguagePattern.IsMatch, "a language tag such as \"ru\" or \"pt-BR\"") : null;
             var description = root.TryGetProperty("description", out var d) ? d.ValueKind == JsonValueKind.String ? d.GetString() : Warn(problems, $"\"description\" in {file} is not a text: it is ignored") : null;
             var capabilities = PackCapabilities.Read(root, kind, file, problems);
-            if (game is not null && Newer(game, programVersion))
+            // a language pack made by a build that already has a later version's texts (TextHistory.BaseFor) is no newer than it
+            if (game is not null && Newer(game, kind == PackKind.Language ? Languages.TextHistory.BaseFor(programVersion) : programVersion))
             {
                 problems.Add(new(false, $"made for version {game} of the program; this is {programVersion}: some of it may not apply"));
             }

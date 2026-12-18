@@ -43,6 +43,10 @@ public sealed class TrapRequestTests
 
     private sealed class Seams(int chance) : IWorldInterfaceSeams, ITrapScreenSeams
     {
+        public int? OpenedTag { get; set; }
+
+        public bool AlreadyOpened(int tag) => OpenedTag == tag;
+
         public readonly List<string> Calls = [];
 
         public void Mode(int member, int mode) => Calls.Add($"mode {mode}");
@@ -123,6 +127,22 @@ public sealed class TrapRequestTests
             ui.Turn(default, FrameMs);
         }
         Assert.False(trap.Open);
+    }
+
+    [Fact]
+    public void AnotherPlayerOpeningThisBoxCancelsAPendingBash()
+    {
+        var (ui, trap, seams, controls) = Inspect(kind: 2, level: 1, chance: 50);
+        ui.Turn(Press(TrapRequest.BashButton), FrameMs);
+        seams.OpenedTag = Tag + 1;
+        ui.Turn(default, FrameMs);
+        Assert.True(trap.Open);
+        seams.OpenedTag = Tag;
+        ui.Turn(default, FrameMs);
+        Assert.False(trap.Open);
+        Assert.Equal(0, controls.DisarmLock[Member]);
+        Assert.Equal(PartyControls.FightMode, controls.Modes[Member]);
+        Assert.DoesNotContain(seams.Calls, call => call.StartsWith("send ", StringComparison.Ordinal));
     }
 
     [Fact]

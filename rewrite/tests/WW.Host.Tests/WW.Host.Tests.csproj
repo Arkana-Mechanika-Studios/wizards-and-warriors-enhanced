@@ -10,6 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
+    <Compile Include="..\WW.Net.Tests\MemorySessionNetwork.cs" Link="MemorySessionNetwork.cs" />
     <!-- the moved half of the SDL host (WW.Host.Common) is the same vocabulary here -->
     <Using Include="WW.Host.Common" />
     <Using Include="WW.Host.Common.Ui" />

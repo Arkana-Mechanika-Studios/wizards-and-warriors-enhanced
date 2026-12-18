@@ -60,6 +60,27 @@ public sealed class TargetNameTests
         Assert.Equal(start.Game.Texts!.KindNames[Kind].ToUpperInvariant(), values.Parchment(member, ObjectRef.Item(made.Slot).Value).Text("target.name"));
     }
 
+    /// <summary>
+    /// An item the level's load filed (the level's own, or one a save's segment brought back) is named by its kind as one made in play is: the original reads the
+    /// terrain object's data word. 1.1.2 crashed here (issue #4): the walk's kinds knew only the items made in play, and the name read the kind table at -1.
+    /// </summary>
+    // orig: DrawTargetName_ (d6spoke.c); the item's name from gTerrObjData[slot]
+    [Fact]
+    public void AnItemTheLoadFiledIsNamedByItsKind()
+    {
+        if (Open() is not var (game, values, start))
+            return;
+        var member = game.World.Steered;
+        var objects = game.World.ItemObjects;
+        const int Kind = 1;
+        // filed as LevelLoad.PlaceObject files a placed item: its tag, the data word its kind
+        var slot = objects.Objects.TakeSlot();
+        var body = new WW.Core.Physics.WorldObject { ObjectTag = ObjectRef.Item(slot).Value, Visible = 1, TileX = -1 };
+        objects.File(body, default, Kind, 0, 0f);
+        Assert.Equal(Kind, objects.KindOf(body));
+        Assert.Equal(start.Game.Texts!.KindNames[Kind].ToUpperInvariant(), values.Parchment(member, ObjectRef.Item(slot).Value).Text("target.name"));
+    }
+
     /// <summary>A creature whose type's byte +0x131 has 0x40 (a ship) shows no name and no bar; the same creature without the bit shows its name.</summary>
     // orig: DrawTargetName_ (d6spoke.c); the ship's test jumps to the no-target path
     [Trait("Speed", "Slow")]

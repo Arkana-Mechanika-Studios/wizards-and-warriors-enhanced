@@ -24,6 +24,26 @@ public sealed class MissileLauncher(CreatureTable table, MissileFlight flight)
     // orig: ATQCheck_ (atqlist.c), Missile_Launch_ (missile.c); the first's call of the second
     public void Launch(int mon, in MissileEvent missile, WorldObject? held) => flight.Launch(Arguments(table, mon, missile, held));
 
+    // Drop the item at its current position before a different player can inherit either end of the flight.
+    internal void ForgetMember(int member)
+    {
+        foreach (var missile in flight.Missiles.Slots)
+        {
+            if (!missile.Active)
+            {
+                continue;
+            }
+            if (missile.Shooter == member || missile.Target == member)
+            {
+                flight.Drop(missile);
+            }
+            else if (missile.LastHit == member)
+            {
+                missile.LastHit = CreatureTable.NoTarget;
+            }
+        }
+    }
+
     /// <summary>
     /// What the launch is given. The stage is 0, the kept seventh word is the throwing hand, the item that hits is the weapon and the second the ammunition.
     /// </summary>

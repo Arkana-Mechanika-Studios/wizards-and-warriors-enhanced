@@ -46,6 +46,9 @@ public enum MeshStyle
     /// </summary>
     // orig: RenderTile_ (tnew.c); each polygon drawn only when the eye lies on its outer side of its plane (within one unit)
     OneSided = 16,
+
+    /// <summary>A building's water boundary hidden while the outdoor wave tiles are drawn.</summary>
+    InteriorOnly = 32,
 }
 
 /// <summary>

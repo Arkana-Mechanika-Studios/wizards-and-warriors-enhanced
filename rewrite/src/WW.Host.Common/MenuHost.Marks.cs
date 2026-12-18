@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using WW.Host.Common.Ui;
 using WW.HostApi;
 using WW.Runner.Menus;
 using WW.Runner.Assets;
@@ -19,12 +20,13 @@ internal sealed partial class MenuHost
     private Mode _markFrom;                                   // the mode the marker was opened in: the game goes on there
     private bool _inspecting;                                 // the inspect box is on (it follows the player from screen to screen)
     private (string Text, long Until)? _notice;               // a line the tools say on the screen, briefly
-    private const long NoticeMs = 3000;
+    private const long NoticeMs = 3000, SessionEndMs = 10000;     // a session's end (the host lost, a kick) stays longer: the player reads why (v19b)
 
     // the last picture the host drew outside the walk (a screen or a movie): what the marker, the inspect box and the report's picture work on
     private IWalkDrawing? _shownDrawing;
     private ScreenFrame _shownFrame;
     private TextureImage? _shownMovie;
+    private MovieCaption? _shownCaption;
     private string _shownName = "";
 
     // draws a 2D screen of the host's own and keeps it for the tools
@@ -36,10 +38,10 @@ internal sealed partial class MenuHost
     }
 
     // draws a movie's picture and keeps it for the tools
-    private void ShowMovie(IWalkDrawing drawing, TextureImage picture, string name)
+    private void ShowMovie(IWalkDrawing drawing, TextureImage picture, MovieCaption? caption, string name)
     {
-        drawing.Movie(picture);
-        (_shownDrawing, _shownMovie, _shownName) = (drawing, picture, name);
+        drawing.Movie(picture, caption);
+        (_shownDrawing, _shownMovie, _shownCaption, _shownName) = (drawing, picture, caption, name);
     }
 
     /// <summary>
@@ -113,10 +115,10 @@ internal sealed partial class MenuHost
     }
 
     // a line the tools say: on the log, and on the screen for a few seconds (drawn over the next pictures)
-    private void Say(string text)
+    private void Say(string text, long ms = NoticeMs)
     {
         Console.WriteLine(text);
-        _notice = (text, Environment.TickCount64 + NoticeMs);
+        _notice = (text, Environment.TickCount64 + ms);
     }
 
     // the picture the marker, the inspect box and the report work on now: the walk's while it plays, the marker's own while it is open, else the last screen or
@@ -131,16 +133,16 @@ internal sealed partial class MenuHost
         {
             return session;
         }
-        if (_mode is Mode.Settings or Mode.GameMenu && _pausedUnder is { } under && _menuLayer is { } layer)
+        if (_mode is Mode.Settings or Mode.GameMenu or Mode.Players && _pausedUnder is { } under && _menuLayer is { } layer)
         {
-            return new MenuOverView(under, layer, $"{(_mode == Mode.Settings ? "settings" : "in-game menu")} over {under.ScreenName}");
+            return new MenuOverView(under, layer, $"{_mode switch { Mode.Settings => "settings", Mode.Players => "player list", _ => "in-game menu" }} over {under.ScreenName}");
         }
         if (_shownDrawing is not { } drawing)
         {
             return null;
         }
-        var (frame, movie) = (_shownFrame, _shownMovie);
-        Action<(int X, int Y)> redraw = movie is { } picture ? _ => drawing.Movie(picture) : cursor => drawing.Screen(frame, cursor);
+        var (frame, movie, caption) = (_shownFrame, _shownMovie, _shownCaption);
+        Action<(int X, int Y)> redraw = movie is { } picture ? _ => drawing.Movie(picture, caption) : cursor => drawing.Screen(frame, cursor);
         var name = movie is null ? $"{_shownName}: {frame.Kind}" : _shownName;
         return new ScreenView(_window, drawing, name, RecordingLine(), hasInterface: movie is null, redraw);
     }

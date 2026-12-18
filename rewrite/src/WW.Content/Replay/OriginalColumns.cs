@@ -317,6 +317,7 @@ public sealed class OriginalColumns
             WW.Content.Saves.MemberRecordBytes.WriteReady(member, bytes);
             WW.Content.Saves.MemberRecordBytes.WriteSkills(member, bytes);
             WW.Content.Saves.MemberRecordBytes.WriteFarMana(member, bytes);
+            WW.Content.Saves.MemberRecordBytes.WriteSpells(member, bytes);
             WW.Content.Saves.MemberRecordBytes.WriteLifeState(member, bytes);
             WW.Content.Saves.MemberRecordBytes.WriteUseList(member, bytes);
             WW.Content.Saves.MemberRecordBytes.WriteQuestFlags(member, bytes);
